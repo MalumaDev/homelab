@@ -16,7 +16,7 @@ criteria; OQ-015 to OQ-017 raised. Before it: area A written (task-20) and its q
 
 ## Next
 
-1. The owner reviews area B and answers OQ-015 to OQ-017; then area C (Writing). Areas are written one at
+1. Area C (Writing). Area B is reviewed and OQ-015 to OQ-017 answered. Areas are written one at
    a time (A to G of `docs/requirements/scope.md`), each reviewed before the next.
 2. `docs/engineering/frontend.md` §7, still open, is needed by G3.
 

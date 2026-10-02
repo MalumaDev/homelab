@@ -45,10 +45,10 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-B-06 | An editor sets the order of the children of a document, or of the collection's top level; the order is kept for every member. | B2 | `legacy:server/routes/api.ts:261-276` |
 | FR-B-07 | An editor archives a document, or moves it to the trash; both hide it from the tree, and both can be undone. Each member lists the archived and the trashed documents they may read. | B3 | LD-009, `legacy:server/routes/api.ts:503-545` |
 | FR-B-08 | An editor deletes a document permanently from the trash. A deleted document, its history and its share link are no longer reachable in the system. | B3 | LD-008, LD-009 |
-| FR-B-09 | Archiving, trashing and deleting a document apply to its children too, and undoing them restores them too. | B3 | OQ-015 |
+| FR-B-09 | Archiving, trashing and deleting a document apply to its children too, and undoing them restores them too. | B3 | owner (OQ-015) |
 | FR-B-10 | An editor adds tags, free short texts, to a document. Each member can list the tags in use on the documents they may read. | B4 | `legacy:server/routes/api.ts:723-725` |
 | FR-B-11 | A template is a named starting title, body and metadata for one collection. Creating a document from it copies them; later changes to the template do not change the document. | B4 | `legacy:server/data/templates.ts:8-35` |
-| FR-B-12 | Templates are created, changed and deleted by the collection's editors and by administrators. | B4 | OQ-016 |
+| FR-B-12 | Templates are created, changed and deleted by the collection's editors and by administrators. | B4 | owner (OQ-016) |
 | FR-B-13 | A member exports a collection as one archive of markdown files with their metadata, in the tree's folder structure. It holds only the documents they may read, and nothing from the trash. | B5 | `legacy:server/routes/api.ts:553-570` |
 | FR-B-14 | A member imports such an archive into a collection: each file becomes a document, only where they may edit. A file that cannot be imported (a name already taken, a place they may not edit) is skipped and reported; the rest is imported. | B5 | `legacy:server/routes/api.ts:572-608` |
-| FR-B-15 | A link to a document keeps working after the document is renamed or moved. | B2 | OQ-017 |
+| FR-B-15 | A link to a document keeps working after the document is renamed or moved. | B2 | owner (OQ-017) |
