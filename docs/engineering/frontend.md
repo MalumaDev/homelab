@@ -1,6 +1,6 @@
 # Frontend
 
-Status: Draft, 2026-10-02, to be discussed with the owner. Task: task-11.
+Status: Draft, 2026-10-02, to be discussed with the owner. Task: task-11, task-12.
 
 How the browser client is written. No technology is chosen here: the stack is a decision for G3
 (AGENTS.md §5, §11.2), and this guide names it once it is accepted.
@@ -17,12 +17,67 @@ How the browser client is written. No technology is chosen here: the stack is a 
 - **Shows only what the user may do** (CON-005). A user who can read but not edit a document sees
   no edit controls; the server still checks every request.
 
-## 2. To discuss
+## 2. Structure
 
-1. Stack and component system (a decision at G3).
+- **Folders are features** (for example the document tree, the editor, search, sharing,
+  administration), not file types. There is no `utils/` folder: code lives with its owner.
+- **A view renders only what it is given.** A view takes its data as input and reads no server,
+  route or browser storage; a container reads them and passes them down. Every state of a view
+  (empty, loading, error, read-only, editable) has a component test.
+- **Test-only code** (fixtures, mocks) lives apart, is never imported by the product, and a check
+  keeps it out of the production build.
+
+## 3. Talking to the server
+
+- **One access layer** for every request: it handles the CSRF token, the request ID and retries.
+  No screen calls the server any other way.
+- **A failure has one shape:** status, code and the violations, built from the server's error
+  response, never a raw body.
+- **One place shows errors:** the message and the request ID, never a stack trace.
+- **An absent value stays absent:** it is never replaced by a made-up default such as `0`.
+
+## 4. Languages
+
+- A misspelt translation key is a compile-time error, not a blank label.
+- A test checks that every language has the same keys.
+- Dates and numbers are formatted for the user's language.
+- The page declares its current language (`<html lang>`), and follows it when it changes.
+
+## 5. Dependencies
+
+- Exact versions; each upgrade is its own change.
+- Known vulnerabilities are checked in `make verify`.
+- A size budget for the production build.
+
+## 6. The interface is agreed with the owner
+
+- Before the first real screens, a design iteration produces a visual direction and interactive
+  mockups of the key screens: the document tree and view, the editor, search, sharing and
+  administration.
+- Views are built from the agreed mockups first; containers are wired afterwards.
+
+## 7. To discuss
+
+1. **Accessibility target.** Proposed: WCAG 2.2 AA, verified rather than assumed (automated checks
+   in component and end-to-end tests, a keyboard and screen-reader walkthrough at each milestone);
+   visible focus, targets of at least 24×24 px, colour never the only signal.
 2. Visual design: whether the legacy design brief (`legacy:mockup/DESIGN.md`) is reused.
-3. Accessibility: which level is the target.
-4. Tests: unit, component and end-to-end; what each covers.
+3. A component catalogue (one page per component state), or component tests only.
+4. Whether the company's shared UI packages may be used, or the client is self-contained.
 5. Offline: what is stored in the browser, and how conflicts are shown to the user.
-6. Supported browsers and screen sizes.
-7. Performance targets.
+6. Supported browsers and screen sizes; performance targets.
+
+## 8. Decided at G3
+
+Choices that name a technology, each a `decision-<n>` (AGENTS.md §11.2). The legacy client uses
+React and TypeScript (LD-001): a starting point, not a requirement.
+
+- Language, framework and component system.
+- Compiler strictness, lint rules (including: no literal text in markup, no raw HTML injection),
+  formatting, and pinned runtime and package-manager versions.
+- Import-boundary rules (only the access layer reaches the server client; fixtures never reach the
+  product).
+- Server-state caching, the translation library, accessible UI primitives.
+- A client generated from the API description, with a check that it is current.
+- Run-time validation of server responses (owner, 2026-10-02: decided at G3).
+- Package-manager safety settings (minimum release age, no install scripts by default).
