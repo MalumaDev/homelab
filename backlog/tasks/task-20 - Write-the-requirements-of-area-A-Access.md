@@ -1,10 +1,10 @@
 ---
 id: TASK-20
 title: Write the requirements of area A (Access)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 21:22'
-updated_date: '2026-10-02 21:23'
+updated_date: '2026-10-02 21:44'
 labels:
   - requirements
 dependencies: []

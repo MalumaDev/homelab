@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-Status: Draft (G2), 2026-10-02. Area A: task-20.
+Status: Draft (G2), 2026-10-02. Area A: task-20, task-21.
 
 [NR] Each criterion is `AC-<requirement>-<n>` and names the requirement it verifies; at G5 each one
 has a test named after it (`test_ac_…`, AGENTS.md §12.1).
@@ -29,7 +29,7 @@ request, then they are asked to sign in again.
 member is on that page; given a return address outside the system, then they are on the home page.
 
 **AC-A-05-1 (FR-A-05)** Given a signed-in member, when they sign out, then their next request is
-treated as having no session.
+treated as having no session, and no request is sent to end the provider's session.
 
 **AC-A-06-1 (FR-A-06)** Given a member of the administrator group, when they open a document whose
 permissions name neither them nor their groups, then they can read and edit it.

@@ -16,7 +16,7 @@ until `make g2-exit` (task-19). Earlier iterations: `backlog task list --plain`.
 
 ## Next
 
-1. The owner reviews area A and answers OQ-013 and OQ-014; then area B. Areas are written one at
+1. Area B (Organising content). Area A is reviewed and its questions answered (task-21). Areas are written one at
    a time (A to G of `docs/requirements/scope.md`), each reviewed before the next.
 2. `docs/engineering/frontend.md` §7, still open, is needed by G3.
 
