@@ -1,0 +1,13 @@
+# Constraints
+
+Status: Draft (G0), 2026-10-02. Task: task-6.
+
+Constraints the owner set on the new system. Process rules (no legacy code copied, no sensitive
+data, gates) live in [AGENTS.md](../../AGENTS.md) and are not repeated here.
+
+| ID | Constraint | Source |
+|---|---|---|
+| CON-001 | What `homelab-v2` does is the source of truth for what the new system does; how it was built is not. | Owner, 2026-10-02 (OQ-001, OQ-004) |
+| CON-002 | The system serves a team. | Owner, 2026-10-02 (OQ-002) |
+| CON-003 | Offline editing and an MCP server with read and write access are in scope, though the legacy project had neither. | Owner, 2026-10-02 (OQ-003) |
+| CON-004 | A plugin or theme marketplace, generic kanban or relational boards, native mobile apps and any other AI feature are out of scope for now. | Owner, 2026-10-02 (OQ-003) |

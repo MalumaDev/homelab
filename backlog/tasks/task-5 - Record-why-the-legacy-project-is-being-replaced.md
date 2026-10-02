@@ -1,10 +1,10 @@
 ---
 id: TASK-5
 title: Record why the legacy project is being replaced
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 13:59'
-updated_date: '2026-10-02 13:59'
+updated_date: '2026-10-02 14:14'
 labels:
   - discovery
 dependencies: []
