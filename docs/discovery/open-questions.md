@@ -1,6 +1,8 @@
 # Open questions (G0–G1)
 
-The canonical list until G2 (AGENTS.md §10). IDs are never reused.
+Status: Frozen on 2026-10-02, when G2 opened. The canonical list is now
+[docs/requirements/open-questions.md](../requirements/open-questions.md) (AGENTS.md §10). IDs are
+never reused: new questions continue after OQ-012.
 
 | ID | Question | Raised by | Status |
 |---|---|---|---|
@@ -10,9 +12,9 @@ The canonical list until G2 (AGENTS.md §10). IDs are never reused.
 | OQ-004 | Why is the legacy project being reimplemented rather than continued? Which of its problems must the new system avoid? | [original-intent.md](original-intent.md) §6 | Resolved 2026-10-02 (owner): the legacy project was not well structured; the problems are KP-001 to KP-005 in [known-problems.md](known-problems.md). |
 | OQ-005 | Does the team need people who can read but not edit? In the legacy project anyone who can see a page can also change and delete it. | [legacy-decisions.md](legacy-decisions.md), notes | Resolved 2026-10-02 (owner): yes. Some users can read but not edit some documents, depending on how permissions are set; permissions are inherited by default. CON-005. |
 | OQ-006 | Permissions are inherited "by default": can a document give someone more access than its parent gives (for example edit, where the parent gives read), or can it only narrow, as in the legacy project? | CON-005; LD-005 | Resolved 2026-10-02 (owner): it can only narrow, as in the legacy project. CON-005. |
-| OQ-007 | How far may the team grow (users, documents, people editing at the same time), so that the system is sized for it? | [assumptions.md](assumptions.md), ASM-003 | Resolved 2026-10-02 (owner): no fixed ceiling, design it to scale; today 20 people, 5 at the same time, and AI agents may also work on documents. CON-008. |
-| OQ-008 | Which interface languages are needed first, and which is the default? Is document content also translated, or only the interface? | [constraints.md](constraints.md), CON-007 | Resolved 2026-10-02 (owner): Italian and English, English by default; only the interface is translated. CON-007. |
-| OQ-009 | When an AI agent edits a document through the MCP server, whose edit is it in the history, the audit and notifications: the user whose token it uses (as in the legacy project, LD-016), or the agent, shown as such and linked to that user? | [constraints.md](constraints.md), CON-008 | Resolved 2026-10-02 (owner): the agent's, shown as such and linked to its user. CON-009. |
+| OQ-007 | How far may the team grow (users, documents, people editing at the same time), so that the system is sized for it? | [assumptions.md](../requirements/assumptions.md), ASM-003 | Resolved 2026-10-02 (owner): no fixed ceiling, design it to scale; today 20 people, 5 at the same time, and AI agents may also work on documents. CON-008. |
+| OQ-008 | Which interface languages are needed first, and which is the default? Is document content also translated, or only the interface? | [constraints.md](../requirements/constraints.md), CON-007 | Resolved 2026-10-02 (owner): Italian and English, English by default; only the interface is translated. CON-007. |
+| OQ-009 | When an AI agent edits a document through the MCP server, whose edit is it in the history, the audit and notifications: the user whose token it uses (as in the legacy project, LD-016), or the agent, shown as such and linked to that user? | [constraints.md](../requirements/constraints.md), CON-008 | Resolved 2026-10-02 (owner): the agent's, shown as such and linked to its user. CON-009. |
 | OQ-010 | May a reader (CON-005) comment on a document, or only read it? | [stakeholders.md](../requirements/stakeholders.md) | Resolved 2026-10-02 (owner): yes, a reader may comment. CON-010. |
 | OQ-011 | The legacy project generates configuration for a separate gethomepage.dev dashboard from document metadata (`legacy:server/homepage.ts:1-2`). Is this kept for the team? | [out-of-scope.md](../requirements/out-of-scope.md) | Resolved 2026-10-02 (owner): no. |
 | OQ-012 | Must the documents already in `homelab-v2` be moved into the new system, with their history and permissions? | [vision.md](../requirements/vision.md) | Resolved 2026-10-02 (owner): its content is demo content only; moving it over is allowed, not required. CON-011. |

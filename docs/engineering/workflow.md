@@ -74,6 +74,8 @@ clean code.
   `make verify` passed on that branch (AGENTS.md §13).
 - Work happens on short-lived branches cut from `main`, named `<area>/<slug>`, e.g.
   `feature/…`, `fix/…`, `discovery/…`, `tooling/…`.
+- Once the owner has merged a branch, the agent deletes it with `git branch -d`, which refuses an
+  unmerged branch (owner, 2026-10-02).
 - The repository is local. The only remote is the one the owner configures; nothing is pushed
   anywhere else.
 

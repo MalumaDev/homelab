@@ -1,10 +1,10 @@
 ---
 id: TASK-17
 title: 'Define the problem: vision, scope, stakeholders, out of scope (G1)'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 20:52'
-updated_date: '2026-10-02 20:54'
+updated_date: '2026-10-02 21:13'
 labels:
   - requirements
 dependencies: []

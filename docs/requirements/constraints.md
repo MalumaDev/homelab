@@ -1,6 +1,6 @@
 # Constraints
 
-Status: Draft (G0), 2026-10-02. Task: task-6.
+Status: Moved from `docs/discovery/` at G2, 2026-10-02. Task: task-6, task-18.
 
 Constraints the owner set on the new system. Process rules (no legacy code copied, no sensitive
 data, gates) live in [AGENTS.md](../../AGENTS.md) and are not repeated here.

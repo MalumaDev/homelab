@@ -203,9 +203,9 @@ credentials.
   |---|---|---|
   | `LD-###` | Legacy decision / artifact analysed | `docs/discovery/legacy-decisions.md` |
   | `KP-###` | Known legacy problem | `docs/discovery/known-problems.md` |
-  | `ASM-###` | Assumption | `docs/discovery/assumptions.md` → later `docs/requirements/assumptions.md` |
+  | `ASM-###` | Assumption | `docs/requirements/assumptions.md` (moved from `docs/discovery/` at G2) |
   | `OQ-###` | Open question | see above |
-  | `CON-###` | Constraint | `docs/discovery/constraints.md` → later `docs/requirements/constraints.md` |
+  | `CON-###` | Constraint | `docs/requirements/constraints.md` (moved from `docs/discovery/` at G2) |
   | `FR-<A–G>-##` / `NFR-###` | Requirements (letter = scope area in `scope.md`) | `docs/requirements/…` |
   | `UC-###` | Use case | `docs/requirements/use-cases.md` |
   | `decision-<n>` | Decision, architectural (ADR) or small | `backlog/decisions/` (§11.2) |

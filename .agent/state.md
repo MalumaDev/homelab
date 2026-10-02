@@ -4,18 +4,19 @@ Updated 2026-10-02.
 
 ## Phase
 
-G1, problem definition: the owner approved the G0 to G1 gate on 2026-10-02. The four G1 documents in
-`docs/requirements/` are approved by the owner.
+G2, requirements baseline: the owner approved the G1 to G2 gate on 2026-10-02. The G1 documents
+are approved; assumptions and constraints moved to `docs/requirements/`, and
+`docs/requirements/open-questions.md` is the canonical list.
 
 ## Last iteration
 
-task-17: `vision.md`, `scope.md` (capabilities A1 to G5), `stakeholders.md`, `out-of-scope.md`;
-OQ-010 to OQ-012 raised; `tools/doclint.py trace` waits for G2 requirements. Earlier iterations:
-tasks 1 to 16 (`backlog task list --plain`).
+task-18: G2 opened; discovery's open questions frozen; merged branches are deleted by the agent.
+Earlier iterations: tasks 1 to 17 (`backlog task list --plain`).
 
 ## Next
 
-1. The owner decides the G1 to G2 gate (proposed 2026-10-02); the four G1 documents are approved.
+1. Write the requirements one area at a time (A to G of `docs/requirements/scope.md`), each
+   reviewed by the owner before the next.
 2. `docs/engineering/frontend.md` §7, still open, is needed by G3.
 
 ## Known gaps

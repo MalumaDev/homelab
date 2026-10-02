@@ -1,9 +1,9 @@
 # Assumptions
 
-Status: Draft (G0), 2026-10-02. Task: task-6.
+Status: Moved from `docs/discovery/` at G2, 2026-10-02. Task: task-6, task-18.
 
-Assumptions about the new system that nobody has confirmed. Each one moves to
-`docs/requirements/assumptions.md` at G2, or is withdrawn.
+Assumptions about the new system, and what the owner answered. An unconfirmed one is confirmed,
+corrected or withdrawn before a requirement rests on it.
 
 | ID | Assumption | Basis | Status |
 |---|---|---|---|
