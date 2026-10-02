@@ -1,10 +1,10 @@
 ---
 id: TASK-3
 title: Record that the system is for a team
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 13:41'
-updated_date: '2026-10-02 13:44'
+updated_date: '2026-10-02 13:59'
 labels:
   - discovery
 dependencies: []

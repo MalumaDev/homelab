@@ -1,10 +1,10 @@
 ---
 id: TASK-2
 title: Keep architecture decisions as Backlog.md decisions
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 13:20'
-updated_date: '2026-10-02 13:35'
+updated_date: '2026-10-02 13:59'
 labels:
   - process
 dependencies: []

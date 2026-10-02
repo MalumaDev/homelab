@@ -92,8 +92,8 @@ Per AGENTS.md §3, the code describes the actual behaviour.
 | Comments | Minimal schema; threading and resolved state only when needed (`legacy:BUILD_PLAN.md`, phase 7) | Threaded replies and reactions exist (`legacy:shared/types.ts:80-81`) |
 | Scope | Build only what the current phase specifies (`legacy:AI_RULES.md:54`) | Features with no phase in the plan were built: cover images, pins, recent views, subscriptions, trash and archive, import and export (legacy commits `c95b26f7` to `0c955950`, 2026-09-18) |
 
-## 6. Not yet known
+## 6. Why it is being replaced
 
-Why the legacy project is being replaced rather than continued, and which of its problems the new
-system must avoid, is not recorded anywhere in the legacy project (OQ-004). Known problems go to
-`known-problems.md` once analysed.
+The legacy project was not well structured (owner, OQ-004, 2026-10-02): what it does stays the
+source of truth, how it was built does not. The structural problems are in
+[`known-problems.md`](known-problems.md).

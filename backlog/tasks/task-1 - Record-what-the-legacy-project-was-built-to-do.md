@@ -1,10 +1,10 @@
 ---
 id: TASK-1
 title: Record what the legacy project was built to do
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 13:09'
-updated_date: '2026-10-02 13:10'
+updated_date: '2026-10-02 13:59'
 labels:
   - discovery
 dependencies: []

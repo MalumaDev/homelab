@@ -1,10 +1,10 @@
 ---
 id: TASK-4
 title: Record which legacy exclusions carry over
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 13:47'
-updated_date: '2026-10-02 13:49'
+updated_date: '2026-10-02 13:59'
 labels:
   - discovery
 dependencies: []
