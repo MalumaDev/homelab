@@ -1,7 +1,7 @@
 ---
 id: TASK-7
 title: Run the documentation checks with make
-status: Done
+status: In Progress
 assignee: []
 created_date: '2026-10-02 14:43'
 updated_date: '2026-10-02 17:24'
