@@ -73,8 +73,14 @@ Checked against the code, not only the plan.
   wiring point at a homelab deployment.
 - [LF] **Permanently out of scope** in the legacy plan: a plugin or theme marketplace, generic
   kanban or relational boards, native mobile apps and offline editing, AI or LLM features except
-  the read-only MCP server (`legacy:BUILD_PLAN.md:10-16`, `legacy:AI_RULES.md:54-56`). Whether
-  this carries over: OQ-003.
+  the read-only MCP server (`legacy:BUILD_PLAN.md:10-16`, `legacy:AI_RULES.md:54-56`).
+  The owner's answer for the new system (OQ-003, 2026-10-02):
+  - wanted, **departing from the legacy project**: offline editing, and an MCP server that reads
+    **and writes** (the legacy one only reads);
+  - out for now: the marketplace, generic boards, native mobile apps, and any other AI feature.
+
+  These are owner decisions, not yet requirements: they become requirements and `out-of-scope.md`
+  entries at G1.
 
 ## 5. Where the legacy docs and code disagree
 
