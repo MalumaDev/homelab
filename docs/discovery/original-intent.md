@@ -13,9 +13,9 @@ collections, edited in a rich-text editor, with version history, comments, permi
 and full-text search. Users sign in through an external OIDC identity provider. Evidence follows
 in §2.
 
-[II] It is **not** a mammography review or annotation tool, as `AGENTS.md` §1 currently says. No
-file in the legacy project mentions mammography, DICOM, patients or radiology (search over the
-whole tree excluding `node_modules`, `.git` and `dist`, 2026-10-02). See OQ-001.
+The owner confirmed that `homelab-v2` is the source of truth for what the system does, and that
+an earlier description of it as a mammography annotation tool was a leftover from another project
+(OQ-001, 2026-10-02).
 
 ## 2. What the legacy project says it is
 

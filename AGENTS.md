@@ -10,18 +10,19 @@ details that cannot live here, and must defer to this file.
 ## 1. Project purpose
 
 `homelab` is a **greenfield reimplementation** of the problem solved by the
-legacy project `homelab-v2`. Provisional reconstruction (inferred,
-not yet confirmed): a multi-user, browser-based tool with which clinical readers
-review and annotate mammography images (and model output on them) to produce
-curated reference data.
+legacy project `homelab-v2`: a self-hosted knowledge base in which a team
+writes, organises, discusses and searches nested documents, with access by group
+and version history.
 
 The authoritative, maintained statement of purpose is
 [`docs/discovery/original-intent.md`](docs/discovery/original-intent.md) until
 `docs/requirements/vision.md` exists; from then
 on, `vision.md` wins.
 
-This project is **not** a refactoring, migration, port or continuation of the
-legacy codebase. Legacy decisions are evidence, never requirements.
+`homelab-v2` is the **source of truth** for what the system does (owner,
+2026-10-02). This project is still **not** a refactoring, migration, port or
+continuation of the legacy codebase: its code is never copied, and how it was
+built (stack, structure) is evidence, not a requirement.
 
 ## 2. Language policy
 
@@ -42,10 +43,10 @@ translated into English: no other language quotation in a repository artifact.
   (`uv run`, `make`, tests…): even "read-only" commands can mutate local
   state such as virtual environments. If execution is needed, do it against a
   copy in a scratch location outside both repositories.
-- **Never copy legacy data** (images, parquets, annotations, DICOM-derived
-  files) into this repository. See §9.
+- **Never copy legacy data** (content roots, `data/`, `.tmp/`, user
+  directories, tokens, credentials) into this repository. See §9.
 - Cite legacy evidence as `legacy:<path>[:<line>]`, e.g.
-  `legacy:src/annotate.py:389`.
+  `legacy:server/routes/api.ts:86`.
 - Legacy *documentation* is a claim, not a fact: it has been observed to
   contradict legacy code. When they disagree, record both and treat the code
   as describing actual behaviour and the docs as describing (possibly stale)
@@ -147,7 +148,7 @@ below (run `python3 tools/doclint.py trace` after editing requirements).
 - [ ] No legacy documentation claim was repeated without checking it against
       legacy code.
 - [ ] No technology, library or framework was named as a decision outside an ADR.
-- [ ] No patient or licensed dataset content entered the repository.
+- [ ] No secret, credential or real personal data entered the repository.
 - [ ] For code: the RED output of each step is recorded; files were staged by path.
 - [ ] The relevant engineering guide in `docs/engineering/` was followed, or the deviation is recorded.
 - [ ] Open questions discovered were added to the canonical
@@ -180,12 +181,13 @@ below (run `python3 tools/doclint.py trace` after editing requirements).
 
 ## 9. Sensitive-data policy
 
-The domain involves patient-derived medical images and metadata.
+The system holds users' documents, identities (OIDC claims, groups) and git
+credentials.
 
-- No senisble data is committed to this repository, even if
-  pseudonymised, and regardless of dataset licence. Test fixtures must be
-  synthetic.
-- Do not paste real identifiers or tag values into documents, logs or chat.
+- No sensitive data is committed to this repository: no secrets, credentials,
+  tokens, or real users' names, e-mail addresses or content. Test fixtures must
+  be synthetic.
+- Do not paste real identifiers, tokens or credentials into documents, logs or chat.
 
 ## 10. Documentation rules
 
@@ -242,7 +244,7 @@ tasks are used; how and why stay in the canonical documents (`docs/`, `.agent/`)
   becomes one branch; one task for a request; one task labelled `bug` (`-l bug`) for a defect.
 - Writes it in English for someone who does not know the repository: the outcome as title; context,
   acceptance criteria by id (`--ac`), and links to the plan and the requirements. Never a real
-  identifier, patient data, a secret or a credential (§9).
+  identifier, personal data, a secret or a credential (§9).
 - Moves it: *In Progress* when the work starts; *Done* when its branch is merged into `main`. A plan's
   parent task is *Done* when the plan is closed (§12.2).
 - Names the task in every commit message of its branch (`task-<id>`).
@@ -274,7 +276,7 @@ An iteration is done when:
 3. New or changed endpoints are covered by the authorisation-matrix tests.
 4. Nothing writes history-bearing state except through the audit writer
    (ADR-0003).
-5. No patient-derived data, secrets or real identifiers appear in code,
+5. No personal data, secrets or real identifiers appear in code,
    fixtures or logs (§9).
 6. The affected documentation is updated in the same change, not later:
    - requirements: behaviour that is new or changed gets its FR, NFR or AC even
@@ -309,7 +311,7 @@ A plan in `docs/plans/` is closed in the change that finishes its last step:
 - Writing production code, scaffolding, or installing dependencies before G4.
 - Crossing a gate without explicit human approval.
 - Presenting an inference as a fact or a requirement.
-- Committing secrets, credentials or patient-derived data.
+- Committing secrets, credentials or real personal data.
 - Git commits outside an approved slice or iteration (inside one, commits on the feature branch are allowed).
 - `git add -A` / `git add .`: stage by path (lesson L-009).
 - Assistant attribution in commits: no `Co-Authored-By`, no mention of the assistant. Authorship
