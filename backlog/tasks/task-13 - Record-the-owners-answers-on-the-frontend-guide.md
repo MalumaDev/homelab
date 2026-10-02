@@ -1,10 +1,10 @@
 ---
 id: TASK-13
 title: Record the owner's answers on the frontend guide
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 17:48'
-updated_date: '2026-10-02 17:49'
+updated_date: '2026-10-02 20:52'
 labels:
   - docs
 dependencies: []

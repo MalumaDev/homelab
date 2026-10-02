@@ -1,10 +1,10 @@
 ---
 id: TASK-16
 title: Record that agent edits are shown as the agent's
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 18:53'
-updated_date: '2026-10-02 18:53'
+updated_date: '2026-10-02 20:52'
 labels:
   - discovery
 dependencies: []

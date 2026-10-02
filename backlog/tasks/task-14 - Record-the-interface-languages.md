@@ -1,10 +1,10 @@
 ---
 id: TASK-14
 title: Record the interface languages
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 17:51'
-updated_date: '2026-10-02 17:51'
+updated_date: '2026-10-02 20:52'
 labels:
   - discovery
 dependencies: []

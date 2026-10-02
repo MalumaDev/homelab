@@ -2,7 +2,8 @@
 
 Status: Draft (G0), 2026-10-02. Task: task-1.
 
-The authoritative statement of purpose until `docs/requirements/vision.md` exists (AGENTS.md §1).
+Superseded as the statement of purpose by [`vision.md`](../requirements/vision.md) on 2026-10-02
+(AGENTS.md §1); kept as the record of the legacy project's intent.
 Tags and citations follow AGENTS.md §3–§4. Open questions live in
 [`open-questions.md`](open-questions.md).
 

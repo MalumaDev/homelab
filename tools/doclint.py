@@ -7,7 +7,8 @@ Usage:
     python3 tools/doclint.py trace   # regenerate docs/requirements/traceability.md
     python3 tools/doclint.py trace --check   # fail if traceability.md is stale (no write)
 
-Before G2 there is no docs/requirements/scope.md: trace has nothing to check and passes.
+Before G2 there are no requirements (docs/requirements/functional-requirements.md): trace has nothing
+to check and passes.
 
 See AGENTS.md §7.1 for why these checks exist.
 """
@@ -78,8 +79,8 @@ def check(*, legacy: bool) -> int:
 
 def trace(check_only: bool = False) -> int:
     """Regenerate the traceability matrix from scope, FRs, use cases and acceptance criteria."""
-    if not (REQ / "scope.md").exists():
-        print("no docs/requirements/scope.md yet (before G2): nothing to trace")
+    if not (REQ / "functional-requirements.md").exists():
+        print("no docs/requirements/functional-requirements.md yet (before G2): nothing to trace")
         return 0
     scope = (REQ / "scope.md").read_text(encoding="utf-8")
     frs = (REQ / "functional-requirements.md").read_text(encoding="utf-8")

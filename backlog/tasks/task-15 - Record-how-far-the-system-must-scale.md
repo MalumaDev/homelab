@@ -1,10 +1,10 @@
 ---
 id: TASK-15
 title: Record how far the system must scale
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 18:51'
-updated_date: '2026-10-02 18:51'
+updated_date: '2026-10-02 20:52'
 labels:
   - discovery
 dependencies: []
