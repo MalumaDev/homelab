@@ -62,7 +62,7 @@ self-evident must be classifiable as one of:
 | **[LF]** LEGACY FACT | Explicitly present in the legacy project (cite it). |
 | **[II]** INFERRED INTENT | Reasonably inferred from legacy evidence (cite the evidence). |
 | **[NR]** NEW REQUIREMENT | Intentionally accepted for the new system (needs an ID and provenance). |
-| **[ND]** NEW DESIGN DECISION | Selected for the new implementation (needs an ADR if significant). |
+| **[ND]** NEW DESIGN DECISION | Selected for the new implementation (needs a decision, §11.2, if significant). |
 | **[OQ]** OPEN QUESTION | Needs clarification; tracked with an `OQ-###` ID. |
 
 Never silently promote [II] to [NR]. Promotion requires either explicit human
@@ -208,8 +208,7 @@ credentials.
   | `CON-###` | Constraint | `docs/discovery/constraints.md` → later `docs/requirements/constraints.md` |
   | `FR-<A–G>-##` / `NFR-###` | Requirements (letter = scope area in `scope.md`) | `docs/requirements/…` |
   | `UC-###` | Use case | `docs/requirements/use-cases.md` |
-  | `DEC-###` | Decision not large enough for an ADR | `docs/plans/implementation-plan.md` |
-  | `decision-<n>` | Architecture decision (ADR) | `backlog/decisions/` (§11.2) |
+  | `decision-<n>` | Decision, architectural (ADR) or small | `backlog/decisions/` (§11.2) |
   | `<PLAN>-###` (e.g. `S7-`, `LS-`, `EB-`, `ML-`, `OPS9-`) | A decision approved within one plan; the prefix is the plan's own | that plan in `docs/plans/` |
 
 - IDs are never reused or renumbered; retired items are marked *Withdrawn*
@@ -252,9 +251,9 @@ tasks and decisions (§11.2) are used; every other how and why stays in the cano
   (`backlog task archive`), with the reason in its notes, on the owner's word.
 - Leaves the order and the priority to the owner.
 
-### 11.2 Architecture decisions in Backlog.md
+### 11.2 Decisions in Backlog.md
 
-ADRs are Backlog.md decisions: one file per decision in `backlog/decisions/`, ID `decision-<n>`,
+Every decision, an ADR or one too small for an ADR, is a Backlog.md decision: one file per decision in `backlog/decisions/`, ID `decision-<n>`,
 created with `backlog decision create`. An agent:
 
 - Fills the template's *Context*, *Decision* and *Consequences* sections, in English, and links the
@@ -287,8 +286,7 @@ An iteration is done when:
    complete, and `tools/doclint.py` passes. The commit is joined to the gate with
    `&&`, never `;` or a pipe (L-030, L-033).
 3. New or changed endpoints are covered by the authorisation-matrix tests.
-4. Nothing writes history-bearing state except through the audit writer
-   (ADR-0003).
+4. Nothing writes history-bearing state except through the audit writer.
 5. No personal data, secrets or real identifiers appear in code,
    fixtures or logs (§9).
 6. The affected documentation is updated in the same change, not later:
@@ -298,7 +296,7 @@ An iteration is done when:
    - architecture: the interfaces (endpoints), the data model (tables, statuses),
      the components and containers (modules, services), the deployment
      (settings, machines) the change touched;
-   - ADRs: a new ADR, or a DEC in the implementation plan, before a new tool,
+   - decisions: a new decision (§11.2) before a new tool,
      service or library is used, and when a decision changes.
    The plan is closed as in §12.2.
 7. The change was self-reviewed as another engineer would review it (§6
