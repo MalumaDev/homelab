@@ -1,10 +1,10 @@
 ---
 id: TASK-6
 title: Complete the legacy discovery documents
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 14:14'
-updated_date: '2026-10-02 14:32'
+updated_date: '2026-10-02 14:43'
 labels:
   - discovery
 dependencies: []
