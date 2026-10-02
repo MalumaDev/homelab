@@ -75,7 +75,7 @@ confirmation or a recorded rationale in `docs/requirements/traceability.md`.
 | G0 | Legacy discovery | `docs/discovery/*` |
 | G1 | Problem definition | `docs/requirements/vision.md`, `scope.md`, `stakeholders.md`, `out-of-scope.md` |
 | G2 | Requirements baseline | remaining `docs/requirements/*` |
-| G3 | Architecture baseline | `docs/architecture/*`, `docs/adr/*` |
+| G3 | Architecture baseline | `docs/architecture/*`, ADRs in `backlog/decisions/` (§11.2) |
 | G4 | Implementation planning | `docs/plans/*` |
 | G5 | Implementation | code + tests |
 | G6 | Verification | test and review evidence |
@@ -87,7 +87,7 @@ confirmation or a recorded rationale in `docs/requirements/traceability.md`.
   inconsistencies, readiness assessment.
 - **The human decides** every gate transition.
 - Until G4 is crossed: no production code (documentation tooling under `tools/` excepted), no scaffolding, no dependency
-  installation, no technology selection outside an ADR marked *Proposed*.
+  installation, no technology selection outside an ADR with status *proposed*.
 
 ## 6. The agent loop
 
@@ -209,7 +209,7 @@ credentials.
   | `FR-<A–G>-##` / `NFR-###` | Requirements (letter = scope area in `scope.md`) | `docs/requirements/…` |
   | `UC-###` | Use case | `docs/requirements/use-cases.md` |
   | `DEC-###` | Decision not large enough for an ADR | `docs/plans/implementation-plan.md` |
-  | `ADR-####` | Architecture decision | `docs/adr/` |
+  | `decision-<n>` | Architecture decision (ADR) | `backlog/decisions/` (§11.2) |
   | `<PLAN>-###` (e.g. `S7-`, `LS-`, `EB-`, `ML-`, `OPS9-`) | A decision approved within one plan; the prefix is the plan's own | that plan in `docs/plans/` |
 
 - IDs are never reused or renumbered; retired items are marked *Withdrawn*
@@ -236,8 +236,8 @@ canonical documents.
 
 What is to do, its order and its state live in [Backlog.md](https://github.com/MrLesk/Backlog.md):
 the `backlog/` directory of this repository, versioned with it, driven by the `backlog` CLI. Only its
-tasks are used; how and why stay in the canonical documents (`docs/`, `.agent/`), never in
-`backlog/docs` or `backlog/decisions`. An agent:
+tasks and decisions (§11.2) are used; every other how and why stays in the canonical documents
+(`docs/`, `.agent/`), never in `backlog/docs`. An agent:
 
 - Creates the task before the work starts (`backlog task create`): one parent task for a plan (named
   on the plan's `Status:` line as `Task: task-<id>`), with one subtask (`--parent`) per step that
@@ -251,6 +251,19 @@ tasks are used; how and why stay in the canonical documents (`docs/`, `.agent/`)
 - Edits tasks through the CLI, not by hand, and never deletes one: one no longer wanted is archived
   (`backlog task archive`), with the reason in its notes, on the owner's word.
 - Leaves the order and the priority to the owner.
+
+### 11.2 Architecture decisions in Backlog.md
+
+ADRs are Backlog.md decisions: one file per decision in `backlog/decisions/`, ID `decision-<n>`,
+created with `backlog decision create`. An agent:
+
+- Fills the template's *Context*, *Decision* and *Consequences* sections, in English, and links the
+  requirements and documents the decision rests on.
+- Creates it with status `proposed`; only the owner's word moves it to `accepted` or `rejected`.
+- Changes the status by editing the file's `status:` field by hand: the CLI cannot edit a decision.
+  This is the only hand edit allowed in `backlog/`.
+- Never rewrites an accepted decision: a new decision replaces it, and the old one's status becomes
+  `superseded by decision-<n>`. Never deletes one.
 
 
 ## 12. Definition of done (per iteration)
