@@ -1,7 +1,6 @@
 # Workflow
 
-Status: Draft, 2026-10-02, imported from another project and adapted; awaiting the owner's
-approval. Task: task-8.
+Status: Approved by the owner, 2026-10-02. Task: task-8.
 
 ## 1. Before code
 
@@ -80,9 +79,11 @@ clean code.
 
 ## 6. Commits
 
-- **Subject:** `task-<id>: ` followed by a lowercase, behaviour-describing sentence, ≤ 72
-  characters, e.g. `task-12: a failed token refresh ends the session`. The task ID ties the commit
+- **Conventional Commits** (owner, 2026-10-02): `<type>(task-<id>): <subject>`, with type one of
+  `feat|fix|docs|test|refactor|chore|build|perf`. The scope is the task ID, which ties the commit
   to its task (AGENTS.md §11.1).
+- **Subject:** a lowercase, behaviour-describing sentence; the whole first line ≤ 72 characters,
+  e.g. `fix(task-12): a failed token refresh ends the session`.
 - **Body:** explains *why*. For a step commit it includes the evidence.
 - **One logical change per commit**, in dependency order: tooling before the
   code that needs it.
@@ -102,8 +103,8 @@ clean code.
   legacy project.
 
 **Allowed without asking, inside an approved slice:** code and tests for the
-current step, commits on the feature branch, pushing it to the owner's remote once
-`make verify` is green. Merging is the owner's (AGENTS.md §13).
+current step, commits on the feature branch, pushing the feature branch to the owner's remote
+once `make verify` is green (owner, 2026-10-02). Merging is the owner's (AGENTS.md §13).
 
 ## 8. Resuming a session
 

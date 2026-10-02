@@ -1,10 +1,10 @@
 ---
 id: TASK-7
 title: Run the documentation checks with make
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 14:43'
-updated_date: '2026-10-02 17:12'
+updated_date: '2026-10-02 17:24'
 labels:
   - tooling
 dependencies: []
