@@ -13,5 +13,5 @@ What the system does not do. Each line has a source; changing one is an owner de
 | Local passwords or accounts outside the OIDC provider | CON-006, LD-002 |
 | Several teams or tenants in one deployment | ASM-002 |
 | Translating document content (only the interface is translated) | CON-007 |
-| A dashboard of tiles, widgets or health checks (the legacy project only generated configuration for a separate one) | `legacy:BUILD_PLAN.md:152`, OQ-011 |
+| Generating configuration for a gethomepage.dev dashboard, and any dashboard of tiles, widgets or health checks | Owner, OQ-011; `legacy:server/homepage.ts:1-2` |
 | Reusing the legacy code or migrating its codebase | AGENTS.md §1, §3 |

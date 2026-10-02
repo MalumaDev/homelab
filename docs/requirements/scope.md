@@ -16,7 +16,7 @@ answer that adds to or changes the legacy behaviour. *Origin* is the evidence.
 |---|---|---|---|
 | A1 | Sign-in and sign-out through the team's OIDC provider, any standard one; the session carries the user's identity and groups. | Owner | CON-006, LD-002, LD-003 |
 | A2 | Administrators are the members of one configured group. | Legacy | LD-004 |
-| A3 | Read and edit permissions per collection and document, by group and by user, inherited and only ever narrowed. | Owner | CON-005, LD-005 |
+| A3 | Read and edit permissions per collection and document, by group and by user, inherited and only ever narrowed; reading includes commenting. | Owner | CON-005, CON-010, LD-005 |
 | A4 | A signed-in user without access can ask for it. | Legacy | `legacy:server/routes/api.ts:613` |
 | A5 | A public share link shows one document, read-only, without sign-in; it can be revoked. | Legacy | LD-012 |
 

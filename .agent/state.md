@@ -15,7 +15,7 @@ tasks 1 to 16 (`backlog task list --plain`).
 
 ## Next
 
-1. The owner reviews the four G1 documents and answers OQ-010 to OQ-012.
+1. The owner reviews the four G1 documents (OQ-010 to OQ-012 answered: CON-010, CON-011).
 2. `docs/engineering/frontend.md` §7, still open, is needed by G3.
 3. Propose the G1 to G2 gate (AGENTS.md §5).
 

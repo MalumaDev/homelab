@@ -17,7 +17,8 @@ written together, kept current, found quickly and shown only to the people who m
 [NR] A self-hosted knowledge base for one team (CON-002, ASM-002): nested documents in
 collections, written in a rich-text editor alone or together in real time, with version history,
 comments, notifications and search. It does what `homelab-v2` does (CON-001), rebuilt to a sound
-structure (KP-001 to KP-005), and adds:
+structure (KP-001 to KP-005); its content is demo content, and need not be moved over (CON-011).
+It adds:
 
 - separate read and edit permissions, inherited and only ever narrowed (CON-005);
 - editing offline (CON-003);
@@ -49,7 +50,5 @@ The team's members, its administrators and the AI agents they use: see
 
 [NR] To be made measurable at G2:
 
-- whether the team's documents in `homelab-v2` must be moved over, with their history and permissions:
-  OQ-012;
 - the scenarios in [scope.md](scope.md) work for people and agents at today's size (CON-008);
 - the structural problems KP-001 to KP-004 do not recur.
