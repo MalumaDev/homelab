@@ -1,10 +1,10 @@
 ---
 id: TASK-9
 title: Record that read and edit are separate permissions
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 17:26'
-updated_date: '2026-10-02 17:26'
+updated_date: '2026-10-02 17:28'
 labels:
   - discovery
 dependencies: []

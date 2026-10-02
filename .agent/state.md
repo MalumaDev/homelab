@@ -10,13 +10,12 @@ G1 has not been proposed.
 ## Last iteration
 
 task-9: OQ-005 resolved, read and edit are separate permissions, inherited by default (CON-005);
-OQ-006 raised. Before it: Makefile and `tools/doclint.py` adapted (task-7), the other project's
+OQ-006 resolved: a document can only narrow what it inherits (task-10). Before it: Makefile and `tools/doclint.py` adapted (task-7), the other project's
 conventions removed and `docs/engineering/workflow.md` approved (task-8).
 
 ## Next
 
-1. The owner answers OQ-006 (can a document widen what it inherits) and confirms or corrects
-   ASM-001 to ASM-004.
+1. The owner confirms or corrects ASM-001 to ASM-004.
 2. Propose the G0 to G1 gate (AGENTS.md §5).
 
 ## Known gaps
