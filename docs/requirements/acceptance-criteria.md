@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-Status: Draft (G2), 2026-10-02. Area A: task-20, task-21.
+Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22.
 
 [NR] Each criterion is `AC-<requirement>-<n>` and names the requirement it verifies; at G5 each one
 has a test named after it (`test_ac_…`, AGENTS.md §12.1).
@@ -90,3 +90,74 @@ opens it, then they are told the share no longer exists, and see nothing of the 
 **AC-A-18-1 (FR-A-18)** Given share links created by two members, when one lists theirs, then they
 see only their own, with document, date and views; when an administrator lists them, then they see
 both.
+
+## B. Organising content
+
+**AC-B-01-1 (FR-B-01)** Given an administrator, when they create a collection with git storage and
+default permissions, then it appears for the members those permissions allow; given a member who is
+not an administrator, then creating one is refused.
+
+**AC-B-01-2 (FR-B-01)** Given a collection, when anyone tries to change its storage, then there is
+no way to do so.
+
+**AC-B-02-1 (FR-B-02)** Given a deployment configured with git collections only and no database,
+when members create, edit and read documents, then everything works.
+
+**AC-B-03-1 (FR-B-03)** Given a document, when an editor creates a document under it, then the new
+one is shown as its child, and the first one can still be opened as a document.
+
+**AC-B-04-1 (FR-B-04)** Given a member who may only read a folder, when they create a document in
+it, then it is refused; given a collection whose top level they may not edit, then creating there
+is refused.
+
+**AC-B-04-2 (FR-B-04)** Given a title made only of spaces and no template, when a document is
+created, then it is refused.
+
+**AC-B-05-1 (FR-B-05)** Given a folder with children, when an editor moves it under another folder
+they may edit, then its children move with it; when they move it into one of its own children,
+then it is refused.
+
+**AC-B-05-2 (FR-B-05)** Given a destination the editor may only read, when they move a document
+there, then it is refused.
+
+**AC-B-06-1 (FR-B-06)** Given three children ordered C, A, B by an editor, when another member opens
+the folder, then they see C, A, B.
+
+**AC-B-07-1 (FR-B-07)** Given a trashed document, when a member who may read it browses the tree,
+then it is not there, and it is in their trash list; when an editor restores it, then it is back in
+the tree where it was.
+
+**AC-B-07-2 (FR-B-07)** Given an archived document, when a member who may read it opens their
+archive list, then it is there; when a member who may not read it does, then it is not.
+
+**AC-B-08-1 (FR-B-08)** Given a document in the trash with a share link, when an editor deletes it,
+then it, its history and its share link can no longer be opened, by link, search, history or export.
+
+**AC-B-08-2 (FR-B-08)** Given a document that is not in the trash, when an editor deletes it
+permanently, then it is refused.
+
+**AC-B-09-1 (FR-B-09)** Given a folder with children, when an editor trashes it, then the children
+leave the tree with it; when they restore it, then the children come back with it.
+
+**AC-B-10-1 (FR-B-10)** Given tags on documents a member may read and on one they may not, when the
+member lists the tags in use, then they see the first ones and not those only on the other.
+
+**AC-B-11-1 (FR-B-11)** Given a document created from a template, when the template is changed
+afterwards, then the document stays as it was.
+
+**AC-B-12-1 (FR-B-12)** Given a member who may only read a collection, when they create, change or
+delete one of its templates, then it is refused.
+
+**AC-B-13-1 (FR-B-13)** Given a collection with a document the member may not read and one in the
+trash, when they export it, then the archive holds every other document as a markdown file with its
+metadata, in the tree's folders, and neither of those two.
+
+**AC-B-14-1 (FR-B-14)** Given an export of a collection, when it is imported into an empty
+collection, then the same documents, tree and metadata are there.
+
+**AC-B-14-2 (FR-B-14)** Given an archive with one file whose name is taken and one under a folder the
+member may not edit, when they import it, then those two are skipped and reported, and the others
+are imported.
+
+**AC-B-15-1 (FR-B-15)** Given a link to a document, when the document is renamed and then moved,
+then the link still opens it.

@@ -1,10 +1,10 @@
 ---
 id: TASK-21
 title: Record the owner's answers on area A
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 21:44'
-updated_date: '2026-10-02 21:44'
+updated_date: '2026-10-02 21:49'
 labels:
   - requirements
 dependencies: []

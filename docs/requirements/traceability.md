@@ -8,14 +8,14 @@ Tests name the criterion they verify (`test_ac_…`, or the AC id in their descr
 |---|---|---|---|---|---|---|
 | **A1** Sign-in and sign-out through the team's OIDC provider, any standard on… | Owner | CON-006, LD-002, LD-003 | FR-A-01, FR-A-02, FR-A-03, FR-A-04, FR-A-05 | — | UC-001 | AC-A-01-1, AC-A-01-2, AC-A-02-1, AC-A-03-1, AC-A-03-2, AC-A-04-1, AC-A-04-2, AC-A-05-1 |
 | **A2** Administrators are the members of one configured group. | Legacy | LD-004 | FR-A-06 | — | UC-003 | AC-A-06-1, AC-A-06-2 |
-| **A3** Read and edit permissions per collection and document, by group and by… | Owner | CON-005, CON-010, LD-005 | FR-A-07, FR-A-08, FR-A-09, FR-A-10, FR-A-11, FR-A-12, FR-A-13 | — | UC-002, UC-003 | AC-A-07-1, AC-A-08-1, AC-A-09-1, AC-A-09-2, AC-A-10-1, AC-A-11-1, AC-A-11-2, AC-A-12-1, AC-A-13-1 |
+| **A3** Read and edit permissions per collection and document, by group and by… | Owner | CON-005, CON-010, LD-005 | FR-A-07, FR-A-08, FR-A-09, FR-A-10, FR-A-11, FR-A-12, FR-A-13 | — | UC-002, UC-003, UC-005 | AC-A-07-1, AC-A-08-1, AC-A-09-1, AC-A-09-2, AC-A-10-1, AC-A-11-1, AC-A-11-2, AC-A-12-1, AC-A-13-1 |
 | **A4** A signed-in user without access can ask for it. | Legacy | `legacy:server/routes/api.ts:613` | FR-A-14 | — | UC-003 | AC-A-14-1, AC-A-14-2 |
 | **A5** A public share link shows one document, read-only, without sign-in; it… | Legacy | LD-012 | FR-A-15, FR-A-16, FR-A-17, FR-A-18 | — | UC-004 | AC-A-15-1, AC-A-15-2, AC-A-16-1, AC-A-16-2, AC-A-17-1, AC-A-18-1 |
-| **B1** Collections, each with its storage (git repository or database) and de… | Legacy | LD-006, `legacy:server/routes/api.ts:762` | — | — | — | — |
-| **B2** Documents nested in a tree: create, rename, move, reorder. | Legacy | `legacy:server/routes/api.ts:104-261` | — | — | — | — |
-| **B3** A document's lifecycle: active, archived, in the trash, deleted. | Legacy | LD-009 | — | — | — | — |
-| **B4** Tags on documents; templates to start new documents from. | Legacy | `legacy:server/routes/api.ts:723-747` | — | — | — | — |
-| **B5** Export a collection, and import one, in the system's own format. | Legacy | `legacy:server/routes/api.ts:553-572` | — | — | — | — |
+| **B1** Collections, each with its storage (git repository or database) and de… | Legacy | LD-006, `legacy:server/routes/api.ts:762` | FR-B-01, FR-B-02 | — | UC-005, UC-009 | AC-B-01-1, AC-B-01-2, AC-B-02-1 |
+| **B2** Documents nested in a tree: create, rename, move, reorder. | Legacy | `legacy:server/routes/api.ts:104-261` | FR-B-03, FR-B-04, FR-B-05, FR-B-06, FR-B-15 | — | UC-006 | AC-B-03-1, AC-B-04-1, AC-B-04-2, AC-B-05-1, AC-B-05-2, AC-B-06-1, AC-B-15-1 |
+| **B3** A document's lifecycle: active, archived, in the trash, deleted. | Legacy | LD-009 | FR-B-07, FR-B-08, FR-B-09 | — | UC-007 | AC-B-07-1, AC-B-07-2, AC-B-08-1, AC-B-08-2, AC-B-09-1 |
+| **B4** Tags on documents; templates to start new documents from. | Legacy | `legacy:server/routes/api.ts:723-747` | FR-B-10, FR-B-11, FR-B-12 | — | UC-005, UC-006 | AC-B-10-1, AC-B-11-1, AC-B-12-1 |
+| **B5** Export a collection, and import one, in the system's own format. | Legacy | `legacy:server/routes/api.ts:553-572` | FR-B-13, FR-B-14 | — | UC-008 | AC-B-13-1, AC-B-14-1, AC-B-14-2 |
 | **C1** A rich-text editor (headings, lists, tasks, tables, code, links, callo… | Legacy | `legacy:shared/content-extensions.ts`, `legacy:tests/markdown-roundtrip.test.ts` | — | — | — | — |
 | **C2** Real-time editing by several people and agents at once. | Legacy | LD-007, CON-008 | — | — | — | — |
 | **C3** Explicit save with conflict detection, and a way to merge two concurre… | Legacy | LD-007 | — | — | — | — |
@@ -35,4 +35,4 @@ Tests name the criterion they verify (`test_ac_…`, or the AC id in their descr
 | **G4** Administration of members, groups and collections. | Legacy | `legacy:client/pages/AdminPage.tsx` | — | — | — | — |
 | **G5** Every interface text in Italian and English, English by default. | Owner | CON-007 | — | — | — | — |
 
-Capabilities with neither FR nor NFR: 23.
+Capabilities with neither FR nor NFR: 18.
