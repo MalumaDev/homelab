@@ -102,8 +102,9 @@ Every unit of work is one iteration of:
 4. **CHALLENGE** — Is it necessary? Premature? Conflicting with an existing
    requirement? Introducing an unjustified assumption? Is there a simpler way?
    Are we solving the right problem? Revise if needed.
-5. **EXECUTE** — only the approved scope, under its task, moved to *In Progress* (§11.1). For code, EXECUTE is test first:
-   see the test fail (RED, evidence recorded), smallest change to GREEN, REFACTOR, stage by path.
+5. **EXECUTE** — only the approved scope, under its task, moved to *In Progress* (§11.1). For code, EXECUTE is the TDD step in
+   [`docs/engineering/workflow.md`](docs/engineering/workflow.md) §2: see the test fail (RED, evidence
+   recorded), smallest change to GREEN, REFACTOR, stage by path.
 6. **VERIFY** — against requirements, acceptance criteria, architectural
    constraints, conventions, tests. Run the checklist in §7.
 7. **REVIEW** — as if another engineer produced it: inconsistencies, missing
@@ -119,8 +120,8 @@ pass** (§7.2) and update `.agent/state.md`.
 
 Classify the failure (environment, defect, gate misconfigured, documents in
 conflict, non-deterministic). Stop after at most three attempts and report.
-Never make a check pass by weakening it: no skipped, deleted or loosened test,
-no disabled lint rule, no lowered threshold, no bypassed hook (`--no-verify`).
+Never make a check pass by weakening it: the full list is in
+[`docs/engineering/workflow.md`](docs/engineering/workflow.md) §3.
 
 ### 6.2 Human interaction
 
@@ -324,8 +325,7 @@ A plan in `docs/plans/` is closed in the change that finishes its last step:
 - `git add -A` / `git add .`: stage by path.
 - Assistant attribution in commits: no `Co-Authored-By`, no mention of the assistant. Authorship
   resolves to the person (owner rule).
-- Hard-to-undo actions without owner approval: force-push, rewriting history, deleting a branch the
-  agent did not create, deleting data.
+- The actions in `docs/engineering/workflow.md` §7 without owner approval.
 - Committing to, merging into or pushing `main`: `main` changes only when the human merges a feature
   branch, after `make verify` passed on it.
 - Adding, changing or removing a git remote. The repository is local; the only remote is the one the
