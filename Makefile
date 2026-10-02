@@ -4,7 +4,7 @@
 # Where `python3` is not the interpreter (Windows): make PYTHON=python verify
 PYTHON ?= python3
 
-.PHONY: help verify-fast verify check docs docs-legacy
+.PHONY: help verify-fast verify check docs docs-legacy g2-exit
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -21,3 +21,6 @@ docs: ## Links, IDs, traceability
 
 docs-legacy: ## Legacy citations too; needs ../homelab-v2 beside this repository
 	$(PYTHON) tools/doclint.py check --legacy
+
+g2-exit: docs ## Closes G2: every scope capability has a requirement (owner, 2026-10-02)
+	$(PYTHON) tools/doclint.py trace --check --strict

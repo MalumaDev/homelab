@@ -6,9 +6,12 @@ Usage:
     python3 tools/doclint.py check --legacy   # and legacy citations (make docs-legacy: needs ../homelab-v2)
     python3 tools/doclint.py trace   # regenerate docs/requirements/traceability.md
     python3 tools/doclint.py trace --check   # fail if traceability.md is stale (no write)
+    python3 tools/doclint.py trace --check --strict   # and fail on any capability without a requirement
+                                                      # (make g2-exit)
 
 Before G2 there are no requirements (docs/requirements/functional-requirements.md): trace has nothing
-to check and passes.
+to check and passes, except with --strict. During G2 requirements are written one scope area at a time
+(owner, 2026-10-02), so a capability without one is a warning; --strict makes it an error.
 
 See AGENTS.md §7.1 for why these checks exist.
 """
@@ -77,11 +80,14 @@ def check(*, legacy: bool) -> int:
     return 1 if problems else 0
 
 
-def trace(check_only: bool = False) -> int:
-    """Regenerate the traceability matrix from scope, FRs, use cases and acceptance criteria."""
+def trace(check_only: bool = False, strict: bool = False) -> int:
+    """Regenerate the traceability matrix from scope, FRs, use cases and acceptance criteria.
+
+    A capability without a requirement is a warning, and an error with ``strict``.
+    """
     if not (REQ / "functional-requirements.md").exists():
         print("no docs/requirements/functional-requirements.md yet (before G2): nothing to trace")
-        return 0
+        return 1 if strict else 0
     scope = (REQ / "scope.md").read_text(encoding="utf-8")
     frs = (REQ / "functional-requirements.md").read_text(encoding="utf-8")
     ucs = (REQ / "use-cases.md").read_text(encoding="utf-8")
@@ -116,12 +122,12 @@ def trace(check_only: bool = False) -> int:
         "| Capability | Prov. | Origin | FRs | NFRs | Use cases | Acceptance criteria |",
         "|---|---|---|---|---|---|---|",
     ]
-    gaps = 0
+    gaps: list[str] = []
     for cap, (desc, prov, origin) in caps.items():
         cap_frs = fr_by_cap.get(cap, [])
         nfrs = NFR_BY_CAPABILITY.get(cap, "—")
         if not cap_frs and nfrs == "—":
-            gaps += 1
+            gaps.append(cap)
         short = desc if len(desc) <= 70 else desc[:70] + "…"
         use_cases = sorted({u for fr in cap_frs for u in uc_by_fr[fr]})
         cap_nfrs = re.findall(r"NFR-\d{3}", nfrs)
@@ -130,25 +136,28 @@ def trace(check_only: bool = False) -> int:
             f"| **{cap}** {short} | {prov} | {origin} | {', '.join(cap_frs) or '—'} | {nfrs} "
             f"| {', '.join(use_cases) or '—'} | {', '.join(criteria) or '—'} |"
         )
-    lines += ["", f"Capabilities with neither FR nor NFR: {gaps}.", ""]
+    lines += ["", f"Capabilities with neither FR nor NFR: {len(gaps)}.", ""]
     target = REQ / "traceability.md"
     content = "\n".join(lines)
+    if gaps:
+        print(f"{'error' if strict else 'warning'}: capabilities without a requirement: {', '.join(gaps)}")
+    failed_gaps = strict and bool(gaps)
     if check_only:
-        stale = target.read_text(encoding="utf-8") != content
+        stale = not target.exists() or target.read_text(encoding="utf-8") != content
         print(
             "traceability.md is stale: run `python3 tools/doclint.py trace`" if stale else "traceability.md up to date"
         )
-        return 1 if stale or gaps else 0
+        return 1 if stale or failed_gaps else 0
     target.write_text(content, encoding="utf-8")
-    print(f"traceability.md regenerated ({len(caps)} capabilities, {gaps} gap(s))")
-    return 1 if gaps else 0
+    print(f"traceability.md regenerated ({len(caps)} capabilities, {len(gaps)} gap(s))")
+    return 1 if failed_gaps else 0
 
 
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args in (["check"], ["check", "--legacy"]):
         sys.exit(check(legacy="--legacy" in args))
-    if args in (["trace"], ["trace", "--check"]):
-        sys.exit(trace(check_only="--check" in args))
+    if args in (["trace"], ["trace", "--check"], ["trace", "--check", "--strict"]):
+        sys.exit(trace(check_only="--check" in args, strict="--strict" in args))
     print(__doc__)
     sys.exit(2)
