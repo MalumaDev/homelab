@@ -12,13 +12,14 @@ G1 has not been proposed.
 task-11: ASM-001 and ASM-002 confirmed, ASM-003 corrected, ASM-004 withdrawn; CON-006 (any standard
 OIDC provider), CON-007 (multilingual), OQ-007 and OQ-008 raised; `docs/engineering/frontend.md` started, then filled with the
 stack-neutral practices of another project's guide (task-12); the owner set WCAG 2.2 AA, a
-self-contained client, and the component catalogue for later (task-13).
+self-contained client, and the component catalogue for later (task-13); OQ-008 resolved: Italian and
+English, English by default, interface only (task-14).
 Earlier iterations: tasks 1 to 10 (`backlog task list --plain`).
 
 ## Next
 
 1. Discuss `docs/engineering/frontend.md` §7 with the owner.
-2. The owner answers OQ-007 (how far the team may grow) and OQ-008 (which languages).
+2. The owner answers OQ-007 (how far the team may grow).
 3. Propose the G0 to G1 gate (AGENTS.md §5).
 
 ## Known gaps

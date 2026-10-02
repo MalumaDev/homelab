@@ -9,7 +9,7 @@ How the browser client is written. No technology is chosen here: the stack is a 
 
 - **Multilingual from the first screen** (CON-007). No user-facing text is written in the code:
   every label, message and error goes through the translation layer, in every language the
-  product ships (OQ-008). A missing translation fails the checks.
+  product ships: Italian and English, English by default. A missing translation fails the checks.
 - **Small screens, not one large component** (KP-002). A screen is composed of parts that each do
   one thing and can be tested alone.
 - **Works offline for editing** (CON-003). What the client does when the connection drops and
