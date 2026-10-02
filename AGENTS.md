@@ -102,9 +102,8 @@ Every unit of work is one iteration of:
 4. **CHALLENGE** — Is it necessary? Premature? Conflicting with an existing
    requirement? Introducing an unjustified assumption? Is there a simpler way?
    Are we solving the right problem? Revise if needed.
-5. **EXECUTE** — only the approved scope, under its task, moved to *In Progress* (§11.1). For code, EXECUTE is the TDD step in
-   [`docs/engineering/workflow.md`](docs/engineering/workflow.md) §2: see the test fail (RED, evidence
-   recorded), smallest change to GREEN, REFACTOR, stage by path.
+5. **EXECUTE** — only the approved scope, under its task, moved to *In Progress* (§11.1). For code, EXECUTE is test first:
+   see the test fail (RED, evidence recorded), smallest change to GREEN, REFACTOR, stage by path.
 6. **VERIFY** — against requirements, acceptance criteria, architectural
    constraints, conventions, tests. Run the checklist in §7.
 7. **REVIEW** — as if another engineer produced it: inconsistencies, missing
@@ -120,8 +119,8 @@ pass** (§7.2) and update `.agent/state.md`.
 
 Classify the failure (environment, defect, gate misconfigured, documents in
 conflict, non-deterministic). Stop after at most three attempts and report.
-Never make a check pass by weakening it: the full list is in
-[`docs/engineering/workflow.md`](docs/engineering/workflow.md) §3.
+Never make a check pass by weakening it: no skipped, deleted or loosened test,
+no disabled lint rule, no lowered threshold, no bypassed hook (`--no-verify`).
 
 ### 6.2 Human interaction
 
@@ -209,7 +208,6 @@ credentials.
   | `FR-<A–G>-##` / `NFR-###` | Requirements (letter = scope area in `scope.md`) | `docs/requirements/…` |
   | `UC-###` | Use case | `docs/requirements/use-cases.md` |
   | `decision-<n>` | Decision, architectural (ADR) or small | `backlog/decisions/` (§11.2) |
-  | `<PLAN>-###` (e.g. `S7-`, `LS-`, `EB-`, `ML-`, `OPS9-`) | A decision approved within one plan; the prefix is the plan's own | that plan in `docs/plans/` |
 
 - IDs are never reused or renumbered; retired items are marked *Withdrawn*
   with a reason.
@@ -282,9 +280,8 @@ An iteration is done when:
 1. Every FR in scope has acceptance criteria. Each criterion has an automated
    test named after it (`test_ac_…`), and the test passes.
 2. `make check` passes: lint, formatting, type checks, unit and integration
-   tests, the OpenAPI client is up to date, translation catalogues are
-   complete, and `tools/doclint.py` passes. The commit is joined to the gate with
-   `&&`, never `;` or a pipe (L-030, L-033).
+   tests, and `tools/doclint.py` passes. The commit is joined to the gate with
+   `&&` (`make check && git commit …`), never `;` or a pipe, so a failing gate stops it.
 3. New or changed endpoints are covered by the authorisation-matrix tests.
 4. Nothing writes history-bearing state except through the audit writer.
 5. No personal data, secrets or real identifiers appear in code,
@@ -324,10 +321,11 @@ A plan in `docs/plans/` is closed in the change that finishes its last step:
 - Presenting an inference as a fact or a requirement.
 - Committing secrets, credentials or real personal data.
 - Git commits outside an approved slice or iteration (inside one, commits on the feature branch are allowed).
-- `git add -A` / `git add .`: stage by path (lesson L-009).
+- `git add -A` / `git add .`: stage by path.
 - Assistant attribution in commits: no `Co-Authored-By`, no mention of the assistant. Authorship
-  resolves to the person (owner decision PROC-003, 2026-09-24; company rule).
-- The actions in `docs/engineering/workflow.md` §7 without owner approval.
+  resolves to the person (owner rule).
+- Hard-to-undo actions without owner approval: force-push, rewriting history, deleting a branch the
+  agent did not create, deleting data.
 - Committing to, merging into or pushing `main`: `main` changes only when the human merges a feature
   branch, after `make verify` passed on it.
 - Adding, changing or removing a git remote. The repository is local; the only remote is the one the

@@ -13,4 +13,4 @@ Map of the repository's documents (AGENTS.md §10). Tasks and decisions are in `
 | [domain-model.md](discovery/domain-model.md) | Glossary and domain relations |
 | [assumptions.md](discovery/assumptions.md) | `ASM-###`: unconfirmed assumptions |
 | [constraints.md](discovery/constraints.md) | `CON-###`: the owner's constraints |
-| [open-questions.md](discovery/open-questions.md) | `OQ-###`: open and resolved questions |
+###`: open and resolved questions |

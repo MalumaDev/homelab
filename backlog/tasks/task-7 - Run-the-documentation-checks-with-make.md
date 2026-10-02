@@ -4,7 +4,7 @@ title: Run the documentation checks with make
 status: In Progress
 assignee: []
 created_date: '2026-10-02 14:43'
-updated_date: '2026-10-02 14:44'
+updated_date: '2026-10-02 17:12'
 labels:
   - tooling
 dependencies: []
@@ -20,6 +20,6 @@ The Makefile and tools/doclint.py were imported from another project (owner, 202
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Makefile has only targets that run something that exists in this repository
-- [ ] #2 tools/doclint.py check and check --legacy report only real problems of this repository
+- [x] #2 tools/doclint.py check and check --legacy report only real problems of this repository
 - [x] #3 tools/doclint.py trace --check passes while docs/requirements/scope.md does not exist
 <!-- AC:END -->
