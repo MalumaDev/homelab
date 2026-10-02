@@ -1,6 +1,6 @@
 # Functional requirements
 
-Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22.
+Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23.
 
 [NR] What the system does, by area of [scope.md](scope.md) (`FR-<area>-##`, AGENTS.md §10). The
 *Capabilities* column is the scope capability a requirement serves; *Source* is its provenance.
@@ -52,3 +52,20 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-B-13 | A member exports a collection as one archive of markdown files with their metadata, in the tree's folder structure. It holds only the documents they may read, and nothing from the trash. | B5 | `legacy:server/routes/api.ts:553-570` |
 | FR-B-14 | A member imports such an archive into a collection: each file becomes a document, only where they may edit. A file that cannot be imported (a name already taken, a place they may not edit) is skipped and reported; the rest is imported. | B5 | `legacy:server/routes/api.ts:572-608` |
 | FR-B-15 | A link to a document keeps working after the document is renamed or moved. | B2 | owner (OQ-017) |
+
+## C. Writing
+
+| ID | Requirement | Capabilities | Source |
+|---|---|---|---|
+| FR-C-01 | The editor offers headings, paragraphs, bold, italic, underline, strike-through, superscript, subscript, text colour, highlight, indent and alignment, bulleted, numbered and nested task lists, tables, code blocks with syntax highlighting, links, callouts, footnotes and mentions (E2). | C1 | `legacy:shared/content-extensions.ts:18-254` |
+| FR-C-02 | A document's content is stored as markdown with its metadata. Saving and loading it again loses nothing that the editor can express. In a git collection the files are plain markdown that can be read and changed outside the system. | C1 | LD-006, `legacy:tests/markdown-roundtrip.test.ts` |
+| FR-C-03 | Several members and agents edit the same document at the same time; each sees the others' changes within a second, and nobody's change is lost. | C2 | LD-007, CON-008 |
+| FR-C-04 | While editing together, each participant sees who else is in the document and where they are, with agents shown as agents. | C2 | `legacy:client/components/editor/CollabBlockEditor.tsx:66-68`, CON-009 |
+| FR-C-05 | Changes made in real-time editing are kept continuously, with no save button, and are in the history (D1). | C2 | `legacy:BUILD_PLAN.md`, phase 5 |
+| FR-C-06 | Where a document is edited with an explicit save, saving over a version that changed in the meantime is refused as a conflict: the member sees the two versions and their differences, merges them, and saves the result. Neither version is lost. | C3 | LD-007, `legacy:server/routes/api.ts:170-182` |
+| FR-C-07 | A member keeps editing the documents available offline (OQ-020) when the connection drops. Their changes are kept on the device and sent when it returns. | C4 | CON-003 |
+| FR-C-08 | Offline changes that do not overlap others' changes are merged without asking. Overlapping ones are shown to the member as a conflict, as in FR-C-06, with both versions kept. | C4 | CON-003 |
+| FR-C-09 | The interface always shows whether the document is saved, being sent, or kept offline waiting for the connection. | C4 | CON-003 |
+| FR-C-10 | An editor attaches images (PNG, JPEG, WebP, GIF) to a document, up to a configured size (2 MB by default), and sets one as its cover image. | C5 | `legacy:server/routes/api.ts:443-457` |
+| FR-C-11 | An attachment is shown only to those who may read its document, and to the viewers of the document's share link (FR-A-16). It is never served without that check. | C5 | KP-006, FR-A-11 |
+| FR-C-12 | Permissions are checked when a real-time editing connection opens and for every change it sends: a member whose edit permission is removed can no longer change the document. | C2 | `legacy:server/hocuspocus-server.ts:86-87`, CON-005 |

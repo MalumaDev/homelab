@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22.
+Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23.
 
 [NR] Each criterion is `AC-<requirement>-<n>` and names the requirement it verifies; at G5 each one
 has a test named after it (`test_ac_…`, AGENTS.md §12.1).
@@ -161,3 +161,58 @@ are imported.
 
 **AC-B-15-1 (FR-B-15)** Given a link to a document, when the document is renamed and then moved,
 then the link still opens it.
+
+## C. Writing
+
+**AC-C-01-1 (FR-C-01)** Given the editor, when an editor uses each element of FR-C-01, then each
+one can be created, changed and removed.
+
+**AC-C-02-1 (FR-C-02)** Given a document using every element of FR-C-01, when it is saved and loaded
+again, then it is identical.
+
+**AC-C-02-2 (FR-C-02)** Given a document in a git collection, when its file is changed outside the
+system as plain markdown, then the system shows the change.
+
+**AC-C-03-1 (FR-C-03)** Given two editors typing in the same paragraph at the same time, when both
+stop, then both see the same text, holding both their changes, within one second.
+
+**AC-C-03-2 (FR-C-03)** Given an editor typing and an agent changing another section through the MCP
+server, when both are done, then the document holds both changes.
+
+**AC-C-04-1 (FR-C-04)** Given a member and an agent in a document, when another member opens it,
+then they see both, with the agent marked as an agent.
+
+**AC-C-05-1 (FR-C-05)** Given a real-time editing session, when the editor closes the page without
+any save action, then reopening the document shows every change.
+
+**AC-C-06-1 (FR-C-06)** Given a document saved by another member after an editor opened it, when the
+editor saves, then the save is refused and both versions are shown with their differences; when they
+save a merge, then it is kept, and the other member's version stays in the history.
+
+**AC-C-07-1 (FR-C-07)** Given a document available offline, when the connection drops and the
+editor changes it and reloads the page, then their changes are still there; when the connection
+returns, then the changes reach the server.
+
+**AC-C-08-1 (FR-C-08)** Given an offline change to one paragraph and another member's change to a
+different one, when the connection returns, then both are in the document without a question.
+
+**AC-C-08-2 (FR-C-08)** Given an offline change and another member's change to the same sentence,
+when the connection returns, then the editor is shown a conflict with both versions.
+
+**AC-C-09-1 (FR-C-09)** Given an editor writing, when the document is saved, being sent, or kept
+offline, then the interface shows which, in the interface's language.
+
+**AC-C-10-1 (FR-C-10)** Given an image of an accepted type within the size limit, when an editor
+attaches it, then it is shown in the document; given another type or a larger file, then it is
+refused with the reason.
+
+**AC-C-10-2 (FR-C-10)** Given an attached image, when the editor sets it as cover, then it is shown
+as the document's cover.
+
+**AC-C-11-1 (FR-C-11)** Given an image in a document a member may not read, when they request its
+address directly, signed in or not, then it is refused; given the document's share link, then its
+viewers see the image.
+
+**AC-C-12-1 (FR-C-12)** Given an editor connected to a document in real time, when their edit
+permission is removed, then their next change is refused and they are shown that they can no longer
+edit.

@@ -16,11 +16,11 @@ Tests name the criterion they verify (`test_ac_…`, or the AC id in their descr
 | **B3** A document's lifecycle: active, archived, in the trash, deleted. | Legacy | LD-009 | FR-B-07, FR-B-08, FR-B-09 | — | UC-007 | AC-B-07-1, AC-B-07-2, AC-B-08-1, AC-B-08-2, AC-B-09-1 |
 | **B4** Tags on documents; templates to start new documents from. | Legacy | `legacy:server/routes/api.ts:723-747` | FR-B-10, FR-B-11, FR-B-12 | — | UC-005, UC-006 | AC-B-10-1, AC-B-11-1, AC-B-12-1 |
 | **B5** Export a collection, and import one, in the system's own format. | Legacy | `legacy:server/routes/api.ts:553-572` | FR-B-13, FR-B-14 | — | UC-008 | AC-B-13-1, AC-B-14-1, AC-B-14-2 |
-| **C1** A rich-text editor (headings, lists, tasks, tables, code, links, callo… | Legacy | `legacy:shared/content-extensions.ts`, `legacy:tests/markdown-roundtrip.test.ts` | — | — | — | — |
-| **C2** Real-time editing by several people and agents at once. | Legacy | LD-007, CON-008 | — | — | — | — |
-| **C3** Explicit save with conflict detection, and a way to merge two concurre… | Legacy | LD-007 | — | — | — | — |
-| **C4** Editing offline; changes are merged, or shown as conflicts, when the c… | Owner | CON-003 | — | — | — | — |
-| **C5** Images and files attached to documents, including a cover image. | Legacy | `legacy:server/routes/api.ts:443` | — | — | — | — |
+| **C1** A rich-text editor (headings, lists, tasks, tables, code, links, callo… | Legacy | `legacy:shared/content-extensions.ts`, `legacy:tests/markdown-roundtrip.test.ts` | FR-C-01, FR-C-02 | — | UC-010 | AC-C-01-1, AC-C-02-1, AC-C-02-2 |
+| **C2** Real-time editing by several people and agents at once. | Legacy | LD-007, CON-008 | FR-C-03, FR-C-04, FR-C-05, FR-C-12 | — | UC-010 | AC-C-03-1, AC-C-03-2, AC-C-04-1, AC-C-05-1, AC-C-12-1 |
+| **C3** Explicit save with conflict detection, and a way to merge two concurre… | Legacy | LD-007 | FR-C-06 | — | UC-011 | AC-C-06-1 |
+| **C4** Editing offline; changes are merged, or shown as conflicts, when the c… | Owner | CON-003 | FR-C-07, FR-C-08, FR-C-09 | — | UC-012 | AC-C-07-1, AC-C-08-1, AC-C-08-2, AC-C-09-1 |
+| **C5** Images and files attached to documents, including a cover image. | Legacy | `legacy:server/routes/api.ts:443` | FR-C-10, FR-C-11 | — | UC-013 | AC-C-10-1, AC-C-10-2, AC-C-11-1 |
 | **D1** Every document's history, the difference between two versions, and res… | Legacy | LD-008 | — | — | — | — |
 | **D2** An audit of sign-ins, content changes, sharing and administration, tel… | Owner | LD-013, CON-009 | — | — | — | — |
 | **E1** Comments anchored in a document, with replies and reactions. | Legacy | `legacy:shared/types.ts:73-83` | — | — | — | — |
@@ -35,4 +35,4 @@ Tests name the criterion they verify (`test_ac_…`, or the AC id in their descr
 | **G4** Administration of members, groups and collections. | Legacy | `legacy:client/pages/AdminPage.tsx` | — | — | — | — |
 | **G5** Every interface text in Italian and English, English by default. | Owner | CON-007 | — | — | — | — |
 
-Capabilities with neither FR nor NFR: 18.
+Capabilities with neither FR nor NFR: 13.

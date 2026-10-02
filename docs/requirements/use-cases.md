@@ -1,6 +1,6 @@
 # Use cases
 
-Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22.
+Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23.
 
 [NR] How the requirements in [functional-requirements.md](functional-requirements.md) are used
 together. Roles: [stakeholders.md](stakeholders.md).
@@ -85,3 +85,38 @@ Actor: operator.
 
 1. The operator installs the system with git collections only and no database (FR-B-02).
 2. Members use it as usual (FR-B-01).
+
+## UC-010 Write a document together
+
+Actors: two editors and an agent.
+
+1. Two editors open the same document; each sees the other in it (FR-C-04).
+2. They write at the same time, with headings, a table and a task list (FR-C-01, FR-C-03); an
+   agent adds a section through the MCP server, shown as the agent's (FR-C-03, FR-C-04).
+3. Nothing needs saving; the content is kept as markdown and is in the history (FR-C-02, FR-C-05).
+4. An administrator removes one editor's edit permission; that editor can no longer change it
+   (FR-C-12).
+
+## UC-011 Resolve a conflict
+
+Actor: editor.
+
+1. An editor saves a document that someone else changed since they opened it (FR-C-06).
+2. The system shows both versions and their differences; the editor merges them and saves.
+
+## UC-012 Edit offline
+
+Actor: editor.
+
+1. The connection drops while an editor writes; the interface says the changes are kept offline
+   (FR-C-07, FR-C-09).
+2. They go on editing. When the connection returns, their changes are sent; those that do not
+   overlap others' are merged, the others are shown as a conflict (FR-C-08).
+
+## UC-013 Illustrate a document
+
+Actor: editor; a reader.
+
+1. The editor adds images to a document and picks one as its cover (FR-C-10).
+2. A reader of the document sees them; a member who may not read it cannot open them, even with
+   their address (FR-C-11).

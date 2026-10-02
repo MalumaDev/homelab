@@ -1,10 +1,10 @@
 ---
 id: TASK-22
 title: Write the requirements of area B (Organising content)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 21:49'
-updated_date: '2026-10-02 21:50'
+updated_date: '2026-10-02 21:54'
 labels:
   - requirements
 dependencies: []
