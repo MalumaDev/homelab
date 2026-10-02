@@ -1,10 +1,10 @@
 ---
 id: TASK-8
 title: Remove the other project's conventions from AGENTS.md
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 17:00'
-updated_date: '2026-10-02 17:12'
+updated_date: '2026-10-02 17:26'
 labels:
   - process
 dependencies: []

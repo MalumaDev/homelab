@@ -29,7 +29,7 @@ built is not. Terms: [domain-model.md](domain-model.md).
 ## Notes for the new system
 
 - [II] LD-005 has no read-only access: a team member who can see a page can also change and
-  delete it (LD-009). Whether the new system needs viewers distinct from editors: OQ-005.
+  delete it (LD-009). The new system separates them (CON-005, from OQ-005).
 - [II] LD-008 loses history when a Postgres item is deleted, while git keeps it: the two
   backends behave differently for the same user action.
 - [LF] A legacy commit message announces draft and publish actions (legacy commit `c95b26f7`); the

@@ -11,3 +11,4 @@ data, gates) live in [AGENTS.md](../../AGENTS.md) and are not repeated here.
 | CON-002 | The system serves a team. | Owner, 2026-10-02 (OQ-002) |
 | CON-003 | Offline editing and an MCP server with read and write access are in scope, though the legacy project had neither. | Owner, 2026-10-02 (OQ-003) |
 | CON-004 | A plugin or theme marketplace, generic kanban or relational boards, native mobile apps and any other AI feature are out of scope for now. | Owner, 2026-10-02 (OQ-003) |
+| CON-005 | Read and edit are separate permissions: some users can read a document but not edit it, depending on how its permissions are set. Permissions are inherited by default. This departs from the legacy project, where read and edit are the same (LD-005). | Owner, 2026-10-02 (OQ-005) |
