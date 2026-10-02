@@ -10,13 +10,14 @@ are approved; assumptions and constraints moved to `docs/requirements/`, and
 
 ## Last iteration
 
-task-18: G2 opened; discovery's open questions frozen; merged branches are deleted by the agent.
-Earlier iterations: tasks 1 to 17 (`backlog task list --plain`).
+task-20: area A (Access) written: FR-A-01 to FR-A-18, UC-001 to UC-004, 27 acceptance criteria;
+OQ-013 and OQ-014 raised. Before it: G2 opened (task-18); capabilities without requirements warn
+until `make g2-exit` (task-19). Earlier iterations: `backlog task list --plain`.
 
 ## Next
 
-1. Write the requirements one area at a time (A to G of `docs/requirements/scope.md`), each
-   reviewed by the owner before the next.
+1. The owner reviews area A and answers OQ-013 and OQ-014; then area B. Areas are written one at
+   a time (A to G of `docs/requirements/scope.md`), each reviewed before the next.
 2. `docs/engineering/frontend.md` §7, still open, is needed by G3.
 
 ## Known gaps

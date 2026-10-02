@@ -24,6 +24,10 @@ Map of the repository's documents (AGENTS.md §10). Tasks and decisions are in `
 | [constraints.md](requirements/constraints.md) | `CON-###`: the owner's constraints |
 | [assumptions.md](requirements/assumptions.md) | `ASM-###`: assumptions and their status |
 | [open-questions.md](requirements/open-questions.md) | `OQ-###`: the canonical list since G2 |
+| [functional-requirements.md](requirements/functional-requirements.md) | `FR-<area>-##`, by scope area |
+| [use-cases.md](requirements/use-cases.md) | `UC-###`: how the requirements are used together |
+| [acceptance-criteria.md](requirements/acceptance-criteria.md) | `AC-…`: one test each at G5 |
+| [traceability.md](requirements/traceability.md) | Generated: capability → requirement → use case → criterion |
 
 ## Engineering
 

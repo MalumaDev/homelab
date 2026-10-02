@@ -1,10 +1,10 @@
 ---
 id: TASK-18
 title: 'Open G2: move the canonical lists into docs/requirements'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 21:13'
-updated_date: '2026-10-02 21:13'
+updated_date: '2026-10-02 21:22'
 labels:
   - requirements
 dependencies: []

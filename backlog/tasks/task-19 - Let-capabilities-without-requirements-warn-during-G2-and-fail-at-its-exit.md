@@ -1,10 +1,10 @@
 ---
 id: TASK-19
 title: Let capabilities without requirements warn during G2 and fail at its exit
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 21:16'
-updated_date: '2026-10-02 21:17'
+updated_date: '2026-10-02 21:22'
 labels:
   - tooling
 dependencies: []

@@ -7,3 +7,5 @@ Questions OQ-001 to OQ-012, all resolved, are in the frozen
 
 | ID | Question | Raised by | Status |
 |---|---|---|---|
+| OQ-013 | Who may change a document's permissions: every member who may edit it (as in the legacy project, where edit and permissions are one gate), or only administrators? Proposed: editors, within FR-A-09. | FR-A-12 | Open |
+| OQ-014 | Who may create a document's public share link: every member who may edit it, or also those who may only read it? Proposed: editors only, since the link exposes the document outside the team. | FR-A-15 | Open |
