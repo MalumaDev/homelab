@@ -14,14 +14,14 @@ OIDC provider), CON-007 (multilingual), OQ-007 and OQ-008 raised; `docs/engineer
 stack-neutral practices of another project's guide (task-12); the owner set WCAG 2.2 AA, a
 self-contained client, and the component catalogue for later (task-13); OQ-008 resolved: Italian and
 English, English by default, interface only (task-14); OQ-007 resolved: scalable, 20 people and 5
-at once today, agents edit too (CON-008, task-15); OQ-009 raised.
+at once today, agents edit too (CON-008, task-15); OQ-009 resolved: an agent's edit is
+shown as the agent's, linked to its user (CON-009, task-16). G0 to G1 gate proposed.
 Earlier iterations: tasks 1 to 10 (`backlog task list --plain`).
 
 ## Next
 
 1. Discuss `docs/engineering/frontend.md` §7 with the owner.
-2. The owner answers OQ-009 (whose edit an agent's edit is).
-3. Propose the G0 to G1 gate (AGENTS.md §5).
+2. The owner decides the G0 to G1 gate (proposed 2026-10-02).
 
 ## Known gaps
 

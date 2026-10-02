@@ -28,6 +28,7 @@ The glossary for the discovery documents, until `docs/requirements/glossary.md` 
 | Share link | A public URL that shows one item without sign-in. | LD-012 |
 | Binding | The link between a page subtree and an external git repository. | LD-015 |
 | MCP token | A personal token with which an MCP client acts as its user. | LD-016 |
+| Agent | An AI client that reads and edits documents through the MCP server, with the token of one user; its edits are shown as its own (new system, not in the legacy project). | CON-008, CON-009 |
 | Access request | A signed-in user's request to be given access. | `legacy:server/routes/api.ts:613` |
 
 ## Relations
