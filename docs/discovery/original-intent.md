@@ -10,7 +10,7 @@ Tags and citations follow AGENTS.md §3–§4. Open questions live in
 
 [II] `homelab-v2` is a **self-hosted knowledge base for a team**: nested documents, organised in
 collections, edited in a rich-text editor, with version history, comments, permissions by group
-and full-text search. Users sign in through an external OIDC identity provider. Evidence follows
+and full-text search. That it serves a team was confirmed by the owner (OQ-002). Users sign in through an external OIDC identity provider. Evidence follows
 in §2.
 
 The owner confirmed that `homelab-v2` is the source of truth for what the system does, and that
@@ -68,9 +68,9 @@ Checked against the code, not only the plan.
   required on every call, the websocket authenticated from the first commit
   (`legacy:AI_RULES.md`, "Hard rules"; `legacy:BUILD_PLAN.md`, phases 0, 2 and 5).
 - [II] **Small and self-hosted**: lightweight JSON files instead of extra databases, in-memory
-  search instead of a search engine (`legacy:AI_RULES.md`, "Tech stack"). The name and the
-  gethomepage.dev wiring point at a homelab deployment; the landing page points at a team
-  (OQ-002).
+  search instead of a search engine (`legacy:AI_RULES.md`, "Tech stack"). The users are a
+  team, not one person (owner, OQ-002, 2026-10-02), even though the name and the gethomepage.dev
+  wiring point at a homelab deployment.
 - [LF] **Permanently out of scope** in the legacy plan: a plugin or theme marketplace, generic
   kanban or relational boards, native mobile apps and offline editing, AI or LLM features except
   the read-only MCP server (`legacy:BUILD_PLAN.md:10-16`, `legacy:AI_RULES.md:54-56`). Whether
