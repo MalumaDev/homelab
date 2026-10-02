@@ -1,10 +1,10 @@
 ---
 id: TASK-12
 title: Fill the frontend guide with the practices that need no stack
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 17:42'
-updated_date: '2026-10-02 17:43'
+updated_date: '2026-10-02 17:48'
 labels:
   - docs
 dependencies: []

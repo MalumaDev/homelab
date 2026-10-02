@@ -1,10 +1,10 @@
 ---
 id: TASK-11
 title: Record the owner's answers on the assumptions
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 17:33'
-updated_date: '2026-10-02 17:34'
+updated_date: '2026-10-02 17:48'
 labels:
   - discovery
 dependencies: []

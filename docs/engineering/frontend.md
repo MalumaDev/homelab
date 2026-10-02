@@ -1,6 +1,6 @@
 # Frontend
 
-Status: Draft, 2026-10-02, to be discussed with the owner. Task: task-11, task-12.
+Status: Draft, 2026-10-02, to be discussed with the owner. Task: task-11, task-12, task-13.
 
 How the browser client is written. No technology is chosen here: the stack is a decision for G3
 (AGENTS.md §5, §11.2), and this guide names it once it is accepted.
@@ -16,6 +16,10 @@ How the browser client is written. No technology is chosen here: the stack is a 
   comes back is designed with the screens, not added later.
 - **Shows only what the user may do** (CON-005). A user who can read but not edit a document sees
   no edit controls; the server still checks every request.
+- **Accessible: WCAG 2.2 AA, verified rather than assumed** (owner, 2026-10-02). Automated checks
+  run in component and end-to-end tests, and a keyboard and screen-reader walkthrough is done at
+  each milestone. Focus is always visible, targets are at least 24×24 px, and colour is never the
+  only signal.
 
 ## 2. Structure
 
@@ -45,6 +49,8 @@ How the browser client is written. No technology is chosen here: the stack is a 
 
 ## 5. Dependencies
 
+- The client is self-contained: there are no shared company UI packages to reuse (owner,
+  2026-10-02).
 - Exact versions; each upgrade is its own change.
 - Known vulnerabilities are checked in `make verify`.
 - A size budget for the production build.
@@ -58,14 +64,11 @@ How the browser client is written. No technology is chosen here: the stack is a 
 
 ## 7. To discuss
 
-1. **Accessibility target.** Proposed: WCAG 2.2 AA, verified rather than assumed (automated checks
-   in component and end-to-end tests, a keyboard and screen-reader walkthrough at each milestone);
-   visible focus, targets of at least 24×24 px, colour never the only signal.
-2. Visual design: whether the legacy design brief (`legacy:mockup/DESIGN.md`) is reused.
-3. A component catalogue (one page per component state), or component tests only.
-4. Whether the company's shared UI packages may be used, or the client is self-contained.
-5. Offline: what is stored in the browser, and how conflicts are shown to the user.
-6. Supported browsers and screen sizes; performance targets.
+1. Visual design: whether the legacy design brief (`legacy:mockup/DESIGN.md`) is reused.
+2. Offline: what is stored in the browser, and how conflicts are shown to the user.
+3. Supported browsers and screen sizes; performance targets.
+4. A component catalogue (one page per component state), or component tests only: decided later
+   (owner, 2026-10-02).
 
 ## 8. Decided at G3
 

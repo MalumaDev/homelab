@@ -1,10 +1,10 @@
 ---
 id: TASK-10
 title: Record that a document can only narrow inherited permissions
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-02 17:28'
-updated_date: '2026-10-02 17:28'
+updated_date: '2026-10-02 17:48'
 labels:
   - discovery
 dependencies: []
