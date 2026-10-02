@@ -1,6 +1,6 @@
 # Scope
 
-Status: Draft (G1), 2026-10-02. Task: task-17.
+Status: Approved by the owner (G1), 2026-10-02. Task: task-17.
 
 What the system does, as capabilities grouped in areas A to G. Each area's letter is the letter of
 its requirements at G2 (`FR-<letter>-##`, AGENTS.md §10). Exclusions:

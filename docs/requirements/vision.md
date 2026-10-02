@@ -1,6 +1,6 @@
 # Vision
 
-Status: Draft (G1), 2026-10-02. Task: task-17.
+Status: Approved by the owner (G1), 2026-10-02. Task: task-17.
 
 The statement of purpose: from now on it replaces
 [original-intent.md](../discovery/original-intent.md) (AGENTS.md §1).

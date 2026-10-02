@@ -1,6 +1,6 @@
 # Stakeholders
 
-Status: Draft (G1), 2026-10-02. Task: task-17.
+Status: Approved by the owner (G1), 2026-10-02. Task: task-17.
 
 Roles, not people (AGENTS.md §9). Terms: [domain-model.md](../discovery/domain-model.md).
 

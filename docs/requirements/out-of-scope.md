@@ -1,6 +1,6 @@
 # Out of scope
 
-Status: Draft (G1), 2026-10-02. Task: task-17.
+Status: Approved by the owner (G1), 2026-10-02. Task: task-17.
 
 What the system does not do. Each line has a source; changing one is an owner decision.
 

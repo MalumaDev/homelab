@@ -4,8 +4,8 @@ Updated 2026-10-02.
 
 ## Phase
 
-G1, problem definition: the owner approved the G0 to G1 gate on 2026-10-02. Drafts of the four G1
-documents exist in `docs/requirements/`.
+G1, problem definition: the owner approved the G0 to G1 gate on 2026-10-02. The four G1 documents in
+`docs/requirements/` are approved by the owner.
 
 ## Last iteration
 
@@ -15,9 +15,8 @@ tasks 1 to 16 (`backlog task list --plain`).
 
 ## Next
 
-1. The owner reviews the four G1 documents (OQ-010 to OQ-012 answered: CON-010, CON-011).
+1. The owner decides the G1 to G2 gate (proposed 2026-10-02); the four G1 documents are approved.
 2. `docs/engineering/frontend.md` §7, still open, is needed by G3.
-3. Propose the G1 to G2 gate (AGENTS.md §5).
 
 ## Known gaps
 
