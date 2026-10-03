@@ -31,7 +31,7 @@ The legacy client used React, Tiptap with Yjs, shadcn/ui on Radix and Tailwind (
 
 | Option | For | Against |
 |---|---|---|
-| Tiptap 3 (on ProseMirror) | Most polished Yjs integration; an official open-source markdown extension with round-trip support; MIT core and collaboration extension; works headless on the server with the same extensions (decision-1); from the Hocuspocus team (decision-2); used by the legacy project | Some features (its comments, versioning, AI) are paid Pro extensions; we do not use them |
+| Tiptap 3 (on ProseMirror) | Most polished Yjs integration; an official open-source markdown extension with round-trip support; MIT core, collaboration and collaboration-caret extensions (checked in the packages' licence files, v3.31); works headless on the server with the same extensions (decision-1); from the Hocuspocus team (decision-2); used by the legacy project | Some features (its comments, versioning, AI) are paid Pro extensions; we do not use them |
 | BlockNote (on Tiptap) | Notion-like blocks and menus out of the box | Block model imposed on the content; a layer over Tiptap we would also depend on |
 | Lexical (Meta) | Fast | Markdown needs custom work; its Yjs binding allows one editor per Yjs document; not ProseMirror, so not the schema of a Tiptap server |
 | Plate / Slate | Flexible | Yjs through a third-party binding; no server-side schema reuse with ProseMirror |
@@ -46,13 +46,13 @@ and Svelte would mean fewer ready-made accessible components.
 |---|---|---|
 | React Aria Components (Adobe) | The strictest ARIA patterns, screen-reader-tested; built-in internationalisation (locale-aware keyboard, dates, numbers); maintained by Adobe | More to style ourselves |
 | Base UI (MUI; v1 in 2026) | Unstyled, accessible, MIT; maintained by a company; shadcn/ui can be built on it | Younger; less internationalisation built in |
-| Radix (legacy, under shadcn/ui) | Widely used | Reported no longer actively maintained; WCAG AA not guaranteed for every component |
+| Radix (legacy, under shadcn/ui) | Widely used, stable; maintained by WorkOS, with commits in 2026 | Slower updates since its acquisition; shadcn/ui defaults to Base UI for new projects since July 2026; WCAG AA not guaranteed for every component |
 
 **Translations**
 
 | Option | For | Against |
 |---|---|---|
-| Lingui | ICU message format (the translators' standard); messages extracted from the code and compiled; missing translations reported by its extraction step; small runtime | Macros in the build |
+| Lingui | ICU message format (the translators' standard); messages extracted from the code and compiled; `lingui extract` prints missing translations per language and `lingui compile --strict` fails on any (NFR-021); small runtime | Macros in the build |
 | react-i18next | The most used | Its own plural format; type-safe keys need extra setup |
 | FormatJS (react-intl) | ICU | Larger runtime; extraction is separate tooling |
 | Paraglide | Smallest bundles | Newer, smaller community |
@@ -88,7 +88,8 @@ Proposed:
 - The legacy design brief (`frontend.md` §7) is not decided here: it is input to the design
   iteration that precedes the first screens (`frontend.md` §6).
 - Not chosen: BlockNote, Lexical, Plate (see above); Vue and Svelte (smaller ecosystem for
-  accessibility and translations); Radix (maintenance), Base UI (younger, less i18n);
+  accessibility and translations); Radix (slower updates, AA not guaranteed), Base UI (younger, less
+  i18n);
   react-i18next, FormatJS, Paraglide (see above).
 
 Sources (2026-10-03): editors compared (liveblocks.io/blog/which-rich-text-editor-framework-should-you-choose-in-2025,
@@ -100,4 +101,5 @@ frameworks (resumelens.org/blog/react/react-vs-vue-vs-svelte-2026); headless com
 (blog.logrocket.com/headless-ui-alternatives/, untitledui.com/blog/base-ui-vs-react-aria,
 pkgpulse.com/guides/react-aria-vs-radix-primitives-2026, infoq.com/news/2026/02/baseui-v1-accessible/);
 translations (tolgee.io/blog/react-i18n-libraries-comparison, pkgpulse.com/guides/best-i18n-libraries-react-2026);
-offline app shell (docsearch.algolia.com/mcp/docs/repo/vite-pwa/vite-plugin-pwa).
+offline app shell (docsearch.algolia.com/mcp/docs/repo/vite-pwa/vite-plugin-pwa); Radix maintenance
+(github.com/radix-ui/primitives, shadcndeck.com/blog/radix-vs-base-ui); Lingui CLI (lingui.dev/ref/cli).
