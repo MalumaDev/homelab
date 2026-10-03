@@ -1,6 +1,6 @@
 # State
 
-Updated 2026-10-02.
+Updated 2026-10-03.
 
 ## Phase
 
@@ -16,7 +16,7 @@ areas A and B (task-20 to task-22). Earlier iterations: `backlog task list --pla
 
 ## Next
 
-1. The owner reviews area C and answers OQ-018 to OQ-020; then area D (History and audit). Areas are written one at
+1. Area D (History and audit). Area C is reviewed; OQ-018 to OQ-020 answered on 2026-10-03. Areas are written one at
    a time (A to G of `docs/requirements/scope.md`), each reviewed before the next.
 2. `docs/engineering/frontend.md` §7, still open, is needed by G3.
 
