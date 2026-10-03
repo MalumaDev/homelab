@@ -1,10 +1,10 @@
 ---
 id: TASK-25
 title: Write the requirements of area E (Working together)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 10:29'
-updated_date: '2026-10-03 10:30'
+updated_date: '2026-10-03 11:06'
 labels:
   - requirements
 dependencies: []

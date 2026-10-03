@@ -1,6 +1,6 @@
 # Use cases
 
-Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25.
+Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25. Area F: task-26.
 
 [NR] How the requirements in [functional-requirements.md](functional-requirements.md) are used
 together. Roles: [stakeholders.md](stakeholders.md).
@@ -167,3 +167,22 @@ Actor: member.
 1. A member opens the system on their home: pinned documents, recently viewed, created by them
    (FR-E-12, FR-E-13).
 2. They pin a document they will need all week (FR-E-12).
+
+## UC-019 Find an answer
+
+Actor: member.
+
+1. A member searches "riavvio servizio" (restarting the service) (FR-F-01).
+2. The results include a document that says "riavviare i servizi", ranked by relevance with the words
+   highlighted (FR-F-02, FR-F-03).
+3. Too many results: they narrow to the "Runbooks" collection and the tag "prod" (FR-F-04).
+4. They open the document, jump to the heading they need from the outline, and go on to the next
+   document of the runbook (FR-F-07).
+
+## UC-020 Move around quickly
+
+Actor: member.
+
+1. A member opens the command palette from the keyboard, types part of a title and opens the
+   document (FR-F-08).
+2. They find a word in it; being an editor, they replace it everywhere in the document (FR-F-09).

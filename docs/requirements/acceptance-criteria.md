@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25.
+Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25. Area F: task-26.
 
 [NR] Each criterion is `AC-<requirement>-<n>` and names the requirement it verifies; at G5 each one
 has a test named after it (`test_ac_…`, AGENTS.md §12.1).
@@ -320,3 +320,44 @@ in the other's.
 **AC-E-13-1 (FR-E-13)** Given a member who viewed 31 documents and lost access to one of them, when
 they open their home, then they see their pins, the 30 most recent views without that one, and the
 documents they created.
+
+## F. Finding
+
+**AC-F-01-1 (FR-F-01)** Given a word that appears in a document the member may read, one they may not,
+one in the trash and one archived, when they search for it, then they find the first, the archived
+one marked as archived, and not the other two.
+
+**AC-F-01-2 (FR-F-01)** Given a word that appears only in a tag, or only in a synced repository's
+document, when a member who may read it searches for it, then the document is found.
+
+**AC-F-02-1 (FR-F-02)** Given a document containing "Perché riavviare i servizi", when a member
+searches "perche riavvio servizio", then it is found; given "restarting services", when they search
+"restart service", then it is found.
+
+**AC-F-03-1 (FR-F-03)** Given two documents, one with the word in its title and one with it once in its
+body, when a member searches for it, then the first ranks higher, and each result shows title,
+collection, date and a passage with the word highlighted.
+
+**AC-F-04-1 (FR-F-04)** Given documents in two collections with different tags and creators, when a
+member filters by one collection, one tag or "created by me", then only matching documents are
+listed, with or without words to search.
+
+**AC-F-05-1 (FR-F-05)** Given a document saved with a new word, when a member searches for the word five
+seconds later, then the document is found.
+
+**AC-F-06-1 (FR-F-06)** Given a collection with a branch the member may not read, when they open its
+tree, then that branch is not shown, and the others are in the editors' order.
+
+**AC-F-07-1 (FR-F-07)** Given a document three levels deep with headings and siblings, when a member
+opens it, then they see its breadcrumbs, its outline, and links to the previous and next sibling;
+choosing a heading in the outline shows that heading.
+
+**AC-F-08-1 (FR-F-08)** Given the command palette opened from the keyboard, when a member types part of
+a title, then matching documents they may read are offered, and choosing one opens it.
+
+**AC-F-09-1 (FR-F-09)** Given a word three times in a document, when an editor replaces it everywhere,
+then the three are replaced; given a member who may only read, then find works and replace is not
+offered.
+
+**AC-F-10-1 (FR-F-10)** Given a member who chose the compact layout, when they sign in again on another
+day, then the layout is still compact.

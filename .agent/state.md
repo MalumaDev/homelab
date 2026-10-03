@@ -10,13 +10,13 @@ are approved; assumptions and constraints moved to `docs/requirements/`, and
 
 ## Last iteration
 
-task-25: area E (Working together) written: FR-E-01 to FR-E-13, UC-016 to UC-018, 14 acceptance
-criteria; KP-007 found (legacy notifications ignore the recipient's permissions); OQ-023 and OQ-024
-raised. Before it: areas A to D (task-20 to task-24). Earlier iterations: `backlog task list --plain`.
+task-26: area F (Finding) written: FR-F-01 to FR-F-10, UC-019 and UC-020, 11 acceptance criteria;
+OQ-025 raised. Before it: areas A to E (task-20 to task-25). Earlier iterations:
+`backlog task list --plain`.
 
 ## Next
 
-1. Area F (Finding). Area E is reviewed; OQ-023 and OQ-024 answered (CON-012). Areas are written one at
+1. The owner reviews area F and answers OQ-025; then area G (Integrations and administration). Areas are written one at
    a time (A to G of `docs/requirements/scope.md`), each reviewed before the next.
 2. `docs/engineering/frontend.md` §7, still open, is needed by G3.
 

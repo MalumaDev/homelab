@@ -1,6 +1,6 @@
 # Functional requirements
 
-Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25.
+Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25. Area F: task-26.
 
 [NR] What the system does, by area of [scope.md](scope.md) (`FR-<area>-##`, AGENTS.md §10). The
 *Capabilities* column is the scope capability a requirement serves; *Source* is its provenance.
@@ -104,3 +104,18 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-E-11 | Notifications are shown in the system only. Who is notified of what (FR-E-07, FR-E-08) does not depend on how a notification is delivered, so that e-mail or chat can be added later. | E3 | LD-010, CON-012 |
 | FR-E-12 | A member pins documents and unpins them; their pins are theirs alone. | E4 | `legacy:server/data/pins.ts` |
 | FR-E-13 | A member's home shows their pinned documents, the 30 they viewed most recently and those they created, leaving out any they may no longer read. | E4 | `legacy:server/data/recent-views.ts:9`, legacy commit `f07f4261` |
+
+## F. Finding
+
+| ID | Requirement | Capabilities | Source |
+|---|---|---|---|
+| FR-F-01 | A member searches the titles, bodies and tags of every document they may read, in every collection and synced repository, and nothing else (FR-A-11). Documents in the trash are not found; archived ones are, marked as archived. | F1 | LD-011, `legacy:server/search.ts:15-50` |
+| FR-F-02 | Search ignores case and accents, and finds the forms of a word (singular and plural, verb forms) in Italian and in English text. | F1 | `legacy:server/search.ts:127`, CON-007, OQ-025 |
+| FR-F-03 | Results are ranked by relevance; each shows the document's title, its collection, the date of its last change and a passage with the words found highlighted. | F1 | `legacy:server/search.ts:11`, `:139` |
+| FR-F-04 | A member narrows a search to one collection, to one tag, or to the documents they created; with no words, these filters alone list documents. | F1 | `legacy:server/search.ts:79-91`, `legacy:server/routes/api.ts:714-721` |
+| FR-F-05 | A document changed or created is found by search within a few seconds. | F1 | CON-008 |
+| FR-F-06 | The tree of each collection shows the documents the member may read, in the order set by its editors (FR-B-06); the member opens and folds its branches. | F2 | `legacy:client/components/TreeView.tsx` |
+| FR-F-07 | A document shows its place in the tree (breadcrumbs), the outline of its headings, which jump to each heading, and links to the previous and next document at its level. | F2 | legacy commits `0c955950`, `5bbe23bd`, `legacy:client/pages/DocView.tsx:494-495` |
+| FR-F-08 | A command palette, opened from the keyboard, finds documents by title and runs the main actions. | F2 | `legacy:client/components/CommandPalette.tsx` |
+| FR-F-09 | A member finds words in the open document; an editor also replaces them. | F2 | legacy commit `d3c85f31` |
+| FR-F-10 | A member chooses a compact or a comfortable layout; the choice is remembered for them. | F2 | legacy commit `0c955950`, `legacy:client/components/AppShell.tsx:442` |
