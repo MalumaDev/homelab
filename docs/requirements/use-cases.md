@@ -1,6 +1,6 @@
 # Use cases
 
-Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25. Area F: task-26. Area G: task-27.
+Status: Approved by the owner (G2), 2026-10-03. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25. Area F: task-26. Area G: task-27.
 
 [NR] How the requirements in [functional-requirements.md](functional-requirements.md) are used
 together. Roles: [stakeholders.md](stakeholders.md).

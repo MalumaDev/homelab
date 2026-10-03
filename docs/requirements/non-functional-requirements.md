@@ -1,6 +1,6 @@
 # Non-functional requirements
 
-Status: Draft (G2), 2026-10-03. Task: task-28.
+Status: Approved by the owner (G2), 2026-10-03. Task: task-28.
 
 [NR] How well the system does what [functional-requirements.md](functional-requirements.md) says.
 Each one is measurable and has an acceptance criterion in

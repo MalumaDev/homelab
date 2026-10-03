@@ -1,6 +1,6 @@
 # Functional requirements
 
-Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25. Area F: task-26. Area G: task-27.
+Status: Approved by the owner (G2), 2026-10-03. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25. Area F: task-26. Area G: task-27.
 
 [NR] What the system does, by area of [scope.md](scope.md) (`FR-<area>-##`, AGENTS.md §10). The
 *Capabilities* column is the scope capability a requirement serves; *Source* is its provenance.

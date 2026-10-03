@@ -1,6 +1,6 @@
 # Glossary
 
-Status: Draft (G2), 2026-10-03. Task: task-28.
+Status: Approved by the owner (G2), 2026-10-03. Task: task-28.
 
 The terms of the new system, used by every requirement. It replaces
 [domain-model.md](../discovery/domain-model.md), which keeps the legacy project's terms, as the
