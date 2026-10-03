@@ -14,7 +14,8 @@ decision-1 (TypeScript on Node.js) proposed. Earlier iterations: `backlog task l
 
 ## Next
 
-1. The owner accepts or rejects decision-5 (openid-client, server-side sessions, Fetch Metadata).
+1. Decision 6, the frontend (framework, editor, components, translations), checked against current
+   sources (L-002). decision-5 is accepted: openid-client, server-side sessions, Fetch Metadata.
    decision-4 is accepted: lexical search with SQLite FTS5 and Snowball stemmers; RAG through agents;
    semantic search possible later. decision-3 is accepted:
    git CLI for git collections, one SQLite database for the rest; permissions and comments never in

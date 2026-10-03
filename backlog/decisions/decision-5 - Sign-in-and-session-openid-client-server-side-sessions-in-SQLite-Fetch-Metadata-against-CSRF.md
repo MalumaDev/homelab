@@ -4,7 +4,7 @@ title: >-
   Sign-in and session: openid-client, server-side sessions in SQLite, Fetch
   Metadata against CSRF
 date: '2026-10-03 15:02'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -52,7 +52,7 @@ that do not send it; `SameSite=Lax` on the session cookie adds a second layer.
 
 ## Decision
 
-Proposed:
+Accepted by the owner on 2026-10-03:
 
 1. **openid-client** (v6) is the OIDC client: discovery from the configured issuer, authorisation
    code flow with PKCE, state and nonce, ID token validation (FR-A-01, FR-A-02). Only the issuer,

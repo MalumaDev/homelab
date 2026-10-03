@@ -1,10 +1,10 @@
 ---
 id: TASK-33
 title: Propose the OIDC client and the session (decision 5)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 15:02'
-updated_date: '2026-10-03 15:03'
+updated_date: '2026-10-03 15:11'
 labels:
   - architecture
 dependencies: []
