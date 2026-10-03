@@ -39,6 +39,11 @@ directory and no backup procedure (LD-010).
    for private names, redirects HTTP to HTTPS, and proxies WebSockets.
 5. **Images.** The official Node.js images have slim variants (Debian-based) without git or SSH,
    which are installed in the image; running as a non-root user is the standard practice.
+6. **Proxmox VE.** The widely used community helper scripts install an application in two parts: a
+   script run on the Proxmox host creates the LXC, and an install script inside it installs the
+   packages, the application and a systemd service, and reports the address. Proxmox's own wiki
+   recommends a VM rather than Docker nested inside an LXC. Since Proxmox VE 9.1 an OCI image can be
+   used directly as an LXC template, but application containers are a technology preview.
 
 ### Options
 
@@ -98,13 +103,23 @@ Proposed:
 6. **Upgrades** (NFR-032): schema changes are numbered migrations, applied at start inside a
    transaction, after an automatic backup; a release refuses to start on a database newer than
    itself.
-7. Durability (NFR-030): the database runs with WAL and synchronous writes for committed transactions;
+7. **Proxmox VE installation** (owner, 2026-10-03; NFR-043), beside the container image: a script run
+   from the Proxmox host shell, in the style of the community helper scripts, creates an
+   **unprivileged Debian LXC** (asking for its ID, resources and network, with sensible defaults),
+   then installs inside it Node.js LTS, git and an SSH client, the system from its **release
+   archive**, and a **systemd service**; it prints the address and the settings to fill in. Run again,
+   it upgrades to the latest release, with the backup and migrations of point 6. Docker nested inside
+   the LXC is not used (Proxmox recommends against it); running our OCI image directly as an LXC
+   (Proxmox VE 9.1 and later) is documented as an option once that feature leaves technology preview.
+8. Durability (NFR-030): the database runs with WAL and synchronous writes for committed transactions;
    a change is confirmed to the member only after it is committed.
 
 ## Consequences
 
-- The deployment guide (operations documentation) is written with the first release: installation,
-  configuration reference, backup, restore and upgrade.
+- The deployment guide (operations documentation) is written with the first release: installation
+  with the container image and on Proxmox, configuration reference, backup, restore and upgrade.
+- Each release is published both as a container image and as an archive for the Proxmox install
+  script, built for Linux on x86-64 (the native SQLite module included).
 - Off-site copies are the operator's choice: the backup directory can be any mounted storage, and
   Litestream can replicate the database continuously beside the built-in backups.
 - The data-access library and its migration tool are chosen at implementation (a small decision),

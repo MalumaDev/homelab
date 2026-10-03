@@ -509,6 +509,15 @@ work; a forwarded header from an address that is not a trusted proxy is ignored.
 **AC-NFR-041-1 (NFR-041)** Given the identity provider unreachable, when a monitor checks the health
 address, then it reports which part is unhealthy.
 
+**AC-NFR-043-1 (NFR-043)** Given a Proxmox VE host, when the install script is run from its shell with
+default answers, then an unprivileged Debian LXC exists, the system runs in it as a service that
+starts at boot, and its readiness address answers; when the script is run again after a new release,
+then the system is upgraded and every piece of data is still there.
+
+**AC-NFR-043-2 (NFR-043)** Given the same workspace data, when it is served from the container image and
+then from the Proxmox LXC installation, then the acceptance tests of the main scenarios (UC-001,
+UC-010, UC-019, UC-022) pass in both.
+
 **AC-NFR-042-1 (NFR-042)** Given an error shown to a member with a request ID, when the logs are
 searched for that ID, then the structured entries of that request are found.
 
