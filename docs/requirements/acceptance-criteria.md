@@ -479,6 +479,10 @@ started again, then the change is there.
 audit and bindings, when it is backed up and restored on a clean server by the documented procedure,
 then everything is there and the restore took less than 1 hour.
 
+**AC-NFR-031-2 (NFR-031)** Given the default configuration, when a day passes, then one automatic
+backup was made; given a schedule of every 6 hours, then four were made; given automatic backups
+turned off, then none was made, and a backup started by hand still works.
+
 **AC-NFR-032-1 (NFR-032)** Given a workspace on the previous release, when it is upgraded by the
 documented procedure, then every piece of data is there.
 

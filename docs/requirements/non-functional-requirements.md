@@ -4,18 +4,18 @@ Status: Draft (G2), 2026-10-03. Task: task-28.
 
 [NR] How well the system does what [functional-requirements.md](functional-requirements.md) says.
 Each one is measurable and has an acceptance criterion in
-[acceptance-criteria.md](acceptance-criteria.md). Numbers marked *(proposed)* wait for the owner
-(OQ-028).
+[acceptance-criteria.md](acceptance-criteria.md). The numbers were confirmed by the owner on
+2026-10-03 (OQ-028).
 
 **Reference load** (CON-008): 20 members, 5 of them active at once, plus 5 agents working through the
-MCP server, on 10,000 documents *(proposed)*, on one server of the size the operator documents.
+MCP server, on 10,000 documents, on one server of the size the operator documents.
 
 ## Performance and growth
 
 | ID | Requirement | Source |
 |---|---|---|
-| NFR-001 | At the reference load, opening a document shows its content within 1 second for 95% of requests *(proposed)*. | CON-008 |
-| NFR-002 | At the reference load, a search returns its first results within 1 second for 95% of searches *(proposed)*. | CON-008, LD-011 |
+| NFR-001 | At the reference load, opening a document shows its content within 1 second for 95% of requests. | CON-008 |
+| NFR-002 | At the reference load, a search returns its first results within 1 second for 95% of searches. | CON-008, LD-011 |
 | NFR-003 | One document is edited in real time by 5 members and 5 agents at once with every change shown to the others within 1 second (FR-C-03). | CON-008 |
 | NFR-004 | Growth needs no redesign: at five times the reference load, the targets of NFR-001 to NFR-003 are met by giving the server more resources, with no change to the system. | CON-008 |
 
@@ -42,14 +42,14 @@ MCP server, on 10,000 documents *(proposed)*, on one server of the size the oper
 | ID | Requirement | Source |
 |---|---|---|
 | NFR-030 | A change the system has confirmed to the member survives a crash or a restart of the server. | LD-007, vision.md principle 3 |
-| NFR-031 | All data (documents, history, comments, attachments, audit, settings, credentials) is backed up every day *(proposed)* by a documented procedure, and restored on a clean server within 1 hour *(proposed)*. | stakeholders.md, operator |
+| NFR-031 | All data (documents, history, comments, attachments, audit, settings, credentials) can be backed up by a documented procedure and restored on a clean server within 1 hour. Automatic backups run on a configured schedule (every day by default), and can be turned off where the operator backs up otherwise. | stakeholders.md, operator, owner (OQ-028) |
 | NFR-032 | Upgrading to a new release keeps every piece of data, with no manual step beyond the documented one. | stakeholders.md, operator |
 
 ## Operation
 
 | ID | Requirement | Source |
 |---|---|---|
-| NFR-040 | Everything an operator sets (identity provider, storage, limits, the offline set, intervals) is configuration: no code change. | CON-006, ASM-002 |
+| NFR-040 | Everything an operator sets (identity provider, storage, limits, the offline set, intervals, the backup schedule) is configuration: no code change. | CON-006, ASM-002 |
 | NFR-041 | The system reports whether it is healthy (able to serve, reach its storage and its identity provider) at an address a monitor can check. | stakeholders.md, operator |
 | NFR-042 | Logs are structured, carry the request ID shown to members on errors, and hold no personal content (NFR-014). | `docs/engineering/frontend.md` §3 |
 
@@ -57,4 +57,4 @@ MCP server, on 10,000 documents *(proposed)*, on one server of the size the oper
 
 | ID | Requirement | Source |
 |---|---|---|
-| NFR-050 | The client works in the last two versions of Chrome, Edge, Firefox and Safari, on desktop and on mobile browsers from 360 pixels wide *(proposed)*. | CON-004, `docs/engineering/frontend.md` §7 |
+| NFR-050 | The client works in the last two versions of Chrome, Edge, Firefox and Safari, on desktop and on mobile browsers from 360 pixels wide. | CON-004, `docs/engineering/frontend.md` §7 |

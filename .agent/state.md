@@ -16,8 +16,7 @@ numbers). Before it: areas A to G (task-20 to task-27). Earlier iterations: `bac
 
 ## Next
 
-1. The owner answers OQ-028 and reviews the G2 documents; then propose the G2 to G3 gate
-   (`make g2-exit` passes).
+1. The owner decides the G2 to G3 gate (proposed 2026-10-03; OQ-028 answered, `make g2-exit` passes).
 2. `docs/engineering/frontend.md` §7, still open, is needed by G3.
 
 ## Known gaps
