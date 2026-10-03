@@ -16,7 +16,7 @@ iterations: `backlog task list --plain`.
 
 ## Next
 
-1. The owner reviews area D and answers OQ-021 and OQ-022; then area E (Working together). Areas are written one at
+1. Area E (Working together). Area D is reviewed; OQ-021 and OQ-022 answered. Areas are written one at
    a time (A to G of `docs/requirements/scope.md`), each reviewed before the next.
 2. `docs/engineering/frontend.md` §7, still open, is needed by G3.
 
