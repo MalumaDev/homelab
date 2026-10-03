@@ -4,7 +4,7 @@ title: >-
   Frontend: React with Vite, Tiptap editor, React Aria Components, Lingui,
   offline app shell
 date: '2026-10-03 15:12'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -62,7 +62,7 @@ and Svelte would mean fewer ready-made accessible components.
 
 ## Decision
 
-Proposed:
+Accepted by the owner on 2026-10-03:
 
 1. **React** with TypeScript (decision-1), built with **Vite**.
 2. **Tiptap 3** is the editor, with its open-source extensions only (MIT): the collaboration

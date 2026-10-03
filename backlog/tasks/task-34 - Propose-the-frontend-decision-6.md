@@ -1,10 +1,10 @@
 ---
 id: TASK-34
 title: Propose the frontend (decision 6)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 15:12'
-updated_date: '2026-10-03 15:12'
+updated_date: '2026-10-03 15:22'
 labels:
   - architecture
 dependencies: []

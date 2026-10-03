@@ -72,15 +72,20 @@ How the browser client is written. No technology is chosen here: the stack is a 
 
 ## 8. Decided at G3
 
-Choices that name a technology, each a `decision-<n>` (AGENTS.md §11.2). The legacy client uses
-React (LD-001): a starting point, not a requirement.
+Accepted in decision-6 (2026-10-03), within decision-1 (TypeScript) and decision-2 (Yjs, Hocuspocus,
+y-indexeddb):
 
-- Framework and component system. The language is TypeScript, in strict mode (decision-1, accepted).
-- Compiler strictness, lint rules (including: no literal text in markup, no raw HTML injection),
-  formatting, and pinned runtime and package-manager versions.
-- Import-boundary rules (only the access layer reaches the server client; fixtures never reach the
-  product).
-- Server-state caching, the translation library, accessible UI primitives.
-- A client generated from the API description, with a check that it is current.
-- Run-time validation of server responses (owner, 2026-10-02: decided at G3).
-- Package-manager safety settings (minimum release age, no install scripts by default).
+- **React** with TypeScript, built with **Vite**.
+- **Tiptap 3**, open-source (MIT) extensions only: collaboration over Yjs, `@tiptap/markdown`; one
+  shared extension module for the browser and the server. Our own extensions for comment anchors and
+  what else is missing; no paid Pro extension.
+- **React Aria Components** as the accessible base of our components, styled with **Tailwind CSS** and
+  design tokens.
+- **Lingui** for translations (ICU), `lingui compile --strict` in the checks (NFR-021); dates and
+  numbers through `Intl`.
+- A **service worker** (`vite-plugin-pwa`) so that the app opens offline (FR-C-07).
+
+Still to choose at implementation, as small decisions: routing, server-state caching, lint and
+formatting rules, import boundaries, pinned runtime and package-manager versions, package-manager
+safety settings, run-time validation of server responses (owner, 2026-10-02: decided at G3, still
+open), a client generated from the API description.
