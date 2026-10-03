@@ -21,7 +21,7 @@ glossary (AGENTS.md §7.2). Where the legacy word differs, it is given.
 | Folder | A document seen as the parent of others; not a separate kind of thing. | Folder |
 | Permissions | Who may read and who may edit a collection or a document; inherited, only ever narrowed (FR-A-07 to FR-A-09). | ACL |
 | Version | One recorded state of a document, with its author and date; a commit in git storage (FR-D-01). | Revision |
-| Conflict | Two changes to the same part of a document that cannot be merged without a member (FR-C-06). | Conflict |
+| Overlapping change | A change merged into a paragraph that someone else also changed in the meantime; the member is told and can undo it (FR-C-06). There are no blocking conflicts: changes always merge (decision-2). | Conflict |
 | Offline set | The documents available to a member without a connection (FR-C-13). | — |
 | Attachment | An image or file added to a document (FR-C-10). | Upload |
 | Comment | A note on a passage or on a whole document, with replies and reactions (FR-E-01). | Comment |

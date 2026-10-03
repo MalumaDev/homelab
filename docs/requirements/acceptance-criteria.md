@@ -187,9 +187,9 @@ any save action, then reopening the document shows every change; in a git collec
 repository holds them as commits.
 
 **AC-C-06-1 (FR-C-06)** Given a git collection's file changed outside the system while an editor
-changed the same lines in the system, when the change from outside arrives, then both versions are
-shown with their differences; when the editor saves a merge, then it is kept, and both versions stay
-in the history.
+changed the same paragraph in the system, when the change from outside arrives, then the document
+holds both changes, the editor is told the paragraph was changed by both, and is shown the difference;
+the history holds both versions and either can be undone.
 
 **AC-C-07-1 (FR-C-07)** Given a document available offline, when the connection drops and the
 editor changes it and reloads the page, then their changes are still there; when the connection
@@ -199,7 +199,8 @@ returns, then the changes reach the server.
 different one, when the connection returns, then both are in the document without a question.
 
 **AC-C-08-2 (FR-C-08)** Given an offline change and another member's change to the same sentence,
-when the connection returns, then the editor is shown a conflict with both versions.
+when the connection returns, then the sentence holds both changes, nothing was held back, and the
+editor is told and shown the difference.
 
 **AC-C-09-1 (FR-C-09)** Given an editor writing, when the document is saved, being sent, or kept
 offline, then the interface shows which, in the interface's language.
@@ -376,8 +377,8 @@ binding's secret, then the change is in the system; when it calls with a wrong s
 refused and nothing changes.
 
 **AC-G-03-2 (FR-G-03)** Given a local change not yet in the repository and a repository change to the
-same lines, when the repository change is brought in, then a conflict is shown and both changes are
-kept.
+same lines, when the repository change is brought in, then both are in the document and the history,
+and the member who made the local change is told.
 
 **AC-G-04-1 (FR-G-04)** Given a binding with a token, when anyone, an administrator included, reads the
 binding through the system, then the token is not returned; given the stored data, then the token is

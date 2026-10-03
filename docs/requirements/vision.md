@@ -38,7 +38,7 @@ The team's members, its administrators and the AI agents they use: see
 2. **Nobody sees more than they may.** Every request, from a person or an agent, is checked
    against the document's permissions (CON-005).
 3. **Nothing is lost.** Every change is in the history and can be restored; concurrent and
-   offline edits are merged or shown as conflicts, never silently dropped (LD-007, LD-008).
+   offline edits are merged, overlaps are reported, nothing is silently dropped (LD-007, LD-008).
 4. **Every change has an author.** People and agents are told apart in the history and the audit
    (CON-009).
 5. **Sign-in belongs to the team's identity provider**, whichever standard OIDC provider it is

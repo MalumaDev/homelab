@@ -1,10 +1,10 @@
 ---
 id: TASK-30
 title: Propose the real-time and offline engine (decision 2)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 13:34'
-updated_date: '2026-10-03 13:35'
+updated_date: '2026-10-03 13:51'
 labels:
   - architecture
 dependencies: []

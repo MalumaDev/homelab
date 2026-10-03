@@ -4,7 +4,7 @@ title: >-
   Real-time and offline engine: Yjs, Hocuspocus on the server, IndexedDB in the
   browser
 date: '2026-10-03 13:34'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -50,7 +50,7 @@ ourselves and holding changes back, which works against real-time editing. See C
 
 ## Decision
 
-Proposed:
+Accepted by the owner on 2026-10-03, with the change to FR-C-06 and FR-C-08 below:
 
 1. **Yjs** is the document model in the browser, on the server and for agents.
 2. **Hocuspocus** is the sync server, in the Node.js server process (decision-1):
@@ -71,7 +71,8 @@ Proposed:
 
 ## Consequences
 
-- **FR-C-08 and FR-C-06 change (needs the owner, AGENTS.md §8):** proposed new wording: offline
+- **FR-C-08 and FR-C-06 changed (owner, 2026-10-03, AGENTS.md §8),** with FR-G-03, AC-C-06-1,
+  AC-C-08-2, AC-G-03-2, UC-011, UC-012, scope C3 and the glossary: offline
   changes, and changes made to a git collection's files outside the system, are always merged
   automatically; where they touched a paragraph that someone else also changed in the meantime, the
   member is told and shown the difference with the previous version, and can undo from the history

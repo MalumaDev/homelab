@@ -97,13 +97,14 @@ Actors: two editors and an agent.
 4. An administrator removes one editor's edit permission; that editor can no longer change it
    (FR-C-12).
 
-## UC-011 Resolve a conflict
+## UC-011 Review overlapping changes
 
 Actor: editor.
 
 1. An editor's offline change, or a change made to a git collection's file outside the system,
-   overlaps a change made in the meantime (FR-C-06).
-2. The system shows both versions and their differences; the editor merges them and saves.
+   touched a paragraph someone else changed in the meantime; both are merged (FR-C-06).
+2. The editor is told, sees the difference with the previous version, and undoes one change from the
+   history (FR-D-04, FR-D-05).
 
 ## UC-012 Edit offline
 
@@ -111,8 +112,8 @@ Actor: editor.
 
 1. The connection drops while an editor writes in a document available offline; the interface says
    the changes are kept offline (FR-C-07, FR-C-09, FR-C-13).
-2. They go on editing. When the connection returns, their changes are sent; those that do not
-   overlap others' are merged, the others are shown as a conflict (FR-C-08).
+2. They go on editing. When the connection returns, their changes are sent and merged; they are told
+   of a paragraph someone else also changed (FR-C-08).
 
 ## UC-013 Illustrate a document
 
