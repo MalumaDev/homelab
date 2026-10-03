@@ -1,10 +1,10 @@
 ---
 id: TASK-35
 title: Propose the MCP server (decision 7)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 15:24'
-updated_date: '2026-10-03 15:24'
+updated_date: '2026-10-03 16:44'
 labels:
   - architecture
 dependencies: []

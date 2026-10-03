@@ -4,7 +4,7 @@ title: >-
   MCP server: official TypeScript SDK v2, Streamable HTTP, personal bearer
   tokens
 date: '2026-10-03 15:24'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -57,7 +57,7 @@ token per user (LD-016).
 
 ## Decision
 
-Proposed:
+Accepted by the owner on 2026-10-03, with tokens only for now (OQ-030):
 
 1. The MCP server uses the official **TypeScript SDK v2** (`@modelcontextprotocol/server`), mounted
    in the system's server process through the adapter of the HTTP framework chosen at
@@ -84,7 +84,7 @@ Proposed:
 
 - Coding agents and editors (Claude Code, Cursor, VS Code and similar) connect through a header and
   the configuration FR-G-15 can write into a repository. **Clients that accept only OAuth**,
-  typically hosted chat apps, cannot connect: raised to the owner as OQ-030. Supporting them later is
+  typically hosted chat apps, cannot connect: the owner chose tokens only for now (OQ-030, 2026-10-03). Supporting them later is
   a new decision, adding the specification's OAuth profile beside the personal tokens.
 - The SDK's `bearerAuth` and `originValidation` middleware are used rather than our own.
 - The token table, its hashing and scopes live in the system database (decision-3).
