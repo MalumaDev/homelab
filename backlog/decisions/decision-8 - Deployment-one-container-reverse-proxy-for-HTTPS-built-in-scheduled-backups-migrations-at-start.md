@@ -71,6 +71,16 @@ Proposed:
    `X-Forwarded-For` and `X-Forwarded-Proto`; pass WebSocket upgrades on the real-time path and keep
    them open; not buffer the MCP endpoint's server-sent events; accept request bodies of at least the
    attachment limit (10 MB by default, FR-C-10); with a tested example for nginx, Traefik and Caddy.
+
+   The owner's deployment will use **NetBird's reverse proxy** (owner, 2026-10-03). Its documentation
+   (checked 2026-10-03) says it terminates TLS with automatic certificates, carries WebSockets and
+   server-sent events, and can pass the original `Host` header; the feature is in beta, and a
+   self-hosted NetBird needs Traefik for it. Not documented, so checked at installation: which
+   forwarded headers it sets, its body-size limit and timeouts, and the address traffic reaches the
+   container from (the trusted proxy). **Its own sign-in in front must be off for this service**, or
+   at least for the share links, the git webhooks and the MCP endpoint: share links work without
+   sign-in (FR-A-16), git hosts and agents authenticate with their own secrets and tokens (FR-G-03,
+   FR-G-08), and members already sign in through OIDC (FR-A-01).
 3. **Configuration** comes from environment variables, with `_FILE` variants for secrets, checked at
    start: the system refuses to start with an incomplete OIDC configuration or an invalid value
    (NFR-040). Everything listed in NFR-040 is a setting, including the backup schedule, the public URL

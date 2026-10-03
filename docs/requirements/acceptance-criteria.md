@@ -501,7 +501,7 @@ documented procedure, then every piece of data is there.
 **AC-NFR-040-1 (NFR-040)** Given two configurations differing in identity provider, storage and limits,
 when the same release runs with each, then both work with no code change.
 
-**AC-NFR-040-2 (NFR-040)** Given the container behind an external reverse proxy (nginx, then Traefik) and
+**AC-NFR-040-2 (NFR-040)** Given the container behind an external reverse proxy (nginx, Traefik, then NetBird's) and
 then behind the bundled Caddy, each configured as the deployment guide says, when members sign in,
 edit in real time, attach a 10 MB file, open a share link and an agent uses the MCP server, then all
 work; a forwarded header from an address that is not a trusted proxy is ignored.
