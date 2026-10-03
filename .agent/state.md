@@ -14,11 +14,9 @@ decision-1 (TypeScript on Node.js) proposed. Earlier iterations: `backlog task l
 
 ## Next
 
-1. Decision 3, storage: git, the database, and where the Yjs state, versions, search index and
-   settings live without a database (FR-B-02). decision-2 (Yjs, Hocuspocus, y-indexeddb) is accepted,
-   with FR-C-06 and FR-C-08 changed: changes always merge, overlaps are reported.
-   decision-1 (TypeScript on Node.js) is accepted; AGENTS.md §11.2 now allows filling proposed
-   decisions by hand.
+1. The owner accepts or rejects decision-3 (git CLI; one embedded SQLite database for everything
+   else) and the rewording of FR-B-02 it asks for.
+2. Then decision 4, the search library.
 3. `docs/engineering/frontend.md` §7, still open, is settled with decision 6.
 
 ## Known gaps
