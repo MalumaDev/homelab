@@ -22,4 +22,3 @@ decision-1 (TypeScript on Node.js) proposed. Earlier iterations: `backlog task l
 ## Known gaps
 
 - On the owner's machine `python3` is the Microsoft Store alias: run `make PYTHON=python verify`.
-- None.
