@@ -4,7 +4,7 @@ title: >-
   Search: SQLite FTS5 in the system database, with Snowball stemmers for Italian
   and English
 date: '2026-10-03 14:32'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -66,7 +66,7 @@ The legacy project rebuilt an in-memory index on every search and stemmed Englis
 
 ## Decision
 
-Proposed: **option A.**
+Accepted by the owner on 2026-10-03: **option A.**
 
 1. The index is an **FTS5 table in the system database** (decision-3), reading its text from the
    documents' table (external content, so text is not stored twice), tokenised with `unicode61`
@@ -95,6 +95,11 @@ Proposed: **option A.**
   (see decision-3 on a reported SQLite slowdown on Node 24).
 - Known limits, accepted: no typo tolerance (not required); stems for other languages are not
   indexed, though their words are still found exactly.
+- **Semantic search and RAG** (owner, 2026-10-03): search stays lexical. Question answering over the
+  documents (RAG) is done by agents through the MCP server with their own model (FR-G-07); the system
+  holds no AI model (CON-004). Semantic or hybrid search (embeddings, for example `sqlite-vec` beside
+  FTS5) may be added later behind the same interface, as a new decision that would first change
+  CON-004 and choose between a local model and an external one (documents leaving the system).
 - Fallbacks, in order, if a measured NFR fails: a trigram column for partial words; FlexSearch with
   its SQLite index; a search server.
 - Not chosen: B (unmaintained native code), C (permissions after the search, Italian unconfirmed),

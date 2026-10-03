@@ -1,10 +1,10 @@
 ---
 id: TASK-32
 title: Propose the search library (decision 4)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 14:32'
-updated_date: '2026-10-03 14:32'
+updated_date: '2026-10-03 14:59'
 labels:
   - architecture
 dependencies: []

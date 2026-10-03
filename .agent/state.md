@@ -14,7 +14,9 @@ decision-1 (TypeScript on Node.js) proposed. Earlier iterations: `backlog task l
 
 ## Next
 
-1. The owner accepts or rejects decision-4 (SQLite FTS5 with Snowball stemmers). decision-3 is accepted:
+1. Decision 5, the OIDC client library and the session, checked against current sources (L-002).
+   decision-4 is accepted: lexical search with SQLite FTS5 and Snowball stemmers; RAG through agents;
+   semantic search possible later. decision-3 is accepted:
    git CLI for git collections, one SQLite database for the rest; permissions and comments never in
    git; FR-B-02 reworded; FR-G-15 added (MCP configuration in a bound repository).
 2. `docs/engineering/frontend.md` §7, still open, is settled with decision 6.

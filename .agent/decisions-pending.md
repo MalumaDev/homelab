@@ -10,8 +10,8 @@ themselves are in `backlog/decisions/` (AGENTS.md §11.2).
 | 1 | Language and runtime | everything below | decision-1, accepted 2026-10-03 |
 | 2 | Real-time and offline engine: how documents merge in the browser, on the server and for agents | FR-C-03 to FR-C-09, FR-C-13, NFR-003, NFR-030 | decision-2, accepted 2026-10-03; FR-C-06 and FR-C-08 changed |
 | 3 | Storage: git, the database, and where real-time state, the search index and settings live when there is no database | FR-B-01, FR-B-02, FR-D-01, FR-D-06, FR-G-01 to FR-G-06 | decision-3, accepted 2026-10-03; FR-B-02 reworded, permissions out of git |
-| 4 | Search library | FR-F-01 to FR-F-05, NFR-002, OQ-025 | decision-4, proposed |
-| 5 | OIDC client library and session | FR-A-01 to FR-A-05, NFR-010, NFR-011 | after 1 |
+| 4 | Search library | FR-F-01 to FR-F-05, NFR-002, OQ-025 | decision-4, accepted 2026-10-03 |
+| 5 | OIDC client library and session | FR-A-01 to FR-A-05, NFR-010, NFR-011 | next |
 | 6 | Frontend: framework, component system, translations, accessibility primitives | `docs/engineering/frontend.md` §7 and §8, FR-G-13, NFR-020, NFR-021, NFR-050 | after 1 |
 | 7 | MCP server: SDK and network transport | FR-G-07 to FR-G-10, FR-G-14 | after 1 |
 | 8 | Deployment, configuration, backup and health | NFR-031, NFR-032, NFR-040, NFR-041 | after 3 |
