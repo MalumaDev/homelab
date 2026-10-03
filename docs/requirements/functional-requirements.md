@@ -101,6 +101,6 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-E-08 | A notification is sent only to members who may read its document when it is sent; it holds the document's title and at most 200 characters of the comment or change. | E3 | KP-007, FR-A-11 |
 | FR-E-09 | A member lists their notifications, newest first, sees how many are unread, and marks one or all as read. The latest 200 per member are kept. | E3 | `legacy:server/data/notifications.ts:7`, `legacy:server/routes/api.ts:416-424` |
 | FR-E-10 | A member subscribes to a document they may read, and unsubscribes. | E3 | `legacy:server/routes/api.ts:482-498` |
-| FR-E-11 | Notifications are shown in the system only. | E3 | LD-010, OQ-024 |
+| FR-E-11 | Notifications are shown in the system only. Who is notified of what (FR-E-07, FR-E-08) does not depend on how a notification is delivered, so that e-mail or chat can be added later. | E3 | LD-010, CON-012 |
 | FR-E-12 | A member pins documents and unpins them; their pins are theirs alone. | E4 | `legacy:server/data/pins.ts` |
 | FR-E-13 | A member's home shows their pinned documents, the 30 they viewed most recently and those they created, leaving out any they may no longer read. | E4 | `legacy:server/data/recent-views.ts:9`, legacy commit `f07f4261` |

@@ -18,3 +18,4 @@ data, gates) live in [AGENTS.md](../../AGENTS.md) and are not repeated here.
 | CON-009 | An edit an AI agent makes through the MCP server is the agent's: the history, the audit and notifications show it as an agent's edit, linked to the user whose token the agent uses. This departs from the legacy project, where an MCP token acts as its user (LD-016). | Owner, 2026-10-02 (OQ-009) |
 | CON-010 | A user who may read a document may also comment on it; editing needs the edit permission. | Owner, 2026-10-02 (OQ-010) |
 | CON-011 | The content in `homelab-v2` is demo content only. Moving it into the new system is allowed, not required, and need not keep its history or permissions. | Owner, 2026-10-02 (OQ-012) |
+| CON-012 | Notifications are shown in the system only for now, but other channels (e-mail, chat) must be addable later without changing which notifications are sent or to whom. | Owner, 2026-10-03 (OQ-024) |

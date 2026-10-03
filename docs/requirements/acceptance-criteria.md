@@ -310,6 +310,10 @@ refused.
 **AC-E-11-1 (FR-E-11)** Given a notification, when it is sent, then it is shown in the system, and
 nothing is sent outside it.
 
+**AC-E-11-2 (FR-E-11)** Given a second delivery channel added for a test, when a notification is sent,
+then that channel receives exactly the notifications, and only for the members, that the system
+shows.
+
 **AC-E-12-1 (FR-E-12)** Given two members, when one pins a document, then it is in their pins and not
 in the other's.
 
