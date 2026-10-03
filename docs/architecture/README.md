@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Draft (G3), 2026-10-03. Task: task-37.
+Status: Approved by the owner (G3), 2026-10-03. Task: task-37.
 
 The architecture baseline (AGENTS.md §5, G3), built from the eight accepted decisions in
 `backlog/decisions/` (decision-1 to decision-8) and the approved requirements in

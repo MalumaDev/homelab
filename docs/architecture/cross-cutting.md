@@ -1,6 +1,6 @@
 # Cross-cutting concerns
 
-Status: Draft (G3), 2026-10-03. Task: task-37.
+Status: Approved by the owner (G3), 2026-10-03. Task: task-37.
 
 Concerns that every module meets, and where each is decided.
 

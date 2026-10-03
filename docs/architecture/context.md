@@ -1,6 +1,6 @@
 # Context
 
-Status: Draft (G3), 2026-10-03. Task: task-37.
+Status: Approved by the owner (G3), 2026-10-03. Task: task-37.
 
 The system and what surrounds it. Roles: [stakeholders.md](../requirements/stakeholders.md).
 

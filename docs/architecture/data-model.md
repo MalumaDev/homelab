@@ -1,6 +1,6 @@
 # Data model
 
-Status: Draft (G3), 2026-10-03. Task: task-37.
+Status: Approved by the owner (G3), 2026-10-03. Task: task-37.
 
 Where each piece of data lives (decision-3), and the main tables of the system database. Columns
 are indicative; the schema is fixed by migrations at implementation (decision-8). Terms:

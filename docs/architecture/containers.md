@@ -1,6 +1,6 @@
 # Containers
 
-Status: Draft (G3), 2026-10-03. Task: task-37.
+Status: Approved by the owner (G3), 2026-10-03. Task: task-37.
 
 "Container" in the C4 sense: a separately running or separately stored part. There are three.
 

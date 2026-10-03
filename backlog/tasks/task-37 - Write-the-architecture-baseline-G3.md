@@ -1,10 +1,10 @@
 ---
 id: TASK-37
 title: Write the architecture baseline (G3)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 17:49'
-updated_date: '2026-10-03 17:51'
+updated_date: '2026-10-03 18:53'
 labels:
   - architecture
 dependencies: []

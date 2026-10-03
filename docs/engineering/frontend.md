@@ -64,11 +64,13 @@ How the browser client is written. No technology is chosen here: the stack is a 
 
 ## 7. To discuss
 
-1. Visual design: whether the legacy design brief (`legacy:mockup/DESIGN.md`) is reused.
-2. Offline: what is stored in the browser, and how conflicts are shown to the user.
-3. Supported browsers and screen sizes; performance targets.
-4. A component catalogue (one page per component state), or component tests only: decided later
+1. Visual design: whether the legacy design brief (`legacy:mockup/DESIGN.md`) is reused; settled in
+   the design iteration before the first screens (§6).
+2. A component catalogue (one page per component state), or component tests only: decided later
    (owner, 2026-10-02).
+
+Settled since: offline storage and overlaps (decision-2, decision-6, FR-C-06 to FR-C-09, FR-C-13);
+browsers, screen sizes and performance targets (NFR-001, NFR-002, NFR-050).
 
 ## 8. Decided at G3
 

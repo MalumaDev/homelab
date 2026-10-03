@@ -1,6 +1,6 @@
 # Components
 
-Status: Draft (G3), 2026-10-03. Task: task-37.
+Status: Approved by the owner (G3), 2026-10-03. Task: task-37.
 
 How the code is divided. The structure answers the legacy project's problems directly: one router
 file for every endpoint (KP-001), large single components (KP-002), few tests (KP-003), features with

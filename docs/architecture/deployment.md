@@ -1,6 +1,6 @@
 # Deployment
 
-Status: Draft (G3), 2026-10-03. Task: task-37.
+Status: Approved by the owner (G3), 2026-10-03. Task: task-37.
 
 How the system runs at a team (decision-8). The deployment guide with the first release turns this
 into steps.

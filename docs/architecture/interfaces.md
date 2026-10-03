@@ -1,6 +1,6 @@
 # Interfaces
 
-Status: Draft (G3), 2026-10-03. Task: task-37.
+Status: Approved by the owner (G3), 2026-10-03. Task: task-37.
 
 The ways into the server. Every one goes through the same permission check and audit writer
 (components.md, rules 2 and 4). Paths are indicative; the exact API is described at implementation,
