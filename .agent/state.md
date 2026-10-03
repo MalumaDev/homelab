@@ -14,8 +14,7 @@ decision-1 (TypeScript on Node.js) proposed. Earlier iterations: `backlog task l
 
 ## Next
 
-1. The owner accepts or rejects decision-8 (one container, Caddy, built-in backups, migrations at
-   start). Then `docs/architecture/` from the eight decisions, and the G3 exit report.
+1. `docs/architecture/` from the eight accepted decisions, then the G3 exit report.
    decision-7 is accepted: MCP SDK v2, Streamable HTTP, personal tokens; OAuth-only clients later.
    decision-6 is accepted: React, Vite, Tiptap, React Aria, Lingui, service worker. decision-5 is accepted: openid-client, server-side sessions, Fetch Metadata.
    decision-4 is accepted: lexical search with SQLite FTS5 and Snowball stemmers; RAG through agents;

@@ -1,10 +1,10 @@
 ---
 id: TASK-36
 title: 'Propose deployment, configuration, backup and health (decision 8)'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 16:45'
-updated_date: '2026-10-03 16:46'
+updated_date: '2026-10-03 17:49'
 labels:
   - architecture
 dependencies: []

@@ -4,7 +4,7 @@ title: >-
   Deployment: one container, reverse proxy for HTTPS, built-in scheduled
   backups, migrations at start
 date: '2026-10-03 16:45'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -56,7 +56,7 @@ directory and no backup procedure (LD-010).
 
 ## Decision
 
-Proposed:
+Accepted by the owner on 2026-10-03:
 
 1. **One container image** built from the official Node.js LTS slim image, with git and an SSH client
    installed, running as a non-root user. All data lives in **one mounted volume**, the data
