@@ -1,10 +1,10 @@
 ---
 id: TASK-39
 title: 'Propose the toolchain: Node release, package manager, pinning (decision 9)'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 20:38'
-updated_date: '2026-10-03 20:39'
+updated_date: '2026-10-03 20:55'
 labels:
   - architecture
 dependencies: []

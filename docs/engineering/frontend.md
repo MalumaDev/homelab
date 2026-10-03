@@ -86,8 +86,9 @@ y-indexeddb):
 - **Lingui** for translations (ICU), `lingui compile --strict` in the checks (NFR-021); dates and
   numbers through `Intl`.
 - A **service worker** (`vite-plugin-pwa`) so that the app opens offline (FR-C-07).
+- Node.js 26 LTS and pnpm 11, exact pins, 7-day minimum release age, install scripts only where
+  allowed, `pnpm audit` in `make verify` (decision-9).
 
 Still to choose at implementation, as small decisions: routing, server-state caching, lint and
-formatting rules, import boundaries, pinned runtime and package-manager versions, package-manager
-safety settings, run-time validation of server responses (owner, 2026-10-02: decided at G3, still
+formatting rules, import boundaries, run-time validation of server responses (owner, 2026-10-02: decided at G3, still
 open), a client generated from the API description.

@@ -2,7 +2,7 @@
 id: decision-9
 title: 'Toolchain: Node.js 26 LTS, pnpm 11, exact pins and supply-chain defaults'
 date: '2026-10-03 20:38'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -41,7 +41,7 @@ decision.
 
 ## Decision
 
-Proposed:
+Accepted by the owner on 2026-10-03:
 
 1. **Node.js 26** (LTS from 2026-10-28) for development, tests, the container image and the Proxmox
    installation (decision-8). Pinned in `.nvmrc`, `engines` and `devEngines`; a check fails on another
