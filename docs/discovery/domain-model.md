@@ -2,7 +2,7 @@
 
 Status: Draft (G0), 2026-10-02. Task: task-6.
 
-The glossary for the discovery documents, until `docs/requirements/glossary.md` exists
+The legacy project's terms. Since G2 the glossary is [glossary.md](../requirements/glossary.md)
 (AGENTS.md §7.2). Terms come from the legacy code; the decisions behind them are in
 [legacy-decisions.md](legacy-decisions.md).
 

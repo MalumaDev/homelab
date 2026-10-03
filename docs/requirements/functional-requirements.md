@@ -5,7 +5,7 @@ Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area 
 [NR] What the system does, by area of [scope.md](scope.md) (`FR-<area>-##`, AGENTS.md §10). The
 *Capabilities* column is the scope capability a requirement serves; *Source* is its provenance.
 Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
-[domain-model.md](../discovery/domain-model.md).
+[glossary.md](glossary.md).
 
 "Member" is any signed-in user; "reader" and "editor" are what a member may do on a given document
 (CON-005).

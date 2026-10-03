@@ -1,10 +1,10 @@
 ---
 id: TASK-27
 title: Write the requirements of area G (Integrations and administration)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 12:08'
-updated_date: '2026-10-03 12:08'
+updated_date: '2026-10-03 12:25'
 labels:
   - requirements
 dependencies: []

@@ -10,15 +10,14 @@ are approved; assumptions and constraints moved to `docs/requirements/`, and
 
 ## Last iteration
 
-task-27: area G (Integrations and administration) written: FR-G-01 to FR-G-13, UC-021 to UC-023,
-17 acceptance criteria; OQ-026 and OQ-027 raised. Every scope capability now has a requirement.
-Before it: areas A to F (task-20 to task-26). Earlier iterations: `backlog task list --plain`.
+task-28: non-functional requirements NFR-001 to NFR-050 with acceptance criteria, mapped to scope
+capabilities; `glossary.md` replaces `domain-model.md` as glossary; OQ-028 raised (the proposed
+numbers). Before it: areas A to G (task-20 to task-27). Earlier iterations: `backlog task list --plain`.
 
 ## Next
 
-1. Area G reviewed, OQ-026 and OQ-027 answered (FR-G-14 added). Next: the non-functional requirements,
-   the glossary, and the G2 exit check (`make g2-exit`). Areas are written one at
-   a time (A to G of `docs/requirements/scope.md`), each reviewed before the next.
+1. The owner answers OQ-028 and reviews the G2 documents; then propose the G2 to G3 gate
+   (`make g2-exit` passes).
 2. `docs/engineering/frontend.md` §7, still open, is needed by G3.
 
 ## Known gaps

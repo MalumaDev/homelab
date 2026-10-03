@@ -10,7 +10,7 @@ Map of the repository's documents (AGENTS.md §10). Tasks and decisions are in `
 | [original-intent.md](discovery/original-intent.md) | What the legacy project was built to do; superseded as the statement of purpose by `requirements/vision.md` |
 | [legacy-decisions.md](discovery/legacy-decisions.md) | `LD-###`: the legacy technical decisions |
 | [known-problems.md](discovery/known-problems.md) | `KP-###`: legacy problems not to repeat |
-| [domain-model.md](discovery/domain-model.md) | Glossary and domain relations |
+| [domain-model.md](discovery/domain-model.md) | The legacy project's terms and relations; the glossary is now `requirements/glossary.md` |
 | [open-questions.md](discovery/open-questions.md) | `OQ-001` to `OQ-012`, frozen record of G0 and G1 |
 
 ## Requirements (G1, G2)
@@ -25,6 +25,8 @@ Map of the repository's documents (AGENTS.md §10). Tasks and decisions are in `
 | [assumptions.md](requirements/assumptions.md) | `ASM-###`: assumptions and their status |
 | [open-questions.md](requirements/open-questions.md) | `OQ-###`: the canonical list since G2 |
 | [functional-requirements.md](requirements/functional-requirements.md) | `FR-<area>-##`, by scope area |
+| [non-functional-requirements.md](requirements/non-functional-requirements.md) | `NFR-###`: performance, security, accessibility, data safety, operation |
+| [glossary.md](requirements/glossary.md) | The new system's terms (replaces `discovery/domain-model.md` as glossary) |
 | [use-cases.md](requirements/use-cases.md) | `UC-###`: how the requirements are used together |
 | [acceptance-criteria.md](requirements/acceptance-criteria.md) | `AC-…`: one test each at G5 |
 | [traceability.md](requirements/traceability.md) | Generated: capability → requirement → use case → criterion |

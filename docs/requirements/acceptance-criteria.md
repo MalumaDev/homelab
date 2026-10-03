@@ -432,3 +432,64 @@ is refused.
 **AC-G-13-1 (FR-G-13)** Given a new member, when they first open the system, then it is in English;
 when they choose Italian, then every text of the interface is in Italian, and it stays so at their
 next sign-in.
+
+## Non-functional requirements
+
+**AC-NFR-001-1 (NFR-001)** Given the reference load, when documents are opened for 10 minutes, then 95%
+of them show their content within 1 second.
+
+**AC-NFR-002-1 (NFR-002)** Given the reference load, when searches run for 10 minutes, then 95% return
+their first results within 1 second.
+
+**AC-NFR-003-1 (NFR-003)** Given 5 members and 5 agents editing one document at once, when each makes a
+change, then every other participant sees it within 1 second, and the final content holds them all.
+
+**AC-NFR-004-1 (NFR-004)** Given five times the reference load and a server with more resources, when
+AC-NFR-001-1 to AC-NFR-003-1 are run again, then they pass with no change to the system.
+
+**AC-NFR-010-1 (NFR-010)** Given the production configuration, when a client connects over plain HTTP,
+then it is sent to HTTPS; the session cookie carries the secure, HTTP-only and same-site attributes.
+
+**AC-NFR-011-1 (NFR-011)** Given a signed-in member, when a page on another site sends a request that
+changes state with the member's cookie, then it is refused.
+
+**AC-NFR-012-1 (NFR-012)** Given the configured limit for sign-in, when one address goes over it, then
+further attempts are refused with the time to wait, and other addresses are not affected.
+
+**AC-NFR-013-1 (NFR-013)** Given a document, a comment, a member name and an attachment each holding a
+script, when another member views them, then no script runs.
+
+**AC-NFR-014-1 (NFR-014)** Given a full run of the acceptance tests, when the logs and the stored data
+are searched for the tokens, keys and document texts used, then none is found in the logs, and no
+credential is found in clear in the stored data.
+
+**AC-NFR-015-1 (NFR-015)** Given the list of endpoints and MCP tools, when the authorisation tests run,
+then each one has a test for every role of NFR-015, and every test passes.
+
+**AC-NFR-020-1 (NFR-020)** Given every screen in each of its states, when the automated accessibility
+checks run, then they report no WCAG 2.2 AA violation; the milestone walkthrough is recorded.
+
+**AC-NFR-021-1 (NFR-021)** Given an interface text present in English and missing in Italian, when the
+checks run, then they fail and name it.
+
+**AC-NFR-030-1 (NFR-030)** Given a change confirmed to an editor, when the server process is killed and
+started again, then the change is there.
+
+**AC-NFR-031-1 (NFR-031)** Given a workspace with documents in both storages, comments, attachments,
+audit and bindings, when it is backed up and restored on a clean server by the documented procedure,
+then everything is there and the restore took less than 1 hour.
+
+**AC-NFR-032-1 (NFR-032)** Given a workspace on the previous release, when it is upgraded by the
+documented procedure, then every piece of data is there.
+
+**AC-NFR-040-1 (NFR-040)** Given two configurations differing in identity provider, storage and limits,
+when the same release runs with each, then both work with no code change.
+
+**AC-NFR-041-1 (NFR-041)** Given the identity provider unreachable, when a monitor checks the health
+address, then it reports which part is unhealthy.
+
+**AC-NFR-042-1 (NFR-042)** Given an error shown to a member with a request ID, when the logs are
+searched for that ID, then the structured entries of that request are found.
+
+**AC-NFR-050-1 (NFR-050)** Given the main scenarios (UC-001, UC-010, UC-019), when they run in each
+listed browser on desktop and at 360 pixels wide, then they pass.

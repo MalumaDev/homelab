@@ -36,7 +36,22 @@ CITE_RE = re.compile(r"legacy:([\w./-]+?)(?::(\d+)(?:-(\d+))?)?(?=[`\s,;)])")
 
 # Capabilities covered by non-functional requirements, e.g. {"A1": "NFR-001, NFR-002"}; FRs are derived
 # from the "Scope" column. Filled in at G2.
-NFR_BY_CAPABILITY: dict[str, str] = {}
+NFR_BY_CAPABILITY: dict[str, str] = {
+    "A1": "NFR-010, NFR-011, NFR-012",
+    "A3": "NFR-015",
+    "A5": "NFR-014",
+    "B1": "NFR-040",
+    "B5": "NFR-031, NFR-032",
+    "C1": "NFR-013",
+    "C2": "NFR-003, NFR-030",
+    "C5": "NFR-013",
+    "D2": "NFR-042",
+    "F1": "NFR-002, NFR-004",
+    "F2": "NFR-001, NFR-020, NFR-050",
+    "G1": "NFR-014, NFR-041",
+    "G2": "NFR-012, NFR-015",
+    "G5": "NFR-021",
+}
 
 
 SKIP_DIRS = {".git", "node_modules", ".pnpm-store", ".venv", "test-results", "playwright-report"}
