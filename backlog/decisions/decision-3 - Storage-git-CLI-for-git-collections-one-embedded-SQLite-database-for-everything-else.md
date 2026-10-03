@@ -74,9 +74,12 @@ Proposed:
 ## Consequences
 
 - **FR-B-02 reworded by the owner (2026-10-03, AGENTS.md §8):** a git collection's content
-  (documents, tree, order, tags, status, permissions, history) lives entirely in its repository and
-  can be read without the system or any database; what is outside the documents may be in a
-  database. So for git collections the markdown files and their metadata are the source of truth,
+  (documents, identifiers, tree, order, tags, status, history) lives entirely in its repository and
+  can be read without the system or any database. **Permissions are not in the repository** (owner,
+  2026-10-03): they are kept in the database by document identifier, so that writing to the
+  repository cannot change access, bypass FR-A-12 or the audit, and no member identifier enters a
+  git history. This departs from the legacy project (LD-005). A lost database is covered by the
+  backup (NFR-031). So for git collections the markdown files and their metadata are the source of truth,
   and the Yjs state kept in SQLite is a working copy rebuilt from them when missing.
 - A git binary is a runtime requirement of the deployment (decision 8).
 - The database has a single writer: writes are short transactions, and long work (indexing, git,

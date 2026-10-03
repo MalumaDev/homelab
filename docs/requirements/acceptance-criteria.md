@@ -102,8 +102,8 @@ no way to do so.
 
 **AC-B-02-1 (FR-B-02)** Given a git collection with nested documents, tags, an order, an archived
 document and narrowed permissions, when its repository is cloned and opened with git and a text
-editor alone, then every document, its title, tree place, order, tags, status, permissions and
-history are there, readable.
+editor alone, then every document, its identifier, title, tree place, order, tags, status and history
+are there, readable; no permission, member identifier or comment is in any file or commit.
 
 **AC-B-03-1 (FR-B-03)** Given a document, when an editor creates a document under it, then the new
 one is shown as its child, and the first one can still be opened as a document.
