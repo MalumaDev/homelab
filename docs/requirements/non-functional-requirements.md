@@ -49,7 +49,7 @@ MCP server, on 10,000 documents, on one server of the size the operator document
 
 | ID | Requirement | Source |
 |---|---|---|
-| NFR-040 | Everything an operator sets (identity provider, storage, limits, the offline set, intervals, the backup schedule) is configuration: no code change. | CON-006, ASM-002 |
+| NFR-040 | Everything an operator sets (identity provider, storage, limits, the offline set, intervals, the backup schedule, the public URL and the reverse proxy in front) is configuration: no code change. | CON-006, ASM-002 |
 | NFR-041 | The system reports whether it is healthy (able to serve, reach its storage and its identity provider) at an address a monitor can check. | stakeholders.md, operator |
 | NFR-042 | Logs are structured, carry the request ID shown to members on errors, and hold no personal content (NFR-014). | `docs/engineering/frontend.md` §3 |
 

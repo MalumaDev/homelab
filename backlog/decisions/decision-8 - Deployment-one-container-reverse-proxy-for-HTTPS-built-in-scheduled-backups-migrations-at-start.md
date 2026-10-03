@@ -45,7 +45,7 @@ directory and no backup procedure (LD-010).
 | Topic | Chosen | Alternatives and why not |
 |---|---|---|
 | Packaging | One container image (OCI), with a reference Compose file | Bare Node with a service manager: supported, but not the reference; Kubernetes: beyond one team on one server |
-| HTTPS | A reverse proxy in front; Caddy in the reference Compose file | TLS inside the Node server: certificate renewal becomes ours |
+| HTTPS | A reverse proxy in front: the team's own, or Caddy bundled as an option | TLS inside the Node server: certificate renewal becomes ours |
 | Backups | Built in, scheduled: SQLite online backup, a bundle per git repository, a copy of attachments | Litestream only: needs an object store, which many teams will not have; can be added beside ours; file-system snapshots: depend on the host |
 | Upgrades | Versioned schema migrations applied at start, after an automatic backup | Manual migration steps: break NFR-032's "no manual step beyond the documented one" |
 
@@ -57,12 +57,24 @@ Proposed:
    installed, running as a non-root user. All data lives in **one mounted volume**, the data
    directory of decision-3. One process serves the web client, the API, real-time editing
    (Hocuspocus, decision-2) and MCP (decision-7) on one port.
-2. A **reference Compose file** puts **Caddy** in front for automatic HTTPS and WebSocket proxying
-   (NFR-010); any reverse proxy may replace it. The system trusts the proxy's forwarded headers only
-   from a configured address.
+2. **HTTPS comes from a reverse proxy, which may be the team's own** (owner, 2026-10-03). The
+   container serves plain HTTP on one port and never needs to be reachable directly. Two ways:
+   - **an external proxy** the team already runs (for example nginx, Traefik, HAProxy, Caddy, or a
+     cloud load balancer): the container joins its network and the proxy routes the public name to it;
+   - **the bundled one**: the reference Compose file has Caddy as an optional service, turned on only
+     where there is no proxy yet, with automatic certificates.
+
+   Either way the system needs only three settings: its **public URL** (used for the OIDC redirect,
+   share links, links in notifications and the MCP configuration of FR-G-15), the **addresses of the
+   trusted proxies** (forwarded headers are believed only from them), and whether it sits behind a
+   proxy at all. The deployment guide lists what any proxy must do: terminate TLS; forward `Host`,
+   `X-Forwarded-For` and `X-Forwarded-Proto`; pass WebSocket upgrades on the real-time path and keep
+   them open; not buffer the MCP endpoint's server-sent events; accept request bodies of at least the
+   attachment limit (10 MB by default, FR-C-10); with a tested example for nginx, Traefik and Caddy.
 3. **Configuration** comes from environment variables, with `_FILE` variants for secrets, checked at
    start: the system refuses to start with an incomplete OIDC configuration or an invalid value
-   (NFR-040). Everything listed in NFR-040 is a setting, including the backup schedule.
+   (NFR-040). Everything listed in NFR-040 is a setting, including the backup schedule, the public URL
+   and the trusted proxies.
 4. **Health**: a liveness address (the process answers) and a readiness address (the database opens,
    the data directory is writable, the identity provider's discovery document is reachable), each
    reporting which part fails (NFR-041). **Logs** are JSON lines on standard output, carrying the
