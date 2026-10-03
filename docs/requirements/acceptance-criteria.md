@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23.
+Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24.
 
 [NR] Each criterion is `AC-<requirement>-<n>` and names the requirement it verifies; at G5 each one
 has a test named after it (`test_ac_…`, AGENTS.md §12.1).
@@ -227,3 +227,44 @@ only read", when a member goes offline, then they can edit the first and read, n
 **AC-C-12-1 (FR-C-12)** Given an editor connected to a document in real time, when their edit
 permission is removed, then their next change is refused and they are shown that they can no longer
 edit.
+
+## D. History and audit
+
+**AC-D-01-1 (FR-D-01)** Given a document changed by a member and then by an agent acting for another
+member, when its history is opened, then both versions show their date and author, and the second
+names the agent and the member.
+
+**AC-D-01-2 (FR-D-01)** Given a document in a git collection, when a version is recorded, then the
+repository holds a commit for it.
+
+**AC-D-02-1 (FR-D-02)** Given an interval of 5 minutes and an editor typing for 12 minutes, when they
+leave, then the history holds at most 3 new versions, the last with the final content.
+
+**AC-D-03-1 (FR-D-03)** Given a member who may only read a document, when they open its history and a
+version, then they see them; when they restore one, then it is refused.
+
+**AC-D-04-1 (FR-D-04)** Given three versions of a document, when a member compares the first and the
+third, then the lines added and removed between them are shown.
+
+**AC-D-05-1 (FR-D-05)** Given versions 1, 2 and 3, when an editor restores version 1, then the content
+is version 1's and the history holds 1, 2, 3 and the restore as a fourth version.
+
+**AC-D-06-1 (FR-D-06)** Given a document with several versions, in a git collection and in a database
+collection, when it is renamed and moved, then its history still holds every version.
+
+**AC-D-07-1 (FR-D-07)** Given each action listed in FR-D-07, when it is carried out, then the audit
+holds one entry for it.
+
+**AC-D-08-1 (FR-D-08)** Given an audit entry for a change made by an agent, when it is read, then it
+holds the time, the agent, the member, the action, the target and the outcome, and no document
+content, secret or token.
+
+**AC-D-09-1 (FR-D-09)** Given an audit that cannot be written, when an editor changes a document's
+permissions, then the change is refused and the permissions stay as they were.
+
+**AC-D-10-1 (FR-D-10)** Given audit entries, when anyone, an administrator included, tries to change
+or delete one through the system, then there is no way to do so.
+
+**AC-D-11-1 (FR-D-11)** Given audit entries from two members and an agent, when an administrator
+filters by the agent and a date range, then only that agent's entries in that range are shown, and
+they can be exported; given a member who is not an administrator, then viewing the audit is refused.

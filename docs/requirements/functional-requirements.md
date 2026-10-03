@@ -1,6 +1,6 @@
 # Functional requirements
 
-Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23.
+Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24.
 
 [NR] What the system does, by area of [scope.md](scope.md) (`FR-<area>-##`, AGENTS.md §10). The
 *Capabilities* column is the scope capability a requirement serves; *Source* is its provenance.
@@ -70,3 +70,19 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-C-11 | An attachment is shown only to those who may read its document, and to the viewers of the document's share link (FR-A-16). It is never served without that check. | C5 | KP-006, FR-A-11 |
 | FR-C-12 | Permissions are checked when a real-time editing connection opens and for every change it sends: a member whose edit permission is removed can no longer change the document. | C2 | `legacy:server/hocuspocus-server.ts:86-87`, CON-005 |
 | FR-C-13 | An administrator chooses which documents are available offline, as any combination of: those each member opened recently, those they pinned, every document they may edit, every document they may only read. The default is the documents opened recently and pinned. | C4 | owner (OQ-020) |
+
+## D. History and audit
+
+| ID | Requirement | Capabilities | Source |
+|---|---|---|---|
+| FR-D-01 | Every document keeps a history of its versions, each with its date and its author: a member, or an agent with the member it acts for. In a git collection a version is a commit. | D1 | LD-008, CON-009 |
+| FR-D-02 | While a document is edited in real time, a version is recorded at most every configured interval (5 minutes by default) and when the last participant leaves it, so the history stays readable. | D1 | `legacy:server/content/postgres-store.ts:8`, `:167-175` |
+| FR-D-03 | Whoever may read a document may see its history and open any version; only an editor may restore one. | D1 | CON-005, `legacy:server/routes/api.ts:281-303` |
+| FR-D-04 | A member sees the differences between any two versions of a document, or between a version and the current content. | D1 | `legacy:client/components/HistoryDialog.tsx:100` |
+| FR-D-05 | Restoring a version records it as a new version: later versions stay in the history. | D1 | LD-008 |
+| FR-D-06 | A document's history follows it when it is renamed or moved, in every storage. | D1 | LD-008, FR-B-15 |
+| FR-D-07 | The audit records every sign-in and sign-out, every change to documents (create, new version, rename, move, archive, trash, restore, delete), to permissions, share links, attachments, templates and collections, every access request, export and import, and every administration action (git sync, SSH hosts, MCP tokens). | D2 | LD-013 |
+| FR-D-08 | Each audit entry holds the time, the actor (a member, or an agent with the member it acts for), the action, its target and its outcome. It holds no document content, secret or token. | D2 | LD-013, CON-009, AGENTS.md §9 |
+| FR-D-09 | An action that changes content or permissions is not carried out if its audit entry cannot be written. | D2 | OQ-021 |
+| FR-D-10 | Audit entries cannot be changed or deleted from the system. They are kept for a configured time (forever by default). | D2 | OQ-022 |
+| FR-D-11 | Administrators view the audit, filter it by actor (member or agent), document, action and date, and export it. | D2 | stakeholders.md, administrator |

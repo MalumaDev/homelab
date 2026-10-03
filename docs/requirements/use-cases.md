@@ -1,6 +1,6 @@
 # Use cases
 
-Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23.
+Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24.
 
 [NR] How the requirements in [functional-requirements.md](functional-requirements.md) are used
 together. Roles: [stakeholders.md](stakeholders.md).
@@ -121,3 +121,22 @@ Actor: editor; a reader.
 1. The editor adds images and a PDF to a document and picks an image as its cover (FR-C-10).
 2. A reader of the document sees them; a member who may not read it cannot open them, even with
    their address (FR-C-11).
+
+## UC-014 Find and undo a change
+
+Actor: editor.
+
+1. An editor sees that a section of a document is wrong. They open its history: each version shows
+   its date and author, a member or an agent for a member (FR-D-01, FR-D-02).
+2. They compare two versions and find the change (FR-D-04).
+3. They restore the version before it; the restore is a new version, and the history keeps the
+   change (FR-D-05).
+
+## UC-015 Review what an agent did
+
+Actor: administrator.
+
+1. The administrator filters the audit by one agent over the last week (FR-D-11).
+2. Each entry shows the action, the document, the member the agent acts for and the outcome
+   (FR-D-07, FR-D-08).
+3. They export the result (FR-D-11).
