@@ -36,6 +36,11 @@ Map of the repository's documents (AGENTS.md §10). Tasks and decisions are in `
 [architecture/README.md](architecture/README.md): context, containers, components, data model,
 interfaces, deployment and cross-cutting concerns, from the decisions in `backlog/decisions/`.
 
+## Plans (G4)
+
+[plans/implementation-plan.md](plans/implementation-plan.md): the slices S1 to S10, their
+requirements and their order.
+
 ## Engineering
 
 [engineering/README.md](engineering/README.md): guides, added when a phase needs them.

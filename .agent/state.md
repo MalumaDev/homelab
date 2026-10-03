@@ -4,20 +4,20 @@ Updated 2026-10-03.
 
 ## Phase
 
-G3, architecture baseline: the owner approved the G2 to G3 gate on 2026-10-03. The G2 requirements
-are approved (94 FR, 19 NFR, 23 UC, 146 AC; `make g2-exit` passes).
+G4, implementation planning: the owner approved the G3 to G4 gate on 2026-10-03, with the slice order
+of `docs/plans/implementation-plan.md`. No production code until G4 is crossed (AGENTS.md §5).
 
 ## Last iteration
 
-task-37: `docs/architecture/` written from decision-1 to decision-8 (context, containers,
-components, data model, interfaces, deployment, cross-cutting). Before it: the eight G3 decisions
-(task-29 to task-36), all accepted. Earlier iterations: `backlog task list --plain`.
+task-38: `docs/plans/implementation-plan.md` (S1 to S10 and a design iteration; every FR in exactly
+one slice); the small decisions listed in `.agent/decisions-pending.md`. Earlier iterations:
+`backlog task list --plain`.
 
 ## Next
 
-1. The owner reviews `docs/architecture/`; then the G3 to G4 gate (exit report).
-2. Small decisions left to implementation are listed in `docs/engineering/frontend.md` §8 and in
-   decision-3 and decision-8 (data-access library and migrations, HTTP framework, routing, caching).
+1. The small decisions 9 to 15, needed by S1, checked at primary sources (L-002).
+2. The engineering guides S1 needs: backend and testing (`docs/engineering/`).
+3. The S1 plan (steps, failing test per step, acceptance criteria); then the G4 to G5 gate.
 
 ## Known gaps
 
