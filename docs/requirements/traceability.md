@@ -23,10 +23,10 @@ Tests name the criterion they verify (`test_ac_…`, or the AC id in their descr
 | **C5** Images and files attached to documents, including a cover image. | Legacy | `legacy:server/routes/api.ts:443` | FR-C-10, FR-C-11 | — | UC-013 | AC-C-10-1, AC-C-10-3, AC-C-10-2, AC-C-11-1 |
 | **D1** Every document's history, the difference between two versions, and res… | Legacy | LD-008 | FR-D-01, FR-D-02, FR-D-03, FR-D-04, FR-D-05, FR-D-06 | — | UC-014 | AC-D-01-1, AC-D-01-2, AC-D-02-1, AC-D-03-1, AC-D-04-1, AC-D-05-1, AC-D-06-1 |
 | **D2** An audit of sign-ins, content changes, sharing and administration, tel… | Owner | LD-013, CON-009 | FR-D-07, FR-D-08, FR-D-09, FR-D-10, FR-D-11 | — | UC-015 | AC-D-07-1, AC-D-08-1, AC-D-09-1, AC-D-10-1, AC-D-11-1 |
-| **E1** Comments anchored in a document, with replies and reactions. | Legacy | `legacy:shared/types.ts:73-83` | — | — | — | — |
-| **E2** Mentions of a user or a group, which notify them. | Legacy | `legacy:server/data/mentions.ts` | — | — | — | — |
-| **E3** Notifications, and subscriptions to a document's changes. | Legacy | `legacy:server/data/notifications.ts`, `legacy:server/data/subscriptions.ts` | — | — | — | — |
-| **E4** A personal home: pinned, recently viewed and recently created document… | Legacy | `legacy:server/data/pins.ts`, `legacy:server/data/recent-views.ts` | — | — | — | — |
+| **E1** Comments anchored in a document, with replies and reactions. | Legacy | `legacy:shared/types.ts:73-83` | FR-E-01, FR-E-02, FR-E-03, FR-E-04 | — | UC-016 | AC-E-01-1, AC-E-02-1, AC-E-03-1, AC-E-04-1 |
+| **E2** Mentions of a user or a group, which notify them. | Legacy | `legacy:server/data/mentions.ts` | FR-E-05, FR-E-06 | — | UC-016 | AC-E-05-1, AC-E-06-1, AC-E-06-2 |
+| **E3** Notifications, and subscriptions to a document's changes. | Legacy | `legacy:server/data/notifications.ts`, `legacy:server/data/subscriptions.ts` | FR-E-07, FR-E-08, FR-E-09, FR-E-10, FR-E-11 | — | UC-016, UC-017 | AC-E-07-1, AC-E-08-1, AC-E-09-1, AC-E-10-1, AC-E-11-1 |
+| **E4** A personal home: pinned, recently viewed and recently created document… | Legacy | `legacy:server/data/pins.ts`, `legacy:server/data/recent-views.ts` | FR-E-12, FR-E-13 | — | UC-018 | AC-E-12-1, AC-E-13-1 |
 | **F1** Full-text search over every document the user may read, across collect… | Legacy | LD-011 | — | — | — | — |
 | **F2** Navigation: the tree, breadcrumbs, the document outline, a command pal… | Legacy | `legacy:client/components/CommandPalette.tsx`, legacy commits `0c955950`, `d3c85f31`, `5bbe23bd` | — | — | — | — |
 | **G1** Sync a collection, or one document's subtree, with an external git rep… | Legacy | LD-015 | — | — | — | — |
@@ -35,4 +35,4 @@ Tests name the criterion they verify (`test_ac_…`, or the AC id in their descr
 | **G4** Administration of members, groups and collections. | Legacy | `legacy:client/pages/AdminPage.tsx` | — | — | — | — |
 | **G5** Every interface text in Italian and English, English by default. | Owner | CON-007 | — | — | — | — |
 
-Capabilities with neither FR nor NFR: 11.
+Capabilities with neither FR nor NFR: 7.

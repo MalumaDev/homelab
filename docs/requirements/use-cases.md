@@ -1,6 +1,6 @@
 # Use cases
 
-Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24.
+Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25.
 
 [NR] How the requirements in [functional-requirements.md](functional-requirements.md) are used
 together. Roles: [stakeholders.md](stakeholders.md).
@@ -140,3 +140,30 @@ Actor: administrator.
 2. Each entry shows the action, the document, the member the agent acts for and the outcome
    (FR-D-07, FR-D-08).
 3. They export the result (FR-D-11).
+
+## UC-016 Discuss a passage
+
+Actors: a reader, an editor, a group.
+
+1. A reader selects a passage and comments on it, mentioning the editor and a group (FR-E-01,
+   FR-E-05).
+2. The editor and the group's members who may read the document are notified; members who may not
+   are not (FR-E-06, FR-E-08).
+3. The editor replies; the reader is notified of the reply, and reacts to it (FR-E-02, FR-E-07).
+4. The editor rewrites the passage; the thread stays on it (FR-E-04).
+
+## UC-017 Follow a document
+
+Actor: member.
+
+1. A member subscribes to a document (FR-E-10).
+2. When someone else, or an agent, records a new version, they are notified (FR-E-07).
+3. They read their notifications and mark them as read (FR-E-09).
+
+## UC-018 Start the day
+
+Actor: member.
+
+1. A member opens the system on their home: pinned documents, recently viewed, created by them
+   (FR-E-12, FR-E-13).
+2. They pin a document they will need all week (FR-E-12).

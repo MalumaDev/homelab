@@ -1,10 +1,10 @@
 ---
 id: TASK-24
 title: Write the requirements of area D (History and audit)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 10:09'
-updated_date: '2026-10-03 10:10'
+updated_date: '2026-10-03 10:29'
 labels:
   - requirements
 dependencies: []

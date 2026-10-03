@@ -1,6 +1,6 @@
 # Known legacy problems
 
-Status: Draft (G0), 2026-10-02. Task: task-5; KP-006: task-23.
+Status: Draft (G0), 2026-10-02. Task: task-5; KP-006: task-23; KP-007: task-25.
 
 Problems of `homelab-v2` the new system must not repeat. The owner's reason for the
 reimplementation is that the legacy project "was not well structured" (OQ-004, 2026-10-02); the
@@ -17,3 +17,4 @@ entries below are the structural problems the code shows. IDs follow AGENTS.md Â
 
 [II] KP-001 to KP-004 together explain "not well structured": features were added fast, on top
 of one router and a few large components, without tests or plan updates to hold them in place.
+| KP-007 | Comment and mention notifications are sent without checking that the recipient may read the document: a member mentioned, or a group member, without access receives the document's title and the comment's text. Found at G2 (task-25). | [LF] | `legacy:server/routes/api.ts:368-390` |

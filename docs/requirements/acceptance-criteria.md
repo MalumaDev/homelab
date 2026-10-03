@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24.
+Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25.
 
 [NR] Each criterion is `AC-<requirement>-<n>` and names the requirement it verifies; at G5 each one
 has a test named after it (`test_ac_…`, AGENTS.md §12.1).
@@ -268,3 +268,51 @@ or delete one through the system, then there is no way to do so.
 **AC-D-11-1 (FR-D-11)** Given audit entries from two members and an agent, when an administrator
 filters by the agent and a date range, then only that agent's entries in that range are shown, and
 they can be exported; given a member who is not an administrator, then viewing the audit is refused.
+
+## E. Working together
+
+**AC-E-01-1 (FR-E-01)** Given a member who may only read a document, when they comment on a passage
+and on the whole document, and reply to a comment, then all three are shown, the reply in its thread.
+
+**AC-E-02-1 (FR-E-02)** Given a comment, when a member reacts with "celebrate" and then takes it back,
+then the reaction is shown with their name, and then no longer; a reaction outside the fixed set is
+refused.
+
+**AC-E-03-1 (FR-E-03)** Given a comment, when another member who is not an administrator deletes it,
+then it is refused; when its author or an administrator deletes it, then it is gone.
+
+**AC-E-04-1 (FR-E-04)** Given a comment on a passage, when words are added before the passage, then
+the comment is still on the passage; when the passage is deleted, then the comment is on the
+document, marked as detached.
+
+**AC-E-05-1 (FR-E-05)** Given members and groups, when a member types `@` and part of a name in a
+comment or a document, then the matching members and groups are offered.
+
+**AC-E-06-1 (FR-E-06)** Given a group of three members, when one of them is mentioned in a comment by
+another and the group is mentioned too, then the third is notified once.
+
+**AC-E-06-2 (FR-E-06)** Given a mention added to a document, when the document gets two later versions,
+then the member mentioned was notified once.
+
+**AC-E-07-1 (FR-E-07)** Given a member subscribed to a document, when an agent records a new version,
+then the member is notified, and the notification names the agent and the member it acts for; when
+the member records one themselves, then they are not notified.
+
+**AC-E-08-1 (FR-E-08)** Given a member mentioned in a comment on a document they may not read, when the
+comment is posted, then they receive no notification and nothing of the document.
+
+**AC-E-09-1 (FR-E-09)** Given 201 notifications for a member, when they list them, then they see the
+200 newest, newest first, with the unread count; when they mark all as read, then the count is zero.
+
+**AC-E-10-1 (FR-E-10)** Given a document a member may not read, when they subscribe to it, then it is
+refused.
+
+**AC-E-11-1 (FR-E-11)** Given a notification, when it is sent, then it is shown in the system, and
+nothing is sent outside it.
+
+**AC-E-12-1 (FR-E-12)** Given two members, when one pins a document, then it is in their pins and not
+in the other's.
+
+**AC-E-13-1 (FR-E-13)** Given a member who viewed 31 documents and lost access to one of them, when
+they open their home, then they see their pins, the 30 most recent views without that one, and the
+documents they created.

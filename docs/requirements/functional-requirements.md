@@ -1,6 +1,6 @@
 # Functional requirements
 
-Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24.
+Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25.
 
 [NR] What the system does, by area of [scope.md](scope.md) (`FR-<area>-##`, AGENTS.md §10). The
 *Capabilities* column is the scope capability a requirement serves; *Source* is its provenance.
@@ -86,3 +86,21 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-D-09 | An action that changes content or permissions is not carried out if its audit entry cannot be written. | D2 | owner (OQ-021) |
 | FR-D-10 | Audit entries cannot be changed or deleted from the system. They are kept for a configured time (forever by default). | D2 | owner (OQ-022) |
 | FR-D-11 | Administrators view the audit, filter it by actor (member or agent), document, action and date, and export it. | D2 | stakeholders.md, administrator |
+
+## E. Working together
+
+| ID | Requirement | Capabilities | Source |
+|---|---|---|---|
+| FR-E-01 | Whoever may read a document comments on it: on a passage, or on the whole document; and replies to a comment, forming a thread. | E1 | CON-010, `legacy:shared/types.ts:73-83` |
+| FR-E-02 | A member reacts to a comment with one of a fixed set (like, heart, celebrate, question), and takes the reaction back. Each comment shows its reactions and who gave them. | E1 | `legacy:shared/types.ts:68`, `:81` |
+| FR-E-03 | A comment's author deletes it; an administrator deletes any comment. | E1 | `legacy:server/routes/api.ts:395-410` |
+| FR-E-04 | A comment on a passage stays attached to it while the text around it changes; if the passage is removed, the comment stays on the document, marked as detached. | E1 | `legacy:shared/content-extensions.ts:49-50` (the anchor); keeping a detached comment is new |
+| FR-E-05 | Writing `@` in a comment, or in a document, offers the members and groups by name; choosing one inserts a mention. | E2 | `legacy:server/data/mentions.ts:10-21` |
+| FR-E-06 | A mention notifies the member mentioned, or every member of the group mentioned, as known from their last sign-in. A mention in a document notifies when it is added, not again on later versions. | E2 | `legacy:server/data/mentions.ts:1-2`, OQ-023 |
+| FR-E-07 | A member is notified when they are mentioned, when someone comments on a document they commented on, when a document they subscribe to gets a new version by someone else, and, if they are an administrator, of access requests (FR-A-14). Changes by agents are shown as the agent's. | E3 | `legacy:server/routes/api.ts:154-168`, `:367-390`, CON-009 |
+| FR-E-08 | A notification is sent only to members who may read its document when it is sent; it holds the document's title and at most 200 characters of the comment or change. | E3 | KP-007, FR-A-11 |
+| FR-E-09 | A member lists their notifications, newest first, sees how many are unread, and marks one or all as read. The latest 200 per member are kept. | E3 | `legacy:server/data/notifications.ts:7`, `legacy:server/routes/api.ts:416-424` |
+| FR-E-10 | A member subscribes to a document they may read, and unsubscribes. | E3 | `legacy:server/routes/api.ts:482-498` |
+| FR-E-11 | Notifications are shown in the system only. | E3 | LD-010, OQ-024 |
+| FR-E-12 | A member pins documents and unpins them; their pins are theirs alone. | E4 | `legacy:server/data/pins.ts` |
+| FR-E-13 | A member's home shows their pinned documents, the 30 they viewed most recently and those they created, leaving out any they may no longer read. | E4 | `legacy:server/data/recent-views.ts:9`, legacy commit `f07f4261` |
