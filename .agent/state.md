@@ -16,7 +16,7 @@ OQ-025 raised. Before it: areas A to E (task-20 to task-25). Earlier iterations:
 
 ## Next
 
-1. The owner reviews area F and answers OQ-025; then area G (Integrations and administration). Areas are written one at
+1. Area G (Integrations and administration). Area F is reviewed; OQ-025 answered, with search libraries noted for G3. Areas are written one at
    a time (A to G of `docs/requirements/scope.md`), each reviewed before the next.
 2. `docs/engineering/frontend.md` §7, still open, is needed by G3.
 
