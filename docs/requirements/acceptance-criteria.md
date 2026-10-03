@@ -218,9 +218,11 @@ as the document's cover.
 address directly, signed in or not, then it is refused; given the document's share link, then its
 viewers see the image.
 
-**AC-C-13-1 (FR-C-13)** Given the default setting, when a member goes offline, then they can edit the
-documents they opened recently or pinned, and no other; given the setting "every document", then
-they can edit every document they may edit.
+**AC-C-13-1 (FR-C-13)** Given the default setting, when a member goes offline, then the documents
+they opened recently or pinned are available, and no other.
+
+**AC-C-13-2 (FR-C-13)** Given the setting "every document they may edit" plus "every document they may
+only read", when a member goes offline, then they can edit the first and read, not edit, the second.
 
 **AC-C-12-1 (FR-C-12)** Given an editor connected to a document in real time, when their edit
 permission is removed, then their next change is refused and they are shown that they can no longer

@@ -19,7 +19,7 @@ Tests name the criterion they verify (`test_ac_…`, or the AC id in their descr
 | **C1** A rich-text editor (headings, lists, tasks, tables, code, links, callo… | Legacy | `legacy:shared/content-extensions.ts`, `legacy:tests/markdown-roundtrip.test.ts` | FR-C-01, FR-C-02 | — | UC-010 | AC-C-01-1, AC-C-02-1, AC-C-02-2 |
 | **C2** Real-time editing by several people and agents at once. | Legacy | LD-007, CON-008 | FR-C-03, FR-C-04, FR-C-05, FR-C-12 | — | UC-010 | AC-C-03-1, AC-C-03-2, AC-C-04-1, AC-C-05-1, AC-C-12-1 |
 | **C3** Conflict detection for changes made offline or to a git collection's f… | Owner | LD-007, OQ-019 | FR-C-06 | — | UC-011 | AC-C-06-1 |
-| **C4** Editing offline; changes are merged, or shown as conflicts, when the c… | Owner | CON-003 | FR-C-07, FR-C-08, FR-C-09, FR-C-13 | — | UC-012 | AC-C-07-1, AC-C-08-1, AC-C-08-2, AC-C-09-1, AC-C-13-1 |
+| **C4** Editing offline; changes are merged, or shown as conflicts, when the c… | Owner | CON-003 | FR-C-07, FR-C-08, FR-C-09, FR-C-13 | — | UC-012 | AC-C-07-1, AC-C-08-1, AC-C-08-2, AC-C-09-1, AC-C-13-1, AC-C-13-2 |
 | **C5** Images and files attached to documents, including a cover image. | Legacy | `legacy:server/routes/api.ts:443` | FR-C-10, FR-C-11 | — | UC-013 | AC-C-10-1, AC-C-10-3, AC-C-10-2, AC-C-11-1 |
 | **D1** Every document's history, the difference between two versions, and res… | Legacy | LD-008 | — | — | — | — |
 | **D2** An audit of sign-ins, content changes, sharing and administration, tel… | Owner | LD-013, CON-009 | — | — | — | — |
