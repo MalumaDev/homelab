@@ -4,22 +4,22 @@ Updated 2026-10-03.
 
 ## Phase
 
-G2, requirements baseline: the owner approved the G1 to G2 gate on 2026-10-02. The G1 documents
-are approved; assumptions and constraints moved to `docs/requirements/`, and
-`docs/requirements/open-questions.md` is the canonical list.
+G3, architecture baseline: the owner approved the G2 to G3 gate on 2026-10-03. The G2 requirements
+are approved (94 FR, 19 NFR, 23 UC, 146 AC; `make g2-exit` passes).
 
 ## Last iteration
 
-task-28: non-functional requirements NFR-001 to NFR-050 with acceptance criteria, mapped to scope
-capabilities; `glossary.md` replaces `domain-model.md` as glossary; OQ-028 raised (the proposed
-numbers). Before it: areas A to G (task-20 to task-27). Earlier iterations: `backlog task list --plain`.
+task-29: G3 opened; the eight G3 decisions listed in order in `.agent/decisions-pending.md`;
+decision-1 (TypeScript on Node.js) proposed. Earlier iterations: `backlog task list --plain`.
 
 ## Next
 
-1. The owner decides the G2 to G3 gate (proposed 2026-10-03; OQ-028 answered, `make g2-exit` passes).
-2. `docs/engineering/frontend.md` §7, still open, is needed by G3.
+1. The owner accepts or rejects decision-1, and answers the process item in
+   `.agent/decisions-pending.md`.
+2. Then decision 2, the real-time and offline engine.
+3. `docs/engineering/frontend.md` §7, still open, is settled with decision 6.
 
 ## Known gaps
 
 - On the owner's machine `python3` is the Microsoft Store alias: run `make PYTHON=python verify`.
-- `.agent/decisions-pending.md` and `.agent/lessons-learned.md` do not exist yet.
+- `.agent/lessons-learned.md` does not exist yet.

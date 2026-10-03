@@ -1,0 +1,26 @@
+# Decisions pending
+
+Updated 2026-10-03. Decisions awaiting the owner, with links (AGENTS.md §11). The decisions
+themselves are in `backlog/decisions/` (AGENTS.md §11.2).
+
+## G3: architecture decisions, in the order they depend on each other
+
+| # | Decision | Serves | Status |
+|---|---|---|---|
+| 1 | Language and runtime | everything below | [decision-1](../backlog/decisions/decision-1%20-%20Language-and-runtime-TypeScript-on-Node.js-for-server-and-client.md), proposed |
+| 2 | Real-time and offline engine: how documents merge in the browser, on the server and for agents | FR-C-03 to FR-C-09, FR-C-13, NFR-003, NFR-030 | to write after 1 |
+| 3 | Storage: git, the database, and where real-time state, the search index and settings live when there is no database | FR-B-01, FR-B-02, FR-D-01, FR-D-06, FR-G-01 to FR-G-06 | to write after 2 |
+| 4 | Search library | FR-F-01 to FR-F-05, NFR-002, OQ-025 | after 1 and 3 |
+| 5 | OIDC client library and session | FR-A-01 to FR-A-05, NFR-010, NFR-011 | after 1 |
+| 6 | Frontend: framework, component system, translations, accessibility primitives | `docs/engineering/frontend.md` §7 and §8, FR-G-13, NFR-020, NFR-021, NFR-050 | after 1 |
+| 7 | MCP server: SDK and network transport | FR-G-07 to FR-G-10, FR-G-14 | after 1 |
+| 8 | Deployment, configuration, backup and health | NFR-031, NFR-032, NFR-040, NFR-041 | after 3 |
+
+Each accepted decision is followed by its part of `docs/architecture/` (context, containers,
+components, data model, interfaces).
+
+## Process
+
+| Item | Status |
+|---|---|
+| AGENTS.md §11.2 allows only the `status:` field to be edited by hand in `backlog/`, but also asks the agent to fill a decision's sections, which the CLI cannot do. Proposed: allow filling and correcting the sections of a *proposed* decision by hand; an accepted one stays unchanged. | Awaiting the owner |

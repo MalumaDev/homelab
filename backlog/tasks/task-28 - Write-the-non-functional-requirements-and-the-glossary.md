@@ -1,10 +1,10 @@
 ---
 id: TASK-28
 title: Write the non-functional requirements and the glossary
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 12:25'
-updated_date: '2026-10-03 12:26'
+updated_date: '2026-10-03 12:36'
 labels:
   - requirements
 dependencies: []
