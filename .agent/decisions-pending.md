@@ -25,7 +25,7 @@ Each one is a `decision-<n>`, checked at primary sources (L-002).
 
 | # | Decision | Needed by | Status |
 |---|---|---|---|
-| 9 | Package manager and pinned versions (Node release, lockfile, safety settings) | S1 | next |
+| 9 | Package manager and pinned versions (Node release, lockfile, safety settings) | S1 | decision-9, proposed |
 | 10 | HTTP framework for the server (with the MCP SDK and Hocuspocus adapters) | S1 | to write |
 | 11 | Data access library and migrations for SQLite | S1 | to write |
 | 12 | Test tools: unit, component, end-to-end, accessibility checks; the OIDC test provider | S1 | to write |
