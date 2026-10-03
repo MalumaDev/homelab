@@ -79,12 +79,13 @@ Actor: member.
 2. Later they import the archive into a collection; the files that cannot be imported are listed
    (FR-B-14).
 
-## UC-009 Run without a database
+## UC-009 Read a collection outside the system
 
 Actor: operator.
 
-1. The operator installs the system with git collections only and no database (FR-B-02).
-2. Members use it as usual (FR-B-01).
+1. The operator clones a git collection's repository on another machine (FR-B-02).
+2. They read its documents, their tree, metadata and history with git and a text editor, without
+   the system or a database (FR-B-01, FR-B-02).
 
 ## UC-010 Write a document together
 

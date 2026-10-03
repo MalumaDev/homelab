@@ -15,7 +15,7 @@ decision-1 (TypeScript on Node.js) proposed. Earlier iterations: `backlog task l
 ## Next
 
 1. The owner accepts or rejects decision-3 (git CLI; one embedded SQLite database for everything
-   else) and the rewording of FR-B-02 it asks for.
+   else); FR-B-02 is reworded: git content readable without the system or a database.
 2. Then decision 4, the search library.
 3. `docs/engineering/frontend.md` §7, still open, is settled with decision 6.
 

@@ -73,10 +73,11 @@ Proposed:
 
 ## Consequences
 
-- **FR-B-02 holds, but its wording should say what it means (needs the owner, AGENTS.md §8):**
-  proposed: "A deployment whose collections all use git storage runs without a database server: the
-  system keeps its own data in an embedded database file." Without this, FR-B-02 could be read as
-  forbidding any database file.
+- **FR-B-02 reworded by the owner (2026-10-03, AGENTS.md §8):** a git collection's content
+  (documents, tree, order, tags, status, permissions, history) lives entirely in its repository and
+  can be read without the system or any database; what is outside the documents may be in a
+  database. So for git collections the markdown files and their metadata are the source of truth,
+  and the Yjs state kept in SQLite is a working copy rebuilt from them when missing.
 - A git binary is a runtime requirement of the deployment (decision 8).
 - The database has a single writer: writes are short transactions, and long work (indexing, git,
   exports) runs outside them, as decision-1 already requires.

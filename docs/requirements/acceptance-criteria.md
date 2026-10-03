@@ -100,8 +100,10 @@ not an administrator, then creating one is refused.
 **AC-B-01-2 (FR-B-01)** Given a collection, when anyone tries to change its storage, then there is
 no way to do so.
 
-**AC-B-02-1 (FR-B-02)** Given a deployment configured with git collections only and no database,
-when members create, edit and read documents, then everything works.
+**AC-B-02-1 (FR-B-02)** Given a git collection with nested documents, tags, an order, an archived
+document and narrowed permissions, when its repository is cloned and opened with git and a text
+editor alone, then every document, its title, tree place, order, tags, status, permissions and
+history are there, readable.
 
 **AC-B-03-1 (FR-B-03)** Given a document, when an editor creates a document under it, then the new
 one is shown as its child, and the first one can still be opened as a document.
