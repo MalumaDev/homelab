@@ -9,19 +9,15 @@ are approved (94 FR, 19 NFR, 23 UC, 146 AC; `make g2-exit` passes).
 
 ## Last iteration
 
-task-29: G3 opened; the eight G3 decisions listed in order in `.agent/decisions-pending.md`;
-decision-1 (TypeScript on Node.js) proposed. Earlier iterations: `backlog task list --plain`.
+task-37: `docs/architecture/` written from decision-1 to decision-8 (context, containers,
+components, data model, interfaces, deployment, cross-cutting). Before it: the eight G3 decisions
+(task-29 to task-36), all accepted. Earlier iterations: `backlog task list --plain`.
 
 ## Next
 
-1. `docs/architecture/` from the eight accepted decisions, then the G3 exit report.
-   decision-7 is accepted: MCP SDK v2, Streamable HTTP, personal tokens; OAuth-only clients later.
-   decision-6 is accepted: React, Vite, Tiptap, React Aria, Lingui, service worker. decision-5 is accepted: openid-client, server-side sessions, Fetch Metadata.
-   decision-4 is accepted: lexical search with SQLite FTS5 and Snowball stemmers; RAG through agents;
-   semantic search possible later. decision-3 is accepted:
-   git CLI for git collections, one SQLite database for the rest; permissions and comments never in
-   git; FR-B-02 reworded; FR-G-15 added (MCP configuration in a bound repository).
-2. `docs/engineering/frontend.md` §7, still open, is settled with decision 6.
+1. The owner reviews `docs/architecture/`; then the G3 to G4 gate (exit report).
+2. Small decisions left to implementation are listed in `docs/engineering/frontend.md` §8 and in
+   decision-3 and decision-8 (data-access library and migrations, HTTP framework, routing, caching).
 
 ## Known gaps
 

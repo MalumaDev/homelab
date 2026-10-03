@@ -1,0 +1,52 @@
+# Interfaces
+
+Status: Draft (G3), 2026-10-03. Task: task-37.
+
+The ways into the server. Every one goes through the same permission check and audit writer
+(components.md, rules 2 and 4). Paths are indicative; the exact API is described at implementation,
+with a client generated from its description (`frontend.md` §8).
+
+| Interface | Who uses it | Authentication | Serves |
+|---|---|---|---|
+| HTTP API (JSON), `/api/…` | Web client | Session cookie; Fetch Metadata / `Origin` check on changes | Areas A to G |
+| Sign-in, `/auth/login`, `/auth/callback`, `/auth/logout` | Browser | OIDC code flow with PKCE | FR-A-01 to FR-A-05, decision-5 |
+| Real-time, WebSocket `/collab` | Web client | Short-lived token from the session, checked on connect and per change | FR-C-03 to FR-C-05, FR-C-12, decision-2 |
+| MCP, `/mcp` (Streamable HTTP, revision 2026-07-28) | AI agents | Personal bearer token, scope read or read-write | FR-G-07 to FR-G-10, FR-G-14, decision-7 |
+| Share links, `/s/{token}` and its API | External viewers | The token is the grant | FR-A-15 to FR-A-18 |
+| Attachments, `/files/{id}` | Web client, share viewers | Session or share token, checked per request | FR-C-10, FR-C-11 |
+| Git webhooks, `/hooks/git/{binding}` | Git hosts | The binding's secret | FR-G-03 |
+| Health, `/health/live`, `/health/ready` | Monitors, the reverse proxy | None; no personal data in answers | NFR-041 |
+
+## HTTP API resource groups
+
+| Group | Main operations | Module |
+|---|---|---|
+| `me` | Who I am, language, layout | identity |
+| `collections` | List, create, change (administrators) | content, admin |
+| `documents` | Tree, read, create, rename, move, reorder, archive, trash, restore, delete | content |
+| `permissions` | Read effective and own, change | access |
+| `access-requests` | Ask, list (administrators) | access |
+| `shares` | Create, revoke, list own / all | access |
+| `attachments` | Upload, set cover | writing |
+| `history` | Versions, difference, restore | history |
+| `comments` | List, add, reply, react, delete | together |
+| `notifications`, `subscriptions`, `pins`, `home` | Per member | together |
+| `search`, `tags` | Search with filters; tags in use | search, content |
+| `templates` | List, create, change, delete | content |
+| `export`, `import` | Archive of a collection | content |
+| `bindings`, `ssh-hosts` | Configure sync, approve hosts | git-sync |
+| `tokens` | Create, list, revoke MCP tokens | agents |
+| `audit` | View, filter, export (administrators) | audit |
+| `members`, `groups` | Views (administrators) | admin |
+| `settings` | Workspace settings (administrators) | admin |
+
+## MCP tools
+
+Offered according to the token's scope (FR-G-14): **read** `list_collections`, `search`,
+`get_tree`, `get_document` (with may-edit and may-comment), `get_comments`; **read-write** adds
+`create_document`, `update_document` (markdown, merged into the live document), `add_comment`. No tool
+deletes, changes permissions or shares (OQ-026).
+
+## Errors
+
+Every error has one shape: status, code, violations and the request ID (`frontend.md` §3, NFR-042).

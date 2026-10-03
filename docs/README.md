@@ -31,6 +31,11 @@ Map of the repository's documents (AGENTS.md §10). Tasks and decisions are in `
 | [acceptance-criteria.md](requirements/acceptance-criteria.md) | `AC-…`: one test each at G5 |
 | [traceability.md](requirements/traceability.md) | Generated: capability → requirement → use case → criterion |
 
+## Architecture (G3)
+
+[architecture/README.md](architecture/README.md): context, containers, components, data model,
+interfaces, deployment and cross-cutting concerns, from the decisions in `backlog/decisions/`.
+
 ## Engineering
 
 [engineering/README.md](engineering/README.md): guides, added when a phase needs them.

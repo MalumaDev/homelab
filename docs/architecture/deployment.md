@@ -1,0 +1,32 @@
+# Deployment
+
+Status: Draft (G3), 2026-10-03. Task: task-37.
+
+How the system runs at a team (decision-8). The deployment guide with the first release turns this
+into steps.
+
+```mermaid
+flowchart LR
+  internet["Members, viewers, agents, git hosts"] -->|"HTTPS"| proxy["Reverse proxy<br/>team's own (e.g. NetBird) or bundled Caddy"]
+  proxy -->|"HTTP, one port"| app
+  subgraph host["One host"]
+    app["homelab<br/>container image, or Proxmox LXC with systemd"]
+    vol[("Data directory<br/>SQLite, repositories, attachments, key")]
+    bk[("Backup directory<br/>(mounted where backups are kept)")]
+    app --- vol
+    app --> bk
+  end
+  app -->|"OIDC"| idp["Identity provider"]
+  app -->|"git over HTTPS/SSH"| remotes["Bound repositories"]
+```
+
+| Topic | How | Rests on |
+|---|---|---|
+| Ways to install | Container image (official Node LTS slim, git and SSH, non-root), with a reference Compose file; or a Proxmox VE script that creates an unprivileged Debian LXC and installs a systemd service from the release archive | NFR-043, decision-8 |
+| HTTPS | A reverse proxy in front: the team's own, or Caddy bundled as an option. The proxy forwards `Host`, `X-Forwarded-For`, `X-Forwarded-Proto`, passes WebSockets, does not buffer MCP events, accepts 10 MB bodies; its own sign-in is off for this service | NFR-010, decision-8 |
+| Settings | Environment variables (`_FILE` for secrets), checked at start: public URL, trusted proxies, OIDC issuer and client, groups claim, administrator group, limits, offline set, intervals, backup schedule and retention | NFR-040 |
+| Health and logs | Liveness and readiness addresses; JSON log lines with the request ID on standard output | NFR-041, NFR-042 |
+| Backups | Scheduled (daily by default, can be off) and on demand: SQLite online backup, `git bundle --all` per repository, attachments, a manifest with checksums; a documented restore command | NFR-031 |
+| Upgrades | Numbered migrations at start after an automatic backup; a release refuses a newer database; on Proxmox the install script upgrades | NFR-032, NFR-043 |
+| Durability | SQLite WAL, synchronous commits; changes confirmed after commit | NFR-030 |
+| Releases | Each release is a container image and an archive for the Proxmox script (Linux x86-64) | decision-8 |

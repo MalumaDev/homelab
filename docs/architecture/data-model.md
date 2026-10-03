@@ -1,0 +1,70 @@
+# Data model
+
+Status: Draft (G3), 2026-10-03. Task: task-37.
+
+Where each piece of data lives (decision-3), and the main tables of the system database. Columns
+are indicative; the schema is fixed by migrations at implementation (decision-8). Terms:
+[glossary.md](../requirements/glossary.md).
+
+## Where data lives
+
+| Data | Git collection | Database collection |
+|---|---|---|
+| Document content (markdown) | File in the repository | `documents.body` |
+| Identifier, title, place in tree, order, tags, status | File metadata (front matter) | `documents` |
+| History | Commits | `versions` |
+| Live editing state | `yjs_state` (working copy, rebuilt from the file if missing) | `yjs_state` |
+| Permissions, comments, everything else | Database, never git (FR-B-02) | Database |
+| Attachment bytes | Files in the data directory | Files in the data directory |
+
+For git collections the repository is the source of truth for content; the database keeps an index
+row per document (`documents`, with the repository path) so that permissions, comments and search can
+refer to it by identifier.
+
+## Main tables
+
+```mermaid
+erDiagram
+  COLLECTION ||--o{ DOCUMENT : contains
+  DOCUMENT ||--o{ DOCUMENT : "parent of"
+  DOCUMENT ||--o{ VERSION : "has"
+  DOCUMENT ||--|| YJS_STATE : "live state"
+  DOCUMENT ||--o{ PERMISSION : "narrowed by"
+  COLLECTION ||--o{ PERMISSION : "defaults"
+  DOCUMENT ||--o{ COMMENT : "discussed in"
+  COMMENT ||--o{ COMMENT : "replies"
+  COMMENT ||--o{ REACTION : has
+  DOCUMENT ||--o{ ATTACHMENT : has
+  DOCUMENT |o--o| SHARE_LINK : "shared by"
+  COLLECTION ||--o{ TEMPLATE : has
+  BINDING }o--|| COLLECTION : "binds (whole or subtree)"
+  MEMBER ||--o{ SESSION : has
+  MEMBER ||--o{ MCP_TOKEN : owns
+  MEMBER ||--o{ NOTIFICATION : receives
+  MEMBER ||--o{ SUBSCRIPTION : holds
+  MEMBER ||--o{ PIN : keeps
+  MEMBER ||--o{ RECENT_VIEW : has
+  AUDIT_ENTRY }o--o| MEMBER : "actor"
+```
+
+| Table | Holds | Rests on |
+|---|---|---|
+| `collections` | Name, storage (git or database), creation date | FR-B-01 |
+| `documents` | Stable id, collection, parent, order, title, status, tags, creator, dates; body for database collections, repository path for git ones | FR-B-02 to FR-B-10, FR-B-15 |
+| `permissions` | Target (collection or document), right (read or edit), subject (every member, group, member) | FR-A-07 to FR-A-10 |
+| `versions` | Document, author (member, or agent with its member), date, content snapshot (database collections) | FR-D-01, FR-D-02, CON-009 |
+| `yjs_state` | Document, encoded Yjs state (Hocuspocus persistence) | decision-2 |
+| `comments`, `reactions` | Anchor, thread, author, text; detached flag | FR-E-01 to FR-E-04 |
+| `notifications`, `subscriptions`, `pins`, `recent_views` | Per member | FR-E-07 to FR-E-13 |
+| `templates` | Collection, title, body, metadata | FR-B-11, FR-B-12 |
+| `share_links` | Document, token, creator, views | FR-A-15 to FR-A-18 |
+| `access_requests` | Requester, document, note | FR-A-14 |
+| `attachments` | Document, file name in the data directory, type, size | FR-C-10, FR-C-11 |
+| `members` | Subject, name, e-mail, groups as last reported, language, layout | FR-A-03, FR-G-11, FR-G-13, FR-F-10 |
+| `sessions` | Random id, member, expiry | decision-5 |
+| `mcp_tokens` | Member, name, hash, scope, last use, revoked | FR-G-10 |
+| `bindings`, `git_credentials`, `ssh_hosts` | Bound part, remote, branch, subfolder, mode; encrypted credentials; approved fingerprints | FR-G-01 to FR-G-05 |
+| `audit` | Time, actor, action, target, outcome; append-only by triggers | FR-D-07 to FR-D-10 |
+| `settings` | Workspace settings (offline set, intervals) | FR-C-13, NFR-040 |
+| `search_index` | FTS5 table: title, body and tags, stemmed in Italian and English | decision-4 |
+| `schema_migrations` | Applied migrations | decision-8 |
