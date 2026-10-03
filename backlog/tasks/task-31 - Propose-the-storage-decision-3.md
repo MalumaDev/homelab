@@ -1,10 +1,10 @@
 ---
 id: TASK-31
 title: Propose the storage (decision 3)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 13:56'
-updated_date: '2026-10-03 13:56'
+updated_date: '2026-10-03 14:28'
 labels:
   - architecture
 dependencies: []

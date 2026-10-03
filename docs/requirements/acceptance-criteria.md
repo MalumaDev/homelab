@@ -406,6 +406,15 @@ create a share link through the MCP server, then there is no way to do so.
 **AC-G-08-1 (FR-G-08)** Given the system on a server, when an agent on another machine connects with a
 valid token, then it can use the tools; without a token, or with a revoked one, then it is refused.
 
+**AC-G-07-3 (FR-G-07)** Given a document with comments a member may read, when their agent asks the
+MCP server for the document's comments by its identifier, then it receives them, with their authors
+and threads.
+
+**AC-G-15-1 (FR-G-15)** Given a binding with the option on, when the repository is cloned, then its bound
+folder holds an MCP client configuration with the server's address and an environment-variable
+reference for the token, and an instructions file; no token or secret is in any file or commit. Given
+the option off (the default), then the system writes neither.
+
 **AC-G-14-1 (FR-G-14)** Given a read-only token, when an agent asks the MCP server for its tools, then
 only reading tools are offered, each with a description and its inputs; given a read-and-write token,
 then the writing tools are offered too.

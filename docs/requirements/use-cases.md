@@ -210,6 +210,16 @@ Actors: member; agent.
    (FR-G-09).
 5. The member revokes the token; the agent can no longer connect (FR-G-10).
 
+## UC-024 Comment from a repository
+
+Actors: member; their agent, working in a clone of a bound repository.
+
+1. The administrator turned on the MCP configuration for the binding (FR-G-15).
+2. The member's agent, opened in the clone, finds the configuration and the instructions, and
+   connects with the token in the member's environment (FR-G-08, FR-G-15).
+3. It reads the comments of the document it is editing, by the identifier in the file, and adds
+   one; the comment is the agent's, for the member, and is audited (FR-G-07, FR-G-09).
+
 ## UC-023 Administer the workspace
 
 Actor: administrator.

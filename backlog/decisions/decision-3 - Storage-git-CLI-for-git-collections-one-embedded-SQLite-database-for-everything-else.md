@@ -4,7 +4,7 @@ title: >-
   Storage: git CLI for git collections, one embedded SQLite database for
   everything else
 date: '2026-10-03 13:56'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -52,7 +52,7 @@ Git, checked on 2026-10-03:
 
 ## Decision
 
-Proposed:
+Accepted by the owner on 2026-10-03, with permissions kept out of the repository (see Consequences):
 
 1. **Git collections** live in git repositories on disk, managed with the git command-line tool
    through one module of the server; every version is a commit authored by the member or the agent
@@ -81,6 +81,8 @@ Proposed:
   git history. This departs from the legacy project (LD-005). A lost database is covered by the
   backup (NFR-031). So for git collections the markdown files and their metadata are the source of truth,
   and the Yjs state kept in SQLite is a working copy rebuilt from them when missing.
+- Comments stay in the database too; agents working in a repository reach them through the MCP
+  server, which a binding can announce in the repository (OQ-029, FR-G-15).
 - A git binary is a runtime requirement of the deployment (decision 8).
 - The database has a single writer: writes are short transactions, and long work (indexing, git,
   exports) runs outside them, as decision-1 already requires.
