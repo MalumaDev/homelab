@@ -18,3 +18,16 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   schema on the server). Corrected in commit `a21a9a2`.
 - **Rule:** before proposing a decision, search for current alternatives, their maturity and support,
   and cite the sources in the decision (AGENTS.md §11.2).
+- **Refined (2026-10-03, decision-6):** comparison articles are not enough. Every claim a choice rests
+  on (licence, maintenance, a feature) is checked at its primary source: the repository, the licence
+  file, the official documentation. Two of three claims in decision-6 held; "Radix is no longer
+  maintained", taken from articles, was wrong.
+
+## L-003 A failed step must stop the chain (2026-10-03)
+
+- **What happened:** a script that edits several files failed halfway (one expected string was
+  already gone); the next commands were joined by newlines, not `&&`, so the commit ran with half the
+  edits (commit `4cb4177`: decision-6 accepted and `frontend.md` updated, but not this file,
+  `decisions-pending.md` or `state.md`). Fixed in the next commit.
+- **Rule:** every step before a commit is joined with `&&`, the edit scripts included, as L-001 says
+  for the gate.
