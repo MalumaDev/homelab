@@ -30,7 +30,7 @@ Tests name the criterion they verify (`test_ac_…`, or the AC id in their descr
 | **F1** Full-text search over every document the user may read, across collect… | Legacy | LD-011 | FR-F-01, FR-F-02, FR-F-03, FR-F-04, FR-F-05 | — | UC-019 | AC-F-01-1, AC-F-01-2, AC-F-02-1, AC-F-03-1, AC-F-04-1, AC-F-05-1 |
 | **F2** Navigation: the tree, breadcrumbs, the document outline, a command pal… | Legacy | `legacy:client/components/CommandPalette.tsx`, legacy commits `0c955950`, `d3c85f31`, `5bbe23bd` | FR-F-06, FR-F-07, FR-F-08, FR-F-09, FR-F-10 | — | UC-019, UC-020 | AC-F-06-1, AC-F-07-1, AC-F-08-1, AC-F-09-1, AC-F-10-1 |
 | **G1** Sync a collection, or one document's subtree, with an external git rep… | Legacy | LD-015 | FR-G-01, FR-G-02, FR-G-03, FR-G-04, FR-G-05, FR-G-06 | — | UC-021 | AC-G-01-1, AC-G-02-1, AC-G-03-1, AC-G-03-2, AC-G-04-1, AC-G-04-2, AC-G-05-1, AC-G-06-1 |
-| **G2** An MCP server through which AI agents read and edit what their user ma… | Owner | CON-003, CON-009, LD-016 | FR-G-07, FR-G-08, FR-G-09 | — | UC-022 | AC-G-07-1, AC-G-07-2, AC-G-08-1, AC-G-09-1 |
+| **G2** An MCP server through which AI agents read and edit what their user ma… | Owner | CON-003, CON-009, LD-016 | FR-G-07, FR-G-08, FR-G-14, FR-G-09 | — | UC-022 | AC-G-07-1, AC-G-07-2, AC-G-08-1, AC-G-14-1, AC-G-14-2, AC-G-09-1 |
 | **G3** Personal tokens for MCP clients, several per user, each revocable. | Legacy | LD-016 | FR-G-10 | — | UC-022 | AC-G-10-1, AC-G-10-2 |
 | **G4** Administration of members, groups and collections. | Legacy | `legacy:client/pages/AdminPage.tsx` | FR-G-11, FR-G-12 | — | UC-023 | AC-G-11-1, AC-G-12-1 |
 | **G5** Every interface text in Italian and English, English by default. | Owner | CON-007 | FR-G-13 | — | UC-023 | AC-G-13-1 |

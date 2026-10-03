@@ -16,7 +16,7 @@ Before it: areas A to F (task-20 to task-26). Earlier iterations: `backlog task 
 
 ## Next
 
-1. The owner reviews area G and answers OQ-026 and OQ-027; then the non-functional requirements,
+1. Area G reviewed, OQ-026 and OQ-027 answered (FR-G-14 added). Next: the non-functional requirements,
    the glossary, and the G2 exit check (`make g2-exit`). Areas are written one at
    a time (A to G of `docs/requirements/scope.md`), each reviewed before the next.
 2. `docs/engineering/frontend.md` §7, still open, is needed by G3.

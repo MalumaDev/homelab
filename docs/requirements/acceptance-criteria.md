@@ -403,6 +403,14 @@ create a share link through the MCP server, then there is no way to do so.
 **AC-G-08-1 (FR-G-08)** Given the system on a server, when an agent on another machine connects with a
 valid token, then it can use the tools; without a token, or with a revoked one, then it is refused.
 
+**AC-G-14-1 (FR-G-14)** Given a read-only token, when an agent asks the MCP server for its tools, then
+only reading tools are offered, each with a description and its inputs; given a read-and-write token,
+then the writing tools are offered too.
+
+**AC-G-14-2 (FR-G-14)** Given a member who may only read document E, when their agent reads E, then the
+answer says it may comment and may not change it; when the agent changes E anyway, then it is refused
+with a reason naming the missing edit permission.
+
 **AC-G-09-1 (FR-G-09)** Given a change made by an agent, when the history and the audit are opened, then
 both show the agent and the member it acts for.
 
