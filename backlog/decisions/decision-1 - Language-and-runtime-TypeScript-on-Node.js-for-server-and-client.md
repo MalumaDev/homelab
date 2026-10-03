@@ -2,7 +2,7 @@
 id: decision-1
 title: 'Language and runtime: TypeScript on Node.js for server and client'
 date: '2026-10-03 12:36'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -42,7 +42,7 @@ Candidates (checked online on 2026-10-03; sources below):
 
 ## Decision
 
-Proposed: TypeScript, in strict mode, for the server on Node.js (the current long-term-support
+Accepted by the owner on 2026-10-03: TypeScript, in strict mode, for the server on Node.js (the current long-term-support
 release) and for the browser client. One language, one editor schema and one set of shared types
 from the server to the client and the MCP server.
 

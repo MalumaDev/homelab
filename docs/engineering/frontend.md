@@ -73,9 +73,9 @@ How the browser client is written. No technology is chosen here: the stack is a 
 ## 8. Decided at G3
 
 Choices that name a technology, each a `decision-<n>` (AGENTS.md §11.2). The legacy client uses
-React and TypeScript (LD-001): a starting point, not a requirement.
+React (LD-001): a starting point, not a requirement.
 
-- Language, framework and component system.
+- Framework and component system. The language is TypeScript, in strict mode (decision-1, accepted).
 - Compiler strictness, lint rules (including: no literal text in markup, no raw HTML injection),
   formatting, and pinned runtime and package-manager versions.
 - Import-boundary rules (only the access layer reaches the server client; fixtures never reach the

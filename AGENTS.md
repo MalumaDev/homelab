@@ -258,8 +258,11 @@ created with `backlog decision create`. An agent:
 - Fills the template's *Context*, *Decision* and *Consequences* sections, in English, and links the
   requirements and documents the decision rests on.
 - Creates it with status `proposed`; only the owner's word moves it to `accepted` or `rejected`.
-- Changes the status by editing the file's `status:` field by hand: the CLI cannot edit a decision.
-  This is the only hand edit allowed in `backlog/`.
+- Fills and corrects the sections of a *proposed* decision, and changes a decision's status, by
+  editing its file by hand: the CLI creates decisions empty and cannot edit them. These are the only
+  hand edits allowed in `backlog/` (owner, 2026-10-03).
+- Checks a decision against current sources (alternatives, maturity, support) before proposing it,
+  and cites them in the decision (owner, 2026-10-03; lesson L-002).
 - Never rewrites an accepted decision: a new decision replaces it, and the old one's status becomes
   `superseded by decision-<n>`. Never deletes one.
 
