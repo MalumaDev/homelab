@@ -13,7 +13,7 @@ themselves are in `backlog/decisions/` (AGENTS.md §11.2).
 | 4 | Search library | FR-F-01 to FR-F-05, NFR-002, OQ-025 | decision-4, accepted 2026-10-03 |
 | 5 | OIDC client library and session | FR-A-01 to FR-A-05, NFR-010, NFR-011 | decision-5, accepted 2026-10-03 |
 | 6 | Frontend: framework, component system, translations, accessibility primitives | `docs/engineering/frontend.md` §7 and §8, FR-G-13, NFR-020, NFR-021, NFR-050 | decision-6, accepted 2026-10-03 |
-| 7 | MCP server: SDK and network transport | FR-G-07 to FR-G-10, FR-G-14, FR-G-15 | next |
+| 7 | MCP server: SDK and network transport | FR-G-07 to FR-G-10, FR-G-14, FR-G-15 | decision-7, proposed; OQ-030 open |
 | 8 | Deployment, configuration, backup and health | NFR-031, NFR-032, NFR-040, NFR-041 | after 3 |
 
 Each accepted decision is followed by its part of `docs/architecture/` (context, containers,

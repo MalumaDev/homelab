@@ -14,7 +14,8 @@ decision-1 (TypeScript on Node.js) proposed. Earlier iterations: `backlog task l
 
 ## Next
 
-1. Decision 7, the MCP server (SDK, network transport, tokens), checked at primary sources (L-002).
+1. The owner accepts or rejects decision-7 (MCP SDK v2, Streamable HTTP, personal tokens) and answers
+   OQ-030 (clients that accept only OAuth).
    decision-6 is accepted: React, Vite, Tiptap, React Aria, Lingui, service worker. decision-5 is accepted: openid-client, server-side sessions, Fetch Metadata.
    decision-4 is accepted: lexical search with SQLite FTS5 and Snowball stemmers; RAG through agents;
    semantic search possible later. decision-3 is accepted:
