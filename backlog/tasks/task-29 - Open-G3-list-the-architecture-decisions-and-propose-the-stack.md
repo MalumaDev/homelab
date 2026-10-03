@@ -1,10 +1,10 @@
 ---
 id: TASK-29
 title: 'Open G3: list the architecture decisions and propose the stack'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 12:36'
-updated_date: '2026-10-03 12:36'
+updated_date: '2026-10-03 13:34'
 labels:
   - architecture
 dependencies: []

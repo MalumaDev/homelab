@@ -14,7 +14,8 @@ decision-1 (TypeScript on Node.js) proposed. Earlier iterations: `backlog task l
 
 ## Next
 
-1. Decision 2, the real-time and offline engine, checked against current sources (L-002).
+1. The owner accepts or rejects decision-2 (Yjs, Hocuspocus, y-indexeddb) and the change it asks to
+   FR-C-06 and FR-C-08 (a CRDT merges, it does not raise conflicts).
    decision-1 (TypeScript on Node.js) is accepted; AGENTS.md §11.2 now allows filling proposed
    decisions by hand.
 3. `docs/engineering/frontend.md` §7, still open, is settled with decision 6.

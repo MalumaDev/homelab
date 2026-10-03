@@ -8,7 +8,7 @@ themselves are in `backlog/decisions/` (AGENTS.md §11.2).
 | # | Decision | Serves | Status |
 |---|---|---|---|
 | 1 | Language and runtime | everything below | decision-1, accepted 2026-10-03 |
-| 2 | Real-time and offline engine: how documents merge in the browser, on the server and for agents | FR-C-03 to FR-C-09, FR-C-13, NFR-003, NFR-030 | next |
+| 2 | Real-time and offline engine: how documents merge in the browser, on the server and for agents | FR-C-03 to FR-C-09, FR-C-13, NFR-003, NFR-030 | decision-2, proposed; asks to change FR-C-06 and FR-C-08 |
 | 3 | Storage: git, the database, and where real-time state, the search index and settings live when there is no database | FR-B-01, FR-B-02, FR-D-01, FR-D-06, FR-G-01 to FR-G-06 | to write after 2 |
 | 4 | Search library | FR-F-01 to FR-F-05, NFR-002, OQ-025 | after 1 and 3 |
 | 5 | OIDC client library and session | FR-A-01 to FR-A-05, NFR-010, NFR-011 | after 1 |
