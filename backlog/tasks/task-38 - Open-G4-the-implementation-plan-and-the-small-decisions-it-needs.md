@@ -1,10 +1,10 @@
 ---
 id: TASK-38
 title: 'Open G4: the implementation plan and the small decisions it needs'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 20:05'
-updated_date: '2026-10-03 20:06'
+updated_date: '2026-10-03 20:39'
 labels:
   - plans
 dependencies: []
