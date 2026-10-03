@@ -16,7 +16,7 @@ raised. Before it: areas A to D (task-20 to task-24). Earlier iterations: `backl
 
 ## Next
 
-1. The owner reviews area E and answers OQ-023 and OQ-024; then area F (Finding). Areas are written one at
+1. Area F (Finding). Area E is reviewed; OQ-023 and OQ-024 answered (CON-012). Areas are written one at
    a time (A to G of `docs/requirements/scope.md`), each reviewed before the next.
 2. `docs/engineering/frontend.md` §7, still open, is needed by G3.
 
