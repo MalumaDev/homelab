@@ -1,6 +1,6 @@
 # Use cases
 
-Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25. Area F: task-26.
+Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25. Area F: task-26. Area G: task-27.
 
 [NR] How the requirements in [functional-requirements.md](functional-requirements.md) are used
 together. Roles: [stakeholders.md](stakeholders.md).
@@ -186,3 +186,32 @@ Actor: member.
 1. A member opens the command palette from the keyboard, types part of a title and opens the
    document (FR-F-08).
 2. They find a word in it; being an editor, they replace it everywhere in the document (FR-F-09).
+
+## UC-021 Keep a collection in a team repository
+
+Actors: administrator; editor; git host.
+
+1. The administrator binds the collection to a branch of the team's repository over SSH; they
+   review and approve the host's fingerprint (FR-G-01, FR-G-04, FR-G-05).
+2. Every version an editor records is pushed, with the editor as author (FR-G-02).
+3. A colleague changes a file in the repository; the git host calls the system, which brings the
+   change in, or shows a conflict if it overlaps (FR-G-03).
+
+## UC-022 Let an agent work on documents
+
+Actors: member; agent.
+
+1. A member creates a read-and-write MCP token named after their agent (FR-G-10).
+2. The agent connects over the network with it, searches, reads a document and adds a section to it
+   (FR-G-07, FR-G-08).
+3. The change is shown as the agent's, for that member, in the document's history and the audit
+   (FR-G-09).
+4. The member revokes the token; the agent can no longer connect (FR-G-10).
+
+## UC-023 Administer the workspace
+
+Actor: administrator.
+
+1. The administrator lists the members and their groups, as the provider reported them (FR-G-11).
+2. They change a collection's default permissions (FR-G-12).
+3. They switch their interface to Italian (FR-G-13).

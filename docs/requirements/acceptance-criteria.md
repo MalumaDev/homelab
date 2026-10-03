@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25. Area F: task-26.
+Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25. Area F: task-26. Area G: task-27.
 
 [NR] Each criterion is `AC-<requirement>-<n>` and names the requirement it verifies; at G5 each one
 has a test named after it (`test_ac_…`, AGENTS.md §12.1).
@@ -361,3 +361,66 @@ offered.
 
 **AC-F-10-1 (FR-F-10)** Given a member who chose the compact layout, when they sign in again on another
 day, then the layout is still compact.
+
+## G. Integrations and administration
+
+**AC-G-01-1 (FR-G-01)** Given a database collection, when an administrator binds one document's
+subtree to a subfolder of a repository, then that subtree's documents are the subfolder's files;
+when they bind a part inside an existing binding, then it is refused.
+
+**AC-G-02-1 (FR-G-02)** Given a bound collection, when a member and then an agent record versions, then
+the repository receives two commits, authored by the member and by the agent for its member.
+
+**AC-G-03-1 (FR-G-03)** Given a file changed in the repository, when the git host calls with the
+binding's secret, then the change is in the system; when it calls with a wrong secret, then it is
+refused and nothing changes.
+
+**AC-G-03-2 (FR-G-03)** Given a local change not yet in the repository and a repository change to the
+same lines, when the repository change is brought in, then a conflict is shown and both changes are
+kept.
+
+**AC-G-04-1 (FR-G-04)** Given a binding with a token, when anyone, an administrator included, reads the
+binding through the system, then the token is not returned; given the stored data, then the token is
+not in clear.
+
+**AC-G-04-2 (FR-G-04)** Given a binding with per-member credentials, when a member without their own
+saves, then the shared credential is used and the commit's author is still the member.
+
+**AC-G-05-1 (FR-G-05)** Given an SSH host not approved, or whose key changed since approval, when a
+binding connects to it, then the connection is refused; after an administrator approves the shown
+fingerprint, then it succeeds.
+
+**AC-G-06-1 (FR-G-06)** Given a bound subtree under a folder a member may not read, when they search
+for a word in it or browse the tree, then it is not shown.
+
+**AC-G-07-1 (FR-G-07)** Given a read-and-write token of a member who may edit document D and only read
+document E, when an agent with it changes D, comments on E and changes E, then the first two succeed
+and the third is refused.
+
+**AC-G-07-2 (FR-G-07)** Given any token, when an agent tries to delete a document, change permissions or
+create a share link through the MCP server, then there is no way to do so.
+
+**AC-G-08-1 (FR-G-08)** Given the system on a server, when an agent on another machine connects with a
+valid token, then it can use the tools; without a token, or with a revoked one, then it is refused.
+
+**AC-G-09-1 (FR-G-09)** Given a change made by an agent, when the history and the audit are opened, then
+both show the agent and the member it acts for.
+
+**AC-G-10-1 (FR-G-10)** Given a member with two named tokens, when they create a third, then it is shown
+once and never again; when they revoke one, then only that one stops working; the list shows when
+each was last used.
+
+**AC-G-10-2 (FR-G-10)** Given a read-only token, when an agent changes a document with it, then it is
+refused.
+
+**AC-G-11-1 (FR-G-11)** Given members who signed in with groups from the provider, when an
+administrator lists them, then each shows the groups last reported; there is no way to add a member
+or change a group in the system.
+
+**AC-G-12-1 (FR-G-12)** Given a collection, when an administrator changes its name and default
+permissions, then members see the change; when a member who is not an administrator does, then it
+is refused.
+
+**AC-G-13-1 (FR-G-13)** Given a new member, when they first open the system, then it is in English;
+when they choose Italian, then every text of the interface is in Italian, and it stays so at their
+next sign-in.

@@ -1,6 +1,6 @@
 # Functional requirements
 
-Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25. Area F: task-26.
+Status: Draft (G2), 2026-10-02. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25. Area F: task-26. Area G: task-27.
 
 [NR] What the system does, by area of [scope.md](scope.md) (`FR-<area>-##`, AGENTS.md §10). The
 *Capabilities* column is the scope capability a requirement serves; *Source* is its provenance.
@@ -119,3 +119,21 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-F-08 | A command palette, opened from the keyboard, finds documents by title and runs the main actions. | F2 | `legacy:client/components/CommandPalette.tsx` |
 | FR-F-09 | A member finds words in the open document; an editor also replaces them. | F2 | legacy commit `d3c85f31` |
 | FR-F-10 | A member chooses a compact or a comfortable layout; the choice is remembered for them. | F2 | legacy commit `0c955950`, `legacy:client/components/AppShell.tsx:442` |
+
+## G. Integrations and administration
+
+| ID | Requirement | Capabilities | Source |
+|---|---|---|---|
+| FR-G-01 | An administrator binds a git collection, or one document's subtree in any collection, to a branch of an external git repository, optionally to one of its subfolders. Bindings do not nest. | G1 | LD-015, `legacy:BUILD_PLAN.md`, phase 14 |
+| FR-G-02 | Every version recorded in a bound part (FR-D-01) is pushed to the repository, with the member or agent as author. | G1 | `legacy:server/content/git-store.ts:197-209`, CON-009 |
+| FR-G-03 | Changes made in the repository are brought in on a call from the git host, authenticated by a secret of that binding, and on an administrator's request. They never overwrite local work: overlapping changes are a conflict (FR-C-06). | G1 | `legacy:server/routes/api.ts:808-826`, LD-015 |
+| FR-G-04 | A binding connects over HTTPS with a token or over SSH with a key. Credentials are encrypted at rest and never returned by the system once set. A binding uses one shared credential, or each member's own with the shared one as fallback. | G1 | LD-015, `legacy:BUILD_PLAN.md`, phase 14 |
+| FR-G-05 | An SSH host is used only after an administrator has reviewed its fingerprint and approved it; an unknown or changed host key stops the connection. | G1 | LD-015, `legacy:server/content/ssh-host-keys.ts` |
+| FR-G-06 | Permissions apply across a binding as anywhere else (FR-A-09), and a bound subtree is found by search (FR-F-01). | G1 | `legacy:server/content/binding-store.ts`, LD-015 |
+| FR-G-07 | An MCP server lets an agent, with a member's token, list collections, search, read the tree and read documents, and create documents, change their content and comment, all within that member's permissions. | G2 | LD-016, CON-003, OQ-026 |
+| FR-G-08 | Agents connect to the MCP server over the network, from any machine. | G2 | CON-003, OQ-027 |
+| FR-G-09 | Every change an agent makes is recorded and shown as the agent's, with the member it acts for (FR-D-01, FR-D-08). | G2 | CON-009 |
+| FR-G-10 | A member creates personal MCP tokens, each with a name and either read access or read and write access, sees when each was last used, and revokes any of them. A token is shown once, when created, and is stored only as a hash. | G3 | LD-016, `legacy:server/data/mcp-tokens.ts:1-25`, OQ-026 |
+| FR-G-11 | An administrator lists the members known to the system and the groups they belong to, as the provider last reported them; members and groups are managed at the provider, not in the system. | G4 | `legacy:server/routes/api.ts:754-756`, CON-006 |
+| FR-G-12 | An administrator lists and changes the collections: their names and default permissions (FR-B-01), and their git bindings (FR-G-01). | G4 | `legacy:server/routes/api.ts:758-799`, `legacy:client/pages/AdminPage.tsx` |
+| FR-G-13 | Every text of the interface exists in Italian and English. English is the default; a member chooses their language, and the choice is remembered. | G5 | CON-007 |

@@ -1,10 +1,10 @@
 ---
 id: TASK-26
 title: Write the requirements of area F (Finding)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 11:06'
-updated_date: '2026-10-03 11:07'
+updated_date: '2026-10-03 12:08'
 labels:
   - requirements
 dependencies: []

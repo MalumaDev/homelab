@@ -10,13 +10,14 @@ are approved; assumptions and constraints moved to `docs/requirements/`, and
 
 ## Last iteration
 
-task-26: area F (Finding) written: FR-F-01 to FR-F-10, UC-019 and UC-020, 11 acceptance criteria;
-OQ-025 raised. Before it: areas A to E (task-20 to task-25). Earlier iterations:
-`backlog task list --plain`.
+task-27: area G (Integrations and administration) written: FR-G-01 to FR-G-13, UC-021 to UC-023,
+17 acceptance criteria; OQ-026 and OQ-027 raised. Every scope capability now has a requirement.
+Before it: areas A to F (task-20 to task-26). Earlier iterations: `backlog task list --plain`.
 
 ## Next
 
-1. Area G (Integrations and administration). Area F is reviewed; OQ-025 answered, with search libraries noted for G3. Areas are written one at
+1. The owner reviews area G and answers OQ-026 and OQ-027; then the non-functional requirements,
+   the glossary, and the G2 exit check (`make g2-exit`). Areas are written one at
    a time (A to G of `docs/requirements/scope.md`), each reviewed before the next.
 2. `docs/engineering/frontend.md` §7, still open, is needed by G3.
 
