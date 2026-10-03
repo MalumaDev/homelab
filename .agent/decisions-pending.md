@@ -14,7 +14,7 @@ themselves are in `backlog/decisions/` (AGENTS.md §11.2).
 | 5 | OIDC client library and session | FR-A-01 to FR-A-05, NFR-010, NFR-011 | decision-5, accepted 2026-10-03 |
 | 6 | Frontend: framework, component system, translations, accessibility primitives | `docs/engineering/frontend.md` §7 and §8, FR-G-13, NFR-020, NFR-021, NFR-050 | decision-6, accepted 2026-10-03 |
 | 7 | MCP server: SDK and network transport | FR-G-07 to FR-G-10, FR-G-14, FR-G-15 | decision-7, accepted 2026-10-03 |
-| 8 | Deployment, configuration, backup and health | NFR-031, NFR-032, NFR-040, NFR-041 | next |
+| 8 | Deployment, configuration, backup and health | NFR-031, NFR-032, NFR-040, NFR-041 | decision-8, proposed |
 
 Each accepted decision is followed by its part of `docs/architecture/` (context, containers,
 components, data model, interfaces).
