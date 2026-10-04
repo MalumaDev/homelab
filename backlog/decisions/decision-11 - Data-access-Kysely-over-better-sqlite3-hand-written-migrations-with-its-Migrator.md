@@ -40,6 +40,27 @@ G4 small decision 11 (`.agent/decisions-pending.md`), needed by S1. The storage 
 4. **Plain `better-sqlite3`** with our own runner needs no library, but every query is an untyped
    string and the runner (ordering, locking) is ours.
 
+Checked in depth at the owner's request (2026-10-04):
+
+5. **The queries we need.** Kysely builds recursive CTEs (`withRecursive`), which the permission
+   inheritance over the tree needs (FR-A-09). Drizzle does not: `WITH RECURSIVE` is an open feature
+   request (issue #209), so those queries would be raw SQL; nor does it model FTS5 virtual tables
+   (issue #2046), which go into custom migrations.
+6. **Kysely's health and risks.** Two project leads (its author and a second maintainer), both active
+   in 2026; a small core, so a bus-factor risk. One **high-severity advisory** (March 2026,
+   GHSA-wmrf-hv6w-mr66): SQL injection through JSON path keys (`.key()`, `.at()`) on SQLite and MySQL,
+   only when compilation errors are silenced or `Kysely<any>` is used; fixed in 0.28.12. Values in its
+   `sql` template are always parameters; `sql.raw` is the one unsafe entry point.
+7. **The driver itself.** Node's built-in **`node:sqlite`** is a release candidate in Node 26 (stability
+   1.2). Tested on this machine (Node 24): it includes FTS5, and `unicode61` with diacritics removed
+   matches `perche` to `Perché`. It has synchronous statements, transactions, an online `backup()` and
+   user functions, and needs **no native module** (no install script, no per-platform binary).
+   `better-sqlite3` is mature, has Kysely's official dialect and Hocuspocus's extension; for
+   `node:sqlite` Kysely dialects exist only from the community (one stable package, others alpha).
+8. **Speed.** A published benchmark of a `better-sqlite3` variant measured reads 47% and updates 43%
+   slower on Node 24 than on Node 20; Node 26 was not covered in what we read, and `node:sqlite` not
+   at all. Nothing is known for our versions until measured.
+
 ### Options
 
 | Option | For | Against |
@@ -65,6 +86,13 @@ Proposed:
 5. The **audit writer** and the change it records share one Kysely transaction (FR-D-09).
 6. Connection settings at open: WAL, synchronous commits, foreign keys on, a busy timeout
    (decision-3, decision-8, NFR-030).
+7. **Safety rules** (finding 6): Kysely at 0.29 or later; runtime queries are always typed, never on
+   `Kysely<any>` (migrations alone use it, with fixed SQL); compilation errors are never silenced; no
+   JSON path built from input; `sql.raw` forbidden outside migrations, enforced by a lint rule
+   (decision 13).
+8. **Driver**: `better-sqlite3` stays, as decision-3 chose, behind the storage layer. In S1 a
+   measurement on Node 26 compares it with `node:sqlite` against NFR-001 and NFR-002 (finding 8); if
+   `node:sqlite` is as fast and stable, switching to it (no native module) becomes a new decision.
 
 ## Consequences
 
@@ -73,10 +101,15 @@ Proposed:
   means another implementation of the same interface (decision-3).
 - Kysely 0.30, when final, is adopted as its own change (decision-9), for per-migration transaction
   control.
-- Not chosen: Drizzle (v1 not final; the SQL we need is hand-written anyway), Prisma (heavy, least
-  control), plain `better-sqlite3` (untyped, our own runner).
+- Not chosen: Drizzle (v1 not final; no recursive CTEs or virtual tables, so the SQL we most need is
+  raw anyway), Prisma (heavy, least control), plain `better-sqlite3` (untyped, our own runner).
 
-Sources (2026-10-04, primary): Kysely migrations (kysely.dev/docs/migrations); Kysely SQLite dialect
+Sources (2026-10-04, primary): Kysely advisory (github.com/kysely-org/kysely/security/advisories/GHSA-wmrf-hv6w-mr66);
+Kysely `withRecursive` (kysely-org.github.io/kysely-apidoc/classes/Kysely.html); Drizzle issues
+(github.com/drizzle-team/drizzle-orm/issues/209, github.com/drizzle-team/drizzle-orm/issues/2046);
+`node:sqlite` (nodejs.org/api/sqlite.html) and a local FTS5 test on Node 24.18.1; SQLite benchmarks
+(github.com/forwardemail/sqlite-benchmarks); Kysely dialects for `node:sqlite`
+(github.com/fileshed/kysely-node-sqlite); Kysely migrations (kysely.dev/docs/migrations); Kysely SQLite dialect
 (mintlify.com/kysely-org/kysely/api/dialects/sqlite); Kysely versions (npm registry, `npm view kysely`);
 kysely-codegen (app.unpkg.com/kysely-codegen@0.16.6/files/README.md); Drizzle migrations
 (orm.drizzle.team/docs/migrations) and custom migrations (orm.drizzle.team/docs/kit-custom-migrations);
