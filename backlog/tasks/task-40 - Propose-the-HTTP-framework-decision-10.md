@@ -1,10 +1,10 @@
 ---
 id: TASK-40
 title: Propose the HTTP framework (decision 10)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-03 20:56'
-updated_date: '2026-10-03 20:56'
+updated_date: '2026-10-04 07:18'
 labels:
   - architecture
 dependencies: []

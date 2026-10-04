@@ -2,7 +2,7 @@
 id: decision-10
 title: 'HTTP framework: Fastify 5'
 date: '2026-10-03 20:56'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -54,7 +54,7 @@ turned the proposal to Fastify.
 
 ## Decision
 
-Proposed:
+Accepted by the owner on 2026-10-04:
 
 1. **Fastify 5** on Node.js 26 is the server's HTTP framework, kept on its latest 5.x release.
 2. **Hocuspocus** is attached through `@fastify/websocket` on the same server and port, handing each
