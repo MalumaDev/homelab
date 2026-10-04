@@ -1,8 +1,6 @@
 ---
 id: decision-13
-title: >-
-  Code checks: TypeScript 7, oxlint with type-aware rules, Prettier,
-  dependency-cruiser
+title: 'Code checks: TypeScript 7, oxlint with type-aware rules and boundaries, Prettier'
 date: '2026-10-04 08:38'
 status: proposed
 ---
@@ -44,6 +42,25 @@ always-true conditions), formatting, and three project rules:
    any linter; eslint-plugin-boundaries (7.2) does it inside ESLint. **Translations**:
    eslint-plugin-lingui (0.16) has a rule against unlocalised strings.
 
+Checked in depth at the owner's request (2026-10-04):
+
+8. **Anything that loads TypeScript as a library breaks on TypeScript 7.0** until 7.1's API. Confirmed
+   cases: typescript-eslint (finding 2) and **dependency-cruiser**, which needs TypeScript's JavaScript
+   API: **with TypeScript 7 installed it analyses 0 modules and still exits 0**, a silent pass; it
+   supports TypeScript only below 6.0, and its `swc` parser, the alternative, is deprecated. Not
+   affected: Vite and Vitest (their own transforms), Playwright, Kysely's code generator (reads the
+   database), the `tsc` command itself.
+9. **oxlint covers boundaries natively**: its `no-restricted-imports` takes gitignore-style or regex
+   patterns with custom messages, and its configuration applies rules per directory through
+   `overrides` with file globs. That expresses components.md's rules without a TypeScript API.
+10. **The two missing type-aware rules** are `naming-convention` and `prefer-destructuring`: style
+    rules, not the safety rules this decision needs. tsgolint accepts no rules beyond typescript-eslint's.
+11. **Lingui's rule** `no-unlocalized-strings` works in oxlint's JS plugins except its `useTsTypes`
+    option, which needs typescript-eslint's parser. An ESLint fallback would need that parser too, and
+    therefore TypeScript 6: it is not a real fallback while we are on 7.
+12. **Editors**: TypeScript 7's language service runs natively in VS Code (time to first error in the VS
+    Code codebase from about 17.5 s to under 1.3 s).
+
 ### Options
 
 | Option | For | Against |
@@ -62,12 +79,16 @@ Proposed: **option A.**
    `verbatimModuleSyntax`; no options unsupported by TypeScript 7 (finding 3).
 2. **oxlint** with **type-aware linting** on (tsgolint), its TypeScript, React, React hooks, import and
    jsx-a11y rules, and every type-aware rule it implements set to error; zero warnings allowed.
-3. **eslint-plugin-lingui** through oxlint's JS plugins for unlocalised strings. If it fails under
-   the alpha API, the fallback is ESLint running that plugin alone (no type-aware rules needed for it).
+3. **eslint-plugin-lingui** through oxlint's JS plugins, `no-unlocalized-strings` without its
+   `useTsTypes` option (finding 11). If the alpha API fails it, the fallback is a small repository check
+   for literal text in JSX outside the translation layer, proven on a violation fixture; not ESLint,
+   which would need TypeScript 6.
 4. **Prettier** formats code and checks it in `make check`; markdown is left to its authors.
-5. **dependency-cruiser** enforces the module boundaries of components.md and `frontend.md` §2, as
-   rules in the repository; a deliberate violation is kept as a fixture to prove each rule fails
-   (`docs/engineering/workflow.md` §2).
+5. **Module boundaries** (components.md, `frontend.md` §2) are oxlint `no-restricted-imports` rules
+   applied per directory with `overrides` (finding 9), not dependency-cruiser (finding 8). A deliberate
+   violation is kept as a fixture for each rule to prove it fails (`docs/engineering/workflow.md` §2).
+6a. **No silent passes**: every check in `make check` that scans files reports how many it scanned and
+   fails when that number is zero (finding 8).
 6. **No `sql.raw` outside migrations**: a small repository check in `make check`, proven on a
    violation fixture.
 7. Versions pinned (decision-9). When typescript-eslint supports TypeScript 7, comparing it with
@@ -75,13 +96,16 @@ Proposed: **option A.**
 
 ## Consequences
 
-- S1 adds `typescript`, `oxlint`, `oxlint-tsgolint`, `prettier`, `dependency-cruiser` and
-  `eslint-plugin-lingui` as development dependencies.
-- The rules the two missing type-aware rules would have caught rely on code review until tsgolint
-  adds them; which two they are is checked when S1 configures the linter.
+- S1 adds `typescript`, `oxlint`, `oxlint-tsgolint`, `prettier` and `eslint-plugin-lingui` as
+  development dependencies.
+- The two missing type-aware rules (`naming-convention`, `prefer-destructuring`) are style rules; naming
+  is left to review.
+- Any new development tool is checked for TypeScript 7 before it is adopted: a tool that loads
+  TypeScript as a library waits for 7.1 (finding 8).
 - If the type-aware linter misbehaves in practice (wrong results, memory), option B is the fallback:
   pin TypeScript 6.0 and use typescript-eslint until it supports TypeScript 7.
-- Not chosen now: B (an older compiler, an unknown wait), C (weaker type-aware rules).
+- Not chosen now: B (an older compiler, an unknown wait), C (weaker type-aware rules),
+  dependency-cruiser (silent on TypeScript 7).
 
 Sources (2026-10-04, primary): npm registry (`npm view` of typescript, typescript-eslint,
 @typescript-eslint/parser peer dependencies, oxlint, oxlint-tsgolint, @biomejs/biome, prettier, oxfmt,
@@ -90,5 +114,10 @@ TypeScript 6.0 maintenance (github.com/microsoft/TypeScript/issues/62963); TypeS
 (infoq.com/news/2026/08/typescript-7-released/); oxlint type-aware linting
 (oxc.rs/docs/guide/usage/linter/type-aware.html), tsgolint (github.com/oxc-project/tsgolint,
 infoq.com/news/2026/09/tsgolint-oxlint-typescript/), JS plugins (oxc.rs/docs/guide/usage/linter/js-plugins.html);
-oxfmt (oxc.rs/docs/guide/usage/formatter.html); Biome type inference
+oxfmt (oxc.rs/docs/guide/usage/formatter.html); tsgolint rule list (raw.githubusercontent.com/oxc-project/tsgolint/main/README.md);
+dependency-cruiser and TypeScript 7 (github.com/sverweij/dependency-cruiser/releases,
+github.com/sverweij/dependency-cruiser/blob/main/doc/options-reference.md, github.com/donfear/inup/pull/142);
+oxlint `no-restricted-imports` (oxc.rs/docs/guide/usage/linter/rules/eslint/no-restricted-imports.html) and
+configuration overrides (oxc.rs/docs/guide/usage/linter/config.html); Lingui plugin (github.com/lingui/eslint-plugin);
+TypeScript 7 in VS Code (visualstudiomagazine.com/articles/2026/07/08/typescript-7-arrives-to-rock-vs-code-with-go-powered-speed.aspx); Biome type inference
 (biomejs.dev/blog/biome-v2/, dev.to/herrington_darkholme/trying-out-biome-v2s-type-inference-and-knowing-its-limits-1j36).
