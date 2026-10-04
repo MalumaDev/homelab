@@ -2,7 +2,7 @@
 id: decision-13
 title: 'Code checks: TypeScript 7, oxlint with type-aware rules and boundaries, Prettier'
 date: '2026-10-04 08:38'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -71,7 +71,7 @@ Checked in depth at the owner's request (2026-10-04):
 
 ## Decision
 
-Proposed: **option A.**
+Accepted by the owner on 2026-10-04: **option A.**
 
 1. **TypeScript 7** for type checking (`tsc --noEmit` in `make check`), strict mode plus
    `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitReturns`,

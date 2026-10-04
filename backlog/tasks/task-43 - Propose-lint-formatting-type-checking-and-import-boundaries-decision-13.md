@@ -1,10 +1,10 @@
 ---
 id: TASK-43
 title: 'Propose lint, formatting, type checking and import boundaries (decision 13)'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-04 08:38'
-updated_date: '2026-10-04 08:39'
+updated_date: '2026-10-04 08:56'
 labels:
   - architecture
 dependencies: []

@@ -31,3 +31,12 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   `decisions-pending.md` or `state.md`). Fixed in the next commit.
 - **Rule:** every step before a commit is joined with `&&`, the edit scripts included, as L-001 says
   for the gate.
+
+## L-004 A check that scans nothing must fail (2026-10-04)
+
+- **What happened:** checking decision-13 in depth showed that dependency-cruiser, run with TypeScript 7
+  installed, analyses 0 modules and exits 0: the boundary check would have looked green while checking
+  nothing. It was found by research, before any code.
+- **Rule:** every check that scans files reports how many it scanned and fails at zero (decision-13);
+  a new tool is tried on a deliberate violation before it is trusted (`docs/engineering/workflow.md` §2),
+  and checked against the TypeScript version in use.
