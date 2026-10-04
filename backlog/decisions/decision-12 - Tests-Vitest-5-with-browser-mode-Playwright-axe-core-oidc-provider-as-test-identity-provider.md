@@ -4,7 +4,7 @@ title: >-
   Tests: Vitest 5 with browser mode, Playwright, axe-core; oidc-provider as test
   identity provider
 date: '2026-10-04 07:43'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -70,7 +70,7 @@ Verified claim by claim at the owner's request (2026-10-04):
 
 ## Decision
 
-Proposed:
+Accepted by the owner on 2026-10-04:
 
 1. **Vitest 5** for unit and integration tests of the server and shared modules, routes called through
    Fastify's `inject()` and WebSocket routes through `injectWS`, on real SQLite files and real git

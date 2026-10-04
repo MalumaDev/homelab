@@ -28,8 +28,8 @@ Each one is a `decision-<n>`, checked at primary sources (L-002).
 | 9 | Package manager and pinned versions (Node release, lockfile, safety settings) | S1 | decision-9, accepted 2026-10-03 |
 | 10 | HTTP framework for the server (with the MCP SDK and Hocuspocus adapters) | S1 | decision-10 (Fastify 5), accepted 2026-10-04 |
 | 11 | Data access library and migrations for SQLite | S1 | decision-11 (Kysely), accepted 2026-10-04 |
-| 12 | Test tools: unit, component, end-to-end, accessibility checks; the OIDC test provider | S1 | decision-12, proposed |
-| 13 | Lint, formatting and import-boundary rules | S1 | to write |
+| 12 | Test tools: unit, component, end-to-end, accessibility checks; the OIDC test provider | S1 | decision-12 (Vitest, Playwright, axe, oidc-provider), accepted 2026-10-04 |
+| 13 | Lint, formatting and import-boundary rules | S1 | next |
 | 14 | Client routing and server-state caching | S1 | to write |
 | 15 | Run-time validation of server responses (owner: decided at G3, still open) and the generated API client | S1 | to write |
 | 16 | Stemmer package (`@orama/stemmers` or Snowball's own JavaScript) | S6 | to write |

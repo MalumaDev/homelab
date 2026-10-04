@@ -1,10 +1,10 @@
 ---
 id: TASK-42
 title: Propose the test tools and the OIDC test provider (decision 12)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-04 07:43'
-updated_date: '2026-10-04 07:43'
+updated_date: '2026-10-04 08:36'
 labels:
   - architecture
 dependencies: []
