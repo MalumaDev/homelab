@@ -1,10 +1,10 @@
 ---
 id: TASK-41
 title: Propose data access and migrations for SQLite (decision 11)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-04 07:19'
-updated_date: '2026-10-04 07:20'
+updated_date: '2026-10-04 07:42'
 labels:
   - architecture
 dependencies: []

@@ -4,7 +4,7 @@ title: >-
   Data access: Kysely over better-sqlite3, hand-written migrations with its
   Migrator
 date: '2026-10-04 07:19'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -72,7 +72,7 @@ Checked in depth at the owner's request (2026-10-04):
 
 ## Decision
 
-Proposed:
+Accepted by the owner on 2026-10-04:
 
 1. **Kysely**, on its `SqliteDialect` over `better-sqlite3` (decision-3), is the query layer of the
    storage modules; nothing outside the storage layer imports it (components.md, rule 3).
