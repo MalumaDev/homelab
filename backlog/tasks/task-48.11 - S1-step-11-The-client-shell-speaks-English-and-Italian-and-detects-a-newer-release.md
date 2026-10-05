@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-05 12:03'
+updated_date: '2026-10-05 14:54'
 labels:
   - s1
 dependencies: []
@@ -25,3 +26,9 @@ Step 11 of docs/plans/s1-walking-skeleton.md (S1, the walking skeleton): what it
 - [ ] #2 the criteria the plan names for this step have passing tests named after them
 - [ ] #3 make verify passes
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Also brings the unlocalised-text check of decision-13 point 3, moved from step 2: check first whether braces (GHSA-vfj7-8cjw-p6xm) has a fixed release; otherwise choose between the fallback check of decision-13 and an audit exception, with the owner.
+<!-- SECTION:NOTES:END -->

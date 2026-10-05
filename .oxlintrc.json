@@ -67,7 +67,165 @@
     "typescript/strict-void-return": "error",
     "typescript/switch-exhaustiveness-check": "error",
     "typescript/unbound-method": "error",
-    "typescript/use-unknown-in-catch-callback-variable": "error"
+    "typescript/use-unknown-in-catch-callback-variable": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [],
+        "patterns": [
+          {
+            "group": ["**/test/**", "**/*.test", "**/*.test.ts", "**/*.test.tsx", "**/fixtures/**"],
+            "message": "Test-only code is never imported by the product (frontend.md section 2)."
+          }
+        ]
+      }
+    ],
+    "no-restricted-properties": [
+      "error",
+      {
+        "object": "sql",
+        "property": "raw",
+        "message": "sql.raw only in migrations (decision-11 point 7)."
+      }
+    ]
   },
-  "ignorePatterns": ["tools/checks/fixtures/**", "**/dist/**"]
+  "ignorePatterns": ["**/dist/**"],
+  "overrides": [
+    {
+      "files": ["**/packages/client/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@homelab/server",
+                "message": "The client talks to the server only through the API (backend.md section 2)."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@homelab/server/*", "**/server/**"],
+                "message": "The client talks to the server only through the API (backend.md section 2)."
+              },
+              {
+                "group": [
+                  "**/test/**",
+                  "**/*.test",
+                  "**/*.test.ts",
+                  "**/*.test.tsx",
+                  "**/fixtures/**"
+                ],
+                "message": "Test-only code is never imported by the product (frontend.md section 2)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/packages/server/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@homelab/client",
+                "message": "The server never imports the client (backend.md section 2)."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@homelab/client/*", "**/client/**"],
+                "message": "The server never imports the client (backend.md section 2)."
+              },
+              {
+                "group": [
+                  "**/test/**",
+                  "**/*.test",
+                  "**/*.test.ts",
+                  "**/*.test.tsx",
+                  "**/fixtures/**"
+                ],
+                "message": "Test-only code is never imported by the product (frontend.md section 2)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/packages/contract/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [],
+            "patterns": [
+              {
+                "group": ["node:*", "@homelab/*"],
+                "message": "The contract holds Zod schemas only (decision-15)."
+              },
+              {
+                "group": [
+                  "**/test/**",
+                  "**/*.test",
+                  "**/*.test.ts",
+                  "**/*.test.tsx",
+                  "**/fixtures/**"
+                ],
+                "message": "Test-only code is never imported by the product (frontend.md section 2)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/packages/editor-schema/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [],
+            "patterns": [
+              {
+                "group": [
+                  "node:*",
+                  "@homelab/server",
+                  "@homelab/client",
+                  "@homelab/server/*",
+                  "@homelab/client/*"
+                ],
+                "message": "The editor schema is shared by client and server (components.md rule 5)."
+              },
+              {
+                "group": [
+                  "**/test/**",
+                  "**/*.test",
+                  "**/*.test.ts",
+                  "**/*.test.tsx",
+                  "**/fixtures/**"
+                ],
+                "message": "Test-only code is never imported by the product (frontend.md section 2)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/migrations/**"],
+      "rules": {
+        "no-restricted-properties": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/test/**", "tools/checks/*.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ]
 }

@@ -24,9 +24,10 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is be
 
 ## Next
 
-1. S1 step 2 (task-48.2): repository checks on their violation fixtures. Step 1 (task-48.1) is on
-   `main`: pnpm workspace, Node 26 per project, type check, lint, format, tests in `make verify`.
-2. Decision 17 (stemmer package) waits for S6.
+1. Branch `feature/s1-2-repository-checks` (task-48.2): S1 step 2 done, to merge on the owner's word;
+   the unlocalised-text check moved to step 11 (an unfixed advisory in `eslint-plugin-lingui`'s tree).
+2. S1 step 3 (task-48.3): the server skeleton.
+3. Decision 17 (stemmer package) waits for S6.
 
 ## How the owner works with agents
 

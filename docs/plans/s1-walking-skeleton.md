@@ -54,7 +54,7 @@ failing test; "Verification" is what closes the step besides `make verify`.
 | # | Step | Starts from | Closes | Verification |
 |---|---|---|---|---|
 | 1 | **Toolchain and workspace**: pnpm workspace with `server`, `client`, `contract`, `editor-schema`; Node 26 and pnpm 12 pins (decision-16); TypeScript 7, oxlint, Prettier, Vitest; `make verify-fast` and `make verify` run the code tiers | The Node version check fails on a fixture declaring another major; Vitest fails when it finds no test | decision-9, decision-16, decision-13 points 1, 2, 4, 6a | `make verify` runs type check, lint, format and tests, each reporting what it scanned |
-| 2 | **Repository checks**: module boundaries, no `sql.raw` outside migrations, no unlocalised text in JSX, test-only code never imported by the product | Each check fails on its violation fixture | decision-13 points 3, 5, 6 | Each fixture kept and failing; clean code passes |
+| 2 | **Repository checks**: package boundaries, no `sql.raw` outside migrations, test-only code never imported by the product | Each check fails on its violation fixture | decision-13 points 5, 6 | Each fixture kept and failing; clean code passes |
 | 3 | **Server skeleton**: `config` module (refuses to start on an incomplete OIDC setting), Fastify, request ID, Pino with redaction, the one error handler, the release version on every response, liveness and readiness | Readiness with the provider unreachable answers healthy | AC-NFR-041-1, AC-NFR-042-1; NFR-044 (server side) | Start refused with a message on a bad setting; the redaction list tested |
 | 4 | **Contract enforcement**: `fastify-type-provider-zod`; the `onRoute` check; the OpenAPI build in `make check` | A route with no response schema registers and the server starts | AC-NFR-016-1 (routes) | Undeclared field stripped; wrong shape and undeclared status fail; OpenAPI builds |
 | 5 | **Storage and migrations**: Kysely over `better-sqlite3`, connection settings, the Migrator at start, refusal of a newer database, `kysely-codegen` check; measure `node:sqlite` against `better-sqlite3` (decision-11 point 8) and response validation cost (decision-15) | The server starts on a database with an unknown migration | decision-11 points 1 to 4, 6, 8 | Measurement recorded in this plan; types check fails on a stale type file |
@@ -63,7 +63,7 @@ failing test; "Verification" is what closes the step besides `make verify`.
 | 8 | **Session life**: expiry, return address, sign-out | A session past its time is still accepted | AC-A-04-1, AC-A-04-2, AC-A-05-1 | Clock injected, never waited for |
 | 9 | **Forgery and rate limits**: the Fetch Metadata and `Origin` hook on every state-changing request; the sign-in limit | A cross-site `POST` with the member's cookie is carried out | AC-NFR-011-1, AC-NFR-012-1 (sign-in) | Same-site requests still pass |
 | 10 | **Collections and documents API**: `access` (owners their personal collections, administrators the shared ones, nothing else until S2); create personal and shared database collections, list them; create a document at the top level with a title; read it; every change through the audit writer | A member who is not an administrator creates a shared collection | AC-A-06-1, AC-A-06-2, AC-B-01-2, AC-B-04-2, AC-B-16-1; AC-A-06-3, AC-B-01-1, AC-B-04-1, AC-D-09-1 (S1 part) | Authorisation tests for every endpoint and role that exists in S1 (NFR-015) |
-| 11 | **Client shell**: Vite and React, TanStack Router and Query, the `api` module (error shape, request ID, version guard), Lingui in English and Italian with strict compile, the member's language stored on the server | A text present only in English passes the checks | AC-G-13-1, AC-NFR-021-1; AC-NFR-044-1 (S1 part) | Language kept at the next sign-in; stale-release prompt shown |
+| 11 | **Client shell**: Vite and React, TanStack Router and Query, the `api` module (error shape, request ID, version guard), Lingui in English and Italian with strict compile, the member's language stored on the server; the check for unlocalised text in JSX (decision-13 point 3), moved from step 2 | A text present only in English passes the checks; untranslated JSX text passes the lint | AC-G-13-1, AC-NFR-021-1; AC-NFR-044-1 (S1 part); decision-13 point 3 | Language kept at the next sign-in; stale-release prompt shown |
 | 12 | **Screens**: home with collections, create a personal collection (with the privacy notice of FR-B-16) or, for administrators, a shared one, a collection's documents, create a document, read a document; plain styling until the design iteration (D) | The component test of the home's empty state finds no screen | Exit of S1; AC-NFR-020-1 (S1 screens) | Component tests with axe for every state; end-to-end from sign-in to reading on Chromium, Firefox and WebKit, desktop and 360 px |
 | 13 | **Container**: the image (Node 26 slim, git and SSH client, non-root), the Compose file with the optional Caddy, the trusted-proxy setting | The end-to-end test against the image behind Caddy cannot reach the system | AC-NFR-040-1 (S1 part); decision-8 points 1 to 3 | The S1 end-to-end tests pass against the image; a forwarded header from an untrusted address is ignored |
 
@@ -77,8 +77,16 @@ One entry per step, written in the step's commit: date, RED (one line), GREEN (t
 | # | Date | RED | GREEN |
 |---|---|---|---|
 | 1 | 2026-10-05 | `vitest run` with no test: "No test files found, exiting with code 1"; then `node-version.test.ts`: "Cannot find module './node-version.ts'" | `make PYTHON=python verify` |
+| 2 | 2026-10-05 | `repository-checks.test.ts` before the rules: 5 failed, e.g. "expected [] to include 'eslint(no-restricted-properties)'" | `make PYTHON=python verify` |
 
 Step 1 notes: pnpm 12.8.0 (the only 12.x release 7 days old) installed on the machine; Node 26.10.0
 comes from `devEngines.runtime`. The four packages hold only their `package.json` until a step gives
 them code. `tsc` and Prettier fail on zero files but print no count (decision-13 point 6a asks for
 both); the failure is what guards against a silent pass.
+
+Step 2 notes: the checks are oxlint rules in `.oxlintrc.json` (`no-restricted-imports` per package,
+`no-restricted-properties` for `sql.raw`), each proven by `tools/checks/repository-checks.test.ts` on
+the fixtures in `tools/checks/fixtures/repository/`. The unlocalised-text check moved to step 11 (owner,
+2026-10-05): `eslint-plugin-lingui` 0.16.0 brings `braces` 3.0.3 (GHSA-vfj7-8cjw-p6xm, high, no fixed
+release), which `pnpm audit` refuses, and there is no client code to check before step 11. Rules on
+the internals of server modules arrive with the modules (step 3 onwards), one fixture each.

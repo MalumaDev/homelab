@@ -1,5 +1,8 @@
 {
   "extends": "./tsconfig.base.json",
-  "compilerOptions": { "types": ["node"] },
-  "include": ["tools/**/*.ts", "*.config.ts"]
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["tools/**/*.ts", "*.config.ts"],
+  "exclude": ["tools/checks/fixtures"]
 }
