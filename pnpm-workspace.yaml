@@ -8,3 +8,12 @@ blockExoticSubdeps: true
 allowBuilds: {}
 engineStrict: true
 saveExact: true
+
+# Audit exceptions (owner, 2026-10-05). Each holds only while its package stays out of the product's
+# dependencies, which `pnpm run check:dev-only` enforces in `make verify`; the package is named there.
+audit:
+  ignorePrune: true
+  ignore:
+    # braces <=3.0.3, stack exhaustion on nested patterns, no fixed release; only through micromatch
+    # in kysely-codegen and eslint-plugin-lingui, which read our own configuration.
+    - GHSA-vfj7-8cjw-p6xm

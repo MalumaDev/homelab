@@ -68,8 +68,9 @@ From decision-11:
   no JSON path built from input.
 - A change and its audit entry share one transaction, passed down explicitly; nothing opens a second
   transaction inside it.
-- Migrations: numbered TypeScript files, never changed once released; the database types are generated
-  from them and checked.
+- Migrations: numbered TypeScript files in `packages/server/src/storage/migrations/`, never changed once
+  released, each run in its own transaction; the database types are generated from them
+  (`pnpm --filter @homelab/server db:types`) and a test checks them.
 - A change is confirmed to the member only after its transaction committed (NFR-030).
 
 ## 5. Security in every handler

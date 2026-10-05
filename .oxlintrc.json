@@ -111,7 +111,7 @@
       }
     ]
   },
-  "ignorePatterns": ["**/dist/**"],
+  "ignorePatterns": ["**/dist/**", "packages/server/src/storage/database-types.ts"],
   "overrides": [
     {
       "files": ["**/packages/client/**"],

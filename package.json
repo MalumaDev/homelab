@@ -20,6 +20,7 @@
   },
   "scripts": {
     "check:node": "node tools/checks/node-version.ts",
+    "check:dev-only": "node tools/checks/dev-only.ts braces",
     "typecheck": "tsc --noEmit -p . && pnpm -r --if-present run typecheck",
     "lint": "oxlint --type-aware --deny-warnings -f default --ignore-pattern \"tools/checks/fixtures/**\"",
     "format:check": "prettier --check .",

@@ -10,12 +10,15 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod'
+import type { Kysely } from 'kysely'
+import type { DB } from './storage/database-types.ts'
 import type { Config } from './config/config.ts'
 import { registerHealth } from './health/health.ts'
 
 interface AppOptions {
   readonly config: Config
   readonly release: string
+  readonly db: Kysely<DB>
   // Where log lines go; standard output when absent.
   readonly logStream?: { readonly write: (line: string) => void }
 }
@@ -58,7 +61,7 @@ const violationsOf = (error: FastifyError): readonly Violation[] =>
       }))
     : []
 
-export const buildApp = async ({ config, release, logStream }: AppOptions) => {
+export const buildApp = async ({ config, release, db, logStream }: AppOptions) => {
   const app = Fastify({
     logger: {
       level: config.logLevel,
@@ -108,7 +111,7 @@ export const buildApp = async ({ config, release, logStream }: AppOptions) => {
 
   app.setNotFoundHandler((request, reply) => sendError(request, reply, 404))
 
-  registerHealth(app, config)
+  registerHealth(app, config, db)
   return app
 }
 

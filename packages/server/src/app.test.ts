@@ -31,7 +31,7 @@ describe('health', () => {
     expect(response.statusCode).toBe(503)
     expect(response.json()).toEqual({
       status: 'unavailable',
-      checks: { dataDirectory: 'ok', identityProvider: 'failing' },
+      checks: { database: 'ok', dataDirectory: 'ok', identityProvider: 'failing' },
     })
   })
 
@@ -40,7 +40,7 @@ describe('health', () => {
     expect(response.statusCode).toBe(200)
     expect(response.json()).toEqual({
       status: 'ready',
-      checks: { dataDirectory: 'ok', identityProvider: 'ok' },
+      checks: { database: 'ok', dataDirectory: 'ok', identityProvider: 'ok' },
     })
   })
 })

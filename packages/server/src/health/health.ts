@@ -2,6 +2,8 @@
 import { rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { errorResponse } from '@homelab/contract/errors'
+import { sql, type Kysely } from 'kysely'
+import type { DB } from '../storage/database-types.ts'
 import { z } from 'zod'
 import type { App } from '../app.ts'
 import type { Config } from '../config/config.ts'
@@ -11,7 +13,7 @@ type Check = z.infer<typeof check>
 
 const readiness = z.object({
   status: z.enum(['ready', 'unavailable']),
-  checks: z.object({ dataDirectory: check, identityProvider: check }),
+  checks: z.object({ database: check, dataDirectory: check, identityProvider: check }),
 })
 
 const passes = async (probe: Promise<unknown>): Promise<Check> => {
@@ -35,7 +37,7 @@ const discoveryAnswers = async (issuer: URL): Promise<void> => {
   if (!response.ok) throw new Error(`discovery answered ${response.status}`)
 }
 
-export const registerHealth = (app: App, config: Config): void => {
+export const registerHealth = (app: App, config: Config, db: Kysely<DB>): void => {
   app.get(
     '/health/live',
     {
@@ -49,6 +51,7 @@ export const registerHealth = (app: App, config: Config): void => {
   const responses = { 200: readiness, 503: readiness, default: errorResponse }
   app.get('/health/ready', { schema: { response: responses } }, async (_request, reply) => {
     const checks = {
+      database: await passes(sql`select 1`.execute(db)),
       dataDirectory: await passes(writable(config.dataDir)),
       identityProvider: await passes(discoveryAnswers(config.oidc.issuer)),
     }

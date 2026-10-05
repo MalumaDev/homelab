@@ -80,6 +80,7 @@ One entry per step, written in the step's commit: date, RED (one line), GREEN (t
 | 2 | 2026-10-05 | `repository-checks.test.ts` before the rules: 5 failed, e.g. "expected [] to include 'eslint(no-restricted-properties)'" | `make PYTHON=python verify` |
 | 3 | 2026-10-05 | `app.test.ts` and `config.test.ts` before the code: "Cannot find module './app.ts'"; `main.test.ts`: "expected 'node:internal/modules/cjs/loader…' to match /HOMELAB_OIDC_ISSUER/" | `make PYTHON=python verify` |
 | 4 | 2026-10-05 | `contract.test.ts` before the type provider: 7 failed, e.g. "Failed building the serialization schema for GET: /test/item … schema is invalid" | `make PYTHON=python verify` |
+| 5 | 2026-10-05 | `database.test.ts` before the code: "Cannot find module './database.ts'"; then "Migrator is not a constructor" (Kysely 0.29 exports it from `kysely/migration`) | `make PYTHON=python verify` |
 
 Step 1 notes: pnpm 12.8.0 (the only 12.x release 7 days old) installed on the machine; Node 26.10.0
 comes from `devEngines.runtime`. The four packages hold only their `package.json` until a step gives
@@ -107,3 +108,31 @@ Schema cannot hold into `{}` by default (`unrepresentable: 'any'`); the app sets
 proves it. The OpenAPI document is built in the tests from the real app; nothing serves it yet.
 `FastifyError` joins the read-only exceptions of step 3. A test first asserted that the body did not
 contain `42`, which a random request ID sometimes does; it now asserts that the body has no `id`.
+
+Step 5 notes:
+
+- **Audit exception** (owner, 2026-10-05): `pnpm-workspace.yaml` ignores GHSA-vfj7-8cjw-p6xm (`braces`
+  3.0.3, high, no fixed release), brought by `micromatch` in `kysely-codegen` and `eslint-plugin-lingui`.
+  `make verify` runs `pnpm run check:dev-only`, which fails if `braces` reaches the product's
+  dependencies, so the exception holds for development tools only. `ignorePrune` drops it on
+  `pnpm audit --fix` once a fixed release exists; until then it is checked at each step.
+- `kysely-codegen` 0.20.0 declares `better-sqlite3` below 13 as its peer; it works with 13, and the test
+  that the committed types match the migrations proves it at every run.
+- Kysely runs SQLite migrations outside a transaction; `migrate` gives each its own, and a test proves a
+  failed one leaves nothing behind. The backup before migrations arrives with backups (S10).
+- **Measurements** on Node 26.10.0, Windows 11, an NVMe disk, WAL with `synchronous = FULL`
+  (`packages/server/measure/`), in milliseconds, best of two runs:
+
+  | Work | better-sqlite3 | node:sqlite |
+  |---|---|---|
+  | 20 000 inserts with FTS5, one transaction | 595 | 534 |
+  | 20 000 point reads | 386 | 257 |
+  | 1 000 FTS5 searches, top 20 of about 500 matches | 341 | 446 |
+  | 1 000 single-row commits | 1 893 | 1 885 |
+
+  Both are far inside NFR-001 and NFR-002 (a point read under 0.03 ms, a search under 0.5 ms, a commit
+  under 2 ms), and neither is faster across the board. `node:sqlite` no longer prints an experimental
+  warning on Node 26. `better-sqlite3` stays (decision-11 point 8); moving to `node:sqlite` to drop the
+  native module would be a new decision, with no performance reason today.
+- Validating a 30-field response against its Zod schema adds no measurable time: 25 to 32 µs per
+  injected request with or without it (decision-15, consequences).

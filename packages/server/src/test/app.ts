@@ -5,15 +5,18 @@ import { join } from 'node:path'
 import { afterEach } from 'vitest'
 import { buildApp } from '../app.ts'
 import { loadConfig } from '../config/config.ts'
+import { migrate, openDatabase } from '../storage/database.ts'
+import { migrations } from '../storage/migrations/index.ts'
 
 export const unreachable = 'http://127.0.0.1:9'
 
-const cleanups: (() => void)[] = []
-afterEach(() => {
-  for (const cleanup of cleanups.splice(0)) cleanup()
+const cleanups: (() => Promise<void> | void)[] = []
+// Last registered, first run: a database closes before its directory is removed.
+afterEach(async () => {
+  for (const cleanup of cleanups.splice(0).toReversed()) await cleanup()
 })
 
-export const onCleanup = (cleanup: () => void): void => {
+export const onCleanup = (cleanup: () => Promise<void> | void): void => {
   cleanups.push(cleanup)
 }
 
@@ -30,11 +33,16 @@ export const field = (value: unknown, key: string): unknown =>
 
 export const start = async (issuer = unreachable) => {
   const logs: string[] = []
+  const dir = dataDir()
+  const db = openDatabase(join(dir, 'homelab.db'))
+  onCleanup(async () => db.destroy())
+  await migrate(db, migrations)
   const server = await buildApp({
+    db,
     config: loadConfig(
       {
         HOMELAB_PUBLIC_URL: 'https://kb.example.test',
-        HOMELAB_DATA_DIR: dataDir(),
+        HOMELAB_DATA_DIR: dir,
         HOMELAB_OIDC_ISSUER: issuer,
         HOMELAB_OIDC_CLIENT_ID: 'homelab',
         HOMELAB_OIDC_CLIENT_SECRET: 'synthetic-secret',

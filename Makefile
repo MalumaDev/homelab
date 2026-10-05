@@ -23,6 +23,7 @@ docs: ## Links, IDs, traceability
 deps: ## The lockfile installs as committed; no known high or critical vulnerability (decision-9)
 	pnpm install --frozen-lockfile
 	pnpm audit --audit-level high
+	pnpm run check:dev-only
 
 code: ## Node pins, type check, lint, format, tests; each fails when it finds nothing to check
 	pnpm run check:node
