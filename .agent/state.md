@@ -24,10 +24,9 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is be
 
 ## Next
 
-1. Branch `feature/s1-2-repository-checks` (task-48.2): S1 step 2 done, to merge on the owner's word;
-   the unlocalised-text check moved to step 11 (an unfixed advisory in `eslint-plugin-lingui`'s tree).
-2. S1 step 3 (task-48.3): the server skeleton.
-3. Decision 17 (stemmer package) waits for S6.
+1. S1 step 3 (task-48.3): the server skeleton. Steps 1 and 2 are on `main`; the unlocalised-text
+   check moved to step 11 (an unfixed advisory in `eslint-plugin-lingui`'s tree).
+2. Decision 17 (stemmer package) waits for S6.
 
 ## How the owner works with agents
 

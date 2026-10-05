@@ -1,10 +1,10 @@
 ---
 id: TASK-48.2
 title: 'S1 step 2: Repository checks fail on their violation fixtures'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-05 12:03'
-updated_date: '2026-10-05 14:54'
+updated_date: '2026-10-05 15:05'
 labels:
   - s1
 dependencies: []
