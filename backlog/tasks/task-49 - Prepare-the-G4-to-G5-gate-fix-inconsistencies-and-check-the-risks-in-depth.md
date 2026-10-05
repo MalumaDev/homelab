@@ -4,7 +4,7 @@ title: 'Prepare the G4 to G5 gate: fix inconsistencies and check the risks in de
 status: In Progress
 assignee: []
 created_date: '2026-10-05 13:55'
-updated_date: '2026-10-05 13:55'
+updated_date: '2026-10-05 13:59'
 labels:
   - process
 dependencies: []
@@ -19,8 +19,8 @@ The G4 to G5 gate report (2026-10-05) found inconsistencies: AGENTS.md section 1
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 every document names tests the same way as decision-12
-- [ ] #2 frontend.md status and introduction match the accepted decisions
-- [ ] #3 each gate risk is checked at primary sources, with findings recorded
-- [ ] #4 make verify passes
+- [x] #1 every document names tests the same way as decision-12
+- [x] #2 frontend.md status and introduction match the accepted decisions
+- [x] #3 each gate risk is checked at primary sources, with findings recorded
+- [x] #4 make verify passes
 <!-- AC:END -->

@@ -45,3 +45,23 @@ apply from S1 onwards (Rules).
 - S3, the hardest part (real time, git, agents' merges later), comes early (G3 exit report, risk 1).
 - Offline (S7) and agents (S8) build on the editor of S3 and the permissions of S2.
 - S10 measures what can only be measured on the whole system, and writes the guide.
+
+## Risks at the G4 to G5 gate
+
+Checked in depth at primary sources on 2026-10-05 (task-49), most serious first.
+
+| Risk | Finding | Handling |
+|---|---|---|
+| The toolchain for TypeScript 7 is young | oxlint's type-aware linting needs TypeScript 7 and covers 59 of typescript-eslint's 61 type-aware rules, with possible high memory use on very large code; its JS plugins (for `eslint-plugin-lingui`) are alpha and cannot use type information. | As decision-13 planned: no `useTsTypes`; the repository check for unlocalised text as fallback; TypeScript 6 with typescript-eslint if type-aware linting misbehaves. |
+| S3, real time with git, is the hardest part | Hocuspocus 4.7 (September 2026, active repository) takes any `WebSocketLike` and a Fetch `Request` in `handleConnection`; the `@fastify/websocket` attachment of decision-10 needs a small adapter that builds that `Request`. Tiptap 3.31 collaboration, `@tiptap/y-tiptap` 3, Hocuspocus 4 and y-indexeddb 9 all accept Yjs 13. | S3 comes early (above); decision-10's integration test covers connect, sync, read-only and refusal. |
+| pnpm 12 is out | pnpm 12.0 was released on 2026-08-26 and is `latest` (12.9.1); decision-9 chose pnpm 11, still maintained (11.28). 12 refuses unknown settings in `pnpm-workspace.yaml`, so a misspelt safety setting such as `minimumReleaseAge` no longer passes silently. | Moving to pnpm 12 before S1 starts is a new decision that supersedes decision-9 point 2, for the owner. |
+| Node.js 26 is not LTS yet | Node 26 is *Current* until its Active LTS starts on 2026-10-28; Node 24 enters maintenance on 2026-10-20. Vitest 5, Kysely 0.29, Hocuspocus 4, Lingui 6, Vite 8 and Playwright 1.63 declare Node 26 or a range that includes it. `better-sqlite3` 13 ships Node-API prebuilt binaries in its package for Linux (glibc and musl), macOS and Windows, with no install script, so it needs no build on Node 26. | S1 starts on Node 26; LTS arrives before S1 ends. |
+| The MCP SDK v2 moves fast | `@modelcontextprotocol/server` went from 2.0.0 (2026-07-27) to 2.3.1 (2026-10-05). | Exact pins (decision-9); S8 reads the release notes before it starts. |
+| `fastify-type-provider-zod` is a community project | See decision-15, findings 8 and 10. | The Fastify organisation's fork replaces it by an import. |
+| Group changes reach the system at the next sign-in | Group claims are read at sign-in; standard OIDC gives no push of group changes without SCIM or periodic re-reading. | Session length is configurable (FR-A-04); re-reading groups would be a new decision. |
+
+Sources: npm registry (`npm view`, `npm pack` of `better-sqlite3` 13.0.3 and `@hocuspocus/server` 4.7.0);
+Node.js release schedule (github.com/nodejs/Release); pnpm 12.0.0 release notes
+(github.com/pnpm/pnpm/releases/tag/v12.0.0); oxlint type-aware linting
+(oxc.rs/docs/guide/usage/linter/type-aware.html) and JS plugins (oxc.rs/docs/guide/usage/linter/js-plugins.html);
+Hocuspocus repository (github.com/ueberdosis/hocuspocus); Dex OIDC connector documentation on group claims.
