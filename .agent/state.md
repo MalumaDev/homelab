@@ -17,15 +17,16 @@ of `docs/plans/implementation-plan.md`. No production code until the G4 to G5 ga
 - `docs/engineering/backend.md`
   and `testing.md` approved by the owner (pnpm workspace, UUID v4 identifiers, coverage shown not
   enforced), task-47 *Done*.
-- Branch `plans/s1-walking-skeleton`, not merged, task-48 *In Progress*: the S1 plan, a draft for the
-  owner's approval; OQ-032 resolved into personal collections and emergency access (FR-B-16, FR-B-17,
-  FR-A-19, FR-A-20, FR-A-06 changed).
+- Branch `plans/s1-walking-skeleton`, not merged: the S1 plan, **approved** 2026-10-05, 13 steps,
+  subtasks task-48.1 to task-48.13 (*To Do*); task-48 *In Progress* until S1 is done. OQ-032 resolved
+  into personal collections, invitations and emergency access (FR-B-16, FR-B-17, FR-A-19, FR-A-20,
+  FR-A-06 changed); the release suite (AC-A-02-1) moved to S10.
 
 ## Next
 
-1. The owner approves the S1 plan; then its subtasks (one per step), the merge,
-   and the G4 to G5 gate report.
-2. Decision 16 (stemmer package) waits for S6.
+1. The merge of `plans/s1-walking-skeleton` on the owner's word; then the G4 to G5 gate report.
+2. After the gate: S1 step 1 (task-48.1).
+3. Decision 16 (stemmer package) waits for S6.
 
 ## How the owner works with agents
 

@@ -98,9 +98,9 @@ both.
 not accepted it, then they cannot see the collection; once they accept, they read and cannot edit;
 once the owner withdraws the access, they cannot read.
 
-**AC-A-19-2 (FR-A-19)** Given an invitation to a group, when a member of the group has not accepted it,
-then they cannot see the collection; once they accept, they can; a member who joins the group later
-sees the invitation and is not given access until they accept.
+**AC-A-19-2 (FR-A-19)** Given an invitation to a group, when a member of the group, or one who joins it
+later, signs in, then they see the collection with no acceptance; when they leave the collection, then
+they no longer see it.
 
 **AC-A-19-3 (FR-A-19)** Given a member with access through a group invitation only, when they are
 removed from the group at the provider, then from their next sign-in they cannot see the collection;

@@ -1,6 +1,6 @@
 # S1: walking skeleton
 
-Status: Draft, 2026-10-05, for the owner's approval. Task: task-48.
+Status: Approved by the owner, 2026-10-05. Task: task-48.
 
 The first slice with code ([implementation-plan.md](implementation-plan.md), S1). It proves the whole
 chain before features: proxy, sign-in, server, database, client, checks.
@@ -19,7 +19,7 @@ how tests are written: [`testing.md`](../engineering/testing.md). Tools: decisio
 Closed in S1:
 
 - Access: AC-A-01-1, AC-A-01-2, AC-A-03-1, AC-A-03-2, AC-A-04-1, AC-A-04-2, AC-A-05-1, AC-A-06-1,
-  AC-A-06-2; AC-A-02-1 in the release suite (step 14).
+  AC-A-06-2.
 - Content: AC-B-01-2, AC-B-04-2, AC-B-16-1.
 - Audit: AC-D-08-1 (on the writer, with a synthetic agent actor), AC-D-10-1.
 - Languages: AC-G-13-1, AC-NFR-021-1.
@@ -38,7 +38,7 @@ Started in S1, closed later (the part S1 cannot reach):
 | AC-NFR-040-1 | Two identity providers and two sets of limits | S3 (storage) |
 | AC-NFR-014-1, AC-NFR-015-1, AC-NFR-020-1 | Every endpoint and screen of S1 | Every slice; full run in S10 |
 
-Not in S1: AC-NFR-040-2 and AC-NFR-043-* (S10), the backup before migrations (with backups, S10).
+Not in S1: AC-A-02-1 (the release suite with a second provider), AC-NFR-040-2 and AC-NFR-043-* (S10), the backup before migrations (with backups, S10).
 
 ## Resolved question
 
@@ -48,7 +48,7 @@ permissions in S2 (FR-A-19).
 
 ## Steps
 
-Each step is one subtask of task-48 and one branch (`feature/s1-<n>-<slug>`). "Starts from" is the first
+Each step is one subtask of task-48 (task-48.1 to task-48.13, in step order) and one branch (`feature/s1-<n>-<slug>`). "Starts from" is the first
 failing test; "Verification" is what closes the step besides `make verify`.
 
 | # | Step | Starts from | Closes | Verification |
@@ -66,7 +66,6 @@ failing test; "Verification" is what closes the step besides `make verify`.
 | 11 | **Client shell**: Vite and React, TanStack Router and Query, the `api` module (error shape, request ID, version guard), Lingui in English and Italian with strict compile, the member's language stored on the server | A text present only in English passes the checks | AC-G-13-1, AC-NFR-021-1; AC-NFR-044-1 (S1 part) | Language kept at the next sign-in; stale-release prompt shown |
 | 12 | **Screens**: home with collections, create a personal collection (with the privacy notice of FR-B-16) or, for administrators, a shared one, a collection's documents, create a document, read a document; plain styling until the design iteration (D) | The component test of the home's empty state finds no screen | Exit of S1; AC-NFR-020-1 (S1 screens) | Component tests with axe for every state; end-to-end from sign-in to reading on Chromium, Firefox and WebKit, desktop and 360 px |
 | 13 | **Container**: the image (Node 26 slim, git and SSH client, non-root), the Compose file with the optional Caddy, the trusted-proxy setting | The end-to-end test against the image behind Caddy cannot reach the system | AC-NFR-040-1 (S1 part); decision-8 points 1 to 3 | The S1 end-to-end tests pass against the image; a forwarded header from an untrusted address is ignored |
-| 14 | **Release suite**: a second standards-compliant provider as a container, chosen in this step and recorded here | Signing in through the second provider fails | AC-A-02-1 | The suite runs with `make release-check`, not in `make verify` |
 
 New dependencies arrive in the step that first needs them, pinned (decision-9), each named in its
 step's commit; none outside decision-9 to decision-15 without a new decision.
