@@ -19,7 +19,7 @@ answer that adds to or changes the legacy behaviour. *Origin* is the evidence.
 | A3 | Read and edit permissions per collection and document, by group and by user, inherited and only ever narrowed; reading includes commenting. | Owner | CON-005, CON-010, LD-005 |
 | A4 | A signed-in user without access can ask for it. | Legacy | `legacy:server/routes/api.ts:613` |
 | A5 | A public share link shows one document, read-only, without sign-in; it can be revoked. | Legacy | LD-012 |
-| A6 | A personal collection's owner invites single members, who accept; administrators reach it only through emergency access, read-only, for a limited time, with a reason, audited and notified to the owner. | Owner | OQ-032 |
+| A6 | A personal collection's owner invites members or groups, each member accepting for themselves; administrators reach it only through emergency access, read-only, for a limited time, with a reason, audited and notified to the owner. | Owner | OQ-032 |
 
 ## B. Organising content
 

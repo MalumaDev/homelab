@@ -98,8 +98,16 @@ both.
 not accepted it, then they cannot see the collection; once they accept, they read and cannot edit;
 once the owner withdraws the access, they cannot read.
 
-**AC-A-19-2 (FR-A-19)** Given a personal collection, when its owner tries to give access to a group or
-to every member, then there is no way to do so.
+**AC-A-19-2 (FR-A-19)** Given an invitation to a group, when a member of the group has not accepted it,
+then they cannot see the collection; once they accept, they can; a member who joins the group later
+sees the invitation and is not given access until they accept.
+
+**AC-A-19-3 (FR-A-19)** Given a member with access through a group invitation only, when they are
+removed from the group at the provider, then from their next sign-in they cannot see the collection;
+given a member also invited by name, then they keep that access.
+
+**AC-A-19-4 (FR-A-19)** Given a personal collection, when its owner tries to give access to every member
+at once, then there is no way to do so.
 
 **AC-A-20-1 (FR-A-20)** Given an administrator asking for emergency access with no reason, then it is
 refused; with a reason, they read the collection and cannot edit it, and after the configured time
@@ -186,9 +194,9 @@ then the link still opens it.
 member, it is stored in the database, and the creation screen says it is private within the system,
 not from whoever runs the server.
 
-**AC-B-17-1 (FR-B-17)** Given a personal collection, when an administrator gives it to themselves, then
-it is refused; when they give it to another member, then that member owns it, the administrator has
-read none of its documents, the action is audited, and both members are notified.
+**AC-B-17-1 (FR-B-17)** Given a personal collection, when an administrator gives it to themselves, or
+gives no reason, then it is refused; when they give it to another member with a reason, then that member owns it, the administrator has
+read none of its documents, the action is audited with its reason, and both members are notified.
 
 ## C. Writing
 

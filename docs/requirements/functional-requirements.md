@@ -32,8 +32,8 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-A-16 | A share link shows that one document, read-only and without sign-in: not its children, comments or history. Its token is random, at least 160 bits, and cannot be guessed from the document. | A5 | LD-012 |
 | FR-A-17 | A share link is revoked by a member who may edit the document or by an administrator, and is revoked when the document is deleted. A revoked link shows that the share no longer exists. | A5 | `legacy:server/routes/api.ts:249-259`, `:651-660` |
 | FR-A-18 | Members list the share links they created, with each link's document, creation date and number of views; administrators list every link. | A5 | `legacy:server/routes/api.ts:662-690` |
-| FR-A-19 | The owner of a personal collection invites single members to read it or to edit it. An invitation gives access only once the invited member accepts it; the owner withdraws an invitation or an access at any time. A personal collection is never opened to a group or to every member. | A6 | owner, 2026-10-05 (OQ-032) |
-| FR-A-20 | An administrator opens a personal collection only through emergency access: they choose it from a list that shows owners and collection names only, give a reason, and read it, without editing, for a configured time (1 hour by default). The start with its reason, and every document opened, are audited; the owner is notified with the reason. | A6 | owner, 2026-10-05 (OQ-032) |
+| FR-A-19 | The owner of a personal collection invites members or groups to read it or to edit it. An invitation gives a member access only once that member accepts it: for a group, each of its members, present or future, accepts for themselves. A member who leaves the group loses the access it gave, from their next sign-in (FR-A-03). The owner withdraws an invitation or an access at any time. A personal collection is never opened to every member at once. | A6 | owner, 2026-10-05 (OQ-032) |
+| FR-A-20 | An administrator opens a personal collection only through emergency access: they choose it from a list that shows only each collection's owner, name and number of members with access, give a reason, and read it, without editing, for a configured time (1 hour by default). The start with its reason, and every document opened, are audited; the owner is notified with the reason. | A6 | owner, 2026-10-05 (OQ-032) |
 
 ## B. Organising content
 
@@ -55,7 +55,7 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-B-14 | A member imports such an archive into a collection: each file becomes a document, only where they may edit. A file that cannot be imported (a name already taken, a place they may not edit) is skipped and reported; the rest is imported. | B5 | `legacy:server/routes/api.ts:572-608` |
 | FR-B-15 | A link to a document keeps working after the document is renamed or moved. | B2 | owner (OQ-017) |
 | FR-B-16 | Every member creates personal collections, with a name, stored in the database. Its creator is its owner and, until they invite others (FR-A-19), its only member; administrators do not see its documents (FR-A-06). When creating one, the member is told that it is private within the system, not from whoever runs the server. | B6 | owner, 2026-10-05 (OQ-032) |
-| FR-B-17 | An administrator gives a personal collection to another member, never to themselves, or archives it, without reading its documents. The action is audited, and the owner and the new owner are notified. | B6 | owner, 2026-10-05 (OQ-032) |
+| FR-B-17 | An administrator gives a personal collection to another member, never to themselves, or archives it, without reading its documents, and gives a reason. The action is audited with the reason, and the owner and the new owner are notified. | B6 | owner, 2026-10-05 (OQ-032) |
 
 ## C. Writing
 

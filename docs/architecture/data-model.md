@@ -50,7 +50,8 @@ erDiagram
 | Table | Holds | Rests on |
 |---|---|---|
 | `collections` | Name, storage (git or database), kind (shared or personal), owner for a personal one, creation date | FR-B-01, FR-B-16, FR-B-17 |
-| `invitations` | Personal collection, invited member, right (read or edit), state (sent, accepted, withdrawn) | FR-A-19 |
+| `invitations` | Personal collection, invited member or group, right (read or edit), withdrawn flag | FR-A-19 |
+| `invitation_acceptances` | Invitation, member, date: who accepted; a group's access also needs current membership | FR-A-19 |
 | `emergency_accesses` | Administrator, personal collection, reason, start, end | FR-A-20 |
 | `documents` | Stable id, collection, parent, order, title, status, tags, creator, dates; body for database collections, repository path for git ones | FR-B-02 to FR-B-10, FR-B-15 |
 | `permissions` | Target (collection or document), right (read or edit), subject (every member, group, member) | FR-A-07 to FR-A-10 |

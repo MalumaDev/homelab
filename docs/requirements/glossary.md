@@ -16,7 +16,7 @@ glossary (AGENTS.md §7.2). Where the legacy word differs, it is given.
 | Editor | A member who may edit a document; editing includes reading (FR-A-10). | — |
 | Agent | An AI client working through the MCP server with a member's token; its changes are its own, for that member (FR-G-07, FR-G-09). | — |
 | Collection | A top-level set of documents with its storage and default permissions (FR-B-01). | Kind |
-| Personal collection | A collection a member creates for themselves, private to them and to the members they invite, administrators included (FR-B-16, FR-A-19). | — |
+| Personal collection | A collection a member creates for themselves, private to them and to the members and groups they invite, administrators included (FR-B-16, FR-A-19). | — |
 | Emergency access | An administrator's time-limited, read-only, audited opening of a personal collection, with a reason the owner is told (FR-A-20). | — |
 | Storage | Where a collection's documents live: a git repository or the database. | Backend |
 | Document | A page of content in a collection; it may hold child documents (FR-B-03). | Item |
