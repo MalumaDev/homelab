@@ -1,0 +1,90 @@
+# Testing
+
+Status: Draft, 2026-10-05, to be discussed with the owner. Task: task-47.
+
+How tests are written and run. The tools are fixed by decision-12; how a step goes from a failing test
+to `main` is [`workflow.md`](workflow.md) §2. This guide says what each kind of test covers and how.
+
+## 1. Rules already set
+
+- **Test first**: every step starts from a test seen failing for the expected reason, and its RED
+  output is recorded in the plan (`workflow.md` §2).
+- **Every acceptance criterion has a test** that names it (AGENTS.md §12.1).
+- **Every endpoint and MCP tool** has an authorisation test for each role of NFR-015.
+- **A flaky test is a failing test**: recorded, and the work stops (`workflow.md` §3).
+- **No check is made to pass by weakening it** (`workflow.md` §3).
+
+## 2. Kinds of test
+
+| Kind | Covers | Runs on | Tool (decision-12) |
+|---|---|---|---|
+| Unit | Domain rules, the editor schema, contracts, pure functions | Node, no I/O | Vitest |
+| Integration | Routes, MCP tools, real-time hooks, storage, migrations, the audit writer | Fastify `inject()` and `injectWS`, real SQLite files and git repositories in temporary directories | Vitest |
+| Component | Every state of every view (empty, loading, error, read-only, editable; `frontend.md` §2), with an accessibility check | Real Chromium | Vitest browser mode, Playwright provider, `vitest-browser-react`, axe-core (`wcag22aa`) |
+| End-to-end | A member's path through the built application, real time with several browsers and an MCP client | Chromium, Firefox, WebKit; desktop and 360 px wide (NFR-050) | Playwright, `@axe-core/playwright` on every screen |
+| Release | Sign-in against a second provider (AC-A-02-1); Safari on macOS | Before each release | Playwright; the second provider as a container; on a Mac, Playwright's WebKit or Vitest's WebdriverIO provider |
+
+Each behaviour is tested at the lowest kind that can show it: a rule in a unit test, a route's
+validation and permissions in an integration test, a screen's states in a component test. End-to-end
+tests prove the paths a member walks, not every branch.
+
+## 3. Names
+
+A test's name starts with the criterion it verifies, then says the behaviour in words:
+
+```ts
+test('AC-A-01-1 sends the member to the provider with PKCE', async () => { … })
+```
+
+`tools/doclint.py` finds the criterion by its ID. A test that verifies no criterion (a module's own
+detail) says the behaviour only. A test verifies at most one criterion; a criterion may need several tests.
+
+## 4. What is real and what is not
+
+- **Real**: SQLite, git, the file system, Fastify, Hocuspocus, the MCP SDK, the browser. We do not mock
+  what we own or what runs in our process.
+- **Test doubles only at the system's edges**: the identity provider is `oidc-provider` run by the tests
+  (decision-12), never a hand-written fake; remote git hosts are local bare repositories; the clock is
+  injected where time matters (session expiry, intervals), never waited for.
+- **No network** beyond the local machine.
+
+## 5. Test data
+
+- **Synthetic only**: no real names, e-mail addresses, documents, tokens or credentials (AGENTS.md §9).
+  `oidc-provider`'s users and groups are invented.
+- **Each test makes what it needs** (a temporary data directory, a fresh database through the
+  migrations) and leaves nothing behind; no test depends on another's order or state.
+- **Builders over shared fixtures**: a small function that makes a valid object, overridden per test,
+  instead of one large fixture file every test leans on.
+- **Test-only code lives apart** and is never imported by the product; a check keeps it out of the
+  production build (`frontend.md` §2), and `oidc-provider` never ships (decision-12).
+
+## 6. Waiting
+
+- Never a fixed sleep. A test waits for a condition: Playwright's and Vitest's retrying assertions, an
+  event, a promise.
+- Real-time tests wait for every participant to reach the same state, with a time limit that fails the
+  test, not a delay that hopes.
+
+## 7. Custom checks
+
+A new repository check (boundaries, no `sql.raw`, unlocalised text, routes without response schemas) is
+first shown failing on a deliberate violation, kept as a fixture (`workflow.md` §2, decision-13); a
+check that scans files fails when it scans none (decision-13).
+
+## 8. What runs when
+
+| Command | Runs |
+|---|---|
+| `make verify-fast` | Documentation checks, type check, lint, format, unit, integration and component tests |
+| `make verify` | All of the above, the OpenAPI build, end-to-end and accessibility tests |
+| Release suite | The release kind of §2, before each release (release checklist) |
+
+S1 adds the code tiers to the `Makefile`; today it runs the documentation checks only. Playwright's
+browsers are installed once per machine with `pnpm exec playwright install --with-deps`.
+
+## 9. To discuss
+
+1. A coverage figure: measured and shown, or also a minimum that fails the checks. Proposed: shown, not
+   enforced, since every criterion already has its test and a minimum invites tests written for the
+   number.
