@@ -49,3 +49,11 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   a decision adding behaviour without a requirement. All fixed in task-46.
 - **Rule:** update `.agent/state.md` in the same commit that changes what is open; before a gate, run
   the same cold-start test and fix what it finds.
+
+## L-006 Check the latest major, not the version already known (2026-10-05)
+
+- **What happened:** decision-9 (accepted 2026-10-03) chose pnpm 11 while pnpm 12 had been `latest`
+  since 2026-08-26; the gate's risk check found it. The check had looked at the version it expected.
+- **Rule:** when a decision names a tool's version, read the registry's `dist-tags` (`npm view <pkg>
+  dist-tags`) and the release dates of the last two majors, and say in the decision why the chosen
+  major is not the latest one, if it is not.
