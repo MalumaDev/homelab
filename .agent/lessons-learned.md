@@ -57,3 +57,11 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
 - **Rule:** when a decision names a tool's version, read the registry's `dist-tags` (`npm view <pkg>
   dist-tags`) and the release dates of the last two majors, and say in the decision why the chosen
   major is not the latest one, if it is not.
+
+## L-007 A wrapper may change the defaults of what it wraps (2026-10-05)
+
+- **What happened:** decision-15 relied on Zod's JSON Schema conversion throwing on types it cannot
+  hold; `fastify-type-provider-zod` calls it with `unrepresentable: 'any'`, which turns them into `{}`
+  silently. The step 4 test of that guarantee found it.
+- **Rule:** a guarantee a decision takes from a library is proven by a test through the code that
+  actually calls it, not by the library's own documentation.

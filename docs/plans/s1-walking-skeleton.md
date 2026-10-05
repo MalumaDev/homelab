@@ -79,6 +79,7 @@ One entry per step, written in the step's commit: date, RED (one line), GREEN (t
 | 1 | 2026-10-05 | `vitest run` with no test: "No test files found, exiting with code 1"; then `node-version.test.ts`: "Cannot find module './node-version.ts'" | `make PYTHON=python verify` |
 | 2 | 2026-10-05 | `repository-checks.test.ts` before the rules: 5 failed, e.g. "expected [] to include 'eslint(no-restricted-properties)'" | `make PYTHON=python verify` |
 | 3 | 2026-10-05 | `app.test.ts` and `config.test.ts` before the code: "Cannot find module './app.ts'"; `main.test.ts`: "expected 'node:internal/modules/cjs/loader…' to match /HOMELAB_OIDC_ISSUER/" | `make PYTHON=python verify` |
+| 4 | 2026-10-05 | `contract.test.ts` before the type provider: 7 failed, e.g. "Failed building the serialization schema for GET: /test/item … schema is invalid" | `make PYTHON=python verify` |
 
 Step 1 notes: pnpm 12.8.0 (the only 12.x release 7 days old) installed on the machine; Node 26.10.0
 comes from `devEngines.runtime`. The four packages hold only their `package.json` until a step gives
@@ -98,3 +99,10 @@ trusted proxies arrive with step 7. Readiness checks the data directory and the 
 document; the database joins it in step 5. `prefer-readonly-parameter-types` stays an error, with its
 `treatMethodsAsReadonly` and `ignoreInferredTypes` options and Fastify's instance, request and reply and
 `URL` allowed, since library objects cannot be made read-only.
+
+Step 4 notes: the error shape is the first contract, `packages/contract/src/errors.ts`, imported as
+`@homelab/contract/errors`. A route without a success and a `default` response is refused when it is
+registered, which stops the server before it listens. `fastify-type-provider-zod` turns a type JSON
+Schema cannot hold into `{}` by default (`unrepresentable: 'any'`); the app sets `'throw'`, and a test
+proves it. The OpenAPI document is built in the tests from the real app; nothing serves it yet.
+`FastifyError` joins the read-only exceptions of step 3.

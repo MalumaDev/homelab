@@ -1,6 +1,15 @@
-// The HTTP server: request IDs, logs, the one error shape, the release version (backend.md §3, §7).
+// The HTTP server: request IDs, logs, the response contract, the one error shape, the release version
+// (backend.md §3, §7; decision-15).
 import { randomUUID } from 'node:crypto'
-import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify'
+import swagger from '@fastify/swagger'
+import Fastify, { type FastifyError, type FastifyReply, type FastifyRequest } from 'fastify'
+import {
+  createJsonSchemaTransform,
+  hasZodFastifySchemaValidationErrors,
+  serializerCompiler,
+  validatorCompiler,
+  type ZodTypeProvider,
+} from 'fastify-type-provider-zod'
 import type { Config } from './config/config.ts'
 import { registerHealth } from './health/health.ts'
 
@@ -22,16 +31,34 @@ const codes: Readonly<Record<number, string>> = {
   429: 'too_many_requests',
 }
 
+interface Violation {
+  readonly path: string
+  readonly code: string
+}
+
 // The one error shape (interfaces.md, Errors): never a stack trace or an internal message.
-const sendError = (request: FastifyRequest, reply: FastifyReply, status: number) =>
+const sendError = (
+  request: FastifyRequest,
+  reply: FastifyReply,
+  status: number,
+  violations: readonly Violation[] = [],
+) =>
   reply.code(status).send({
     status,
     code: codes[status] ?? (status < 500 ? 'request_error' : 'internal_error'),
-    violations: [],
+    violations,
     requestId: request.id,
   })
 
-export const buildApp = ({ config, release, logStream }: AppOptions): FastifyInstance => {
+const violationsOf = (error: FastifyError): readonly Violation[] =>
+  hasZodFastifySchemaValidationErrors(error)
+    ? error.validation.map((issue) => ({
+        path: `${error.validationContext ?? ''}${issue.instancePath}`,
+        code: issue.keyword,
+      }))
+    : []
+
+export const buildApp = async ({ config, release, logStream }: AppOptions) => {
   const app = Fastify({
     logger: {
       level: config.logLevel,
@@ -41,6 +68,26 @@ export const buildApp = ({ config, release, logStream }: AppOptions): FastifyIns
     },
     genReqId: () => randomUUID(),
     requestIdHeader: false,
+  }).withTypeProvider<ZodTypeProvider>()
+
+  app.setValidatorCompiler(validatorCompiler)
+  app.setSerializerCompiler(serializerCompiler)
+
+  // Fastify sends a status code without a schema unchecked, so every route declares a success
+  // response and a `default` error response, or the server does not start (NFR-016, decision-15).
+  app.addHook('onRoute', (route) => {
+    const declared = Object.keys(route.schema?.response ?? {})
+    if (!declared.includes('default') || !declared.some((status) => status.startsWith('2'))) {
+      throw new Error(
+        `${String(route.method)} ${route.url} must declare a success response and a default error response`,
+      )
+    }
+  })
+
+  await app.register(swagger, {
+    openapi: { info: { title: 'homelab', version: release } },
+    // The provider would turn a type JSON Schema cannot hold into `{}`; refuse it instead (decision-15).
+    transform: createJsonSchemaTransform({ zodToJsonConfig: { unrepresentable: 'throw' } }),
   })
 
   app.addHook('onSend', (request, reply, payload, done) => {
@@ -49,14 +96,14 @@ export const buildApp = ({ config, release, logStream }: AppOptions): FastifyIns
     done(null, payload)
   })
 
-  app.setErrorHandler((error: { readonly statusCode?: number }, request, reply) => {
+  app.setErrorHandler((error: FastifyError, request, reply) => {
     const status =
       error.statusCode !== undefined && error.statusCode >= 400 && error.statusCode < 600
         ? error.statusCode
         : 500
     if (status >= 500) request.log.error({ err: error }, 'request failed')
     else request.log.info({ err: error }, 'request refused')
-    return sendError(request, reply, status)
+    return sendError(request, reply, status, violationsOf(error))
   })
 
   app.setNotFoundHandler((request, reply) => sendError(request, reply, 404))
@@ -64,3 +111,5 @@ export const buildApp = ({ config, release, logStream }: AppOptions): FastifyIns
   registerHealth(app, config)
   return app
 }
+
+export type App = Awaited<ReturnType<typeof buildApp>>

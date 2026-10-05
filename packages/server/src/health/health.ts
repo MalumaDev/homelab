@@ -1,10 +1,18 @@
 // Liveness and readiness for monitors and the reverse proxy; no personal data (NFR-041, decision-8 point 4).
 import { rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { FastifyInstance } from 'fastify'
+import { errorResponse } from '@homelab/contract/errors'
+import { z } from 'zod'
+import type { App } from '../app.ts'
 import type { Config } from '../config/config.ts'
 
-type Check = 'ok' | 'failing'
+const check = z.enum(['ok', 'failing'])
+type Check = z.infer<typeof check>
+
+const readiness = z.object({
+  status: z.enum(['ready', 'unavailable']),
+  checks: z.object({ dataDirectory: check, identityProvider: check }),
+})
 
 const passes = async (probe: Promise<unknown>): Promise<Check> => {
   try {
@@ -27,15 +35,26 @@ const discoveryAnswers = async (issuer: URL): Promise<void> => {
   if (!response.ok) throw new Error(`discovery answered ${response.status}`)
 }
 
-export const registerHealth = (app: FastifyInstance, config: Config): void => {
-  app.get('/health/live', () => ({ status: 'live' }))
+export const registerHealth = (app: App, config: Config): void => {
+  app.get(
+    '/health/live',
+    {
+      schema: {
+        response: { 200: z.object({ status: z.literal('live') }), default: errorResponse },
+      },
+    },
+    () => ({ status: 'live' as const }),
+  )
 
-  app.get('/health/ready', async (_request, reply) => {
+  const responses = { 200: readiness, 503: readiness, default: errorResponse }
+  app.get('/health/ready', { schema: { response: responses } }, async (_request, reply) => {
     const checks = {
       dataDirectory: await passes(writable(config.dataDir)),
       identityProvider: await passes(discoveryAnswers(config.oidc.issuer)),
     }
-    const ready = Object.values(checks).every((check) => check === 'ok')
-    return reply.code(ready ? 200 : 503).send({ status: ready ? 'ready' : 'unavailable', checks })
+    const ready = Object.values(checks).every((result) => result === 'ok')
+    return reply
+      .code(ready ? 200 : 503)
+      .send({ status: ready ? 'ready' : 'unavailable', checks } as const)
   })
 }

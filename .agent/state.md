@@ -24,9 +24,11 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is be
 
 ## Next
 
-1. S1 step 4 (task-48.4): the contract enforcement. Steps 1 to 3 are on `main`; the unlocalised-text
+1. Branch `feature/s1-4-contract` (task-48.4): S1 step 4 done, to merge on the owner's word.
+   Steps 1 to 3 are on `main`; the unlocalised-text
    check moved to step 11 (an unfixed advisory in `eslint-plugin-lingui`'s tree).
-2. Decision 17 (stemmer package) waits for S6.
+2. S1 step 5 (task-48.5): storage and migrations.
+3. Decision 17 (stemmer package) waits for S6.
 
 ## How the owner works with agents
 

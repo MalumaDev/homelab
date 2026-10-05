@@ -60,7 +60,7 @@
           {
             "from": "package",
             "package": "fastify",
-            "name": ["FastifyInstance", "FastifyRequest", "FastifyReply"]
+            "name": ["FastifyInstance", "FastifyRequest", "FastifyReply", "FastifyError"]
           },
           {
             "from": "lib",

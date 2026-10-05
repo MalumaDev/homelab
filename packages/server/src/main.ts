@@ -13,5 +13,5 @@ try {
   process.exit(1)
 }
 
-const app = buildApp({ config, release: packageJson.version })
+const app = await buildApp({ config, release: packageJson.version })
 await app.listen({ host: config.host, port: config.port })
