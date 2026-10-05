@@ -3,10 +3,10 @@ id: TASK-48.3
 title: >-
   S1 step 3: The server starts from a checked configuration and reports its
   health
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-05 12:03'
-updated_date: '2026-10-05 15:09'
+updated_date: '2026-10-05 15:20'
 labels:
   - s1
 dependencies: []
