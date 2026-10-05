@@ -1,0 +1,36 @@
+{
+  "name": "homelab",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.8.0",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^26.10.0",
+      "onFail": "download"
+    },
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.8.0",
+      "onFail": "error"
+    }
+  },
+  "scripts": {
+    "check:node": "node tools/checks/node-version.ts",
+    "typecheck": "tsc --noEmit -p . && pnpm -r --if-present run typecheck",
+    "lint": "oxlint --type-aware --deny-warnings -f default",
+    "format:check": "prettier --check .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.3",
+    "oxlint": "1.86.0",
+    "oxlint-tsgolint": "7.0.2003",
+    "prettier": "3.9.9",
+    "typescript": "7.0.2",
+    "vitest": "5.0.2"
+  }
+}

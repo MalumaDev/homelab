@@ -77,11 +77,14 @@ check that scans files fails when it scans none (decision-13).
 | Command | Runs |
 |---|---|
 | `make verify-fast` | Documentation checks, type check, lint, format, unit, integration and component tests |
-| `make verify` | All of the above, the OpenAPI build, end-to-end and accessibility tests |
+| `make verify` | All of the above, the frozen-lockfile install and `pnpm audit` (decision-9), the OpenAPI build, end-to-end and accessibility tests |
 | Release suite | The release kind of §2, before each release (release checklist) |
 
 Coverage is measured and shown in the report, never enforced as a minimum: every criterion already
 has its test, and a minimum invites tests written for the number (owner, 2026-10-05).
 
-S1 adds the code tiers to the `Makefile`; today it runs the documentation checks only. Playwright's
-browsers are installed once per machine with `pnpm exec playwright install --with-deps`.
+Set-up, once per machine: install the pnpm release named in `package.json` (`packageManager`), then
+`pnpm install`, which also downloads the project's Node 26 (`devEngines.runtime`) without changing the
+machine's own Node; Playwright's browsers come with `pnpm exec playwright install --with-deps` once
+Playwright arrives. Every check fails when it finds nothing to check (decision-13 point 6a); oxlint and
+Vitest also print how many files they checked, `tsc` and Prettier stop with an error instead.

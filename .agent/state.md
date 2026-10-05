@@ -4,8 +4,8 @@ Updated 2026-10-05.
 
 ## Phase
 
-G4, implementation planning: the owner approved the G3 to G4 gate on 2026-10-03, with the slice order
-of `docs/plans/implementation-plan.md`. No production code until the G4 to G5 gate (AGENTS.md §5).
+G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is being built
+(`docs/plans/s1-walking-skeleton.md`, task-48).
 
 ## Where work stands
 
@@ -24,9 +24,8 @@ of `docs/plans/implementation-plan.md`. No production code until the G4 to G5 ga
 
 ## Next
 
-1. The G4 to G5 transition, the owner's decision: inconsistencies fixed and risks checked
-   (task-49, `implementation-plan.md`, Risks); decision-16 accepted (task-50). No branch open.
-2. After the gate: S1 step 1 (task-48.1).
+1. Branch `feature/s1-1-toolchain` (task-48.1): S1 step 1 done, to merge on the owner's word.
+2. S1 step 2 (task-48.2): repository checks on their violation fixtures.
 3. Decision 17 (stemmer package) waits for S6.
 
 ## How the owner works with agents

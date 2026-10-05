@@ -1,23 +1,35 @@
 # Single entry point for humans and agents (AGENTS.md §7.1). Every target here runs something that exists.
-#   make verify-fast  after each change      (docs)
+#   make verify-fast  after each change      (docs, code)
 #   make verify       before closing a step  (everything)
+# Code checks run through pnpm, which uses the project's Node 26 (decision-9, decision-16).
 # Where `python3` is not the interpreter (Windows): make PYTHON=python verify
 PYTHON ?= python3
 
-.PHONY: help verify-fast verify check docs docs-legacy g2-exit
+.PHONY: help verify-fast verify check docs code deps docs-legacy g2-exit
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
 
-verify-fast: docs ## Fast tier
+verify-fast: docs code ## Fast tier
 
-verify: docs ## Full tier: run before closing a step
+verify: docs deps code ## Full tier: run before closing a step
 
 check: verify ## Alias of verify
 
 docs: ## Links, IDs, traceability
 	$(PYTHON) tools/doclint.py trace --check
 	$(PYTHON) tools/doclint.py check
+
+deps: ## The lockfile installs as committed; no known high or critical vulnerability (decision-9)
+	pnpm install --frozen-lockfile
+	pnpm audit --audit-level high
+
+code: ## Node pins, type check, lint, format, tests; each fails when it finds nothing to check
+	pnpm run check:node
+	pnpm run typecheck
+	pnpm run lint
+	pnpm run format:check
+	pnpm run test
 
 docs-legacy: ## Legacy citations too; needs ../homelab-v2 beside this repository
 	$(PYTHON) tools/doclint.py check --legacy

@@ -21,7 +21,7 @@ decision-15. This guide says how code uses them, and links to them instead of re
 
 ## 2. Repository layout and a module's parts
 
-The repository is a **pnpm workspace** (owner, 2026-10-05) with four packages: `server`, `client`,
+The repository is a **pnpm workspace** (owner, 2026-10-05) with four packages under `packages/`: `server`, `client`,
 `contract` (the Zod contracts, decision-15) and `editor-schema` (`components.md`, rule 5). `client`
 and `server` depend on `contract` and `editor-schema`, never on each other.
 

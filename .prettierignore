@@ -1,0 +1,5 @@
+# Markdown is left to its authors (decision-13 point 4).
+*.md
+backlog/
+pnpm-lock.yaml
+.claude/

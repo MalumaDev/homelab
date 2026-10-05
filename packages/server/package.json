@@ -1,0 +1,5 @@
+{
+  "name": "@homelab/server",
+  "private": true,
+  "type": "module"
+}

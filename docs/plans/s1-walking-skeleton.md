@@ -76,4 +76,9 @@ One entry per step, written in the step's commit: date, RED (one line), GREEN (t
 
 | # | Date | RED | GREEN |
 |---|---|---|---|
-| 1 | | | |
+| 1 | 2026-10-05 | `vitest run` with no test: "No test files found, exiting with code 1"; then `node-version.test.ts`: "Cannot find module './node-version.ts'" | `make PYTHON=python verify` |
+
+Step 1 notes: pnpm 12.8.0 (the only 12.x release 7 days old) installed on the machine; Node 26.10.0
+comes from `devEngines.runtime`. The four packages hold only their `package.json` until a step gives
+them code. `tsc` and Prettier fail on zero files but print no count (decision-13 point 6a asks for
+both); the failure is what guards against a silent pass.
