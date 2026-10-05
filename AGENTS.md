@@ -265,6 +265,13 @@ created with `backlog decision create`. An agent:
   and cites them in the decision (owner, 2026-10-03; lesson L-002).
 - Never rewrites an accepted decision: a new decision replaces it, and the old one's status becomes
   `superseded by decision-<n>`. Never deletes one.
+- Follows this lifecycle (owner, 2026-10-05): one decision at a time, on its own branch
+  (`decisions/decision-<n>-<slug>`) under its own task; proposed with its sources; when the owner asks
+  for a deeper check, the findings are added to its *Context* and the proposal corrected in the same
+  file; a requirement the decision adds or changes gets its FR, NFR or AC first (§8); on the owner's
+  acceptance, one commit on the same branch sets `status: accepted`, writes "Accepted by the owner on
+  <date>" in *Decision*, and updates `.agent/decisions-pending.md` and the documents it affects; then
+  the branch is merged (§13) and the task set *Done*.
 
 
 ## 12. Definition of done (per iteration)
@@ -329,7 +336,9 @@ A plan in `docs/plans/` is closed in the change that finishes its last step:
 - Assistant attribution in commits: no `Co-Authored-By`, no mention of the assistant. Authorship
   resolves to the person (owner rule).
 - The actions in `docs/engineering/workflow.md` §7 without owner approval.
-- Committing to, merging into or pushing `main`: `main` changes only when the human merges a feature
-  branch, after `make verify` passed on it.
+- Committing to, merging into or pushing `main` on the agent's own initiative. `main` changes only by
+  merging a feature branch after `make verify` passed on it: the owner merges it, or the agent does
+  when the owner asks for that merge in so many words in the session (for example "merge"), and then
+  deletes the branch (owner, 2026-10-05).
 - Adding, changing or removing a git remote. The repository is local; the only remote is the one the
   human configures, and nothing is pushed anywhere else.

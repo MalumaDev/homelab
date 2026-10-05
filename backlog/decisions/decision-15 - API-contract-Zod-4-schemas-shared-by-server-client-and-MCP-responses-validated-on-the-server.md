@@ -69,7 +69,7 @@ Proposed:
    responses at run time (answering the owner's open question, 2026-10-02): the server already checks
    every response, and client and server ship together. Forms may use the same schemas for their own
    input checks.
-5. **Version guard**: every API response carries the release version; a client tab older than the
+5. **Version guard** (NFR-044): every API response carries the release version; a client tab older than the
    server (open across an upgrade) is told to reload instead of calling with a stale contract. The
    persisted cache is cleared on a new release by its buster (decision-14).
 

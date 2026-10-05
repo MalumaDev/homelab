@@ -1,6 +1,7 @@
 # Implementation plan
 
-Status: Draft (G4), 2026-10-03. Task: task-38.
+Status: Approved by the owner (slice order), 2026-10-03; each slice's own plan is written before it
+starts. Task: task-38.
 
 The order in which the system is built (AGENTS.md §5, G4), approved by the owner on 2026-10-03.
 Each slice gets its own plan in `docs/plans/` before it starts (AGENTS.md §11.1, §12.2): steps, the

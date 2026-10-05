@@ -70,11 +70,13 @@ clean code.
 
 ## 5. Branches
 
-- `main` is always releasable, and changes only when the owner merges a branch into it, after
-  `make verify` passed on that branch (AGENTS.md §13).
+- `main` is always releasable, and changes only by merging a branch into it after `make verify`
+  passed on that branch: the owner merges, or asks the agent to merge in so many words
+  (AGENTS.md §13).
 - Work happens on short-lived branches cut from `main`, named `<area>/<slug>`, e.g.
-  `feature/…`, `fix/…`, `discovery/…`, `tooling/…`.
-- Once the owner has merged a branch, the agent deletes it with `git branch -d`, which refuses an
+  `feature/…`, `fix/…`, `discovery/…`, `requirements/…`, `architecture/…`, `decisions/…`,
+  `plans/…`, `docs/…`, `tooling/…`, `process/…`.
+- Once a branch is merged, the agent deletes it with `git branch -d`, which refuses an
   unmerged branch (owner, 2026-10-02).
 - The repository is local. The only remote is the one the owner configures; nothing is pushed
   anywhere else.
@@ -106,7 +108,7 @@ clean code.
 
 **Allowed without asking, inside an approved slice:** code and tests for the
 current step, commits on the feature branch, pushing the feature branch to the owner's remote
-once `make verify` is green (owner, 2026-10-02). Merging is the owner's (AGENTS.md §13).
+once `make verify` is green (owner, 2026-10-02). Merging is the owner's, or the agent's when the owner asks for it (AGENTS.md §13).
 
 ## 8. Resuming a session
 

@@ -515,6 +515,10 @@ work; a forwarded header from an address that is not a trusted proxy is ignored.
 **AC-NFR-041-1 (NFR-041)** Given the identity provider unreachable, when a monitor checks the health
 address, then it reports which part is unhealthy.
 
+**AC-NFR-044-1 (NFR-044)** Given a page opened on one release and the server upgraded to the next, when
+the page calls the API, then the member is asked to reload, no request is sent with the old contract
+after that answer, and an edit in progress is kept (in the Yjs document) across the reload.
+
 **AC-NFR-043-1 (NFR-043)** Given a Proxmox VE host, when the install script is run from its shell with
 default answers, then an unprivileged Debian LXC exists, the system runs in it as a service that
 starts at boot, and its readiness address answers; when the script is run again after a new release,

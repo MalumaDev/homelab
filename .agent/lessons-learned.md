@@ -40,3 +40,12 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
 - **Rule:** every check that scans files reports how many it scanned and fails at zero (decision-13);
   a new tool is tried on a deliberate violation before it is trusted (`docs/engineering/workflow.md` §2),
   and checked against the TypeScript version in use.
+
+## L-005 Test that a new agent can resume (2026-10-05)
+
+- **What happened:** an agent started with no context and read-only rebuilt the state from the
+  repository alone. It got the phase, the open branch and the conventions right, but found
+  `.agent/state.md` stale, the merge rule contradicting practice, the decision lifecycle unwritten, and
+  a decision adding behaviour without a requirement. All fixed in task-46.
+- **Rule:** update `.agent/state.md` in the same commit that changes what is open; before a gate, run
+  the same cold-start test and fix what it finds.

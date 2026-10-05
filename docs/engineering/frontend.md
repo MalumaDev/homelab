@@ -72,7 +72,9 @@ How the browser client is written. No technology is chosen here: the stack is a 
 Settled since: offline storage and overlaps (decision-2, decision-6, FR-C-06 to FR-C-09, FR-C-13);
 browsers, screen sizes and performance targets (NFR-001, NFR-002, NFR-050).
 
-## 8. Decided at G3
+## 8. Technology
+
+### Decided
 
 Accepted in decision-6 (2026-10-03), within decision-1 (TypeScript) and decision-2 (Yjs, Hocuspocus,
 y-indexeddb):
@@ -94,6 +96,8 @@ y-indexeddb):
 
 - TanStack Router with file-based routes, TanStack Query persisted to IndexedDB for the offline set;
   sign-out clears the device (decision-14).
+
+### Still open
 
 Still to choose at implementation, as small decisions: run-time validation of server responses (owner, 2026-10-02: decided at G3, still
 open), a client generated from the API description.
