@@ -19,7 +19,7 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-A-03 | At every sign-in the member's identity is taken from the provider: a stable subject, a display name (falling back to the username, then the e-mail, then the subject), the e-mail, and the groups. A change of groups at the provider takes effect at the next sign-in. | A1 | `legacy:server/oidc.ts:107-116` |
 | FR-A-04 | A session lasts a configured time (8 hours by default). After it ends, the next request asks the member to sign in again, and after signing in they return to the page they asked for, if it belongs to the system. | A1 | LD-003, `legacy:server/oidc.ts:66` |
 | FR-A-05 | Signing out ends the member's session in the system. The session at the OIDC provider is not ended, as is common practice: signing in again may need no password. | A1 | `legacy:server/oidc.ts:120-123`, owner 2026-10-02 |
-| FR-A-06 | Administrators are the members of the configured administrator group. An administrator may read and edit every document and administer the system. | A2 | LD-004 |
+| FR-A-06 | Administrators are the members of the configured administrator group. An administrator may read and edit every document and administer the system, except the documents of personal collections (FR-B-16), which they read only through emergency access (FR-A-20). | A2 | LD-004, owner, 2026-10-05 (OQ-032) |
 | FR-A-07 | Each collection has default permissions: who may read and who may edit, each one either every member, or a list of groups and members. | A3 | CON-005, LD-005 |
 | FR-A-08 | A document may set its own read and edit permissions, in the same form. Where it sets none, it inherits its parent's, up to the collection's. | A3 | CON-005 |
 | FR-A-09 | Permissions only narrow: a member may read a document only if the collection and every ancestor allow them to read it, and may edit it only if they all allow them to edit. A document's settings never give more than its parent gives. | A3 | CON-005, OQ-006 |
@@ -32,6 +32,8 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-A-16 | A share link shows that one document, read-only and without sign-in: not its children, comments or history. Its token is random, at least 160 bits, and cannot be guessed from the document. | A5 | LD-012 |
 | FR-A-17 | A share link is revoked by a member who may edit the document or by an administrator, and is revoked when the document is deleted. A revoked link shows that the share no longer exists. | A5 | `legacy:server/routes/api.ts:249-259`, `:651-660` |
 | FR-A-18 | Members list the share links they created, with each link's document, creation date and number of views; administrators list every link. | A5 | `legacy:server/routes/api.ts:662-690` |
+| FR-A-19 | The owner of a personal collection invites single members to read it or to edit it. An invitation gives access only once the invited member accepts it; the owner withdraws an invitation or an access at any time. A personal collection is never opened to a group or to every member. | A6 | owner, 2026-10-05 (OQ-032) |
+| FR-A-20 | An administrator opens a personal collection only through emergency access: they choose it from a list that shows owners and collection names only, give a reason, and read it, without editing, for a configured time (1 hour by default). The start with its reason, and every document opened, are audited; the owner is notified with the reason. | A6 | owner, 2026-10-05 (OQ-032) |
 
 ## B. Organising content
 
@@ -52,6 +54,8 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-B-13 | A member exports a collection as one archive of markdown files with their metadata, in the tree's folder structure. It holds only the documents they may read, and nothing from the trash. | B5 | `legacy:server/routes/api.ts:553-570` |
 | FR-B-14 | A member imports such an archive into a collection: each file becomes a document, only where they may edit. A file that cannot be imported (a name already taken, a place they may not edit) is skipped and reported; the rest is imported. | B5 | `legacy:server/routes/api.ts:572-608` |
 | FR-B-15 | A link to a document keeps working after the document is renamed or moved. | B2 | owner (OQ-017) |
+| FR-B-16 | Every member creates personal collections, with a name, stored in the database. Its creator is its owner and, until they invite others (FR-A-19), its only member; administrators do not see its documents (FR-A-06). When creating one, the member is told that it is private within the system, not from whoever runs the server. | B6 | owner, 2026-10-05 (OQ-032) |
+| FR-B-17 | An administrator gives a personal collection to another member, never to themselves, or archives it, without reading its documents. The action is audited, and the owner and the new owner are notified. | B6 | owner, 2026-10-05 (OQ-032) |
 
 ## C. Writing
 

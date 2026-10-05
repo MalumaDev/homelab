@@ -19,6 +19,7 @@ answer that adds to or changes the legacy behaviour. *Origin* is the evidence.
 | A3 | Read and edit permissions per collection and document, by group and by user, inherited and only ever narrowed; reading includes commenting. | Owner | CON-005, CON-010, LD-005 |
 | A4 | A signed-in user without access can ask for it. | Legacy | `legacy:server/routes/api.ts:613` |
 | A5 | A public share link shows one document, read-only, without sign-in; it can be revoked. | Legacy | LD-012 |
+| A6 | A personal collection's owner invites single members, who accept; administrators reach it only through emergency access, read-only, for a limited time, with a reason, audited and notified to the owner. | Owner | OQ-032 |
 
 ## B. Organising content
 
@@ -29,6 +30,7 @@ answer that adds to or changes the legacy behaviour. *Origin* is the evidence.
 | B3 | A document's lifecycle: active, archived, in the trash, deleted. | Legacy | LD-009 |
 | B4 | Tags on documents; templates to start new documents from. | Legacy | `legacy:server/routes/api.ts:723-747` |
 | B5 | Export a collection, and import one, in the system's own format. | Legacy | `legacy:server/routes/api.ts:553-572` |
+| B6 | Personal collections: every member creates their own, private to them and to those they invite, administrators included. | Owner | OQ-032 |
 
 ## C. Writing
 

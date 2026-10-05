@@ -37,6 +37,9 @@ permissions name neither them nor their groups, then they can read and edit it.
 **AC-A-06-2 (FR-A-06)** Given a member outside the administrator group, when they call an
 administration function, then it is refused.
 
+**AC-A-06-3 (FR-A-06)** Given a personal collection, when an administrator lists collections, searches,
+exports, or opens one of its documents by its address, then they receive none of its documents.
+
 **AC-A-07-1 (FR-A-07)** Given a collection where every member may read and one group may edit, when
 a member outside that group opens a document that sets no permissions, then they can read it and
 cannot edit it.
@@ -90,6 +93,21 @@ opens it, then they are told the share no longer exists, and see nothing of the 
 **AC-A-18-1 (FR-A-18)** Given share links created by two members, when one lists theirs, then they
 see only their own, with document, date and views; when an administrator lists them, then they see
 both.
+
+**AC-A-19-1 (FR-A-19)** Given an invitation to read a personal collection, when the invited member has
+not accepted it, then they cannot see the collection; once they accept, they read and cannot edit;
+once the owner withdraws the access, they cannot read.
+
+**AC-A-19-2 (FR-A-19)** Given a personal collection, when its owner tries to give access to a group or
+to every member, then there is no way to do so.
+
+**AC-A-20-1 (FR-A-20)** Given an administrator asking for emergency access with no reason, then it is
+refused; with a reason, they read the collection and cannot edit it, and after the configured time
+they can no longer read it.
+
+**AC-A-20-2 (FR-A-20)** Given emergency access, when the administrator opens two documents, then the
+audit holds the start with its reason and both openings, and the owner has a notification with the
+reason.
 
 ## B. Organising content
 
@@ -163,6 +181,14 @@ are imported.
 
 **AC-B-15-1 (FR-B-15)** Given a link to a document, when the document is renamed and then moved,
 then the link still opens it.
+
+**AC-B-16-1 (FR-B-16)** Given any member, when they create a personal collection, then they are its only
+member, it is stored in the database, and the creation screen says it is private within the system,
+not from whoever runs the server.
+
+**AC-B-17-1 (FR-B-17)** Given a personal collection, when an administrator gives it to themselves, then
+it is refused; when they give it to another member, then that member owns it, the administrator has
+read none of its documents, the action is audited, and both members are notified.
 
 ## C. Writing
 
