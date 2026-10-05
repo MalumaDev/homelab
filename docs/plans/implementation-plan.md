@@ -29,7 +29,7 @@ failing test each step starts from, the acceptance criteria it closes. Architect
 | S4 | **History and audit** | FR-D-03 to FR-D-07, FR-D-11 | see a document's history, compare and restore versions; administrators see and export the audit | to write | Not started |
 | S5 | **Working together** | FR-E-01 to FR-E-13 | comment, reply, react, mention, follow documents, get notifications, use the home | to write | Not started |
 | S6 | **Finding** | FR-F-01 to FR-F-10; NFR-002 measured | search in Italian and English, filter, navigate the tree, outline and palette | to write | Not started |
-| S7 | **Offline** | FR-C-07 to FR-C-09, FR-C-13; NFR-030 | keep reading and editing the offline set without a connection | to write | Not started |
+| S7 | **Offline** | FR-C-07 to FR-C-09, FR-C-13, FR-C-14; NFR-030 | keep reading and editing the offline set without a connection | to write | Not started |
 | S8 | **Agents** | FR-G-07 to FR-G-10, FR-G-14; NFR-012 for MCP | connect an AI agent with a personal token and let it read, write and comment | to write | Not started |
 | S9 | **Git sync and administration** | FR-G-01 to FR-G-06, FR-G-11, FR-G-12, FR-G-15 | bind collections to external repositories; administrators manage members' views and collections | to write | Not started |
 | S10 | **First release** | NFR-001, NFR-003, NFR-004 measured; NFR-031, NFR-032, NFR-043, NFR-050; AC-NFR-040-2 | install with the container or on Proxmox, back up, restore, upgrade, following the deployment guide | to write | Not started |

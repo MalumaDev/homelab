@@ -1,10 +1,10 @@
 ---
 id: TASK-44
 title: Propose client routing and server-state caching (decision 14)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-04 08:57'
-updated_date: '2026-10-04 08:57'
+updated_date: '2026-10-05 08:35'
 labels:
   - architecture
 dependencies: []

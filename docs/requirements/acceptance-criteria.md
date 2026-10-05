@@ -227,6 +227,12 @@ they opened recently or pinned are available, and no other.
 **AC-C-13-2 (FR-C-13)** Given the setting "every document they may edit" plus "every document they may
 only read", when a member goes offline, then they can edit the first and read, not edit, the second.
 
+**AC-C-14-1 (FR-C-14)** Given a member who marked the device as shared, when they use the system and
+then go offline, then no document, list or setting of theirs is stored on the device.
+
+**AC-C-14-2 (FR-C-14)** Given a member with documents available offline, when they sign out, online and
+then in a second test offline, then the device keeps none of their documents, lists or settings.
+
 **AC-C-12-1 (FR-C-12)** Given an editor connected to a document in real time, when their edit
 permission is removed, then their next change is refused and they are shown that they can no longer
 edit.

@@ -69,6 +69,7 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-C-10 | An editor attaches images and other files to a document, each up to a configured size (10 MB by default), and sets an image as its cover. Images are shown in the document; other files are offered for download, never run or shown inline. | C5 | `legacy:server/routes/api.ts:443-457`, owner (OQ-018) |
 | FR-C-11 | An attachment is shown only to those who may read its document, and to the viewers of the document's share link (FR-A-16). It is never served without that check. | C5 | KP-006, FR-A-11 |
 | FR-C-12 | Permissions are checked when a real-time editing connection opens and for every change it sends: a member whose edit permission is removed can no longer change the document. | C2 | `legacy:server/hocuspocus-server.ts:86-87`, CON-005 |
+| FR-C-14 | A member may mark the device they use as shared, when signing in or in their settings: nothing is then kept on it offline (no offline set, no saved lists). On any device, signing out removes everything the system kept on it for that member, online or offline. | C4 | owner (OQ-031), decision-14 |
 | FR-C-13 | An administrator chooses which documents are available offline, as any combination of: those each member opened recently, those they pinned, every document they may edit, every document they may only read. The default is the documents opened recently and pinned. | C4 | owner (OQ-020) |
 
 ## D. History and audit
