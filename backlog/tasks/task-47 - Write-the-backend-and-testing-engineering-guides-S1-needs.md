@@ -1,10 +1,10 @@
 ---
 id: TASK-47
 title: Write the backend and testing engineering guides S1 needs
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-05 09:56'
-updated_date: '2026-10-05 09:58'
+updated_date: '2026-10-05 10:41'
 labels:
   - docs
 dependencies: []
