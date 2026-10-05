@@ -50,4 +50,6 @@ deletes, changes permissions or shares (OQ-026).
 ## Errors
 
 Every error has one shape: status, code, violations and the request ID (`frontend.md` §3, NFR-042). Every route declares it as
-its `default` response, so no reply leaves unvalidated (NFR-016, decision-15).
+its `default` response, so no reply leaves unvalidated (NFR-016, decision-15). Every response, errors
+included, carries the `x-request-id` and `x-release` headers (NFR-042, NFR-044); the server makes the
+request ID and never takes it from the request.

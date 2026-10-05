@@ -3,9 +3,10 @@ id: TASK-48.3
 title: >-
   S1 step 3: The server starts from a checked configuration and reports its
   health
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-05 12:03'
+updated_date: '2026-10-05 15:09'
 labels:
   - s1
 dependencies: []
@@ -21,7 +22,7 @@ Step 3 of docs/plans/s1-walking-skeleton.md (S1, the walking skeleton): what it 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 the step's starting test was seen failing, its RED recorded in the plan's Evidence
-- [ ] #2 the criteria the plan names for this step have passing tests named after them
-- [ ] #3 make verify passes
+- [x] #1 the step's starting test was seen failing, its RED recorded in the plan's Evidence
+- [x] #2 the criteria the plan names for this step have passing tests named after them
+- [x] #3 make verify passes
 <!-- AC:END -->

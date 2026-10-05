@@ -1,0 +1,60 @@
+import { describe, expect, test } from 'vitest'
+import { ConfigError, loadConfig } from './config.ts'
+
+const complete = {
+  HOMELAB_PUBLIC_URL: 'https://kb.example.test',
+  HOMELAB_DATA_DIR: '/data',
+  HOMELAB_OIDC_ISSUER: 'https://id.example.test',
+  HOMELAB_OIDC_CLIENT_ID: 'homelab',
+  HOMELAB_OIDC_CLIENT_SECRET: 'synthetic-secret',
+  HOMELAB_OIDC_ADMIN_GROUP: 'kb-admins',
+}
+
+const noFiles = (): string => {
+  throw new Error('no file expected')
+}
+
+const problemsOf = (
+  env: Readonly<Record<string, string>>,
+  readFile = noFiles,
+): readonly string[] => {
+  try {
+    loadConfig(env, readFile)
+  } catch (error: unknown) {
+    if (error instanceof ConfigError) return error.problems
+    throw error
+  }
+  return []
+}
+
+describe('configuration', () => {
+  test('a complete environment gives a typed configuration with defaults', () => {
+    const config = loadConfig(complete, noFiles)
+    expect(config.oidc.groupsClaim).toBe('groups')
+    expect(config.port).toBe(8080)
+    expect(config.publicUrl.href).toBe('https://kb.example.test/')
+  })
+
+  test('an incomplete OIDC setting refuses to start, naming every missing value', () => {
+    const { HOMELAB_OIDC_ISSUER: _issuer, HOMELAB_OIDC_CLIENT_SECRET: _secret, ...rest } = complete
+    const problems = problemsOf(rest)
+    expect(problems.join('\n')).toMatch(/HOMELAB_OIDC_ISSUER/)
+    expect(problems.join('\n')).toMatch(/HOMELAB_OIDC_CLIENT_SECRET/)
+  })
+
+  test('an invalid value is refused with its name, never its content', () => {
+    const problems = problemsOf({ ...complete, HOMELAB_PUBLIC_URL: 'not a url', HOMELAB_PORT: 'x' })
+    expect(problems.join('\n')).toMatch(/HOMELAB_PUBLIC_URL/)
+    expect(problems.join('\n')).toMatch(/HOMELAB_PORT/)
+    expect(problems.join('\n')).not.toMatch(/synthetic-secret/)
+  })
+
+  test('a secret is read from its _FILE variant', () => {
+    const { HOMELAB_OIDC_CLIENT_SECRET: _secret, ...rest } = complete
+    const config = loadConfig(
+      { ...rest, HOMELAB_OIDC_CLIENT_SECRET_FILE: '/run/secrets/oidc' },
+      (path) => (path === '/run/secrets/oidc' ? 'from-file\n' : noFiles()),
+    )
+    expect(config.oidc.clientSecret).toBe('from-file')
+  })
+})

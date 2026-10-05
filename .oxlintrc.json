@@ -51,7 +51,29 @@
     "typescript/prefer-optional-chain": "error",
     "typescript/prefer-promise-reject-errors": "error",
     "typescript/prefer-readonly": "error",
-    "typescript/prefer-readonly-parameter-types": "error",
+    "typescript/prefer-readonly-parameter-types": [
+      "error",
+      {
+        "treatMethodsAsReadonly": true,
+        "ignoreInferredTypes": true,
+        "allow": [
+          {
+            "from": "package",
+            "package": "fastify",
+            "name": ["FastifyInstance", "FastifyRequest", "FastifyReply"]
+          },
+          {
+            "from": "lib",
+            "name": ["URL"]
+          },
+          {
+            "from": "package",
+            "package": "url",
+            "name": ["URL"]
+          }
+        ]
+      }
+    ],
     "typescript/prefer-reduce-type-parameter": "error",
     "typescript/prefer-regexp-exec": "error",
     "typescript/prefer-return-this-type": "error",
