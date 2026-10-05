@@ -1,10 +1,10 @@
 ---
 id: TASK-48.6
 title: 'S1 step 6: Every change is recorded by the append-only audit writer'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-05 12:03'
-updated_date: '2026-10-05 15:42'
+updated_date: '2026-10-05 15:47'
 labels:
   - s1
 dependencies: []

@@ -141,4 +141,4 @@ Step 5 notes:
 Step 6 notes: the first table, `audit`, with triggers that abort any update or delete; `withAudit`
 (`packages/server/src/audit/audit.ts`) runs a change and inserts its entry in one transaction, the entry
 built from identifiers and names only. Entries are kept forever, the default of FR-D-10; a configured
-retention needs a purge that the triggers allow, and has no slice yet: it is raised with the owner.
+retention needs a purge that the triggers allow, and moves to S4 (owner, 2026-10-05).

@@ -27,7 +27,7 @@ failing test each step starts from, the acceptance criteria it closes. Architect
 | D | **Design iteration** | `frontend.md` §6, §7 (legacy design brief) | see and agree the visual direction and mockups of the key screens | to write | Not started |
 | S2 | **Permissions and tree** | FR-A-07 to FR-A-19, FR-B-03, FR-B-05 to FR-B-15 | organise documents in a tree, set read and edit permissions, archive, trash, tag, use templates, share, export and import | to write | Not started |
 | S3 | **Editor and real time, git included** | FR-B-02, FR-C-01 to FR-C-06, FR-C-10 to FR-C-12, FR-D-01, FR-D-02 | write together in real time with the full editor, in database and git collections, with attachments; versions recorded | to write | Not started |
-| S4 | **History and audit** | FR-D-03 to FR-D-07, FR-D-11 | see a document's history, compare and restore versions; administrators see and export the audit | to write | Not started |
+| S4 | **History and audit** | FR-D-03 to FR-D-07, FR-D-11; the configured retention of FR-D-10 (owner, 2026-10-05) | see a document's history, compare and restore versions; administrators see and export the audit | to write | Not started |
 | S5 | **Working together** | FR-E-01 to FR-E-13 | comment, reply, react, mention, follow documents, get notifications, use the home | to write | Not started |
 | S6 | **Finding** | FR-F-01 to FR-F-10; NFR-002 measured | search in Italian and English, filter, navigate the tree, outline and palette | to write | Not started |
 | S7 | **Offline** | FR-C-07 to FR-C-09, FR-C-13, FR-C-14; NFR-030 | keep reading and editing the offline set without a connection | to write | Not started |
