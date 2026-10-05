@@ -12,7 +12,8 @@ of `docs/plans/implementation-plan.md`. No production code until the G4 to G5 ga
 - Branch `decisions/decision-15-contract`, not merged. It holds:
   - **decision-15** (API contract: Zod 4 shared by server, client and MCP; responses validated on the
     server; no client-side response validation; version guard), status **proposed**, task-45 *In
-    Progress*;
+    Progress*; checked in depth on 2026-10-05 (findings 7 to 13: the MCP SDK takes any Standard Schema,
+    every route must declare a `default` response, the Fastify fork as fallback);
   - the fixes of task-46 (*In Progress*), from a cold-start test: this file, the merge rule (AGENTS.md
     §13), the decision lifecycle (AGENTS.md §11.2), NFR-044 for the version guard, the plan's status,
     `frontend.md` §8, branch areas in `workflow.md` §5.
