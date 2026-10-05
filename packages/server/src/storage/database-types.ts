@@ -20,6 +20,33 @@ export interface Audit {
   target_kind: string;
 }
 
+export interface Members {
+  created_at: string;
+  display_name: string;
+  email: string | null;
+  id: string;
+  last_sign_in_at: string;
+  subject: string;
+}
+
+export interface Sessions {
+  created_at: string;
+  expires_at: string;
+  groups: string;
+  member_id: string;
+  token_hash: string;
+}
+
+export interface SignIns {
+  code_verifier: string;
+  created_at: string;
+  nonce: string;
+  state: string;
+}
+
 export interface DB {
   audit: Audit;
+  members: Members;
+  sessions: Sessions;
+  sign_ins: SignIns;
 }

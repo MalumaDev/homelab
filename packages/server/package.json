@@ -9,16 +9,20 @@
     "db:types": "node src/storage/generate-types.ts"
   },
   "dependencies": {
+    "@fastify/cookie": "11.1.2",
     "@fastify/swagger": "9.9.0",
     "@homelab/contract": "workspace:*",
     "better-sqlite3": "13.0.3",
     "fastify": "5.12.5",
     "fastify-type-provider-zod": "7.0.0",
     "kysely": "0.29.6",
+    "openid-client": "6.8.8",
     "zod": "4.6.5"
   },
   "devDependencies": {
     "@types/better-sqlite3": "9.6.0",
-    "kysely-codegen": "0.20.0"
+    "@types/oidc-provider": "9.12.1",
+    "kysely-codegen": "0.20.0",
+    "oidc-provider": "9.12.2"
   }
 }

@@ -70,6 +70,21 @@
             "from": "package",
             "package": "url",
             "name": ["URL"]
+          },
+          {
+            "from": "package",
+            "package": "kysely",
+            "name": ["Kysely", "Transaction"]
+          },
+          {
+            "from": "package",
+            "package": "http",
+            "name": ["IncomingMessage", "ServerResponse"]
+          },
+          {
+            "from": "package",
+            "package": "node:http",
+            "name": ["IncomingMessage", "ServerResponse"]
           }
         ]
       }

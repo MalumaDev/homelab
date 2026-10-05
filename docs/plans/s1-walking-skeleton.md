@@ -82,6 +82,7 @@ One entry per step, written in the step's commit: date, RED (one line), GREEN (t
 | 4 | 2026-10-05 | `contract.test.ts` before the type provider: 7 failed, e.g. "Failed building the serialization schema for GET: /test/item … schema is invalid" | `make PYTHON=python verify` |
 | 5 | 2026-10-05 | `database.test.ts` before the code: "Cannot find module './database.ts'"; then "Migrator is not a constructor" (Kysely 0.29 exports it from `kysely/migration`) | `make PYTHON=python verify` |
 | 6 | 2026-10-05 | `audit.test.ts` with the table but no triggers: AC-D-10-1 "promise resolved '{ insertId: 1n, …(2) }' instead of rejecting" (the update went through) | `make PYTHON=python verify` |
+| 7 | 2026-10-05 | `sign-in.test.ts` before the code: AC-A-01-1 "expected 404 to be 302" (a page asked with no session was not sent to sign-in) | `make PYTHON=python verify` |
 
 Step 1 notes: pnpm 12.8.0 (the only 12.x release 7 days old) installed on the machine; Node 26.10.0
 comes from `devEngines.runtime`. The four packages hold only their `package.json` until a step gives
@@ -142,3 +143,21 @@ Step 6 notes: the first table, `audit`, with triggers that abort any update or d
 (`packages/server/src/audit/audit.ts`) runs a change and inserts its entry in one transaction, the entry
 built from identifiers and names only. Entries are kept forever, the default of FR-D-10; a configured
 retention needs a purge that the triggers allow, and moves to S4 (owner, 2026-10-05).
+
+Step 7 notes:
+
+- Sign-in: `/auth/login` stores the state, PKCE verifier and nonce in `sign_ins` and binds the state to
+  the browser with a ten-minute cookie on `/auth`; `/auth/callback` takes them back once, so a callback
+  from another browser is refused. The member's name, e-mail and groups come from the ID token's claims;
+  a provider that sends groups only from its user-info endpoint would need that call added (AC-A-02-1,
+  S10). Scopes are a setting (`HOMELAB_OIDC_SCOPES`, default `openid profile email groups`).
+- Every successful sign-in is recorded through the audit writer (`member.sign-in`, FR-D-07).
+- A page (any GET outside `/api/`, `/auth/` and `/health/`) asked with no session goes to
+  `/auth/login`; the API answers 401. Test routes moved under `/api/` accordingly.
+- HTTP to HTTPS (AC-NFR-010-1) happens only when trusted proxies are set
+  (`HOMELAB_TRUSTED_PROXIES`): without one the original scheme is unknown, and redirecting would loop.
+- A provider over plain HTTP is accepted only on this machine (development, tests); there,
+  `openid-client`'s `allowInsecureRequests` is used, which the library marks deprecated only to make it
+  stand out. The one `oxlint-disable-next-line typescript/no-deprecated` in `identity.ts` carries that
+  reason, for the owner's review (`workflow.md` §3).
+- `Kysely`, `Transaction`, `IncomingMessage` and `ServerResponse` join the read-only exceptions.

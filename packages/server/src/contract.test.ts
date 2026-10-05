@@ -10,11 +10,11 @@ const responses = { 200: item, default: errorResponse }
 describe('the response contract', () => {
   test('AC-NFR-016-1 a field the schema does not declare is not in the response', async () => {
     const { server } = await start()
-    server.get('/test/item', { schema: { response: responses } }, () => ({
+    server.get('/api/test/item', { schema: { response: responses } }, () => ({
       id: 'a',
       secret: 'undeclared',
     }))
-    const response = await server.inject('/test/item')
+    const response = await server.inject('/api/test/item')
     expect(response.statusCode).toBe(200)
     expect(response.json()).toEqual({ id: 'a' })
   })
@@ -23,8 +23,8 @@ describe('the response contract', () => {
     const { server } = await start()
     // The type provider already refuses this at compile time; a route typed without it shows the run-time check.
     const untyped: FastifyInstance = server
-    untyped.get('/test/item', { schema: { response: responses } }, () => ({ id: 42 }))
-    const response = await server.inject('/test/item')
+    untyped.get('/api/test/item', { schema: { response: responses } }, () => ({ id: 42 }))
+    const response = await server.inject('/api/test/item')
     expect(response.statusCode).toBe(500)
     expect(response.json()).toMatchObject({ code: 'internal_error' })
     expect(response.json()).not.toHaveProperty('id')
@@ -32,36 +32,40 @@ describe('the response contract', () => {
 
   test('AC-NFR-016-1 a status code without its own schema fails and is not sent', async () => {
     const { server } = await start()
-    server.get('/test/item', { schema: { response: responses } }, async (_request, reply) =>
+    server.get('/api/test/item', { schema: { response: responses } }, async (_request, reply) =>
       reply.code(201).send({ id: 'a' }),
     )
-    const response = await server.inject('/test/item')
+    const response = await server.inject('/api/test/item')
     expect(response.statusCode).toBe(500)
     expect(response.body).not.toMatch(/"id"/)
   })
 
   test('AC-NFR-016-1 a route with no response schema is refused, so the server does not start', async () => {
     const { server } = await start()
-    expect(() => server.get('/test/unchecked', () => ({ id: 'a' }))).toThrow(/\/test\/unchecked/)
+    expect(() => server.get('/api/test/unchecked', () => ({ id: 'a' }))).toThrow(
+      /\/test\/unchecked/,
+    )
   })
 
   test('a route with no default error response is refused, so the server does not start', async () => {
     const { server } = await start()
     expect(() =>
-      server.get('/test/no-default', { schema: { response: { 200: item } } }, () => ({ id: 'a' })),
+      server.get('/api/test/no-default', { schema: { response: { 200: item } } }, () => ({
+        id: 'a',
+      })),
     ).toThrow(/default/)
   })
 
   test('a request that breaks its schema is refused with its violations', async () => {
     const { server } = await start()
     server.post(
-      '/test/items',
+      '/api/test/items',
       { schema: { body: z.object({ title: z.string().min(1) }), response: responses } },
       () => ({ id: 'a' }),
     )
     const response = await server.inject({
       method: 'POST',
-      url: '/test/items',
+      url: '/api/test/items',
       body: { title: '' },
     })
     expect(response.statusCode).toBe(400)
@@ -84,7 +88,7 @@ describe('the API description', () => {
   test('a schema that JSON Schema cannot hold fails the build of the document', async () => {
     const { server } = await start()
     server.get(
-      '/test/dated',
+      '/api/test/dated',
       { schema: { response: { 200: z.object({ at: z.date() }), default: errorResponse } } },
       () => ({ at: new Date() }),
     )

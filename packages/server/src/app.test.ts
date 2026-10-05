@@ -47,7 +47,7 @@ describe('health', () => {
 
 describe('errors and logs', () => {
   test('an unknown address answers with the one error shape and the request ID', async () => {
-    const response = await (await start()).server.inject('/nowhere')
+    const response = await (await start()).server.inject('/api/nowhere')
     expect(response.statusCode).toBe(404)
     expect(response.json()).toEqual({
       status: 404,
@@ -60,13 +60,13 @@ describe('errors and logs', () => {
   test('AC-NFR-042-1 the request ID shown with an error finds its structured log entries', async () => {
     const { server, logs } = await start()
     server.get(
-      '/test/fails',
+      '/api/test/fails',
       { schema: { response: { 200: z.object({}), default: errorResponse } } },
       () => {
         throw new Error('internal detail that stays in the logs')
       },
     )
-    const response = await server.inject('/test/fails')
+    const response = await server.inject('/api/test/fails')
     expect(response.json()).toMatchObject({ status: 500, code: 'internal_error', violations: [] })
     expect(response.body).not.toMatch(/internal detail/)
     const requestId = response.headers['x-request-id']
@@ -89,7 +89,7 @@ describe('errors and logs', () => {
 describe('release version', () => {
   test('every response carries the release version, errors included', async () => {
     const { server } = await start()
-    for (const url of ['/health/live', '/nowhere']) {
+    for (const url of ['/health/live', '/api/nowhere']) {
       const response = await server.inject(url)
       expect(response.headers['x-release']).toBe('9.9.9-test')
     }

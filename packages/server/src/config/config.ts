@@ -15,6 +15,21 @@ export class ConfigError extends Error {
 
 const required = z.string().trim().min(1)
 const url = z.url({ protocol: /^https?$/ }).transform((value) => new URL(value))
+// Plain HTTP only for a provider on this machine, as in development and tests.
+const issuerUrl = url.refine(
+  (value) =>
+    value.protocol === 'https:' || ['127.0.0.1', 'localhost', '[::1]'].includes(value.hostname),
+  { message: 'must use https unless the provider runs on this machine' },
+)
+const list = z
+  .string()
+  .default('')
+  .transform((value) =>
+    value
+      .split(',')
+      .map((item) => item.trim())
+      .filter((item) => item !== ''),
+  )
 
 const schema = z.object({
   HOMELAB_PUBLIC_URL: url,
@@ -22,11 +37,19 @@ const schema = z.object({
   HOMELAB_HOST: required.default('0.0.0.0'),
   HOMELAB_PORT: z.coerce.number().int().min(1).max(65535).default(8080),
   HOMELAB_LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug']).default('info'),
-  HOMELAB_OIDC_ISSUER: url,
+  // Forwarded headers are believed only from these addresses (decision-8 point 2).
+  HOMELAB_TRUSTED_PROXIES: list,
+  HOMELAB_SESSION_HOURS: z.coerce
+    .number()
+    .positive()
+    .max(24 * 30)
+    .default(8),
+  HOMELAB_OIDC_ISSUER: issuerUrl,
   HOMELAB_OIDC_CLIENT_ID: required,
   HOMELAB_OIDC_CLIENT_SECRET: required,
   HOMELAB_OIDC_GROUPS_CLAIM: required.default('groups'),
   HOMELAB_OIDC_ADMIN_GROUP: required,
+  HOMELAB_OIDC_SCOPES: required.default('openid profile email groups'),
 })
 
 const secrets = ['HOMELAB_OIDC_CLIENT_SECRET'] as const
@@ -56,12 +79,15 @@ export const loadConfig = (env: Env, readFile: ReadFile) => {
     host: settings.HOMELAB_HOST,
     port: settings.HOMELAB_PORT,
     logLevel: settings.HOMELAB_LOG_LEVEL,
+    trustedProxies: Object.freeze(settings.HOMELAB_TRUSTED_PROXIES),
+    sessionHours: settings.HOMELAB_SESSION_HOURS,
     oidc: {
       issuer: settings.HOMELAB_OIDC_ISSUER,
       clientId: settings.HOMELAB_OIDC_CLIENT_ID,
       clientSecret: settings.HOMELAB_OIDC_CLIENT_SECRET,
       groupsClaim: settings.HOMELAB_OIDC_GROUPS_CLAIM,
       adminGroup: settings.HOMELAB_OIDC_ADMIN_GROUP,
+      scopes: settings.HOMELAB_OIDC_SCOPES,
     },
   } as const
 }

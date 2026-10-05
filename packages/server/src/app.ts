@@ -1,6 +1,7 @@
 // The HTTP server: request IDs, logs, the response contract, the one error shape, the release version
 // (backend.md §3, §7; decision-15).
 import { randomUUID } from 'node:crypto'
+import cookie from '@fastify/cookie'
 import swagger from '@fastify/swagger'
 import Fastify, { type FastifyError, type FastifyReply, type FastifyRequest } from 'fastify'
 import {
@@ -14,6 +15,7 @@ import type { Kysely } from 'kysely'
 import type { DB } from './storage/database-types.ts'
 import type { Config } from './config/config.ts'
 import { registerHealth } from './health/health.ts'
+import { memberOf, registerIdentity } from './identity/identity.ts'
 
 interface AppOptions {
   readonly config: Config
@@ -33,6 +35,10 @@ const codes: Readonly<Record<number, string>> = {
   415: 'unsupported_media_type',
   429: 'too_many_requests',
 }
+
+// An error the handler answers with its status and the one error shape; the message stays in the logs.
+export const httpError = (statusCode: number, message: string): Error & { statusCode: number } =>
+  Object.assign(new Error(message), { statusCode })
 
 interface Violation {
   readonly path: string
@@ -71,16 +77,18 @@ export const buildApp = async ({ config, release, db, logStream }: AppOptions) =
     },
     genReqId: () => randomUUID(),
     requestIdHeader: false,
+    trustProxy: config.trustedProxies.length > 0 ? [...config.trustedProxies] : false,
   }).withTypeProvider<ZodTypeProvider>()
 
   app.setValidatorCompiler(validatorCompiler)
   app.setSerializerCompiler(serializerCompiler)
 
-  // Fastify sends a status code without a schema unchecked, so every route declares a success
-  // response and a `default` error response, or the server does not start (NFR-016, decision-15).
+  // Fastify sends a status code without a schema unchecked, so every route declares a success or
+  // redirect response and a `default` error response, or the server does not start (NFR-016,
+  // decision-15).
   app.addHook('onRoute', (route) => {
     const declared = Object.keys(route.schema?.response ?? {})
-    if (!declared.includes('default') || !declared.some((status) => status.startsWith('2'))) {
+    if (!declared.includes('default') || !declared.some((status) => /^[23]/.test(status))) {
       throw new Error(
         `${String(route.method)} ${route.url} must declare a success response and a default error response`,
       )
@@ -91,6 +99,30 @@ export const buildApp = async ({ config, release, db, logStream }: AppOptions) =
     openapi: { info: { title: 'homelab', version: release } },
     // The provider would turn a type JSON Schema cannot hold into `{}`; refuse it instead (decision-15).
     transform: createJsonSchemaTransform({ zodToJsonConfig: { unrepresentable: 'throw' } }),
+  })
+
+  await app.register(cookie)
+
+  // Behind a trusted proxy, plain HTTP goes to the public HTTPS address; monitors keep plain health
+  // checks (NFR-010, decision-8). With no trusted proxy the original scheme is unknown, so nothing moves.
+  app.addHook('onRequest', async (request, reply) => {
+    if (
+      config.publicUrl.protocol === 'https:' &&
+      config.trustedProxies.length > 0 &&
+      request.protocol === 'http' &&
+      !request.url.startsWith('/health/')
+    ) {
+      return reply.redirect(new URL(request.url, config.publicUrl).href, 301)
+    }
+    return undefined
+  })
+
+  // A page asked with no session leads to sign-in (AC-A-01-1); the API answers 401 instead.
+  app.addHook('onRequest', async (request, reply) => {
+    const free = ['/api/', '/auth/', '/health/'].some((prefix) => request.url.startsWith(prefix))
+    if (request.method !== 'GET' || free) return undefined
+    if ((await memberOf(db, config, request)) !== undefined) return undefined
+    return reply.redirect('/auth/login')
   })
 
   app.addHook('onSend', (request, reply, payload, done) => {
@@ -112,6 +144,7 @@ export const buildApp = async ({ config, release, db, logStream }: AppOptions) =
   app.setNotFoundHandler((request, reply) => sendError(request, reply, 404))
 
   registerHealth(app, config, db)
+  registerIdentity(app, config, db)
   return app
 }
 

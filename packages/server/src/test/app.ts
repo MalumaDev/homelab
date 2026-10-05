@@ -39,7 +39,10 @@ export const database = async (dir = dataDir()) => {
   return db
 }
 
-export const start = async (issuer = unreachable) => {
+export const start = async (
+  issuer = unreachable,
+  settings: Readonly<Record<string, string>> = {},
+) => {
   const logs: string[] = []
   const dir = dataDir()
   const db = await database(dir)
@@ -53,6 +56,7 @@ export const start = async (issuer = unreachable) => {
         HOMELAB_OIDC_CLIENT_ID: 'homelab',
         HOMELAB_OIDC_CLIENT_SECRET: 'synthetic-secret',
         HOMELAB_OIDC_ADMIN_GROUP: 'kb-admins',
+        ...settings,
       },
       () => '',
     ),
@@ -63,5 +67,5 @@ export const start = async (issuer = unreachable) => {
       },
     },
   })
-  return { server, logs }
+  return { server, logs, db }
 }
