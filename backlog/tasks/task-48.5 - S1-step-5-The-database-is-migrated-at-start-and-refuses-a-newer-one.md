@@ -1,10 +1,10 @@
 ---
 id: TASK-48.5
 title: 'S1 step 5: The database is migrated at start and refuses a newer one'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-05 12:03'
-updated_date: '2026-10-05 15:37'
+updated_date: '2026-10-05 15:40'
 labels:
   - s1
 dependencies: []
