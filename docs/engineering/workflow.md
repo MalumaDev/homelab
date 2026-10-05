@@ -65,7 +65,7 @@ clean code.
 - The affected documents are updated in the same change: specification,
   interfaces, decision, plan tick.
 - Each acceptance criterion touched has a test named after it
-  (`test_ac_…`).
+  (its ID first, `testing.md` §3).
 - Belief is not evidence: "it should work" does not close a step.
 
 ## 5. Branches

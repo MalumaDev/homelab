@@ -12,7 +12,7 @@ failing test each step starts from, the acceptance criteria it closes. Architect
 ## Rules for every slice
 
 - It ends with something a member can use, and its acceptance criteria pass as tests
-  (`test_ac_…`, AGENTS.md §12.1).
+  named after them (AGENTS.md §12.1).
 - From S1 onwards, in every slice: interface texts in Italian and English (FR-G-13, NFR-021),
   accessibility to WCAG 2.2 AA (NFR-020), safe rendering (NFR-013), secrets out of logs (NFR-014),
   authorisation tests for every new endpoint and tool (NFR-015), the audit writer for every change

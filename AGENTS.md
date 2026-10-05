@@ -289,7 +289,8 @@ An iteration is done when:
 ### 12.1 Code-level definition of done (per slice / change), from G5
 
 1. Every FR in scope has acceptance criteria. Each criterion has an automated
-   test named after it (`test_ac_…`), and the test passes.
+   test whose name starts with the criterion's ID, e.g. `AC-A-01-1 sends the member…` (decision-12), and the
+   test passes.
 2. `make check` passes: lint, formatting, type checks, unit and integration
    tests, and `tools/doclint.py` passes. The commit is joined to the gate with
    `&&` (`make check && git commit …`), never `;` or a pipe, so a failing gate stops it.

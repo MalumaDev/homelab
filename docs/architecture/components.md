@@ -93,6 +93,6 @@ React Aria). A view renders only what it is given; a container reads data and pa
 
 ## Tests
 
-Each acceptance criterion becomes a test named after it (`test_ac_…`, AGENTS.md §12.1); each module
+Each acceptance criterion becomes a test whose name starts with its ID (AGENTS.md §12.1); each module
 has its own tests (KP-003); authorisation tests cover every endpoint and MCP tool for every role
 (NFR-015).

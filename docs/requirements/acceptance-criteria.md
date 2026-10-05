@@ -3,7 +3,7 @@
 Status: Approved by the owner (G2), 2026-10-03. Area A: task-20, task-21. Area B: task-22. Area C: task-23. Area D: task-24. Area E: task-25. Area F: task-26. Area G: task-27.
 
 [NR] Each criterion is `AC-<requirement>-<n>` and names the requirement it verifies; at G5 each one
-has a test named after it (`test_ac_…`, AGENTS.md §12.1).
+has a test whose name starts with its ID (AGENTS.md §12.1).
 
 ## A. Access
 

@@ -1,9 +1,11 @@
 # Frontend
 
-Status: Draft, 2026-10-02, to be discussed with the owner. Task: task-11, task-12, task-13.
+Status: In use from S1, 2026-10-05: §1 to §5 and §8 rest on accepted decisions (decision-6, decision-9,
+decision-13 to decision-15); §6 and §7 are settled in the design iteration (D). Task: task-11, task-12,
+task-13.
 
-How the browser client is written. No technology is chosen here: the stack is a decision for G3
-(AGENTS.md §5, §11.2), and this guide names it once it is accepted.
+How the browser client is written. The technology is named in §8, once each decision is accepted
+(AGENTS.md §11.2).
 
 ## 1. Rules already set
 
