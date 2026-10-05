@@ -1,10 +1,10 @@
 ---
 id: TASK-49
 title: 'Prepare the G4 to G5 gate: fix inconsistencies and check the risks in depth'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-05 13:55'
-updated_date: '2026-10-05 13:59'
+updated_date: '2026-10-05 14:16'
 labels:
   - process
 dependencies: []

@@ -90,7 +90,7 @@ y-indexeddb):
 - **Lingui** for translations (ICU), `lingui compile --strict` in the checks (NFR-021); dates and
   numbers through `Intl`.
 - A **service worker** (`vite-plugin-pwa`) so that the app opens offline (FR-C-07).
-- Node.js 26 LTS and pnpm 11, exact pins, 7-day minimum release age, install scripts only where
+- Node.js 26 LTS and pnpm 12 (decision-16), exact pins, 7-day minimum release age, install scripts only where
   allowed, `pnpm audit` in `make verify` (decision-9).
 
 - TypeScript 7, oxlint with type-aware rules and per-directory import boundaries, Prettier; every

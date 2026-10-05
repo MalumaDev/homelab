@@ -2,7 +2,7 @@
 id: decision-16
 title: 'Package manager: pnpm 12 instead of pnpm 11'
 date: '2026-10-05 14:10'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -49,7 +49,7 @@ Going back from 12 to 11 is cheap: the lockfile format and the settings are the 
 
 ## Decision
 
-Proposed:
+Accepted by the owner on 2026-10-05:
 
 1. **pnpm 12**, pinned by the `packageManager` field and installed explicitly (no Corepack), replaces
    decision-9 point 2. decision-9's other points stay as accepted.

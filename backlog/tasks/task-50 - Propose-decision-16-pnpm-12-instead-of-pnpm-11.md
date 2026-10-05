@@ -1,10 +1,10 @@
 ---
 id: TASK-50
 title: 'Propose decision-16: pnpm 12 instead of pnpm 11'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-05 14:08'
-updated_date: '2026-10-05 14:08'
+updated_date: '2026-10-05 14:16'
 labels:
   - decision
 dependencies: []
@@ -19,7 +19,7 @@ The G4 to G5 gate's risk check (task-49) found that pnpm 12 has been latest sinc
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 decision-16 checked at primary sources and proposed
-- [ ] #2 the owner accepts or rejects it; decision-9 marked as superseded in part if accepted
-- [ ] #3 make verify passes
+- [x] #1 decision-16 checked at primary sources and proposed
+- [x] #2 the owner accepts or rejects it; decision-9 marked as superseded in part if accepted
+- [x] #3 make verify passes
 <!-- AC:END -->

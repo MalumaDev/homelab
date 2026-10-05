@@ -9,7 +9,7 @@ of `docs/plans/implementation-plan.md`. No production code until the G4 to G5 ga
 
 ## Where work stands
 
-- `main` holds every G4 decision S1 needs, all accepted: decision-9 (Node 26, pnpm 11), decision-10
+- `main` holds every G4 decision S1 needs, all accepted: decision-9 (Node 26; its point 2 superseded by decision-16, pnpm 12), decision-10
   (Fastify 5), decision-11 (Kysely), decision-12 (Vitest, Playwright, axe-core, oidc-provider),
   decision-13 (TypeScript 7, oxlint, Prettier), decision-14 (TanStack Router and Query), decision-15
   (Zod 4 contract, responses validated on the server, NFR-016, NFR-044). Their state is in
@@ -24,9 +24,8 @@ of `docs/plans/implementation-plan.md`. No production code until the G4 to G5 ga
 
 ## Next
 
-1. Branch `docs/gate-g5-coherence` (task-49): inconsistencies fixed, gate risks checked
-   (`implementation-plan.md`, Risks); then branch `decisions/decision-16-pnpm-12`
-   (task-50): decision-16, pnpm 12, proposed; the owner accepts it, merges, and decides the transition.
+1. The G4 to G5 transition, the owner's decision: inconsistencies fixed and risks checked
+   (task-49, `implementation-plan.md`, Risks); decision-16 accepted (task-50). No branch open.
 2. After the gate: S1 step 1 (task-48.1).
 3. Decision 17 (stemmer package) waits for S6.
 

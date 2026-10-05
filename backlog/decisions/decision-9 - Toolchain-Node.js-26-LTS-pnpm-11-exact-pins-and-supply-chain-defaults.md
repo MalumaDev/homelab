@@ -2,7 +2,7 @@
 id: decision-9
 title: 'Toolchain: Node.js 26 LTS, pnpm 11, exact pins and supply-chain defaults'
 date: '2026-10-03 20:38'
-status: accepted
+status: superseded in part by decision-16 (point 2, pnpm 12)
 ---
 ## Context
 
