@@ -25,9 +25,10 @@ of `docs/plans/implementation-plan.md`. No production code until the G4 to G5 ga
 ## Next
 
 1. Branch `docs/gate-g5-coherence` (task-49): inconsistencies fixed, gate risks checked
-   (`implementation-plan.md`, Risks); the owner decides on pnpm 12 and the transition.
+   (`implementation-plan.md`, Risks); then branch `decisions/decision-16-pnpm-12`
+   (task-50): decision-16, pnpm 12, proposed; the owner accepts it, merges, and decides the transition.
 2. After the gate: S1 step 1 (task-48.1).
-3. Decision 16 (stemmer package) waits for S6.
+3. Decision 17 (stemmer package) waits for S6.
 
 ## How the owner works with agents
 

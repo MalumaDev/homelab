@@ -32,7 +32,8 @@ Each one is a `decision-<n>`, checked at primary sources (L-002).
 | 13 | Lint, formatting and import-boundary rules | S1 | decision-13 (TypeScript 7, oxlint, Prettier), accepted 2026-10-04 |
 | 14 | Client routing and server-state caching | S1 | decision-14 (TanStack Router and Query), accepted 2026-10-05 |
 | 15 | Run-time validation of server responses (owner: decided at G3, still open) and the generated API client | S1 | decision-15 (Zod 4 contract, responses validated on the server), accepted 2026-10-05; NFR-016 |
-| 16 | Stemmer package (`@orama/stemmers` or Snowball's own JavaScript) | S6 | to write |
+| 16 | Package manager: pnpm 12 instead of pnpm 11 (replaces decision-9 point 2) | S1 | decision-16, proposed |
+| 17 | Stemmer package (`@orama/stemmers` or Snowball's own JavaScript) | S6 | to write |
 
 ## Process
 
