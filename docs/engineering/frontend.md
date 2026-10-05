@@ -97,7 +97,10 @@ y-indexeddb):
 - TanStack Router with file-based routes, TanStack Query persisted to IndexedDB for the offline set;
   sign-out clears the device (decision-14).
 
+- The API contract: Zod 4 schemas shared with the server; the client imports their types only, through
+  the `api` module, and does not validate responses again (the server does, NFR-016); no generated
+  client; a release-version guard asks a stale tab to reload (NFR-044) (decision-15).
+
 ### Still open
 
-Still to choose at implementation, as small decisions: run-time validation of server responses (owner, 2026-10-02: decided at G3, still
-open), a client generated from the API description.
+Nothing.

@@ -4,7 +4,7 @@ Status: Approved by the owner (G3), 2026-10-03. Task: task-37.
 
 The ways into the server. Every one goes through the same permission check and audit writer
 (components.md, rules 2 and 4). Paths are indicative; the exact API is described at implementation,
-with a client generated from its description (`frontend.md` §8).
+as an OpenAPI document generated from the Zod contracts; no client is generated from it (decision-15).
 
 | Interface | Who uses it | Authentication | Serves |
 |---|---|---|---|
@@ -49,4 +49,5 @@ deletes, changes permissions or shares (OQ-026).
 
 ## Errors
 
-Every error has one shape: status, code, violations and the request ID (`frontend.md` §3, NFR-042).
+Every error has one shape: status, code, violations and the request ID (`frontend.md` §3, NFR-042). Every route declares it as
+its `default` response, so no reply leaves unvalidated (NFR-016, decision-15).

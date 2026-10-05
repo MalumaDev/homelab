@@ -484,6 +484,11 @@ credential is found in clear in the stored data.
 **AC-NFR-015-1 (NFR-015)** Given the list of endpoints and MCP tools, when the authorisation tests run,
 then each one has a test for every role of NFR-015, and every test passes.
 
+**AC-NFR-016-1 (NFR-016)** Given a route or MCP tool whose handler returns a field its schema does not
+declare, when it is called, then the field is not in the response; given one that returns a wrong
+shape, or a status code without a declared schema, then the call fails with an error and the shape is
+not sent; given a route registered with no response schema, then the server refuses to start.
+
 **AC-NFR-020-1 (NFR-020)** Given every screen in each of its states, when the automated accessibility
 checks run, then they report no WCAG 2.2 AA violation; the milestone walkthrough is recorded.
 

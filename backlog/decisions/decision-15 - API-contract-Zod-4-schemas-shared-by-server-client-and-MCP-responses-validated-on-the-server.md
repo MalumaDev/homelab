@@ -4,7 +4,7 @@ title: >-
   API contract: Zod 4 schemas shared by server, client and MCP; responses
   validated on the server
 date: '2026-10-05 08:37'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -85,7 +85,8 @@ Read in the published packages' code, not only their documentation:
 
 ## Decision
 
-Proposed:
+Accepted by the owner on 2026-10-05, with the rule that nothing undeclared leaves the server made a
+requirement (NFR-016):
 
 1. **Zod 4** is the one schema library. Each feature module has its **contract**: the Zod schemas of
    its requests, responses and errors, imported by the server and, as types, by the client. MCP tools

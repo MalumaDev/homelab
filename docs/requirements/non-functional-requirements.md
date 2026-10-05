@@ -29,6 +29,7 @@ MCP server, on 10,000 documents, on one server of the size the operator document
 | NFR-013 | Content written by members and agents cannot run code in another member's browser: anything rendered from markdown, comments, names or attachments is made safe first. | FR-C-10, KP-006 |
 | NFR-014 | Secrets (git credentials, keys) are encrypted at rest; MCP tokens and share tokens are random with at least 160 bits; no secret, token or document content is written to the logs. | LD-012, LD-015, LD-016, AGENTS.md §9 |
 | NFR-015 | Every endpoint and MCP tool is covered by an authorisation test for each role: no session, reader, editor, administrator, agent with a read-only token, agent with a read-and-write token. | FR-A-11, AGENTS.md §12.1 |
+| NFR-016 | No field leaves the server unless the API contract declares it: every response of every endpoint and MCP tool is checked against its declared schema before it is sent, and one that does not match is an error, never sent. | owner, 2026-10-05 (decision-15) |
 
 ## Accessibility and languages
 
