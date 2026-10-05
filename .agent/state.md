@@ -9,25 +9,18 @@ of `docs/plans/implementation-plan.md`. No production code until the G4 to G5 ga
 
 ## Where work stands
 
-- Branch `decisions/decision-15-contract`, not merged. It holds:
-  - **decision-15** (API contract: Zod 4 shared by server, client and MCP; responses validated on the
-    server, NFR-016; no client-side response validation; version guard, NFR-044), **accepted**
-    2026-10-05, task-45 *In Progress* until the merge;
-  - the fixes of task-46 (*In Progress*), from a cold-start test: this file, the merge rule (AGENTS.md
-    §13), the decision lifecycle (AGENTS.md §11.2), NFR-044 for the version guard, the plan's status,
-    `frontend.md` §8, branch areas in `workflow.md` §5.
-- Accepted G4 decisions: decision-9 (Node 26, pnpm 11), decision-10 (Fastify 5), decision-11
-  (Kysely), decision-12 (Vitest, Playwright, axe-core, oidc-provider), decision-13 (TypeScript 7,
-  oxlint, Prettier), decision-14 (TanStack Router and Query), decision-15 (Zod 4 contract). Their state is in
-  `.agent/decisions-pending.md`.
+- `main` holds every G4 decision S1 needs, all accepted: decision-9 (Node 26, pnpm 11), decision-10
+  (Fastify 5), decision-11 (Kysely), decision-12 (Vitest, Playwright, axe-core, oidc-provider),
+  decision-13 (TypeScript 7, oxlint, Prettier), decision-14 (TanStack Router and Query), decision-15
+  (Zod 4 contract, responses validated on the server, NFR-016, NFR-044). Their state is in
+  `.agent/decisions-pending.md`. No branch open.
 
 ## Next
 
-1. The merge of this branch on the owner's word; then task-45 and task-46 *Done*.
-2. The engineering guides S1 needs: `docs/engineering/backend.md` and `testing.md`.
-3. The S1 plan (`docs/plans/`, steps with the failing test each starts from, its parent task and
+1. The engineering guides S1 needs: `docs/engineering/backend.md` and `testing.md`.
+2. The S1 plan (`docs/plans/`, steps with the failing test each starts from, its parent task and
    subtasks); then the G4 to G5 gate report.
-4. Decision 16 (stemmer package) waits for S6.
+3. Decision 16 (stemmer package) waits for S6.
 
 ## How the owner works with agents
 

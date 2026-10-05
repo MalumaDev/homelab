@@ -1,10 +1,10 @@
 ---
 id: TASK-46
 title: Make the repository resumable by a new agent
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-05 09:27'
-updated_date: '2026-10-05 09:28'
+updated_date: '2026-10-05 09:53'
 labels:
   - process
 dependencies: []

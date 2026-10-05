@@ -3,10 +3,10 @@ id: TASK-45
 title: >-
   Propose the API contract: schemas, validation, API description, client
   (decision 15)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-05 08:36'
-updated_date: '2026-10-05 08:37'
+updated_date: '2026-10-05 09:53'
 labels:
   - architecture
 dependencies: []
