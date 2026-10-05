@@ -1,6 +1,6 @@
 # Testing
 
-Status: Draft, 2026-10-05, to be discussed with the owner. Task: task-47.
+Status: Approved by the owner, 2026-10-05. Task: task-47.
 
 How tests are written and run. The tools are fixed by decision-12; how a step goes from a failing test
 to `main` is [`workflow.md`](workflow.md) §2. This guide says what each kind of test covers and how.
@@ -80,11 +80,8 @@ check that scans files fails when it scans none (decision-13).
 | `make verify` | All of the above, the OpenAPI build, end-to-end and accessibility tests |
 | Release suite | The release kind of §2, before each release (release checklist) |
 
+Coverage is measured and shown in the report, never enforced as a minimum: every criterion already
+has its test, and a minimum invites tests written for the number (owner, 2026-10-05).
+
 S1 adds the code tiers to the `Makefile`; today it runs the documentation checks only. Playwright's
 browsers are installed once per machine with `pnpm exec playwright install --with-deps`.
-
-## 9. To discuss
-
-1. A coverage figure: measured and shown, or also a minimum that fails the checks. Proposed: shown, not
-   enforced, since every criterion already has its test and a minimum invites tests written for the
-   number.

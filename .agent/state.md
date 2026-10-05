@@ -15,11 +15,11 @@ of `docs/plans/implementation-plan.md`. No production code until the G4 to G5 ga
   (Zod 4 contract, responses validated on the server, NFR-016, NFR-044). Their state is in
   `.agent/decisions-pending.md`.
 - Branch `docs/engineering-guides-s1`, not merged, task-47 *In Progress*: `docs/engineering/backend.md`
-  and `testing.md`, drafts for the owner to discuss (each has a §9 *To discuss*).
+  and `testing.md`, approved by the owner (pnpm workspace, UUID v4 identifiers, coverage shown not enforced).
 
 ## Next
 
-1. The owner discusses the two guides; then the merge on the owner's word, task-47 *Done*.
+1. The merge of `docs/engineering-guides-s1` on the owner's word, task-47 *Done*.
 2. The S1 plan (`docs/plans/`, steps with the failing test each starts from, its parent task and
    subtasks); then the G4 to G5 gate report.
 3. Decision 16 (stemmer package) waits for S6.
