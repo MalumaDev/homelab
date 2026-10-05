@@ -105,4 +105,5 @@ Step 4 notes: the error shape is the first contract, `packages/contract/src/erro
 registered, which stops the server before it listens. `fastify-type-provider-zod` turns a type JSON
 Schema cannot hold into `{}` by default (`unrepresentable: 'any'`); the app sets `'throw'`, and a test
 proves it. The OpenAPI document is built in the tests from the real app; nothing serves it yet.
-`FastifyError` joins the read-only exceptions of step 3.
+`FastifyError` joins the read-only exceptions of step 3. A test first asserted that the body did not
+contain `42`, which a random request ID sometimes does; it now asserts that the body has no `id`.

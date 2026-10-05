@@ -27,7 +27,7 @@ describe('the response contract', () => {
     const response = await server.inject('/test/item')
     expect(response.statusCode).toBe(500)
     expect(response.json()).toMatchObject({ code: 'internal_error' })
-    expect(response.body).not.toMatch(/42/)
+    expect(response.json()).not.toHaveProperty('id')
   })
 
   test('AC-NFR-016-1 a status code without its own schema fails and is not sent', async () => {
