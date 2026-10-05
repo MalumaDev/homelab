@@ -81,6 +81,7 @@ One entry per step, written in the step's commit: date, RED (one line), GREEN (t
 | 3 | 2026-10-05 | `app.test.ts` and `config.test.ts` before the code: "Cannot find module './app.ts'"; `main.test.ts`: "expected 'node:internal/modules/cjs/loader…' to match /HOMELAB_OIDC_ISSUER/" | `make PYTHON=python verify` |
 | 4 | 2026-10-05 | `contract.test.ts` before the type provider: 7 failed, e.g. "Failed building the serialization schema for GET: /test/item … schema is invalid" | `make PYTHON=python verify` |
 | 5 | 2026-10-05 | `database.test.ts` before the code: "Cannot find module './database.ts'"; then "Migrator is not a constructor" (Kysely 0.29 exports it from `kysely/migration`) | `make PYTHON=python verify` |
+| 6 | 2026-10-05 | `audit.test.ts` with the table but no triggers: AC-D-10-1 "promise resolved '{ insertId: 1n, …(2) }' instead of rejecting" (the update went through) | `make PYTHON=python verify` |
 
 Step 1 notes: pnpm 12.8.0 (the only 12.x release 7 days old) installed on the machine; Node 26.10.0
 comes from `devEngines.runtime`. The four packages hold only their `package.json` until a step gives
@@ -136,3 +137,8 @@ Step 5 notes:
   native module would be a new decision, with no performance reason today.
 - Validating a 30-field response against its Zod schema adds no measurable time: 25 to 32 µs per
   injected request with or without it (decision-15, consequences).
+
+Step 6 notes: the first table, `audit`, with triggers that abort any update or delete; `withAudit`
+(`packages/server/src/audit/audit.ts`) runs a change and inserts its entry in one transaction, the entry
+built from identifiers and names only. Entries are kept forever, the default of FR-D-10; a configured
+retention needs a purge that the triggers allow, and has no slice yet: it is raised with the owner.

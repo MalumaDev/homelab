@@ -3,4 +3,23 @@
  * Please do not edit it manually.
  */
 
-export interface DB {}
+import type { ColumnType } from "kysely";
+
+export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
+  ? ColumnType<S, I | undefined, U>
+  : ColumnType<T, T | undefined, T>;
+
+export interface Audit {
+  action: string;
+  actor_agent: string | null;
+  actor_member: string;
+  at: string;
+  id: Generated<number | null>;
+  outcome: string;
+  target_id: string;
+  target_kind: string;
+}
+
+export interface DB {
+  audit: Audit;
+}

@@ -31,12 +31,18 @@ const dataDir = (): string => {
 export const field = (value: unknown, key: string): unknown =>
   typeof value === 'object' && value !== null ? Reflect.get(value, key) : undefined
 
-export const start = async (issuer = unreachable) => {
-  const logs: string[] = []
-  const dir = dataDir()
+// A migrated database in its own directory, closed after the test.
+export const database = async (dir = dataDir()) => {
   const db = openDatabase(join(dir, 'homelab.db'))
   onCleanup(async () => db.destroy())
   await migrate(db, migrations)
+  return db
+}
+
+export const start = async (issuer = unreachable) => {
+  const logs: string[] = []
+  const dir = dataDir()
+  const db = await database(dir)
   const server = await buildApp({
     db,
     config: loadConfig(
