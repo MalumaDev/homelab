@@ -23,7 +23,7 @@ failing test each step starts from, the acceptance criteria it closes. Architect
 
 | # | Slice | Requirements in scope | Exit: a member can… | Plan | Status |
 |---|---|---|---|---|---|
-| S1 | **Walking skeleton** | FR-A-01 to FR-A-06, FR-B-01, FR-B-04 (database collection, empty document), FR-D-08 to FR-D-10 (audit writer), FR-G-13; NFR-010, NFR-011, NFR-040 to NFR-042, NFR-021 | sign in through the team's provider, see a collection, create and read a document, in Italian or English; the container runs behind a proxy; `make check` covers code | to write | Not started |
+| S1 | **Walking skeleton** | FR-A-01 to FR-A-06, FR-B-01, FR-B-04 (database collection, empty document), FR-D-08 to FR-D-10 (audit writer), FR-G-13; NFR-010, NFR-011, NFR-040 to NFR-042, NFR-021 | sign in through the team's provider, see a collection, create and read a document, in Italian or English; the container runs behind a proxy; `make check` covers code | [s1-walking-skeleton.md](s1-walking-skeleton.md) | Plan drafted, task-48 |
 | D | **Design iteration** | `frontend.md` §6, §7 (legacy design brief) | see and agree the visual direction and mockups of the key screens | to write | Not started |
 | S2 | **Permissions and tree** | FR-A-07 to FR-A-18, FR-B-03, FR-B-05 to FR-B-15 | organise documents in a tree, set read and edit permissions, archive, trash, tag, use templates, share, export and import | to write | Not started |
 | S3 | **Editor and real time, git included** | FR-B-02, FR-C-01 to FR-C-06, FR-C-10 to FR-C-12, FR-D-01, FR-D-02 | write together in real time with the full editor, in database and git collections, with attachments; versions recorded | to write | Not started |

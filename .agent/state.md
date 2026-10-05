@@ -16,12 +16,14 @@ of `docs/plans/implementation-plan.md`. No production code until the G4 to G5 ga
   `.agent/decisions-pending.md`.
 - `docs/engineering/backend.md`
   and `testing.md` approved by the owner (pnpm workspace, UUID v4 identifiers, coverage shown not
-  enforced), task-47 *Done*. No branch open.
+  enforced), task-47 *Done*.
+- Branch `plans/s1-walking-skeleton`, not merged, task-48 *In Progress*: the S1 plan, a draft for the
+  owner's approval, with OQ-032 (who sees collections before S2).
 
 ## Next
 
-1. The S1 plan (`docs/plans/`, steps with the failing test each starts from, its parent task and
-   subtasks); then the G4 to G5 gate report.
+1. The owner approves the S1 plan and answers OQ-032; then its subtasks (one per step), the merge,
+   and the G4 to G5 gate report.
 2. Decision 16 (stemmer package) waits for S6.
 
 ## How the owner works with agents

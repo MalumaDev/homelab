@@ -1,0 +1,78 @@
+# S1: walking skeleton
+
+Status: Draft, 2026-10-05, for the owner's approval. Task: task-48.
+
+The first slice with code ([implementation-plan.md](implementation-plan.md), S1). It proves the whole
+chain before features: proxy, sign-in, server, database, client, checks.
+
+**Exit:** an administrator signs in through the team's provider, creates a database collection, creates
+and reads an empty document, in Italian or English; the container runs behind a proxy; `make check`
+covers code. Who else may see the collection waits for permissions in S2 (OQ-032).
+
+How each step is done: [`workflow.md`](../engineering/workflow.md) §2 (RED, GREEN, REFACTOR, evidence);
+how code is written: [`backend.md`](../engineering/backend.md), [`frontend.md`](../engineering/frontend.md);
+how tests are written: [`testing.md`](../engineering/testing.md). Tools: decision-9 to decision-15.
+
+## Criteria
+
+Closed in S1:
+
+- Access: AC-A-01-1, AC-A-01-2, AC-A-03-1, AC-A-03-2, AC-A-04-1, AC-A-04-2, AC-A-05-1, AC-A-06-1,
+  AC-A-06-2; AC-A-02-1 in the release suite (step 14).
+- Content: AC-B-01-2, AC-B-04-2.
+- Audit: AC-D-08-1 (on the writer, with a synthetic agent actor), AC-D-10-1.
+- Languages: AC-G-13-1, AC-NFR-021-1.
+- Platform: AC-NFR-010-1, AC-NFR-011-1, AC-NFR-012-1 (sign-in), AC-NFR-041-1, AC-NFR-042-1.
+
+Started in S1, closed later (the part S1 cannot reach):
+
+| Criterion | S1 covers | Closed in |
+|---|---|---|
+| AC-B-01-1 | Database storage; a non-administrator is refused | S2 (default permissions), S3 (git storage) |
+| AC-B-04-1 | Creating at the top level is refused to a non-administrator | S2 (read-only folders) |
+| AC-D-09-1 | FR-D-09 on collection and document creation | S2 (permission changes) |
+| AC-NFR-016-1 | HTTP routes | S8 (MCP tools) |
+| AC-NFR-044-1 | The version check and the reload prompt | S3 (the edit kept in Yjs) |
+| AC-NFR-040-1 | Two identity providers and two sets of limits | S3 (storage) |
+| AC-NFR-014-1, AC-NFR-015-1, AC-NFR-020-1 | Every endpoint and screen of S1 | Every slice; full run in S10 |
+
+Not in S1: AC-NFR-040-2 and AC-NFR-043-* (S10), the backup before migrations (with backups, S10).
+
+## Open question
+
+**OQ-032** Until permissions exist (S2), who may see and create in a collection? Proposed: administrators
+only (FR-A-06); every other member signs in and sees an empty home. No temporary rule that S2 would have
+to remove, and nothing open by default.
+
+## Steps
+
+Each step is one subtask of task-48 and one branch (`feature/s1-<n>-<slug>`). "Starts from" is the first
+failing test; "Verification" is what closes the step besides `make verify`.
+
+| # | Step | Starts from | Closes | Verification |
+|---|---|---|---|---|
+| 1 | **Toolchain and workspace**: pnpm workspace with `server`, `client`, `contract`, `editor-schema`; Node 26 and pnpm 11 pins; TypeScript 7, oxlint, Prettier, Vitest; `make verify-fast` and `make verify` run the code tiers | The Node version check fails on a fixture declaring another major; Vitest fails when it finds no test | decision-9, decision-13 points 1, 2, 4, 6a | `make verify` runs type check, lint, format and tests, each reporting what it scanned |
+| 2 | **Repository checks**: module boundaries, no `sql.raw` outside migrations, no unlocalised text in JSX, test-only code never imported by the product | Each check fails on its violation fixture | decision-13 points 3, 5, 6 | Each fixture kept and failing; clean code passes |
+| 3 | **Server skeleton**: `config` module (refuses to start on an incomplete OIDC setting), Fastify, request ID, Pino with redaction, the one error handler, the release version on every response, liveness and readiness | Readiness with the provider unreachable answers healthy | AC-NFR-041-1, AC-NFR-042-1; NFR-044 (server side) | Start refused with a message on a bad setting; the redaction list tested |
+| 4 | **Contract enforcement**: `fastify-type-provider-zod`; the `onRoute` check; the OpenAPI build in `make check` | A route with no response schema registers and the server starts | AC-NFR-016-1 (routes) | Undeclared field stripped; wrong shape and undeclared status fail; OpenAPI builds |
+| 5 | **Storage and migrations**: Kysely over `better-sqlite3`, connection settings, the Migrator at start, refusal of a newer database, `kysely-codegen` check; measure `node:sqlite` against `better-sqlite3` (decision-11 point 8) and response validation cost (decision-15) | The server starts on a database with an unknown migration | decision-11 points 1 to 4, 6, 8 | Measurement recorded in this plan; types check fails on a stale type file |
+| 6 | **Audit writer**: append-only table with triggers, the writer sharing the change's transaction, refusal when it cannot write | An `UPDATE` on an audit entry succeeds | AC-D-08-1, AC-D-10-1; FR-D-09 | A change whose audit write fails leaves nothing behind |
+| 7 | **Sign-in and identity**: `openid-client` with PKCE, state and nonce; callback; member directory; display-name fallback; groups and the administrator group; `oidc-provider` in tests and development | A request with no session is answered with the page, not sent to the provider | AC-A-01-1, AC-A-01-2, AC-A-03-1, AC-A-03-2, AC-NFR-010-1 | Session cookie attributes checked; HTTP sent to HTTPS behind a trusted proxy |
+| 8 | **Session life**: expiry, return address, sign-out | A session past its time is still accepted | AC-A-04-1, AC-A-04-2, AC-A-05-1 | Clock injected, never waited for |
+| 9 | **Forgery and rate limits**: the Fetch Metadata and `Origin` hook on every state-changing request; the sign-in limit | A cross-site `POST` with the member's cookie is carried out | AC-NFR-011-1, AC-NFR-012-1 (sign-in) | Same-site requests still pass |
+| 10 | **Collections and documents API**: `access` (administrators everything, others nothing until S2, OQ-032); create and list database collections; create a document at the top level with a title; read it; every change through the audit writer | A member who is not an administrator creates a collection | AC-A-06-1, AC-A-06-2, AC-B-01-2, AC-B-04-2; AC-B-01-1, AC-B-04-1, AC-D-09-1 (S1 part) | Authorisation tests for every endpoint and role that exists in S1 (NFR-015) |
+| 11 | **Client shell**: Vite and React, TanStack Router and Query, the `api` module (error shape, request ID, version guard), Lingui in English and Italian with strict compile, the member's language stored on the server | A text present only in English passes the checks | AC-G-13-1, AC-NFR-021-1; AC-NFR-044-1 (S1 part) | Language kept at the next sign-in; stale-release prompt shown |
+| 12 | **Screens**: home with collections, create a collection, a collection's documents, create a document, read a document; plain styling until the design iteration (D) | The component test of the home's empty state finds no screen | Exit of S1; AC-NFR-020-1 (S1 screens) | Component tests with axe for every state; end-to-end from sign-in to reading on Chromium, Firefox and WebKit, desktop and 360 px |
+| 13 | **Container**: the image (Node 26 slim, git and SSH client, non-root), the Compose file with the optional Caddy, the trusted-proxy setting | The end-to-end test against the image behind Caddy cannot reach the system | AC-NFR-040-1 (S1 part); decision-8 points 1 to 3 | The S1 end-to-end tests pass against the image; a forwarded header from an untrusted address is ignored |
+| 14 | **Release suite**: a second standards-compliant provider as a container, chosen in this step and recorded here | Signing in through the second provider fails | AC-A-02-1 | The suite runs with `make release-check`, not in `make verify` |
+
+New dependencies arrive in the step that first needs them, pinned (decision-9), each named in its
+step's commit; none outside decision-9 to decision-15 without a new decision.
+
+## Evidence
+
+One entry per step, written in the step's commit: date, RED (one line), GREEN (the command).
+
+| # | Date | RED | GREEN |
+|---|---|---|---|
+| 1 | | | |
