@@ -1,10 +1,10 @@
 ---
 id: TASK-48.1
 title: 'S1 step 1: The workspace and toolchain run type check, lint, format and tests'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-05 12:03'
-updated_date: '2026-10-05 14:36'
+updated_date: '2026-10-05 14:41'
 labels:
   - s1
 dependencies: []
