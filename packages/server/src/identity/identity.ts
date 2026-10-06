@@ -68,6 +68,15 @@ const returnAddress = (asked: string | undefined, publicUrl: URL): string => {
     : '/'
 }
 
+// The member of the request, or a 401 (the API's own check; pages are guarded in app.ts).
+export const authenticator =
+  (db: Kysely<DB>, config: Config, now: () => Date) =>
+  async (request: FastifyRequest): Promise<Member> => {
+    const member = await memberOf(db, config, request, now)
+    if (member === undefined) throw httpError(401, 'no session')
+    return member
+  }
+
 const text = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() !== '' ? value : undefined
 
@@ -229,11 +238,7 @@ export const registerIdentity = (
   app.get(
     '/api/me',
     { schema: { response: { 200: me, default: errorResponse } } },
-    async (request, _reply) => {
-      const member = await memberOf(db, config, request, now)
-      if (member === undefined) throw httpError(401, 'no session')
-      return member
-    },
+    async (request, _reply) => authenticator(db, config, now)(request),
   )
 
   // Ends the session here only; the provider's own session stays, as is common (FR-A-05).

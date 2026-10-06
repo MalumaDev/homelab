@@ -16,7 +16,8 @@ import type { Kysely } from 'kysely'
 import type { DB } from './storage/database-types.ts'
 import type { Config } from './config/config.ts'
 import { registerHealth } from './health/health.ts'
-import { memberOf, registerIdentity } from './identity/identity.ts'
+import { registerContent } from './content/content.ts'
+import { authenticator, memberOf, registerIdentity } from './identity/identity.ts'
 
 interface AppOptions {
   readonly config: Config
@@ -170,6 +171,7 @@ export const buildApp = async ({
 
   registerHealth(app, config, db)
   registerIdentity(app, config, db, now)
+  registerContent(app, db, authenticator(db, config, now), now)
   return app
 }
 

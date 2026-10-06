@@ -85,6 +85,7 @@ One entry per step, written in the step's commit: date, RED (one line), GREEN (t
 | 7 | 2026-10-05 | `sign-in.test.ts` before the code: AC-A-01-1 "expected 404 to be 302" (a page asked with no session was not sent to sign-in) | `make PYTHON=python verify` |
 | 8 | 2026-10-06 | `session-life.test.ts` before the code: AC-A-04-1 "expected 200 to be 401" (a session past its time was still accepted) | `make PYTHON=python verify` |
 | 9 | 2026-10-06 | `forgery.test.ts` before the hook: AC-NFR-011-1 "expected 200 to be 403" (a cross-site POST with the member's cookie was carried out) | `make PYTHON=python verify` |
+| 10 | 2026-10-06 | `content.test.ts` before the routes: 12 failed, e.g. AC-A-06-2 "expected 404 to be 403" | `make PYTHON=python verify` |
 
 Step 1 notes: pnpm 12.8.0 (the only 12.x release 7 days old) installed on the machine; Node 26.10.0
 comes from `devEngines.runtime`. The four packages hold only their `package.json` until a step gives
@@ -182,3 +183,13 @@ their own tokens). Sign-in is limited per address (`HOMELAB_SIGN_IN_LIMIT` a min
 with `@fastify/rate-limit`, kept in memory, which suits one process (decision-1); a refusal is 429 with
 `Retry-After`. Comments, uploads, access requests and MCP get their limits in the slices that bring
 them (NFR-012).
+
+Step 10 notes: the API is `GET`/`POST /api/collections`, `GET`/`POST /api/collections/:id/documents`
+(top level only until the tree, S2) and `GET /api/documents/:id`, with its contract in
+`@homelab/contract/content`. `access.reaches` is the one rule: an owner reaches their personal
+collections, an administrator the shared ones, nobody another's personal collection. What a member may
+not reach answers 404, never 403, so its existence does not show (FR-A-11); creating a shared collection
+as a member answers 403, an administration function refused (AC-A-06-2). Storage is always the database
+until git collections (S3), and no route changes it. Every creation goes through the audit writer. The
+authorisation matrix covers no session, member and administrator for each S1 endpoint; the other roles
+of NFR-015 arrive with permissions (S2) and agents (S8).

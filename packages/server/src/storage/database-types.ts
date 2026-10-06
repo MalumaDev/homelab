@@ -20,6 +20,26 @@ export interface Audit {
   target_kind: string;
 }
 
+export interface Collections {
+  created_at: string;
+  id: string;
+  kind: string;
+  name: string;
+  owner_id: string | null;
+  storage: string;
+}
+
+export interface Documents {
+  body: Generated<string>;
+  collection_id: string;
+  created_at: string;
+  created_by: string;
+  id: string;
+  parent_id: string | null;
+  title: string;
+  updated_at: string;
+}
+
 export interface Members {
   created_at: string;
   display_name: string;
@@ -47,6 +67,8 @@ export interface SignIns {
 
 export interface DB {
   audit: Audit;
+  collections: Collections;
+  documents: Documents;
   members: Members;
   sessions: Sessions;
   sign_ins: SignIns;
