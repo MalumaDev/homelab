@@ -30,6 +30,7 @@ export const memberOf = async (
   db: Kysely<DB>,
   config: Config,
   request: FastifyRequest,
+  now: () => Date,
 ): Promise<Member | undefined> => {
   const token = request.cookies[sessionCookie]
   if (token === undefined || token === '') return undefined
@@ -38,6 +39,8 @@ export const memberOf = async (
     .innerJoin('members', 'members.id', 'sessions.member_id')
     .select(['members.id', 'members.display_name', 'members.email', 'sessions.groups'])
     .where('sessions.token_hash', '=', hash(token))
+    // A session past its time is no session (FR-A-04).
+    .where('sessions.expires_at', '>', now().toISOString())
     .executeTakeFirst()
   if (row === undefined) return undefined
   const groups: unknown = JSON.parse(row.groups)
@@ -49,10 +52,31 @@ export const memberOf = async (
   }
 }
 
+// Only an address inside the system is a place to return to; anything else is the home page (FR-A-04).
+const returnAddress = (asked: string | undefined, publicUrl: URL): string => {
+  if (
+    asked === undefined ||
+    !asked.startsWith('/') ||
+    asked.startsWith('//') ||
+    asked.includes('\\')
+  ) {
+    return '/'
+  }
+  const target = new URL(asked, publicUrl)
+  return target.origin === publicUrl.origin
+    ? `${target.pathname}${target.search}${target.hash}`
+    : '/'
+}
+
 const text = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() !== '' ? value : undefined
 
-export const registerIdentity = (app: App, config: Config, db: Kysely<DB>): void => {
+export const registerIdentity = (
+  app: App,
+  config: Config,
+  db: Kysely<DB>,
+  now: () => Date,
+): void => {
   const secure = config.publicUrl.protocol === 'https:'
   const redirectUri = new URL('/auth/callback', config.publicUrl).href
   let discovered: Promise<oidc.Configuration> | undefined
@@ -79,14 +103,25 @@ export const registerIdentity = (app: App, config: Config, db: Kysely<DB>): void
 
   app.get(
     '/auth/login',
-    { schema: { response: { 302: redirect, default: errorResponse } } },
-    async (_request, reply) => {
+    {
+      schema: {
+        querystring: z.object({ returnTo: z.string().optional() }),
+        response: { 302: redirect, default: errorResponse },
+      },
+    },
+    async (request, reply) => {
       const verifier = oidc.randomPKCECodeVerifier()
       const state = oidc.randomState()
       const nonce = oidc.randomNonce()
       await db
         .insertInto('sign_ins')
-        .values({ state, code_verifier: verifier, nonce, created_at: new Date().toISOString() })
+        .values({
+          state,
+          code_verifier: verifier,
+          nonce,
+          return_to: returnAddress(request.query.returnTo, config.publicUrl),
+          created_at: now().toISOString(),
+        })
         .execute()
       const target = oidc.buildAuthorizationUrl(await provider(), {
         redirect_uri: redirectUri,
@@ -139,7 +174,7 @@ export const registerIdentity = (app: App, config: Config, db: Kysely<DB>): void
         ? groupsClaim.filter((group) => typeof group === 'string')
         : []
       const token = randomBytes(32).toString('base64url')
-      const now = new Date()
+      const signedInAt = now()
       const memberId = await withAudit(
         db,
         async (trx) => {
@@ -150,14 +185,14 @@ export const registerIdentity = (app: App, config: Config, db: Kysely<DB>): void
               subject,
               display_name: name,
               email,
-              created_at: now.toISOString(),
-              last_sign_in_at: now.toISOString(),
+              created_at: signedInAt.toISOString(),
+              last_sign_in_at: signedInAt.toISOString(),
             })
             .onConflict((conflict) =>
               conflict.column('subject').doUpdateSet({
                 display_name: name,
                 email,
-                last_sign_in_at: now.toISOString(),
+                last_sign_in_at: signedInAt.toISOString(),
               }),
             )
             .returning('id')
@@ -168,8 +203,10 @@ export const registerIdentity = (app: App, config: Config, db: Kysely<DB>): void
               token_hash: hash(token),
               member_id: member.id,
               groups: JSON.stringify(groups),
-              created_at: now.toISOString(),
-              expires_at: new Date(now.getTime() + config.sessionHours * 3_600_000).toISOString(),
+              created_at: signedInAt.toISOString(),
+              expires_at: new Date(
+                signedInAt.getTime() + config.sessionHours * 3_600_000,
+              ).toISOString(),
             })
             .execute()
           return member.id
@@ -180,10 +217,11 @@ export const registerIdentity = (app: App, config: Config, db: Kysely<DB>): void
           target: { kind: 'member', id },
           outcome: 'done',
         }),
+        now,
       )
       request.log.info({ member: memberId }, 'signed in')
       reply.setCookie(sessionCookie, token, { path: '/', httpOnly: true, secure, sameSite: 'lax' })
-      return reply.redirect('/')
+      return reply.redirect(pending.return_to)
     },
   )
 
@@ -191,9 +229,35 @@ export const registerIdentity = (app: App, config: Config, db: Kysely<DB>): void
     '/api/me',
     { schema: { response: { 200: me, default: errorResponse } } },
     async (request, _reply) => {
-      const member = await memberOf(db, config, request)
+      const member = await memberOf(db, config, request, now)
       if (member === undefined) throw httpError(401, 'no session')
       return member
+    },
+  )
+
+  // Ends the session here only; the provider's own session stays, as is common (FR-A-05).
+  app.post(
+    '/auth/logout',
+    { schema: { response: { 204: z.null(), default: errorResponse } } },
+    async (request, reply) => {
+      const token = request.cookies[sessionCookie] ?? ''
+      const member = await memberOf(db, config, request, now)
+      // With no live session there is nothing to end and nothing to record.
+      if (member !== undefined) {
+        await withAudit(
+          db,
+          async (trx) => trx.deleteFrom('sessions').where('token_hash', '=', hash(token)).execute(),
+          () => ({
+            actor: { member: member.id },
+            action: 'member.sign-out',
+            target: { kind: 'member', id: member.id },
+            outcome: 'done',
+          }),
+          now,
+        )
+      }
+      reply.clearCookie(sessionCookie, { path: '/', httpOnly: true, secure, sameSite: 'lax' })
+      return reply.code(204).send(null)
     },
   )
 }

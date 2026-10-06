@@ -1,32 +1,7 @@
 import { sql } from 'kysely'
 import { describe, expect, test } from 'vitest'
 import { start } from '../test/app.ts'
-import { identityProvider } from '../test/identity-provider.ts'
-
-type Server = Awaited<ReturnType<typeof start>>['server']
-type Idp = Awaited<ReturnType<typeof identityProvider>>
-
-// `headers` are what a proxy in front adds, such as the original scheme.
-const signIn = async (
-  server: Server,
-  idp: Readonly<Pick<Idp, 'authorize'>>,
-  accountId: string,
-  headers: Readonly<Record<string, string>> = {},
-) => {
-  const login = await server.inject({ url: '/auth/login', headers })
-  const pending = login.cookies.find((cookie) => cookie.name === 'homelab_sign_in')
-  const back = new URL(await idp.authorize(String(login.headers.location), accountId))
-  const callback = await server.inject({
-    url: `${back.pathname}${back.search}`,
-    headers,
-    cookies: { homelab_sign_in: pending?.value ?? '' },
-  })
-  const session = callback.cookies.find((cookie) => cookie.name === 'homelab_session')
-  return { callback, session }
-}
-
-const me = async (server: Server, session: string | undefined) =>
-  server.inject({ url: '/api/me', cookies: { homelab_session: session ?? '' } })
+import { identityProvider, me, signIn } from '../test/identity-provider.ts'
 
 const setUp = async (settings: Readonly<Record<string, string>> = {}) => {
   const idp = await identityProvider()
@@ -39,7 +14,7 @@ describe('sign-in', () => {
     const { idp, server } = await setUp()
     const page = await server.inject('/collections')
     expect(page.statusCode).toBe(302)
-    expect(page.headers.location).toBe('/auth/login')
+    expect(page.headers.location).toBe('/auth/login?returnTo=%2Fcollections')
     const login = await server.inject('/auth/login')
     const target = new URL(String(login.headers.location))
     expect(target.origin).toBe(idp.issuer)

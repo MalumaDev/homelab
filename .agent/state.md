@@ -24,10 +24,12 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is be
 
 ## Next
 
-1. S1 step 8 (task-48.8): session expiry, return address, sign-out. Steps 1 to 7 are on `main`;
+1. Branch `feature/s1-8-session-life` (task-48.8): S1 step 8 done, to merge on the owner's word.
+   Steps 1 to 7 are on `main`;
    `minimumReleaseAgeExclude` names `source-map-js@1.2.2`: remove it from 2026-10-07; the unlocalised-text
    check moved to step 11 (an unfixed advisory in `eslint-plugin-lingui`'s tree).
-2. Decision 17 (stemmer package) waits for S6.
+2. S1 step 9 (task-48.9): cross-site requests and sign-in limits.
+3. Decision 17 (stemmer package) waits for S6.
 
 ## How the owner works with agents
 

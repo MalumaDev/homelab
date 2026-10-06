@@ -41,6 +41,7 @@ export interface SignIns {
   code_verifier: string;
   created_at: string;
   nonce: string;
+  return_to: string;
   state: string;
 }
 

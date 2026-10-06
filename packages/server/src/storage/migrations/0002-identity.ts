@@ -29,6 +29,7 @@ export const identity: Migration = {
       .addColumn('state', 'text', (column) => column.primaryKey().notNull())
       .addColumn('code_verifier', 'text', (column) => column.notNull())
       .addColumn('nonce', 'text', (column) => column.notNull())
+      .addColumn('return_to', 'text', (column) => column.notNull())
       .addColumn('created_at', 'text', (column) => column.notNull())
       .execute()
     await sql`create index sessions_member on sessions (member_id)`.execute(db)

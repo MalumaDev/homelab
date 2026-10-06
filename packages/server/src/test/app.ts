@@ -42,12 +42,14 @@ export const database = async (dir = dataDir()) => {
 export const start = async (
   issuer = unreachable,
   settings: Readonly<Record<string, string>> = {},
+  now: () => Date = () => new Date(),
 ) => {
   const logs: string[] = []
   const dir = dataDir()
   const db = await database(dir)
   const server = await buildApp({
     db,
+    now,
     config: loadConfig(
       {
         HOMELAB_PUBLIC_URL: 'https://kb.example.test',

@@ -21,6 +21,8 @@ interface AppOptions {
   readonly config: Config
   readonly release: string
   readonly db: Kysely<DB>
+  // The clock; tests set it (testing.md §4).
+  readonly now?: () => Date
   // Where log lines go; standard output when absent.
   readonly logStream?: { readonly write: (line: string) => void }
 }
@@ -67,7 +69,13 @@ const violationsOf = (error: FastifyError): readonly Violation[] =>
       }))
     : []
 
-export const buildApp = async ({ config, release, db, logStream }: AppOptions) => {
+export const buildApp = async ({
+  config,
+  release,
+  db,
+  logStream,
+  now = () => new Date(),
+}: AppOptions) => {
   const app = Fastify({
     logger: {
       level: config.logLevel,
@@ -121,8 +129,8 @@ export const buildApp = async ({ config, release, db, logStream }: AppOptions) =
   app.addHook('onRequest', async (request, reply) => {
     const free = ['/api/', '/auth/', '/health/'].some((prefix) => request.url.startsWith(prefix))
     if (request.method !== 'GET' || free) return undefined
-    if ((await memberOf(db, config, request)) !== undefined) return undefined
-    return reply.redirect('/auth/login')
+    if ((await memberOf(db, config, request, now)) !== undefined) return undefined
+    return reply.redirect(`/auth/login?returnTo=${encodeURIComponent(request.url)}`)
   })
 
   app.addHook('onSend', (request, reply, payload, done) => {
@@ -144,7 +152,7 @@ export const buildApp = async ({ config, release, db, logStream }: AppOptions) =
   app.setNotFoundHandler((request, reply) => sendError(request, reply, 404))
 
   registerHealth(app, config, db)
-  registerIdentity(app, config, db)
+  registerIdentity(app, config, db, now)
   return app
 }
 

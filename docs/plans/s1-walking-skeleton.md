@@ -83,6 +83,7 @@ One entry per step, written in the step's commit: date, RED (one line), GREEN (t
 | 5 | 2026-10-05 | `database.test.ts` before the code: "Cannot find module './database.ts'"; then "Migrator is not a constructor" (Kysely 0.29 exports it from `kysely/migration`) | `make PYTHON=python verify` |
 | 6 | 2026-10-05 | `audit.test.ts` with the table but no triggers: AC-D-10-1 "promise resolved '{ insertId: 1n, …(2) }' instead of rejecting" (the update went through) | `make PYTHON=python verify` |
 | 7 | 2026-10-05 | `sign-in.test.ts` before the code: AC-A-01-1 "expected 404 to be 302" (a page asked with no session was not sent to sign-in) | `make PYTHON=python verify` |
+| 8 | 2026-10-06 | `session-life.test.ts` before the code: AC-A-04-1 "expected 200 to be 401" (a session past its time was still accepted) | `make PYTHON=python verify` |
 
 Step 1 notes: pnpm 12.8.0 (the only 12.x release 7 days old) installed on the machine; Node 26.10.0
 comes from `devEngines.runtime`. The four packages hold only their `package.json` until a step gives
@@ -165,3 +166,10 @@ Step 7 notes:
   vitest > vite > postcss); 1.2.2 fixes it but was six days old, so it is installed through a named
   exception in `minimumReleaseAgeExclude` (decision-9 point 4), to remove once it is seven days old.
 - `Kysely`, `Transaction`, `IncomingMessage` and `ServerResponse` join the read-only exceptions.
+
+Step 8 notes: sessions end after `HOMELAB_SESSION_HOURS` (8 by default), measured with an injected clock.
+A page asked with no session goes to `/auth/login?returnTo=<the page>`; only a path inside the system
+is kept (not `//host`, not a backslash, not another origin), anything else returns to `/`.
+`POST /auth/logout` deletes the session, clears the cookie, records `member.sign-out`, and calls nothing
+at the provider; with no live session it records nothing. A test first had `'/\evil…'` where it meant a
+backslash, which JavaScript reads as `/evil…`; it was corrected before the step closed.

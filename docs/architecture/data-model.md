@@ -65,7 +65,7 @@ erDiagram
 | `attachments` | Document, file name in the data directory, type, size | FR-C-10, FR-C-11 |
 | `members` | Subject, name, e-mail, language, layout | FR-A-03, FR-G-11, FR-G-13, FR-F-10 |
 | `sessions` | SHA-256 of the cookie's random token, member, the groups of that sign-in, expiry | decision-5, FR-A-03, FR-A-04 |
-| `sign_ins` | Sign-ins in progress: state, PKCE verifier, nonce | decision-5, FR-A-01 |
+| `sign_ins` | Sign-ins in progress: state, PKCE verifier, nonce, the address to return to | decision-5, FR-A-01, FR-A-04 |
 | `mcp_tokens` | Member, name, hash, scope, last use, revoked | FR-G-10 |
 | `bindings`, `git_credentials`, `ssh_hosts` | Bound part, remote, branch, subfolder, mode; encrypted credentials; approved fingerprints | FR-G-01 to FR-G-05 |
 | `audit` | Time, actor, action, target, outcome; append-only by triggers | FR-D-07 to FR-D-10 |
