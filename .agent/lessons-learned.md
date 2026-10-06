@@ -88,3 +88,12 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   Instrument fonts, as in its mockups. The owner noticed the screens did not look like the original.
 - **Rule:** AGENTS.md §3 applies to design documents: before presenting a legacy look, read the legacy
   stylesheet and shell, and show the brief and the code side by side where they differ.
+
+## L-011 A filtered gate output is not a passing gate (2026-10-07)
+
+- **What happened:** in the design iteration, step 3, `make verify-fast` was run with its output filtered
+  to a few lines and the commit made after it with `;`. Moving the mockup scripts into `.js` files had made
+  oxlint fail (758 errors); three commits went in red. Found when the exit code was read; the scripts went
+  back inline.
+- **Rule:** AGENTS.md §12.1 point 2 holds for documentation commits too: `make verify-fast && git commit`,
+  never a filtered run followed by `;`.
