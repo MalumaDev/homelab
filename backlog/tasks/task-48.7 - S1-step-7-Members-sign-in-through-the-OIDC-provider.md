@@ -1,10 +1,10 @@
 ---
 id: TASK-48.7
 title: 'S1 step 7: Members sign in through the OIDC provider'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-05 12:03'
-updated_date: '2026-10-05 15:53'
+updated_date: '2026-10-06 07:16'
 labels:
   - s1
 dependencies: []
