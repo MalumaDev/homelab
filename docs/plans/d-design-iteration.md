@@ -1,6 +1,6 @@
 # D: design iteration
 
-Status: Written 2026-10-06, awaiting the owner's approval. Task: task-55.
+Status: Approved by the owner on 2026-10-06; in progress. Task: task-55.
 
 The iteration between S1 and S2 ([implementation-plan.md](implementation-plan.md), D) that
 [`frontend.md`](../engineering/frontend.md) §6 requires before the first real screens: a visual
@@ -50,7 +50,7 @@ and translations.
 
 ## Steps
 
-Each step is one subtask of task-55 and one branch (`plans/d-<n>-<slug>`). A step ends when the owner
+Each step is one subtask of task-55 (task-55.1 to task-55.5, in step order) and one branch (`plans/d-<n>-<slug>`). A step ends when the owner
 agrees its pages; then it is merged.
 
 | # | Step | Shows | Requirements it must fit | Verification |

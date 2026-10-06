@@ -4,6 +4,7 @@ title: Agree the visual direction and the mockups of the key screens before S2
 status: In Progress
 assignee: []
 created_date: '2026-10-06 13:08'
+updated_date: '2026-10-06 13:18'
 labels: []
 dependencies: []
 ordinal: 68000
@@ -17,7 +18,7 @@ The design iteration D of docs/plans/implementation-plan.md, required by docs/en
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The plan is written and approved by the owner
+- [x] #1 The plan is written and approved by the owner
 - [ ] #2 The owner has chosen a visual direction, recorded in a decision
 - [ ] #3 The owner has agreed the mockups of the key screens; frontend.md sections 6 and 7 say what was agreed
 <!-- AC:END -->
