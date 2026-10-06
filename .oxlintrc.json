@@ -269,13 +269,7 @@
         "lingui/no-unlocalized-strings": [
           "error",
           {
-            "ignoreFunctions": [
-              "activate",
-              "document.querySelector",
-              "api.get",
-              "api.post",
-              "api.put"
-            ],
+            "ignoreFunctions": ["activate", "document.querySelector"],
             "ignoreNames": ["value", "queryKey", "type", "role", "lang"]
           }
         ]

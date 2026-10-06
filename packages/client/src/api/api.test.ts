@@ -21,9 +21,29 @@ const recording = (responses: readonly Response[]) => {
 
 describe('the api module', () => {
   test('an answer of the same release is returned as it is', async () => {
-    const { fetcher } = recording([answer(200, { id: 'm1' })])
+    const { calls, fetcher } = recording([answer(200, { id: 'm1' })])
     const api = createApi({ release: '1.0.0', fetcher })
-    expect(await api.get('/api/me')).toEqual({ id: 'm1' })
+    expect(await api.me()).toEqual({ id: 'm1' })
+    expect(calls).toEqual(['/api/me'])
+  })
+
+  test('callers reach the server only through typed endpoints, never a free-typed request', () => {
+    const api = createApi({ release: '1.0.0', fetcher: recording([]).fetcher })
+    expect(Object.keys(api).toSorted()).toEqual([
+      'collections',
+      'createCollection',
+      'createDocument',
+      'document',
+      'documents',
+      'me',
+      'setLanguage',
+    ])
+  })
+
+  test('an identifier in a path is encoded', async () => {
+    const { calls, fetcher } = recording([answer(200, {})])
+    await createApi({ release: '1.0.0', fetcher }).document('a/b?c')
+    expect(calls).toEqual(['/api/documents/a%2Fb%3Fc'])
   })
 
   test('an error answer becomes an ApiError with its code, violations and request ID', async () => {
@@ -36,7 +56,7 @@ describe('the api module', () => {
     const { fetcher } = recording([answer(400, body)])
     const api = createApi({ release: '1.0.0', fetcher })
     const failure = await api
-      .post('/api/collections', { name: '' })
+      .createCollection({ name: '', kind: 'personal' })
       .catch((error: unknown) => error)
     expect(failure).toBeInstanceOf(ApiError)
     expect(failure).toMatchObject({ status: 400, code: 'bad_request', requestId: 'r-1' })
@@ -52,9 +72,9 @@ describe('the api module', () => {
         stale.push(served)
       },
     })
-    await expect(api.get('/api/me')).rejects.toBeInstanceOf(StaleRelease)
+    await expect(api.me()).rejects.toBeInstanceOf(StaleRelease)
     expect(stale).toEqual(['1.1.0'])
-    await expect(api.get('/api/collections')).rejects.toBeInstanceOf(StaleRelease)
+    await expect(api.collections()).rejects.toBeInstanceOf(StaleRelease)
     expect(calls).toEqual(['/api/me'])
   })
 })

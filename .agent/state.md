@@ -24,8 +24,8 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is be
 
 ## Next
 
-1. Branch `feature/s1-11-client-shell` (task-48.11): S1 step 11 done, two rule exceptions await the
-   owner's review (plan, step 11 notes); to merge on the owner's word. Steps 1 to 10 are on `main`;
+1. Branch `feature/s1-11-client-shell` (task-48.11): S1 step 11 done (exceptions reviewed by the
+   owner), to merge on the owner's word. Lingui 6.9: wait for the release that fixes lingui/js-lingui#2702. Steps 1 to 10 are on `main`;
    `minimumReleaseAgeExclude` names `source-map-js@1.2.2`: remove it from 2026-10-07; the unlocalised-text
    check moved to step 11 (an unfixed advisory in `eslint-plugin-lingui`'s tree).
 2. S1 step 12 (task-48.12): the S1 screens and end-to-end tests.

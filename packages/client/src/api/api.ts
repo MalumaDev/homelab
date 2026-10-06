@@ -1,7 +1,16 @@
 // The one way the client talks to the server (frontend.md §3): the error shape, the request ID, and
 // the release guard (NFR-044). Responses are typed by the contract and not validated again here: the
 // server already checks every one before it leaves (decision-15 point 4).
+import type {
+  Collection,
+  Collections,
+  Document,
+  Documents,
+  NewCollection,
+  NewDocument,
+} from '@homelab/contract/content'
 import type { ErrorResponse } from '@homelab/contract/errors'
+import type { Language, Me } from '@homelab/contract/identity'
 
 type Fetcher = (path: string, init: RequestInit) => Promise<Response>
 
@@ -65,9 +74,21 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
     return parsed as Answer
   }
 
+  const id = encodeURIComponent
+
+  // Each endpoint names its path and its answer's type once, from the contract; no caller picks a type.
   return {
-    get: async <Answer>(path: string) => request<Answer>('GET', path),
-    post: async <Answer>(path: string, body: unknown) => request<Answer>('POST', path, body),
-    put: async <Answer>(path: string, body: unknown) => request<Answer>('PUT', path, body),
+    me: async () => request<Me>('GET', '/api/me'),
+    setLanguage: async (language: Language) =>
+      request<undefined>('PUT', '/api/me/language', { language }),
+    collections: async () => request<Collections>('GET', '/api/collections'),
+    createCollection: async (body: NewCollection) =>
+      request<Collection>('POST', '/api/collections', body),
+    documents: async (collectionId: string) =>
+      request<Documents>('GET', `/api/collections/${id(collectionId)}/documents`),
+    createDocument: async (collectionId: string, body: NewDocument) =>
+      request<Document>('POST', `/api/collections/${id(collectionId)}/documents`, body),
+    document: async (documentId: string) =>
+      request<Document>('GET', `/api/documents/${id(documentId)}`),
   }
 }

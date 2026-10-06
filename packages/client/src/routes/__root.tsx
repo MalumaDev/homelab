@@ -1,5 +1,5 @@
 // The shell around every screen: the language choice and the reload prompt.
-import type { Language, Me } from '@homelab/contract/identity'
+import type { Language } from '@homelab/contract/identity'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Outlet, createRootRoute } from '@tanstack/react-router'
@@ -32,7 +32,7 @@ const LanguageChoice = ({ current }: { readonly current: Language }) => {
         value={current}
         onChange={(event) => {
           const language = event.currentTarget.value === 'it' ? 'it' : 'en'
-          void api.put('/api/me/language', { language }).then(async () => {
+          void api.setLanguage(language).then(async () => {
             await activate(language)
             await queryClient.invalidateQueries({ queryKey: ['me'] })
           })
@@ -46,7 +46,7 @@ const LanguageChoice = ({ current }: { readonly current: Language }) => {
 }
 
 const Shell = () => {
-  const me = useQuery({ queryKey: ['me'], queryFn: async () => api.get<Me>('/api/me') })
+  const me = useQuery({ queryKey: ['me'], queryFn: api.me })
   const language = me.data?.language
   useEffect(() => {
     if (language !== undefined) void activate(language)

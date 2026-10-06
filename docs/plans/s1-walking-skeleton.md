@@ -214,7 +214,14 @@ Step 11 notes:
 - Unlocalised JSX text: `eslint-plugin-lingui` through oxlint's JS plugins, on the client's `.tsx`
   files, told which functions and attributes hold no visible text (language codes, selectors, query
   keys, API paths); its `braces` is covered by the audit exception of step 5.
-- For the owner's review (`workflow.md` §3): one `oxlint-disable-next-line
-  typescript/no-unsafe-type-assertion` in `api.ts`, the trust boundary of decision-15 point 4; and
-  `react/react-in-jsx-scope` off, a rule for React's old JSX runtime that does not apply to the
-  automatic one. `RequestInit` and `Response` join the read-only exceptions.
+- Reviewed by the owner on 2026-10-06 after a check at primary sources: `react/react-in-jsx-scope` is
+  off, as React's own announcement of the automatic JSX runtime and oxlint's documentation advise. The
+  one `oxlint-disable-next-line typescript/no-unsafe-type-assertion` in `api.ts` stays, the trust
+  boundary of decision-15 point 4, and the module exposes only endpoint functions typed from the
+  contract (`api.me()`, `api.createCollection()`…), so no caller can pick a type for an answer: the
+  weakness of "return-only generics" that TanStack Query's maintainer warns against.
+  `RequestInit` and `Response` join the read-only exceptions.
+- Lingui 6.9's native macro transform was tried on 2026-10-06 (owner) and left: 6.9.0 passes the module
+  ID with its query to the transformer, so TanStack Router's split modules (`?tsr-split=…`) fail to
+  parse (lingui/js-lingui#2702, fixed but not released). Lingui stays at 6.8 with Babel; moving to the
+  native transform waits for a fixed release seven days old.
