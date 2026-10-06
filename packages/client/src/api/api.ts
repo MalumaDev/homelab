@@ -79,6 +79,7 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
   // Each endpoint names its path and its answer's type once, from the contract; no caller picks a type.
   return {
     me: async () => request<Me>('GET', '/api/me'),
+    signOut: async () => request<undefined>('POST', '/auth/logout'),
     setLanguage: async (language: Language) =>
       request<undefined>('PUT', '/api/me/language', { language }),
     collections: async () => request<Collections>('GET', '/api/collections'),

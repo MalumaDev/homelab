@@ -77,7 +77,7 @@ check that scans files fails when it scans none (decision-13).
 | Command | Runs |
 |---|---|
 | `make verify-fast` | Documentation checks, type check, lint, format, unit, integration and component tests |
-| `make verify` | All of the above, the frozen-lockfile install and `pnpm audit` (decision-9), the OpenAPI build, end-to-end and accessibility tests |
+| `make verify` | All of the above, the frozen-lockfile install and `pnpm audit` (decision-9), the client build, and the end-to-end tests with their accessibility checks (`make e2e`) |
 | Release suite | The release kind of §2, before each release (release checklist) |
 
 Coverage is measured and shown in the report, never enforced as a minimum: every criterion already

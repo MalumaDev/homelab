@@ -86,4 +86,12 @@ describe('session life', () => {
     expect(out.statusCode).toBe(204)
     expect(await db.selectFrom('audit').select('action').execute()).toEqual([])
   })
+
+  test('after signing out, the next sign-in asks the provider to show its login again', async () => {
+    const { server } = await setUp()
+    const fresh = await server.inject('/auth/login?prompt=login')
+    expect(new URL(String(fresh.headers.location)).searchParams.get('prompt')).toBe('login')
+    const usual = await server.inject('/auth/login')
+    expect(new URL(String(usual.headers.location)).searchParams.has('prompt')).toBe(false)
+  })
 })

@@ -7,7 +7,7 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
-#: src/routes/__root.tsx
+#: src/ui/reload-prompt.tsx
 msgid "A new version is available. Reload the page to keep working."
 msgstr "A new version is available. Reload the page to keep working."
 
@@ -68,7 +68,7 @@ msgstr "Only you can see a personal collection, and those you invite. It is priv
 msgid "Personal"
 msgstr "Personal"
 
-#: src/routes/__root.tsx
+#: src/ui/reload-prompt.tsx
 msgid "Reload"
 msgstr "Reload"
 
@@ -76,6 +76,10 @@ msgstr "Reload"
 #: src/views/new-collection.tsx
 msgid "Shared"
 msgstr "Shared"
+
+#: src/routes/__root.tsx
+msgid "Sign out"
+msgstr "Sign out"
 
 #: src/ui/feedback.tsx
 msgid "Something went wrong."

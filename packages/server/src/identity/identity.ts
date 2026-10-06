@@ -128,7 +128,12 @@ export const registerIdentity = (
     {
       config: { rateLimit: { max: config.signInLimit, timeWindow: 60_000 } },
       schema: {
-        querystring: z.object({ returnTo: z.string().optional() }),
+        // `prompt=login` after a sign-out: the provider's session lives on (FR-A-05), so it is asked
+        // to show its login rather than sign the same person in again unseen.
+        querystring: z.object({
+          returnTo: z.string().optional(),
+          prompt: z.literal('login').optional(),
+        }),
         response: { 302: redirect, default: errorResponse },
       },
     },
@@ -153,6 +158,7 @@ export const registerIdentity = (
         code_challenge_method: 'S256',
         state,
         nonce,
+        ...(request.query.prompt === undefined ? {} : { prompt: request.query.prompt }),
       })
       // Binds the sign-in to this browser: the callback must come back with the same state.
       reply.setCookie(signInCookie, state, {

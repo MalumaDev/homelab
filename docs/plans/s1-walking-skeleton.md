@@ -87,6 +87,7 @@ One entry per step, written in the step's commit: date, RED (one line), GREEN (t
 | 9 | 2026-10-06 | `forgery.test.ts` before the hook: AC-NFR-011-1 "expected 200 to be 403" (a cross-site POST with the member's cookie was carried out) | `make PYTHON=python verify` |
 | 10 | 2026-10-06 | `content.test.ts` before the routes: 12 failed, e.g. AC-A-06-2 "expected 404 to be 403" | `make PYTHON=python verify` |
 | 11 | 2026-10-06 | `make verify` passed with seven interface texts missing in Italian; with `lingui check missing --verbose` it failed naming each. Also `language.test.ts` ("expected { …(4) } to match object { language: 'en' }"), `api.test.ts` ("Cannot find module './api.ts'"), and the untranslated-text fixture ("expected [] to include 'lingui(no-unlocalized-strings)'") | `make PYTHON=python verify` |
+| 12 | 2026-10-07 | (a) `client.test.ts`: "expected 404 to be 200"; (b) the view tests before the views: "Failed to import test file", then axe "target-size: All touch targets must be 24px large"; (c) the end-to-end tests: 4 of 18 failed on a test selector, then the sign-out test before `prompt=login`: "expected null to be 'login'" | `make PYTHON=python verify` (twice in a row: 95 tests and 18 end-to-end tests) |
 
 Step 1 notes: pnpm 12.8.0 (the only 12.x release 7 days old) installed on the machine; Node 26.10.0
 comes from `devEngines.runtime`. The four packages hold only their `package.json` until a step gives
@@ -225,3 +226,23 @@ Step 11 notes:
   ID with its query to the transformer, so TanStack Router's split modules (`?tsr-split=…`) fail to
   parse (lingui/js-lingui#2702, fixed but not released). Lingui stays at 6.8 with Babel; moving to the
   native transform waits for a fixed release seven days old.
+
+Step 12 notes:
+
+- The server serves the client: `/assets/*` (immutable, file names carry their hash) and `index.html`
+  for any other page with a session, through our own routes with response schemas (`@fastify/static`
+  with `serve: false`); `HOMELAB_CLIENT_DIR` names the build.
+- Local development and end-to-end tests use the OIDC provider of tests on its own
+  (`packages/server/src/test/oidc-provider.ts`), with synthetic accounts to pick from on a page.
+- Screens are views on React Aria Components, fed by route containers (TanStack Query); every view
+  state has a component test in Chromium (Vitest browser mode) with an axe WCAG 2.2 AA check. Plain
+  styling until the design iteration (D), except 24-pixel targets and a visible focus.
+- End-to-end (`make e2e`, in `make verify`): the S1 exit, an administrator's shared collection, and the
+  language kept across a sign-out, on Chromium, Firefox and WebKit at 1280 and 360 pixels wide, axe on
+  every screen; `e2e/serve.ts` starts the provider and the server on a fresh data directory.
+- Signing out sends the member to `/auth/login?prompt=login`, so the provider, whose session stays
+  (FR-A-05), shows its login instead of signing the same person in unseen.
+- Lessons of the tools: React Aria 1.21 replaces `Radio` with `RadioField` and `RadioButton`; Vitest's
+  browser `toHaveTextContent` compares whole texts; Lingui catalogs keep no line numbers, so moving
+  code does not put them out of sync; Lingui's Babel macro plugin is handed its configuration, since
+  Vitest runs from the repository root.

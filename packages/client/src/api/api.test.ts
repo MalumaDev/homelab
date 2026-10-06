@@ -37,6 +37,7 @@ describe('the api module', () => {
       'documents',
       'me',
       'setLanguage',
+      'signOut',
     ])
   })
 

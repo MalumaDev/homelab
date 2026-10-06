@@ -5,14 +5,14 @@
 # Where `python3` is not the interpreter (Windows): make PYTHON=python verify
 PYTHON ?= python3
 
-.PHONY: help verify-fast verify check docs code deps build docs-legacy g2-exit
+.PHONY: help verify-fast verify check docs code deps build e2e docs-legacy g2-exit
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
 
 verify-fast: docs code ## Fast tier
 
-verify: docs deps code build ## Full tier: run before closing a step
+verify: docs deps code build e2e ## Full tier: run before closing a step
 
 check: verify ## Alias of verify
 
@@ -35,6 +35,9 @@ code: ## Node pins, type check, lint, format, tests; each fails when it finds no
 
 build: ## The client builds, every translation present (NFR-021)
 	pnpm --filter @homelab/client run build
+
+e2e: build ## End-to-end on Chromium, Firefox and WebKit, desktop and 360 px, with axe (decision-12)
+	pnpm exec playwright test
 
 docs-legacy: ## Legacy citations too; needs ../homelab-v2 beside this repository
 	$(PYTHON) tools/doclint.py check --legacy
