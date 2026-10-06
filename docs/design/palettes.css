@@ -1,0 +1,229 @@
+/*
+ * Palette proposals (D step 3, owner 2026-10-07: "the colours are too flat; the dark is too black").
+ * Each overrides the colour tokens of tokens.css on :root[data-palette]; type and shape stay (decision-17).
+ * 1 layered: Material's rule, elevation by lighter surfaces; a dark grey, not black.
+ * 2 tinted: Linear's rule, every neutral generated in OKLCH from one hue and a contrast; the hue is the
+ *   administrator's accent (FR-G-16).
+ * 3 colourful: layered chrome, with colour in the content as Notion does: collections, tags, callouts.
+ */
+
+/* 1. Layered */
+:root[data-palette='layered'] {
+  --bg: #fbfaf8;
+  --raised: #ffffff;
+  --sunken: #f0ede7;
+  --ink: #1a1916;
+  --ink-muted: #625e55;
+  --line: #e2ded5;
+  --control: #8a8478;
+  --accent: #2450d8;
+  --accent-strong: #1c3fb0;
+  --selection: #dfe7fd;
+  --shadow-raise: 0 1px 2px rgb(26 25 22 / 0.06), 0 4px 12px rgb(26 25 22 / 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-palette='layered']:not([data-theme='light']) {
+    --bg: #201f1c;
+    --raised: #2a2825;
+    --sunken: #191816;
+    --ink: #f0ede7;
+    --ink-muted: #aea89c;
+    --line: #3b3833;
+    --control: #858075;
+    --accent: #8eaaff;
+    --accent-strong: #b1c4ff;
+    --on-accent: #0f1630;
+    --selection: #2d3859;
+    --warning-bg: #4a3d1f;
+    --shadow-raise: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px rgb(0 0 0 / 0.3);
+  }
+}
+:root[data-palette='layered'][data-theme='dark'] {
+  --bg: #201f1c;
+  --raised: #2a2825;
+  --sunken: #191816;
+  --ink: #f0ede7;
+  --ink-muted: #aea89c;
+  --line: #3b3833;
+  --control: #858075;
+  --accent: #8eaaff;
+  --accent-strong: #b1c4ff;
+  --on-accent: #0f1630;
+  --selection: #2d3859;
+  --warning-bg: #4a3d1f;
+  --shadow-raise: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px rgb(0 0 0 / 0.3);
+}
+
+/* 2. Tinted: --hue is the only input (the mockup bar moves it); chroma stays low on surfaces. */
+:root[data-palette='tinted'] {
+  --hue: 265;
+  --bg: oklch(98.4% 0.006 var(--hue));
+  --raised: oklch(100% 0 0);
+  --sunken: oklch(95.6% 0.012 var(--hue));
+  --ink: oklch(22% 0.022 var(--hue));
+  --ink-muted: oklch(47% 0.025 var(--hue));
+  --line: oklch(90.5% 0.014 var(--hue));
+  --control: oklch(62% 0.025 var(--hue));
+  --accent: oklch(45% 0.17 var(--hue));
+  --accent-strong: oklch(38% 0.15 var(--hue));
+  --on-accent: oklch(100% 0 0);
+  --selection: oklch(94% 0.03 var(--hue));
+  --warning-bg: oklch(94% 0.06 90);
+  --shadow-raise:
+    0 1px 2px oklch(22% 0.03 var(--hue) / 0.08), 0 4px 12px oklch(22% 0.03 var(--hue) / 0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-palette='tinted']:not([data-theme='light']) {
+    --bg: oklch(22.5% 0.016 var(--hue));
+    --raised: oklch(26.5% 0.018 var(--hue));
+    --sunken: oklch(19.5% 0.014 var(--hue));
+    --ink: oklch(95% 0.008 var(--hue));
+    --ink-muted: oklch(75% 0.02 var(--hue));
+    --line: oklch(33% 0.02 var(--hue));
+    --control: oklch(58% 0.025 var(--hue));
+    --accent: oklch(76% 0.12 var(--hue));
+    --accent-strong: oklch(84% 0.09 var(--hue));
+    --on-accent: oklch(20% 0.04 var(--hue));
+    --selection: oklch(33% 0.06 var(--hue));
+    --warning-bg: oklch(34% 0.05 85);
+    --shadow-raise: 0 1px 2px rgb(0 0 0 / 0.35), 0 6px 16px rgb(0 0 0 / 0.25);
+  }
+}
+:root[data-palette='tinted'][data-theme='dark'] {
+  --bg: oklch(22.5% 0.016 var(--hue));
+  --raised: oklch(26.5% 0.018 var(--hue));
+  --sunken: oklch(19.5% 0.014 var(--hue));
+  --ink: oklch(95% 0.008 var(--hue));
+  --ink-muted: oklch(75% 0.02 var(--hue));
+  --line: oklch(33% 0.02 var(--hue));
+  --control: oklch(58% 0.025 var(--hue));
+  --accent: oklch(76% 0.12 var(--hue));
+  --accent-strong: oklch(84% 0.09 var(--hue));
+  --on-accent: oklch(20% 0.04 var(--hue));
+  --selection: oklch(33% 0.06 var(--hue));
+  --warning-bg: oklch(34% 0.05 85);
+  --shadow-raise: 0 1px 2px rgb(0 0 0 / 0.35), 0 6px 16px rgb(0 0 0 / 0.25);
+}
+
+/* 3. Colourful: the layered surfaces, plus a hue per collection and colour in tags and callouts. */
+:root[data-palette='colourful'] {
+  --bg: #fbfaf8;
+  --raised: #ffffff;
+  --sunken: #f0ede7;
+  --ink: #1a1916;
+  --ink-muted: #625e55;
+  --line: #e2ded5;
+  --selection: #dfe7fd;
+  --tile-l: 92%;
+  --tile-c: 0.05;
+  --tile-ink-l: 42%;
+  --shadow-raise: 0 1px 2px rgb(26 25 22 / 0.06), 0 4px 12px rgb(26 25 22 / 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-palette='colourful']:not([data-theme='light']) {
+    --bg: #201f1c;
+    --raised: #2a2825;
+    --sunken: #191816;
+    --ink: #f0ede7;
+    --ink-muted: #aea89c;
+    --line: #3b3833;
+    --control: #858075;
+    --accent: #8eaaff;
+    --accent-strong: #b1c4ff;
+    --on-accent: #0f1630;
+    --selection: #2d3859;
+    --warning-bg: #4a3d1f;
+    --tile-l: 34%;
+    --tile-c: 0.06;
+    --tile-ink-l: 84%;
+  }
+}
+:root[data-palette='colourful'][data-theme='dark'] {
+  --bg: #201f1c;
+  --raised: #2a2825;
+  --sunken: #191816;
+  --ink: #f0ede7;
+  --ink-muted: #aea89c;
+  --line: #3b3833;
+  --control: #858075;
+  --accent: #8eaaff;
+  --accent-strong: #b1c4ff;
+  --on-accent: #0f1630;
+  --selection: #2d3859;
+  --warning-bg: #4a3d1f;
+  --tile-l: 34%;
+  --tile-c: 0.06;
+  --tile-ink-l: 84%;
+}
+:root[data-palette='colourful'] #ti-handbook {
+  --h: 55;
+}
+:root[data-palette='colourful'] #ti-engineering {
+  --h: 230;
+}
+:root[data-palette='colourful'] [id^='ti-'][aria-level='1']:not(#ti-handbook):not(#ti-engineering) {
+  --h: 150;
+}
+:root[data-palette='colourful'] [aria-level='1'] > .ti-row > svg:first-of-type {
+  width: 20px;
+  height: 20px;
+  padding: 3px;
+  border-radius: 5px;
+  background: oklch(var(--tile-l) var(--tile-c) var(--h));
+  color: oklch(var(--tile-ink-l) 0.1 var(--h));
+}
+:root[data-palette='colourful'] .tag:nth-child(3n + 1) {
+  background: oklch(var(--tile-l) var(--tile-c) 55);
+  border-color: transparent;
+}
+:root[data-palette='colourful'] .tag:nth-child(3n + 2) {
+  background: oklch(var(--tile-l) var(--tile-c) 150);
+  border-color: transparent;
+}
+:root[data-palette='colourful'] .tag:nth-child(3n) {
+  background: oklch(var(--tile-l) var(--tile-c) 300);
+  border-color: transparent;
+}
+:root[data-palette='colourful'] .doc-body .callout {
+  background: oklch(var(--tile-l) var(--tile-c) 85);
+}
+:root[data-palette='colourful'] .cover {
+  background:
+    radial-gradient(circle at 20% 30%, oklch(var(--tile-l) 0.07 55), transparent 60%),
+    radial-gradient(circle at 85% 70%, oklch(var(--tile-l) 0.07 300), transparent 55%),
+    oklch(var(--tile-l) 0.03 85);
+}
+:root[data-palette='colourful'] .card > svg,
+:root[data-palette='colourful'] .rows li > svg {
+  width: 22px;
+  height: 22px;
+  padding: 3px;
+  border-radius: 5px;
+  background: oklch(var(--tile-l) var(--tile-c) 230);
+  color: oklch(var(--tile-ink-l) 0.1 230);
+}
+
+/* Elevation everywhere the palettes apply: cards and panels lift by surface and shadow, not by line. */
+:root[data-palette] .card {
+  background: var(--raised);
+  box-shadow: var(--shadow-raise);
+  border-color: var(--line);
+}
+:root[data-palette] .rail,
+:root[data-palette] [popover],
+:root[data-palette] dialog {
+  background: var(--raised);
+}
+:root[data-palette] .thread {
+  background: var(--raised);
+  box-shadow: var(--shadow-raise);
+}
+:root[data-palette] .docbar,
+:root[data-palette] .topbar {
+  background: var(--bg);
+}
+:root[data-palette] [role='treeitem'][aria-selected='true'] > .ti-row,
+:root[data-palette] .side-link[aria-current='page'] {
+  color: var(--ink);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
