@@ -46,6 +46,8 @@ const schema = z
       .positive()
       .max(24 * 30)
       .default(8),
+    // Sign-in attempts per address and minute (NFR-012, decision-5 point 5).
+    HOMELAB_SIGN_IN_LIMIT: z.coerce.number().int().positive().default(20),
     HOMELAB_OIDC_ISSUER: issuerUrl,
     HOMELAB_OIDC_CLIENT_ID: required,
     HOMELAB_OIDC_CLIENT_SECRET: required,
@@ -89,6 +91,7 @@ export const loadConfig = (env: Env, readFile: ReadFile) => {
     logLevel: settings.HOMELAB_LOG_LEVEL,
     trustedProxies: Object.freeze(settings.HOMELAB_TRUSTED_PROXIES),
     sessionHours: settings.HOMELAB_SESSION_HOURS,
+    signInLimit: settings.HOMELAB_SIGN_IN_LIMIT,
     oidc: {
       issuer: settings.HOMELAB_OIDC_ISSUER,
       clientId: settings.HOMELAB_OIDC_CLIENT_ID,

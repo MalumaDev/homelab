@@ -84,6 +84,7 @@ One entry per step, written in the step's commit: date, RED (one line), GREEN (t
 | 6 | 2026-10-05 | `audit.test.ts` with the table but no triggers: AC-D-10-1 "promise resolved '{ insertId: 1n, …(2) }' instead of rejecting" (the update went through) | `make PYTHON=python verify` |
 | 7 | 2026-10-05 | `sign-in.test.ts` before the code: AC-A-01-1 "expected 404 to be 302" (a page asked with no session was not sent to sign-in) | `make PYTHON=python verify` |
 | 8 | 2026-10-06 | `session-life.test.ts` before the code: AC-A-04-1 "expected 200 to be 401" (a session past its time was still accepted) | `make PYTHON=python verify` |
+| 9 | 2026-10-06 | `forgery.test.ts` before the hook: AC-NFR-011-1 "expected 200 to be 403" (a cross-site POST with the member's cookie was carried out) | `make PYTHON=python verify` |
 
 Step 1 notes: pnpm 12.8.0 (the only 12.x release 7 days old) installed on the machine; Node 26.10.0
 comes from `devEngines.runtime`. The four packages hold only their `package.json` until a step gives
@@ -173,3 +174,11 @@ is kept (not `//host`, not a backslash, not another origin), anything else retur
 `POST /auth/logout` deletes the session, clears the cookie, records `member.sign-out`, and calls nothing
 at the provider; with no live session it records nothing. A test first had `'/\evil…'` where it meant a
 backslash, which JavaScript reads as `/evil…`; it was corrected before the step closed.
+
+Step 9 notes: every request other than GET, HEAD and OPTIONS is refused with 403 when `Sec-Fetch-Site`
+says `cross-site` or `same-site`, or, without Fetch Metadata, when `Origin` names another origin; a
+request with neither header comes from no browser and passes (agents and git hosts authenticate with
+their own tokens). Sign-in is limited per address (`HOMELAB_SIGN_IN_LIMIT` a minute, 20 by default)
+with `@fastify/rate-limit`, kept in memory, which suits one process (decision-1); a refusal is 429 with
+`Retry-After`. Comments, uploads, access requests and MCP get their limits in the slices that bring
+them (NFR-012).

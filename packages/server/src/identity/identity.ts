@@ -104,6 +104,7 @@ export const registerIdentity = (
   app.get(
     '/auth/login',
     {
+      config: { rateLimit: { max: config.signInLimit, timeWindow: 60_000 } },
       schema: {
         querystring: z.object({ returnTo: z.string().optional() }),
         response: { 302: redirect, default: errorResponse },

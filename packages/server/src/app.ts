@@ -2,6 +2,7 @@
 // (backend.md §3, §7; decision-15).
 import { randomUUID } from 'node:crypto'
 import cookie from '@fastify/cookie'
+import rateLimit from '@fastify/rate-limit'
 import swagger from '@fastify/swagger'
 import Fastify, { type FastifyError, type FastifyReply, type FastifyRequest } from 'fastify'
 import {
@@ -110,6 +111,22 @@ export const buildApp = async ({
   })
 
   await app.register(cookie)
+  // Limits are set per route, where they apply (NFR-012).
+  await app.register(rateLimit, { global: false })
+
+  // Cross-site request forgery: a state-changing request from another site is refused, by Fetch
+  // Metadata or, where a browser sends none, by Origin (NFR-011, decision-5 point 3). A request with
+  // neither comes from no browser, so it carries no cookie a page could abuse.
+  app.addHook('onRequest', (request, _reply, done) => {
+    const site = request.headers['sec-fetch-site']
+    const origin = request.headers.origin
+    const crossSite =
+      site === undefined
+        ? origin !== undefined && origin !== config.publicUrl.origin
+        : site !== 'same-origin' && site !== 'none'
+    const changes = !['GET', 'HEAD', 'OPTIONS'].includes(request.method)
+    done(changes && crossSite ? httpError(403, 'cross-site request refused') : undefined)
+  })
 
   // Behind a trusted proxy, plain HTTP goes to the public HTTPS address; monitors keep plain health
   // checks (NFR-010, decision-8). With no trusted proxy the original scheme is unknown, so nothing moves.
