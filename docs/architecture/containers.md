@@ -55,4 +55,5 @@ flowchart TB
 
 Heavy work (indexing, git operations, exports, backups) runs off the request path so that one
 process meets NFR-001 to NFR-003 (decision-1). Scaling out later goes through Hocuspocus's Redis
-extension and a second database, each a new decision (decision-2, decision-3, NFR-004).
+extension and a second database, each a new decision (decision-2, decision-3, NFR-004); the rate-limit
+counters, kept in memory today (NFR-012), then move to a shared store too (owner, 2026-10-06).

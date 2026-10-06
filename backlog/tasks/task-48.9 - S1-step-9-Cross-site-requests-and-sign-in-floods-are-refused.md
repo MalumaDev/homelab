@@ -1,10 +1,10 @@
 ---
 id: TASK-48.9
 title: 'S1 step 9: Cross-site requests and sign-in floods are refused'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-05 12:03'
-updated_date: '2026-10-06 08:05'
+updated_date: '2026-10-06 09:00'
 labels:
   - s1
 dependencies: []
