@@ -505,6 +505,10 @@
     padding: 8px 8px 4px;
     font-weight: 600;
   }
+  .sample nav {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
   .sample nav a {
     color: var(--ink);
     text-decoration: none;
@@ -530,6 +534,40 @@
   }
   .sample nav a.child {
     padding-left: 28px;
+  }
+  /* FR-F-11: a long title stays on one line and scrolls to its end while pointed at or focused. */
+  .tree-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .sample nav a.is-scrolling .tree-label {
+    text-overflow: clip;
+    animation: tree-scroll var(--duration) ease-in-out 0.4s infinite alternate;
+  }
+  @keyframes tree-scroll {
+    0%,
+    15% {
+      text-indent: 0;
+    }
+    85%,
+    100% {
+      text-indent: calc(-1 * var(--shift));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sample nav a.is-scrolling .tree-label {
+      animation: none;
+      white-space: normal;
+    }
+  }
+  :root[data-titles='wrap'] .tree-label {
+    white-space: normal;
+  }
+  :root[data-titles='wrap'] .sample nav a {
+    padding-block: 4px;
   }
   .sample article {
     padding: 20px clamp(16px, 4vw, 32px) 28px;
@@ -668,6 +706,19 @@
         ></span
       ></label>
     </fieldset>
+    <fieldset>
+      <legend data-t="treeTitles"></legend>
+      <label
+        ><input type="radio" name="titles" value="line" id="titles-line" checked /><span
+          data-t="oneLine"
+        ></span
+      ></label>
+      <label
+        ><input type="radio" name="titles" value="wrap" id="titles-wrap" /><span
+          data-t="wrap"
+        ></span
+      ></label>
+    </fieldset>
   </div>
 </header>
 
@@ -753,6 +804,10 @@
       checklist: 'Release checklist',
       meetings: 'Meeting notes',
       personalC: 'My notes',
+      incident: 'Incident review: database failover during the October maintenance window',
+      treeTitles: 'Tree titles',
+      oneLine: 'One line',
+      wrap: 'Wrapped',
       ideas: 'Ideas',
       sharedG: 'Shared',
       personalG: 'Personal',
@@ -843,6 +898,11 @@
       checklist: 'Checklist di rilascio',
       meetings: 'Verbali delle riunioni',
       personalC: 'I miei appunti',
+      incident:
+        'Analisi dell\u2019incidente: failover del database durante la manutenzione di ottobre',
+      treeTitles: 'Titoli nell\u2019albero',
+      oneLine: 'Una riga',
+      wrap: 'A capo',
       ideas: 'Idee',
       sharedG: 'Condivise',
       personalG: 'Personali',
@@ -912,6 +972,9 @@
       </div>`,
       )
       .join('')
+
+  const item = (d, iconName, key, attrs) =>
+    `<a href="#${d}-sample" ${attrs}>${svg(iconName)}<span class="tree-label">${t(key)}</span></a>`
 
   const specimen = (d) => `
     <div class="dir-head">
@@ -1014,13 +1077,14 @@
       <div class="sample">
         <nav aria-label="${t('handbook')}">
           <span class="group">${t('sharedG')}</span>
-          <a href="#${d}-sample">${svg('folder')}${t('handbook')}</a>
-          <a href="#${d}-sample" class="child">${svg('file')}${t('onboarding')}</a>
-          <a href="#${d}-sample" class="child" aria-current="page">${svg('file')}${t('checklist')}</a>
-          <a href="#${d}-sample" class="child">${svg('file')}${t('meetings')}</a>
+          ${item(d, 'folder', 'handbook', '')}
+          ${item(d, 'file', 'onboarding', 'class="child"')}
+          ${item(d, 'file', 'checklist', 'class="child" aria-current="page"')}
+          ${item(d, 'file', 'incident', 'class="child"')}
+          ${item(d, 'file', 'meetings', 'class="child"')}
           <span class="group">${t('personalG')}</span>
-          <a href="#${d}-sample">${svg('folder')}${t('personalC')}</a>
-          <a href="#${d}-sample" class="child">${svg('file')}${t('ideas')}</a>
+          ${item(d, 'folder', 'personalC', '')}
+          ${item(d, 'file', 'ideas', 'class="child"')}
         </nav>
         <article>
           <div class="crumbs"><a href="#${d}-sample">${t('handbook')}</a><span aria-hidden="true">/</span><span>${t('checklist')}</span></div>
@@ -1100,11 +1164,28 @@
       render()
     }
     if (name === 'density') root.setAttribute('data-density', value)
+    if (name === 'titles') root.setAttribute('data-titles', value)
   })
   document.addEventListener('click', (e) => {
     const sw = e.target.closest('.switch')
     if (sw) sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true'))
   })
+  // FR-F-11: scroll a cut title to its end while it is pointed at or focused.
+  const startScroll = (e) => {
+    const a = e.target.closest?.('.sample nav a')
+    if (!a) return
+    const label = a.querySelector('.tree-label')
+    const shift = label.scrollWidth - label.clientWidth
+    if (shift <= 0) return
+    a.style.setProperty('--shift', shift + 'px')
+    a.style.setProperty('--duration', Math.max(2, shift / 40) + 's')
+    a.classList.add('is-scrolling')
+  }
+  const stopScroll = (e) => e.target.closest?.('.sample nav a')?.classList.remove('is-scrolling')
+  document.addEventListener('pointerover', startScroll)
+  document.addEventListener('pointerout', stopScroll)
+  document.addEventListener('focusin', startScroll)
+  document.addEventListener('focusout', stopScroll)
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', measure)
   new MutationObserver(measure).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
   render()

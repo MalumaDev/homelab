@@ -124,6 +124,7 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-F-08 | A command palette, opened from the keyboard, finds documents by title and runs the main actions. | F2 | `legacy:client/components/CommandPalette.tsx` |
 | FR-F-09 | A member finds words in the open document; an editor also replaces them. | F2 | legacy commit `d3c85f31` |
 | FR-F-10 | A member chooses a compact or a comfortable layout; the choice is remembered for them. | F2 | legacy commit `0c955950`, `legacy:client/components/AppShell.tsx:442` |
+| FR-F-11 | In the tree, a title too long for its width stays on one line, cut with an ellipsis, and scrolls to show its end while the member points at it or moves the keyboard focus to it; a member who asked for reduced motion sees it whole instead. A member may choose to have titles wrap; the choice is remembered for them. | F2 | Owner, 2026-10-06 (design iteration, step 1) |
 
 ## G. Integrations and administration
 

@@ -405,6 +405,14 @@ offered.
 **AC-F-10-1 (FR-F-10)** Given a member who chose the compact layout, when they sign in again on another
 day, then the layout is still compact.
 
+**AC-F-11-1 (FR-F-11)** Given a document whose title is wider than the tree, when the tree shows it, then it
+is on one line and cut with an ellipsis; when the member points at it or focuses it with the keyboard,
+then it scrolls until its end is visible; with reduced motion asked for, it is shown whole without
+moving; a screen reader reads the whole title.
+
+**AC-F-11-2 (FR-F-11)** Given a member who chose wrapped titles, when the tree shows a long title, then it
+wraps onto as many lines as it needs, and at their next sign-in titles still wrap.
+
 ## G. Integrations and administration
 
 **AC-G-01-1 (FR-G-01)** Given a database collection, when an administrator binds one document's
