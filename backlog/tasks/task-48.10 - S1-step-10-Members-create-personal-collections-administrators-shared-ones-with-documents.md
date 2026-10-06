@@ -3,10 +3,10 @@ id: TASK-48.10
 title: >-
   S1 step 10: Members create personal collections, administrators shared ones,
   with documents
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-05 12:03'
-updated_date: '2026-10-06 09:03'
+updated_date: '2026-10-06 09:38'
 labels:
   - s1
 dependencies: []
