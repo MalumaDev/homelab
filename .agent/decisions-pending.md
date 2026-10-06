@@ -1,6 +1,6 @@
 # Decisions pending
 
-Updated 2026-10-05. Decisions awaiting the owner, with links (AGENTS.md §11). The decisions
+Updated 2026-10-06. Decisions awaiting the owner, with links (AGENTS.md §11). The decisions
 themselves are in `backlog/decisions/` (AGENTS.md §11.2).
 
 ## G3: architecture decisions, in the order they depend on each other
@@ -33,7 +33,8 @@ Each one is a `decision-<n>`, checked at primary sources (L-002).
 | 14 | Client routing and server-state caching | S1 | decision-14 (TanStack Router and Query), accepted 2026-10-05 |
 | 15 | Run-time validation of server responses (owner: decided at G3, still open) and the generated API client | S1 | decision-15 (Zod 4 contract, responses validated on the server), accepted 2026-10-05; NFR-016 |
 | 16 | Package manager: pnpm 12 instead of pnpm 11 (replaces decision-9 point 2) | S1 | decision-16, accepted 2026-10-05; decision-9 superseded in part |
-| 17 | Stemmer package (`@orama/stemmers` or Snowball's own JavaScript) | S6 | to write |
+| 17 | Visual direction, design tokens, fonts and icon set (`frontend.md` §6, §7 point 1) | D, S2 | decision-17 (direction A, system fonts, Lucide), proposed 2026-10-06 |
+| 18 | Stemmer package (`@orama/stemmers` or Snowball's own JavaScript) | S6 | to write |
 
 ## Process
 
@@ -41,3 +42,4 @@ Each one is a `decision-<n>`, checked at primary sources (L-002).
 |---|---|
 | AGENTS.md §11.2 allows only the `status:` field to be edited by hand in `backlog/`, but also asks the agent to fill a decision's sections, which the CLI cannot do. Proposed: allow filling and correcting the sections of a *proposed* decision by hand; an accepted one stays unchanged. | Accepted 2026-10-03; AGENTS.md §11.2 changed |
 | Requirements change after G2 (AGENTS.md §8), from OQ-032. Problem: before permissions (S2) only administrators could use the system, and FR-A-06 let them read everything. Change: personal collections for every member (FR-B-16), invitations to members, who accept, or to groups, with immediate access each member may leave (FR-A-19), administrators kept out except through emergency access (FR-A-20, FR-A-06 changed), giving or archiving a collection without reading it (FR-B-17); capabilities A6 and B6. Benefit: every member uses S1; privacy from administrators within the system. Downside: more access rules; the limit (not private from whoever runs the server) must be shown. Validation: AC-A-06-3, AC-A-19-1 to AC-A-19-4, AC-A-20-1, AC-A-20-2, AC-B-16-1, AC-B-17-1. | Accepted 2026-10-05 (owner) |
+| Requirements change after G2 (AGENTS.md §8), from the design iteration, step 1. Problem: the owner asked that long titles in the tree stay readable, and that colours be configurable. Change: one-line titles that scroll while pointed at, or wrap by choice (FR-F-11); an accent colour set by an administrator and refused when it fails AA contrast (FR-G-16, capability G4 widened); each member chooses light, dark or the device's setting (FR-F-12); OQ-033 resolved. Benefit: long titles readable; the system can carry the team's colour without losing accessibility. Downside: three more settings to build and test. Validation: AC-F-11-1, AC-F-11-2, AC-F-12-1, AC-G-16-1, AC-G-16-2. | Accepted 2026-10-06 (owner) |
