@@ -79,3 +79,12 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   twice; `doclint check` passed because it collected defined IDs in a set. Caught by reading the diff.
 - **Rule:** a document that defines the same ID twice fails `make docs` (task-57). Scripts that edit
   documents check that the text they insert is not already there before writing.
+
+## L-010 A legacy design document is a claim too (2026-10-06)
+
+- **What happened:** step 1 of the design iteration and decision-17 took the legacy brief
+  (`legacy:mockup/DESIGN.md`: cobalt, warm paper, system fonts) as the legacy look. The legacy application
+  as built (`legacy:client/index.css`, `legacy:index.html:11`) is white and grey with a terracotta accent and
+  Instrument fonts, as in its mockups. The owner noticed the screens did not look like the original.
+- **Rule:** AGENTS.md §3 applies to design documents: before presenting a legacy look, read the legacy
+  stylesheet and shell, and show the brief and the code side by side where they differ.

@@ -1,6 +1,10 @@
 <title>homelab shell</title>
 <link rel="stylesheet" href="tokens.css" />
 <link rel="stylesheet" href="components.css" />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+/>
 <style>
   /* The shell (D step 2): sidebar with the collection trees, top bar, home. A drawer under 900 px. */
   * {
@@ -987,6 +991,163 @@
     box-shadow: none;
   }
 
+  /* Look "original": the legacy application as built (legacy:client/index.css, legacy:client/components/AppShell.tsx),
+     not its brief: white and neutral greys, a terracotta accent, Instrument Serif and Sans, ink-filled primary
+     actions. The control border is darker than the legacy's (#d4d4d4 is 1.5:1 on white, below WCAG 1.4.11). */
+  :root[data-look='original'] {
+    --bg: #ffffff;
+    --raised: #ffffff;
+    --sunken: #fafafa;
+    --ink: #252525;
+    --ink-muted: #6b6b6b;
+    --line: #e5e5e5;
+    --control: #8c8c8c;
+    --accent: #a8563c;
+    --accent-strong: #8e442d;
+    --on-accent: #ffffff;
+    --danger: #b3261e;
+    --on-danger: #ffffff;
+    --success: #146c43;
+    --warning-bg: #fbeecb;
+    --selection: #f2ddd4;
+    --font-display: 'Instrument Serif', Georgia, serif;
+    --font-ui: 'Instrument Sans', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    --display-weight: 400;
+    --title-size: 2.5rem;
+    --radius: 6px;
+    --radius-panel: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-look='original']:not([data-theme='light']) {
+      --bg: #171613;
+      --raised: #201e1a;
+      --sunken: #121110;
+      --ink: #ece9e3;
+      --ink-muted: #a39e93;
+      --line: #35322c;
+      --control: #7d776d;
+      --accent: #e2916f;
+      --accent-strong: #eaab8d;
+      --on-accent: #241209;
+      --danger: #ff8a7f;
+      --on-danger: #2a0b08;
+      --success: #6fd39a;
+      --warning-bg: #463a1d;
+      --selection: #4a3128;
+    }
+  }
+  :root[data-look='original'][data-theme='dark'] {
+    --bg: #171613;
+    --raised: #201e1a;
+    --sunken: #121110;
+    --ink: #ece9e3;
+    --ink-muted: #a39e93;
+    --line: #35322c;
+    --control: #7d776d;
+    --accent: #e2916f;
+    --accent-strong: #eaab8d;
+    --on-accent: #241209;
+    --danger: #ff8a7f;
+    --on-danger: #2a0b08;
+    --success: #6fd39a;
+    --warning-bg: #463a1d;
+    --selection: #4a3128;
+  }
+  :root[data-look='original'] .btn-primary {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  :root[data-look='original'] .btn-primary:hover {
+    background: var(--ink);
+    opacity: 0.88;
+  }
+  :root[data-look='original'] .count {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  :root[data-look='original'] .sidebar {
+    padding-top: 10px;
+  }
+  :root[data-look='original'] .brand {
+    padding: 2px 6px 10px;
+  }
+  :root[data-look='original'] .brand span {
+    font: 600 15px/1 var(--font-ui);
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+  }
+  :root[data-look='original'] .logo {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--bg);
+    display: inline-grid;
+    place-items: center;
+    font: 600 12px/1 var(--font-ui);
+  }
+  :root[data-look='original'] .side-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 2px 10px;
+    min-height: 32px;
+    padding: 0 8px;
+    border: 1px solid var(--control);
+    border-radius: var(--radius);
+    background: var(--raised);
+    color: var(--ink-muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  :root[data-look='original'] .side-search kbd {
+    margin-left: auto;
+    font: 11px var(--font-mono);
+  }
+  :root[data-look='original'] .side-link {
+    font-weight: 400;
+    font-size: 14px;
+  }
+  :root[data-look='original'] .side-link .n {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  :root[data-look='original'] .tree-heading {
+    font-size: 10px;
+  }
+  :root[data-look='original'] [aria-level='1'] > .ti-row {
+    font-weight: 500;
+  }
+  :root[data-look='original'] [aria-level='3'] > .ti-row,
+  :root[data-look='original'] [aria-level='4'] > .ti-row {
+    font-size: 13px;
+  }
+  :root[data-look='original'] .topbar {
+    min-height: 56px;
+  }
+  :root[data-look='original'] .crumbs {
+    font-size: 13px;
+  }
+  :root[data-look='original'] .section h2 {
+    font: 400 1.6rem/1.2 var(--font-display);
+    color: var(--ink);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  :root[data-look='original'] .rows {
+    border-top: 0;
+  }
+  :root[data-look='original'] .rows li {
+    border-bottom-color: var(--line);
+  }
+  :root[data-look='original'] .page {
+    max-width: 56rem;
+  }
+
   .greeting {
     display: grid;
     gap: 4px;
@@ -1024,6 +1185,7 @@
       <option value="base" data-t="lookBase"></option>
       <option value="sheet" data-t="lookSheet"></option>
       <option value="quiet" data-t="lookQuiet"></option>
+      <option value="original" data-t="lookOriginal"></option>
     </select>
   </label>
 </div>
@@ -1054,6 +1216,13 @@
       lookBase: 'A. As in step 2',
       lookSheet: 'B. Sheet of paper',
       lookQuiet: 'C. Quiet column',
+      lookOriginal: 'D. Like the original',
+      search: 'Search docs',
+      starred: 'Starred',
+      collections: 'Collections',
+      templates: 'Templates',
+      archive: 'Archive',
+      trashNav: 'Trash',
       greet: (h) =>
         h < 12 ? 'Good morning, Ada' : h < 18 ? 'Good afternoon, Ada' : 'Good evening, Ada',
       screen: 'Screen',
@@ -1160,6 +1329,13 @@
       lookBase: 'A. Come al passo 2',
       lookSheet: 'B. Foglio di carta',
       lookQuiet: 'C. Colonna quieta',
+      lookOriginal: 'D. Come l’originale',
+      search: 'Cerca nei documenti',
+      starred: 'Preferiti',
+      collections: 'Collezioni',
+      templates: 'Modelli',
+      archive: 'Archivio',
+      trashNav: 'Cestino',
       greet: (h) =>
         h < 12 ? 'Buongiorno, Ada' : h < 18 ? 'Buon pomeriggio, Ada' : 'Buonasera, Ada',
       screen: 'Schermata',
@@ -1458,7 +1634,23 @@
       `<ul role="tree" aria-labelledby="th-${kind}">${list.map((c) => treeItem(c, 1, c)).join('')}</ul>`
     )
   }
-  const sidebar = () => `
+  const original = () => document.documentElement.dataset.look === 'original'
+  const originalSidebar = () => `
+    <div class="brand"><span><span class="logo" aria-hidden="true">h</span>homelab</span><button type="button" class="icon-btn menu-btn" data-action="close-nav" aria-label="${t('closeNav')}">${svg('x')}</button></div>
+    <button type="button" class="side-search" data-action="palette" aria-keyshortcuts="Control+K">${svg('search')}${t('search')}<kbd>Ctrl K</kbd></button>
+    <a class="side-link" href="#home" data-action="home" ${ui.screen === 'home' ? 'aria-current="page"' : ''}>${svg('home')}${t('homeTitle')}</a>
+    <button type="button" class="side-link" style="border:0;background:none;font:inherit;width:100%;cursor:pointer" popovertarget="notifications" aria-label="${t('unreadN', unread())}">${svg('bell')}${t('notifications')}${unread() ? `<span class="n" aria-hidden="true">${unread()}</span>` : ''}</button>
+    <a class="side-link" href="#templates">${svg('file')}${t('templates')}</a>
+    <a class="side-link" href="#archive">${svg('folder')}${t('archive')}</a>
+    <a class="side-link" href="#trash">${svg('trash')}${t('trashNav')}</a>
+    ${ui.pins.size && ui.state !== 'first' ? `<div class="tree-heading"><span>${t('starred')}</span></div>${[...ui.pins].map((id) => `<a class="side-link" href="#${id}" data-open="${id}">${svg('pin')}<span class="tree-label">${esc(title(id))}</span></a>`).join('')}` : ''}
+    ${tree('shared')}
+    ${tree('personal')}
+    <span id="off-note" hidden>${t('notOffline')}</span>`
+  const sidebar = () =>
+    original()
+      ? originalSidebar()
+      : `
     <div class="brand"><span>homelab</span><button type="button" class="icon-btn menu-btn" data-action="close-nav" aria-label="${t('closeNav')}">${svg('x')}</button></div>
     <a class="side-link" href="#home" data-action="home" ${ui.screen === 'home' ? 'aria-current="page"' : ''}>${svg('home')}${t('homeTitle')}</a>
     ${tree('shared')}
@@ -1479,7 +1671,13 @@
       )
       .join('')
   }
-  const topbar = () => `
+  const topbar = () =>
+    original()
+      ? `
+    <button type="button" class="icon-btn menu-btn" data-action="open-nav" aria-label="${t('openNav')}" aria-expanded="false" aria-controls="sidebar">${svg('menu')}</button>
+    <nav class="crumbs" aria-label="Breadcrumb">${crumbs()}</nav>
+    <button type="button" class="avatar" popovertarget="account" aria-label="${t('account')}: Ada Example">AE</button>`
+      : `
     <button type="button" class="icon-btn menu-btn" data-action="open-nav" aria-label="${t('openNav')}" aria-expanded="false" aria-controls="sidebar">${svg('menu')}</button>
     <nav class="crumbs" aria-label="Breadcrumb">${crumbs()}</nav>
     <button type="button" class="jump" data-action="palette" aria-label="${t('jump')}" aria-keyshortcuts="Control+K">${svg('search')}<span class="jump-text">${t('jump')}</span><kbd>Ctrl K</kbd></button>
@@ -2060,7 +2258,7 @@
     }
   })
   for (const [pop, sel] of [
-    ['notifications', '.bell'],
+    ['notifications', '.bell, [popovertarget="notifications"]'],
     ['account', '.avatar'],
   ]) {
     document.getElementById(pop).addEventListener('toggle', (e) => {
@@ -2096,6 +2294,18 @@
       'sheet collection': show('collection', 'normal', 'mine', null, 'sheet'),
       'sheet document': show('document', 'normal', 'meetings', null, 'sheet'),
       'quiet home': show('home', 'normal', null, null, 'quiet'),
+      'original home': show('home', 'normal', null, null, 'original'),
+      'original first visit': show('home', 'first', null, null, 'original'),
+      'original collection': show('collection', 'normal', 'mine', null, 'original'),
+      'original document': show('document', 'normal', 'meetings', null, 'original'),
+      'original notifications': show(
+        'home',
+        'normal',
+        null,
+        () => document.querySelector('[popovertarget="notifications"]').click(),
+        'original',
+      ),
+      'original drawer': show('home', 'normal', null, () => openNav(), 'original'),
       'quiet collection': show('collection', 'normal', 'mine', null, 'quiet'),
       'quiet document': show('document', 'normal', 'meetings', null, 'quiet'),
       'home first visit': show('home', 'first', null),
@@ -2117,5 +2327,6 @@
     },
   }
 
+  document.documentElement.dataset.look = 'original'
   render()
 </script>
