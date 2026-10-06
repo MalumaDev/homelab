@@ -3,10 +3,10 @@ id: TASK-48.11
 title: >-
   S1 step 11: The client shell speaks English and Italian and detects a newer
   release
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-05 12:03'
-updated_date: '2026-10-06 09:46'
+updated_date: '2026-10-06 10:04'
 labels:
   - s1
 dependencies: []
