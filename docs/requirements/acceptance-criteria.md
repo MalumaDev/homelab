@@ -413,6 +413,10 @@ moving; a screen reader reads the whole title.
 **AC-F-11-2 (FR-F-11)** Given a member who chose wrapped titles, when the tree shows a long title, then it
 wraps onto as many lines as it needs, and at their next sign-in titles still wrap.
 
+**AC-F-12-1 (FR-F-12)** Given a member who chose the dark interface, when they sign in again, then the
+interface is dark; given a member who chose their device's setting, when the device turns to dark,
+then the interface turns dark.
+
 ## G. Integrations and administration
 
 **AC-G-01-1 (FR-G-01)** Given a database collection, when an administrator binds one document's
@@ -492,6 +496,13 @@ is refused.
 **AC-G-13-1 (FR-G-13)** Given a new member, when they first open the system, then it is in English;
 when they choose Italian, then every text of the interface is in Italian, and it stays so at their
 next sign-in.
+
+**AC-G-16-1 (FR-G-16)** Given an administrator who sets an accent colour that passes, when any member opens
+the interface in that theme, then links, primary actions, selection and the focus ring use it.
+
+**AC-G-16-2 (FR-G-16)** Given an accent colour below 4.5:1 on a surface where it colours text, or below 3:1
+where it marks a control or the focus, when an administrator saves it, then it is refused with the
+measured ratio and the surface named, and the colour in use stays.
 
 ## Non-functional requirements
 

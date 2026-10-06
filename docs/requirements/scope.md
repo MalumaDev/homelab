@@ -72,5 +72,5 @@ answer that adds to or changes the legacy behaviour. *Origin* is the evidence.
 | G1 | Sync a collection, or one document's subtree, with an external git repository; credentials encrypted at rest, SSH hosts approved by an administrator. | Legacy | LD-015 |
 | G2 | An MCP server through which AI agents read and edit what their user may, their edits recorded as theirs. | Owner | CON-003, CON-009, LD-016 |
 | G3 | Personal tokens for MCP clients, several per user, each revocable. | Legacy | LD-016 |
-| G4 | Administration of members, groups and collections. | Legacy | `legacy:client/pages/AdminPage.tsx` |
+| G4 | Administration of members, groups and collections, and of the interface's accent colour (owner, 2026-10-06, OQ-033). | Legacy | `legacy:client/pages/AdminPage.tsx` |
 | G5 | Every interface text in Italian and English, English by default. | Owner | CON-007 |

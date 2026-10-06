@@ -125,6 +125,7 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-F-09 | A member finds words in the open document; an editor also replaces them. | F2 | legacy commit `d3c85f31` |
 | FR-F-10 | A member chooses a compact or a comfortable layout; the choice is remembered for them. | F2 | legacy commit `0c955950`, `legacy:client/components/AppShell.tsx:442` |
 | FR-F-11 | In the tree, a title too long for its width stays on one line, cut with an ellipsis, and scrolls to show its end while the member points at it or moves the keyboard focus to it; a member who asked for reduced motion sees it whole instead. A member may choose to have titles wrap; the choice is remembered for them. | F2 | Owner, 2026-10-06 (design iteration, step 1) |
+| FR-F-12 | A member chooses a light or a dark interface, or the setting of their device; the choice is remembered for them. | F2 | Owner, 2026-10-06 (OQ-033) |
 
 ## G. Integrations and administration
 
@@ -145,3 +146,4 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-G-11 | An administrator lists the members known to the system and the groups they belong to, as the provider last reported them; members and groups are managed at the provider, not in the system. | G4 | `legacy:server/routes/api.ts:754-756`, CON-006 |
 | FR-G-12 | An administrator lists and changes the collections: their names and default permissions (FR-B-01), and their git bindings (FR-G-01). | G4 | `legacy:server/routes/api.ts:758-799`, `legacy:client/pages/AdminPage.tsx` |
 | FR-G-13 | Every text of the interface exists in Italian and English. English is the default; a member chooses their language, and the choice is remembered. | G5 | CON-007 |
+| FR-G-16 | An administrator sets the interface's accent colour for the whole system, one for the light and one for the dark interface. A colour whose contrast fails WCAG 2.2 AA (NFR-020) on a surface it is used on is refused, with the measured ratio. | G4 | Owner, 2026-10-06 (OQ-033) |
