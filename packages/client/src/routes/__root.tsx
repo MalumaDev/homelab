@@ -2,8 +2,9 @@
 import type { Language } from '@homelab/contract/identity'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Outlet, createRootRoute } from '@tanstack/react-router'
+import { Outlet, createRootRoute, useRouter } from '@tanstack/react-router'
 import { useEffect } from 'react'
+import { RouterProvider } from 'react-aria-components'
 import { api, useStaleRelease } from '../api/client.ts'
 import { activate } from '../i18n/i18n.ts'
 
@@ -47,12 +48,19 @@ const LanguageChoice = ({ current }: { readonly current: Language }) => {
 
 const Shell = () => {
   const me = useQuery({ queryKey: ['me'], queryFn: api.me })
+  const router = useRouter()
   const language = me.data?.language
   useEffect(() => {
     if (language !== undefined) void activate(language)
   }, [language])
+  // React Aria's links navigate through the router, without reloading the page.
   return (
-    <>
+    <RouterProvider
+      navigate={(to) => {
+        void router.navigate({ to })
+      }}
+      useHref={(to) => router.buildLocation({ to }).href}
+    >
       <header>
         <Trans>Knowledge base</Trans>
         {me.data === undefined ? null : <LanguageChoice current={me.data.language} />}
@@ -61,7 +69,7 @@ const Shell = () => {
       <main>
         <Outlet />
       </main>
-    </>
+    </RouterProvider>
   )
 }
 

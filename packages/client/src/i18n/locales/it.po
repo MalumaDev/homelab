@@ -7,30 +7,96 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: it\n"
 
-#: src/routes/__root.tsx:13
+#: src/routes/__root.tsx
 msgid "A new version is available. Reload the page to keep working."
 msgstr "È disponibile una nuova versione. Ricarica la pagina per continuare a lavorare."
 
-#: src/routes/__root.tsx:41
+#: src/views/new-collection.tsx
+msgid "Create collection"
+msgstr "Crea collezione"
+
+#: src/views/documents.tsx
+msgid "Create document"
+msgstr "Crea documento"
+
+#: src/routes/__root.tsx
 msgid "English"
 msgstr "Inglese"
 
-#: src/routes/__root.tsx:42
+#: src/ui/feedback.tsx
+msgid "If it happens again, give this code to an administrator: {requestId}"
+msgstr "Se succede di nuovo, comunica questo codice a un amministratore: {requestId}"
+
+#: src/routes/__root.tsx
 msgid "Italian"
 msgstr "Italiano"
 
-#: src/routes/__root.tsx:57
+#: src/views/new-collection.tsx
+msgid "Kind"
+msgstr "Tipo"
+
+#: src/routes/__root.tsx
 msgid "Knowledge base"
 msgstr "Base di conoscenza"
 
-#: src/routes/__root.tsx:30
+#: src/routes/__root.tsx
 msgid "Language"
 msgstr "Lingua"
 
-#: src/routes/__root.tsx:20
+#: src/ui/feedback.tsx
+msgid "Loading…"
+msgstr "Caricamento…"
+
+#: src/views/new-collection.tsx
+msgid "Name"
+msgstr "Nome"
+
+#: src/routes/index.tsx
+msgid "New collection"
+msgstr "Nuova collezione"
+
+#: src/routes/collections.$collectionId.tsx
+msgid "New document"
+msgstr "Nuovo documento"
+
+#: src/views/new-collection.tsx
+msgid "Only you can see a personal collection, and those you invite. It is private within the system, not from whoever runs the server."
+msgstr "Una collezione personale la vedi solo tu, insieme a chi inviti. È privata all'interno del sistema, non per chi gestisce il server."
+
+#: src/views/collections.tsx
+#: src/views/new-collection.tsx
+msgid "Personal"
+msgstr "Personale"
+
+#: src/routes/__root.tsx
 msgid "Reload"
 msgstr "Ricarica"
 
-#: src/routes/index.tsx:7
+#: src/views/collections.tsx
+#: src/views/new-collection.tsx
+msgid "Shared"
+msgstr "Condivisa"
+
+#: src/ui/feedback.tsx
+msgid "Something went wrong."
+msgstr "Qualcosa è andato storto."
+
+#: src/views/documents.tsx
+msgid "This collection has no documents yet."
+msgstr "Questa collezione non ha ancora documenti."
+
+#: src/views/documents.tsx
+msgid "This document is empty."
+msgstr "Questo documento è vuoto."
+
+#: src/views/documents.tsx
+msgid "Title"
+msgstr "Titolo"
+
+#: src/views/collections.tsx
+msgid "You have no collections yet."
+msgstr "Non hai ancora collezioni."
+
+#: src/routes/index.tsx
 msgid "Your collections"
 msgstr "Le tue collezioni"

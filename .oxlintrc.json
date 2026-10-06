@@ -85,6 +85,16 @@
             "from": "package",
             "package": "node:http",
             "name": ["IncomingMessage", "ServerResponse"]
+          },
+          {
+            "from": "package",
+            "package": "react",
+            "name": ["ReactNode"]
+          },
+          {
+            "from": "package",
+            "package": "@types/react",
+            "name": ["ReactNode"]
           }
         ]
       }
@@ -125,7 +135,13 @@
         "message": "sql.raw only in migrations (decision-11 point 7)."
       }
     ],
-    "react/react-in-jsx-scope": "off"
+    "react/react-in-jsx-scope": "off",
+    "import/no-unassigned-import": [
+      "error",
+      {
+        "allow": ["**/*.css"]
+      }
+    ]
   },
   "ignorePatterns": [
     "**/dist/**",
@@ -269,11 +285,18 @@
         "lingui/no-unlocalized-strings": [
           "error",
           {
-            "ignoreFunctions": ["activate", "document.querySelector"],
-            "ignoreNames": ["value", "queryKey", "type", "role", "lang"]
+            "ignoreFunctions": [
+              "activate",
+              "document.querySelector",
+              "createFileRoute",
+              "form.get"
+            ],
+            "ignoreNames": ["value", "queryKey", "type", "role", "lang", "name", "to", "href"],
+            "ignore": ["^\\s*$"]
           }
         ]
-      }
+      },
+      "excludeFiles": ["**/*.test.tsx", "**/test/**"]
     },
     {
       "files": ["**/*.test.ts", "**/*.test.tsx", "**/test/**", "tools/checks/*.ts", "**/dev/**"],

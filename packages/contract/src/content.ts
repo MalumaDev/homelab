@@ -36,6 +36,7 @@ export const newDocument = z.object({ title })
 export type Collection = z.infer<typeof collection>
 export type Collections = z.infer<typeof collections>
 export type NewCollection = z.input<typeof newCollection>
+export type DocumentSummary = z.infer<typeof documentSummary>
 export type Documents = z.infer<typeof documents>
 export type Document = z.infer<typeof document>
 export type NewDocument = z.input<typeof newDocument>
