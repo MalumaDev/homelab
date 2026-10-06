@@ -78,6 +78,7 @@ check that scans files fails when it scans none (decision-13).
 |---|---|
 | `make verify-fast` | Documentation checks, type check, lint, format, unit, integration and component tests |
 | `make verify` | All of the above, the frozen-lockfile install and `pnpm audit` (decision-9), the client build, and the end-to-end tests with their accessibility checks (`make e2e`) |
+| `make e2e-image` | The end-to-end tests against the container image behind Caddy; needs Docker; when the image changes and before each release |
 | Release suite | The release kind of §2, before each release (release checklist) |
 
 Coverage is measured and shown in the report, never enforced as a minimum: every criterion already

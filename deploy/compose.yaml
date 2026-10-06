@@ -1,0 +1,39 @@
+# The reference installation with the container image (decision-8, NFR-043). Behind the team's own
+# reverse proxy, start `homelab` alone; with no proxy yet, add the bundled Caddy: `--profile caddy`.
+services:
+  homelab:
+    build: ..
+    env_file: homelab.env
+    volumes:
+      - homelab-data:/data
+    restart: unless-stopped
+    networks:
+      edge:
+        ipv4_address: 172.30.0.2
+
+  caddy:
+    profiles: [caddy]
+    image: caddy:2.11.4-alpine@sha256:6aeddd44c3078b0f9a35206472a11420648a79c184603ef95957d0a20044cb2b
+    environment:
+      HOMELAB_DOMAIN: ${HOMELAB_DOMAIN:?set the public domain name}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    restart: unless-stopped
+    networks:
+      edge:
+        # homelab.env trusts forwarded headers from this address only (HOMELAB_TRUSTED_PROXIES).
+        ipv4_address: 172.30.0.10
+
+volumes:
+  homelab-data:
+  caddy-data:
+
+networks:
+  edge:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

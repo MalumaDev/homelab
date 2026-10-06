@@ -8,19 +8,18 @@ import { buildApp } from '../packages/server/src/app.ts'
 import { loadConfig } from '../packages/server/src/config/config.ts'
 import { migrate, openDatabase } from '../packages/server/src/storage/database.ts'
 import { migrations } from '../packages/server/src/storage/migrations/index.ts'
-import { startProvider, type Account } from '../packages/server/src/test/oidc-provider.ts'
+import { developmentAccounts, startProvider } from '../packages/server/src/test/oidc-provider.ts'
 
 export const appPort = 8180
 const idpPort = 9180
 const publicUrl = `http://localhost:${appPort}`
 
-const accounts = new Map<string, Account>([
-  ['ada', { name: 'Ada Example', email: 'ada@example.test', groups: ['staff'] }],
-  ['grace', { name: 'Grace Example', email: 'grace@example.test', groups: ['kb-admins'] }],
-  // Only the language test signs in as Carla, so that her choice changes no other test.
-  ['carla', { name: 'Carla Example', email: 'carla@example.test', groups: ['staff'] }],
-])
-await startProvider({ port: idpPort, publicUrl, accounts, signInAs: () => undefined })
+await startProvider({
+  port: idpPort,
+  publicUrl,
+  accounts: developmentAccounts,
+  signInAs: () => undefined,
+})
 
 const dataDir = mkdtempSync(join(tmpdir(), 'homelab-e2e-'))
 const config = loadConfig(

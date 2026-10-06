@@ -110,4 +110,21 @@ describe('transport security', () => {
     const { session } = await signIn(server, idp, 'sub-ada', { 'x-forwarded-proto': 'https' })
     expect(session).toMatchObject({ secure: true, httpOnly: true, sameSite: 'Lax', path: '/' })
   })
+
+  test('a forwarded header from an address that is not a trusted proxy is ignored', async () => {
+    const { server } = await setUp({ HOMELAB_TRUSTED_PROXIES: '10.0.0.1' })
+    const claimsHttps = { 'x-forwarded-proto': 'https' }
+    const untrusted = await server.inject({
+      url: '/collections',
+      remoteAddress: '192.0.2.7',
+      headers: claimsHttps,
+    })
+    expect(untrusted.statusCode).toBe(301)
+    const trusted = await server.inject({
+      url: '/collections',
+      remoteAddress: '10.0.0.1',
+      headers: claimsHttps,
+    })
+    expect(trusted.statusCode).not.toBe(301)
+  })
 })

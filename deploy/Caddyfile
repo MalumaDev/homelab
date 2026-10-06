@@ -1,0 +1,8 @@
+# The bundled reverse proxy: HTTPS with automatic certificates, forwarded headers, WebSockets
+# (decision-8 point 2).
+{$HOMELAB_DOMAIN} {
+	request_body {
+		max_size 10MB
+	}
+	reverse_proxy homelab:8080
+}

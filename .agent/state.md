@@ -4,8 +4,8 @@ Updated 2026-10-05.
 
 ## Phase
 
-G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is being built
-(`docs/plans/s1-walking-skeleton.md`, task-48).
+G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is done
+(`docs/plans/s1-walking-skeleton.md`, task-48); the design iteration (D) comes next.
 
 ## Where work stands
 
@@ -24,10 +24,13 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is be
 
 ## Next
 
-1. S1 step 13 (task-48.13): the container image behind a reverse proxy; then S1 closes (AGENTS.md
-   §12.2). Steps 1 to 12 are on `main`. Lingui 6.9 waits for the release that fixes
-   lingui/js-lingui#2702.
-2. Decision 17 (stemmer package) waits for S6.
+1. Branch `feature/s1-13-container` (task-48.13): S1 step 13 done and S1 closed (plan Done, 2026-10-06);
+   to merge on the owner's word, then task-48.13 and task-48 *Done*.
+2. Open from S1, as tasks: task-51 (remove the `source-map-js` release-age exception from 2026-10-07
+   14:08 UTC), task-52 (Lingui's native macro transform), task-53 (Caddy's latest release), task-54
+   (the `braces` audit exception).
+3. Next slice: the design iteration (D) before S2 (`implementation-plan.md`); its plan is written first.
+4. Decision 17 (stemmer package) waits for S6.
 
 ## How the owner works with agents
 

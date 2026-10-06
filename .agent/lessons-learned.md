@@ -65,3 +65,10 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   silently. The step 4 test of that guarantee found it.
 - **Rule:** a guarantee a decision takes from a library is proven by a test through the code that
   actually calls it, not by the library's own documentation.
+
+## L-008 Take the date from the system, not from the conversation (2026-10-06)
+
+- **What happened:** during S1 step 12 a plan entry was dated 2026-10-07 and the owner was told a
+  release-age exception could already go; the system clock said 2026-10-06. Found at step 13, corrected.
+- **Rule:** a date written in a document or a dated claim (a release seven days old, an exception that
+  may go) comes from the system clock (`date -u`) at the time of writing.

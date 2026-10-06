@@ -1,0 +1,47 @@
+# The image under test, behind Caddy, with the development identity provider sharing its network so
+# that both the browser and the server reach the provider at 127.0.0.1:9180. Tests only: NODE_ENV is
+# development here because the provider speaks plain HTTP, which production refuses.
+services:
+  homelab:
+    build:
+      context: ../..
+    environment:
+      NODE_ENV: development
+      HOMELAB_PUBLIC_URL: http://localhost:8280
+      HOMELAB_TRUSTED_PROXIES: 172.31.0.10
+      HOMELAB_OIDC_ISSUER: http://127.0.0.1:9180
+      HOMELAB_OIDC_CLIENT_ID: homelab
+      HOMELAB_OIDC_CLIENT_SECRET: synthetic-secret
+      HOMELAB_OIDC_ADMIN_GROUP: kb-admins
+      HOMELAB_SIGN_IN_LIMIT: '1000'
+    ports:
+      - '127.0.0.1:9180:9180'
+    networks:
+      edge:
+        ipv4_address: 172.31.0.2
+
+  identity-provider:
+    build:
+      context: ../..
+      target: test-identity-provider
+    environment:
+      DEV_IDP_PORT: '9180'
+      DEV_IDP_HOST: 0.0.0.0
+      HOMELAB_PUBLIC_URL: http://localhost:8280
+    network_mode: service:homelab
+
+  caddy:
+    image: caddy:2.11.4-alpine@sha256:6aeddd44c3078b0f9a35206472a11420648a79c184603ef95957d0a20044cb2b
+    ports:
+      - '127.0.0.1:8280:8280'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    networks:
+      edge:
+        ipv4_address: 172.31.0.10
+
+networks:
+  edge:
+    ipam:
+      config:
+        - subnet: 172.31.0.0/24

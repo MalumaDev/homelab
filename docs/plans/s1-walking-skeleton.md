@@ -1,6 +1,9 @@
 # S1: walking skeleton
 
-Status: Approved by the owner, 2026-10-05. Task: task-48.
+Status: Done, 2026-10-06; not released (no release yet, S10). Open, as tasks of their own: task-51
+(a release-age exception to remove), task-52 (Lingui's native macro transform), task-53 (Caddy's latest
+release), task-54 (the `braces` audit exception); the criteria S1 starts and later slices close are listed
+below. Task: task-48.
 
 The first slice with code ([implementation-plan.md](implementation-plan.md), S1). It proves the whole
 chain before features: proxy, sign-in, server, database, client, checks.
@@ -87,7 +90,8 @@ One entry per step, written in the step's commit: date, RED (one line), GREEN (t
 | 9 | 2026-10-06 | `forgery.test.ts` before the hook: AC-NFR-011-1 "expected 200 to be 403" (a cross-site POST with the member's cookie was carried out) | `make PYTHON=python verify` |
 | 10 | 2026-10-06 | `content.test.ts` before the routes: 12 failed, e.g. AC-A-06-2 "expected 404 to be 403" | `make PYTHON=python verify` |
 | 11 | 2026-10-06 | `make verify` passed with seven interface texts missing in Italian; with `lingui check missing --verbose` it failed naming each. Also `language.test.ts` ("expected { …(4) } to match object { language: 'en' }"), `api.test.ts` ("Cannot find module './api.ts'"), and the untranslated-text fixture ("expected [] to include 'lingui(no-unlocalized-strings)'") | `make PYTHON=python verify` |
-| 12 | 2026-10-07 | (a) `client.test.ts`: "expected 404 to be 200"; (b) the view tests before the views: "Failed to import test file", then axe "target-size: All touch targets must be 24px large"; (c) the end-to-end tests: 4 of 18 failed on a test selector, then the sign-out test before `prompt=login`: "expected null to be 'login'" | `make PYTHON=python verify` (twice in a row: 95 tests and 18 end-to-end tests) |
+| 12 | 2026-10-06 | (a) `client.test.ts`: "expected 404 to be 200"; (b) the view tests before the views: "Failed to import test file", then axe "target-size: All touch targets must be 24px large"; (c) the end-to-end tests: 4 of 18 failed on a test selector, then the sign-out test before `prompt=login`: "expected null to be 'login'" | `make PYTHON=python verify` (twice in a row: 95 tests and 18 end-to-end tests) |
+| 13 | 2026-10-06 | `E2E_TARGET=image` before the image: "net::ERR_CONNECTION_REFUSED at http://localhost:8280/"; then the build: "Tsconfig not found /src/tsconfig.base.json"; then 6 of 18 on an account missing from the development provider | `make PYTHON=python verify` and `make e2e-image` |
 
 Step 1 notes: pnpm 12.8.0 (the only 12.x release 7 days old) installed on the machine; Node 26.10.0
 comes from `devEngines.runtime`. The four packages hold only their `package.json` until a step gives
@@ -246,3 +250,24 @@ Step 12 notes:
   browser `toHaveTextContent` compares whole texts; Lingui catalogs keep no line numbers, so moving
   code does not put them out of sync; Lingui's Babel macro plugin is handed its configuration, since
   Vitest runs from the repository root.
+
+Step 13 notes:
+
+- The image (`Dockerfile`): `node:26.10.0-trixie-slim` pinned by digest, git and an SSH client, the
+  `node` user, data in `/data`, a health check; only the server's production dependencies, with no
+  test, development or measurement file (checked: no `oidc-provider`, `kysely-codegen`, `vitest` or
+  `typescript` inside; 65 MB of application, 409 MB in all). With `NODE_ENV=production` it refuses a
+  provider over plain HTTP even on loopback.
+- `deploy/compose.yaml` is the reference installation, with Caddy as an option (`--profile caddy`) at a
+  fixed address that `HOMELAB_TRUSTED_PROXIES` names; `deploy/Caddyfile` serves HTTPS with automatic
+  certificates and 10 MB bodies.
+- `make e2e-image` runs the 18 end-to-end tests against the image behind Caddy, the development
+  provider sharing the server's network so that browser and server reach it at the same address. It
+  needs Docker and a few minutes, so it is not in `make verify`: it runs when the image changes and
+  before a release. There the server runs with `NODE_ENV=development`, as the test provider speaks HTTP.
+- Caddy is 2.11.4: 2.11.6 and 2.11.7 were younger than seven days and fix no known vulnerability
+  (task-53).
+- A test that a forwarded header from an untrusted address is ignored passed at once (Fastify's
+  `trustProxy` already did it): it records the behaviour, with no RED.
+- AC-NFR-040-1, S1 part: the same code ran with three identity providers (the tests', the development
+  one, the image's) and sign-in limits of 3, 20 and 1000, by settings alone.

@@ -4,7 +4,7 @@ title: 'Plan and build S1, the walking skeleton'
 status: In Progress
 assignee: []
 created_date: '2026-10-05 10:44'
-updated_date: '2026-10-05 12:03'
+updated_date: '2026-10-06 11:26'
 labels:
   - plan
 dependencies: []
@@ -21,6 +21,6 @@ First slice with code (docs/plans/implementation-plan.md, S1): a member signs in
 <!-- AC:BEGIN -->
 - [x] #1 docs/plans/s1-walking-skeleton.md lists every step with the failing test it starts from, the criteria it closes and its verification
 - [x] #2 the owner approves the plan
-- [ ] #3 every step is done, its RED and GREEN recorded in the plan
-- [ ] #4 make verify passes on main with the code tiers
+- [x] #3 every step is done, its RED and GREEN recorded in the plan
+- [x] #4 make verify passes on main with the code tiers
 <!-- AC:END -->

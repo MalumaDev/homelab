@@ -1,0 +1,8 @@
+# Plain HTTP on port 8280 for the tests of the image; the reference Caddyfile (deploy/) serves HTTPS.
+{
+	auto_https off
+}
+
+:8280 {
+	reverse_proxy homelab:8080
+}

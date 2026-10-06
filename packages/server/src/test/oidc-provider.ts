@@ -10,11 +10,21 @@ export interface Account {
   readonly groups?: readonly string[]
 }
 
+// The synthetic accounts of local development and the end-to-end tests. Only the language test signs
+// in as Carla, so that her choice changes no other test.
+export const developmentAccounts: ReadonlyMap<string, Account> = new Map([
+  ['ada', { name: 'Ada Example', email: 'ada@example.test', groups: ['staff'] }],
+  ['grace', { name: 'Grace Example', email: 'grace@example.test', groups: ['kb-admins'] }],
+  ['carla', { name: 'Carla Example', email: 'carla@example.test', groups: ['staff'] }],
+])
+
 export const clientId = 'homelab'
 export const clientSecret = 'synthetic-secret'
 
 interface ProviderOptions {
   readonly port: number
+  // Where it listens; its issuer stays 127.0.0.1, which a container sharing its network also reaches.
+  readonly host?: string
   readonly publicUrl: string
   readonly accounts: ReadonlyMap<string, Account>
   // The account to sign in as without asking; when it gives none, a page lets a person choose.
@@ -30,7 +40,13 @@ const formField = async (request: IncomingMessage, name: string): Promise<string
   return new URLSearchParams(body).get(name) ?? ''
 }
 
-export const startProvider = async ({ port, publicUrl, accounts, signInAs }: ProviderOptions) => {
+export const startProvider = async ({
+  port,
+  host = '127.0.0.1',
+  publicUrl,
+  accounts,
+  signInAs,
+}: ProviderOptions) => {
   let requests = 0
   const issuer = `http://127.0.0.1:${port}`
   const provider = new Provider(issuer, {
@@ -108,7 +124,7 @@ ${[...accounts]
     else void callback(request, response)
   })
   await new Promise<void>((resolve) => {
-    server.listen(port, '127.0.0.1', resolve)
+    server.listen(port, host, resolve)
   })
   return {
     issuer,
