@@ -44,3 +44,9 @@ requirements and their order.
 ## Engineering
 
 [engineering/README.md](engineering/README.md): guides, added when a phase needs them.
+
+## Design (D)
+
+[design/](design/): the visual direction and the mockups of the key screens, agreed with the owner in the
+design iteration ([plans/d-design-iteration.md](plans/d-design-iteration.md)); plain HTML pages over one
+`tokens.css`, opened in a browser.

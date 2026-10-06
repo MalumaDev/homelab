@@ -3,9 +3,10 @@ id: TASK-55.1
 title: >-
   D step 1: The owner chooses a visual direction, recorded in a decision with
   its tokens and icon set
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-06 13:18'
+updated_date: '2026-10-06 13:19'
 labels: []
 dependencies: []
 parent_task_id: TASK-55

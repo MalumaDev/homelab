@@ -65,3 +65,4 @@ agrees its pages; then it is merged.
 
 | # | Pages | Checks | Owner's word |
 |---|---|---|---|
+| 1 | `direction.html`, `tokens.css`; published as a private page | axe-core 4.13: 0 violations, light and dark, 1280 px and 360 px, English and Italian; all 16 token pairs per direction meet 4.5:1 (text) or 3:1 (controls, focus); no horizontal scroll. Corrections to the legacy brief: a `control` border token (its `line` is 1.2:1 on white, too faint for a field's edge), `ink-muted` darkened slightly, `on-danger` added for text on red | |

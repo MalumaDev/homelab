@@ -1,0 +1,1111 @@
+<title>homelab visual direction</title>
+<link rel="stylesheet" href="tokens.css" />
+<style>
+  /* Two columns, one per candidate direction, each drawn only from its own tokens (tokens.css). */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 var(--font-ui);
+    padding-inline: 16px;
+    padding-block: 0 48px;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+    margin: 0;
+  }
+  .page-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: end;
+    justify-content: space-between;
+    padding-block: 24px 16px;
+    max-width: 1400px;
+    margin-inline: auto;
+  }
+  .page-head h1 {
+    font: 600 1.5rem/1.2 var(--font-ui);
+  }
+  .page-head p {
+    margin: 4px 0 0;
+    color: var(--ink-muted);
+    max-width: 60ch;
+  }
+  .switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .switches fieldset {
+    border: 1px solid var(--control);
+    border-radius: 8px;
+    padding: 2px;
+    margin: 0;
+    display: flex;
+  }
+  .switches legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .switches label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .switches input {
+    position: absolute;
+    opacity: 0;
+  }
+  .switches input:checked + span {
+    font-weight: 600;
+  }
+  .switches label:has(input:checked) {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .switches label:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 36rem), 1fr));
+    gap: 16px;
+    max-width: 1400px;
+    margin-inline: auto;
+  }
+  .dir {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    padding: 24px clamp(16px, 3vw, 28px);
+    display: grid;
+    gap: 32px;
+    min-width: 0;
+  }
+  .dir-head h2 {
+    font: var(--display-weight) var(--title-size)/1.2 var(--font-display);
+  }
+  .dir-head p {
+    margin: 4px 0 0;
+    color: var(--ink-muted);
+  }
+  .dir section {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+  .dir h3 {
+    font: 600 0.75rem/1.2 var(--font-ui);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+  }
+  .note {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 13px;
+  }
+
+  /* Colours and their contrast */
+  .contrast {
+    overflow-x: auto;
+  }
+  .contrast table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .contrast th,
+  .contrast td {
+    text-align: left;
+    padding: 4px 8px 4px 0;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .contrast th {
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 4.5rem;
+    padding: 2px 8px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    font-weight: 600;
+  }
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+  .verdict-fail {
+    color: var(--danger);
+    font-weight: 600;
+  }
+
+  /* Type */
+  .type-display {
+    font: var(--display-weight) var(--title-size)/1.25 var(--font-display);
+  }
+  .type-body {
+    font-size: 15px;
+  }
+  .type-meta {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+  .type-prose {
+    font-size: 16px;
+    line-height: 1.6;
+    max-width: 72ch;
+  }
+  .type-mono {
+    font: 13px/1.5 var(--font-mono);
+  }
+
+  /* Controls */
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 10px;
+    align-items: end;
+  }
+  .state {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+  }
+  .state > small {
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .btn {
+    font: 500 calc(14px * (0.9 + 0.1 * var(--dens))) / 1 var(--font-ui);
+    min-height: max(1.5rem, calc(var(--ctl) * var(--dens)));
+    padding: 0 calc(14px * var(--dens));
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .btn svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn-primary:hover,
+  .btn-primary.is-hover {
+    background: var(--accent-strong);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--control);
+  }
+  .btn-secondary:hover,
+  .btn-secondary.is-hover {
+    background: var(--sunken);
+  }
+  .btn-danger {
+    background: var(--danger);
+    color: var(--on-danger);
+  }
+  .btn-danger:hover,
+  .btn-danger.is-hover {
+    filter: brightness(0.92);
+  }
+  .btn:active,
+  .btn.is-active {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  :focus-visible,
+  .is-focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spinner {
+      animation-duration: 3s;
+    }
+  }
+
+  .field {
+    display: grid;
+    gap: 4px;
+    max-width: 22rem;
+  }
+  .field label {
+    font-weight: 500;
+    font-size: 14px;
+  }
+  .field .hint {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin: 0;
+  }
+  .field .error {
+    font-size: 13px;
+    color: var(--danger);
+    margin: 0;
+  }
+  .input {
+    font: inherit;
+    color: var(--ink);
+    background: var(--raised);
+    min-height: max(1.5rem, calc(var(--ctl) * var(--dens)));
+    padding: 0 10px;
+    border: 1px solid var(--control);
+    border-radius: var(--radius);
+    width: 100%;
+  }
+  .input[aria-invalid='true'] {
+    border-color: var(--danger);
+    border-width: 2px;
+  }
+  .input:disabled {
+    opacity: 0.5;
+  }
+  .choices {
+    display: grid;
+    gap: 6px;
+  }
+  .choices label {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 24px;
+  }
+  .choices input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    margin: 0;
+  }
+  .switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: none;
+    border: 0;
+    color: var(--ink);
+    font: inherit;
+    padding: 0;
+    cursor: pointer;
+    min-height: 24px;
+  }
+  .switch .track {
+    width: 36px;
+    height: 20px;
+    border-radius: 999px;
+    border: 1px solid var(--control);
+    background: var(--sunken);
+    position: relative;
+    flex: none;
+  }
+  .switch .track::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--control);
+    transition: transform 0.15s;
+  }
+  .switch[aria-checked='true'] .track {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .switch[aria-checked='true'] .track::after {
+    background: var(--on-accent);
+    transform: translateX(16px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .switch .track::after {
+      transition: none;
+    }
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .badge {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--control);
+    color: var(--ink);
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .badge svg {
+    width: 12px;
+    height: 12px;
+  }
+  .badge-accent {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .notice {
+    display: flex;
+    gap: 10px;
+    align-items: start;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--raised);
+    font-size: 14px;
+  }
+  .notice svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    margin-top: 2px;
+  }
+  .notice-ok svg {
+    color: var(--success);
+  }
+  .notice-warn {
+    background: var(--warning-bg);
+    border-color: transparent;
+  }
+  .notice-error {
+    border-color: var(--danger);
+  }
+  .notice-error svg {
+    color: var(--danger);
+  }
+  .notice code {
+    font: 12px var(--font-mono);
+  }
+
+  .dialog {
+    background: var(--raised);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-dialog);
+    padding: 20px;
+    display: grid;
+    gap: 12px;
+    max-width: 26rem;
+    border: 1px solid var(--line);
+  }
+  .dialog h4 {
+    font: 600 1.05rem/1.3 var(--font-ui);
+  }
+  .dialog p {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 14px;
+  }
+  .dialog .row {
+    justify-content: end;
+  }
+
+  .empty {
+    border: 1px dashed var(--control);
+    border-radius: var(--radius-panel);
+    padding: 24px;
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+  }
+  .empty h4 {
+    font: var(--display-weight) 1.15rem/1.3 var(--font-display);
+  }
+  .empty p {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  /* The sample screen */
+  .sample {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+    background: var(--raised);
+    box-shadow: var(--shadow-raise);
+  }
+  @media (max-width: 640px) {
+    .sample {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sample nav {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+  }
+  .sample nav {
+    background: var(--sunken);
+    padding: 12px 8px;
+    border-right: 1px solid var(--line);
+    display: grid;
+    gap: 2px;
+    align-content: start;
+    font-size: 14px;
+  }
+  .sample nav .group {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    padding: 8px 8px 4px;
+    font-weight: 600;
+  }
+  .sample nav a {
+    color: var(--ink);
+    text-decoration: none;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    min-height: max(24px, calc(1.75rem * var(--dens)));
+    padding: 0 8px;
+    border-radius: var(--radius);
+  }
+  .sample nav a svg {
+    width: 16px;
+    height: 16px;
+    color: var(--ink-muted);
+    flex: none;
+  }
+  .sample nav a:hover {
+    background: var(--bg);
+  }
+  .sample nav a[aria-current='page'] {
+    background: var(--selection);
+    font-weight: 600;
+  }
+  .sample nav a.child {
+    padding-left: 28px;
+  }
+  .sample article {
+    padding: 20px clamp(16px, 4vw, 32px) 28px;
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+  .crumbs {
+    font-size: 13px;
+    color: var(--ink-muted);
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .crumbs a {
+    color: var(--accent);
+  }
+  .sample h4 {
+    font: var(--display-weight) var(--title-size)/1.25 var(--font-display);
+  }
+  .sample .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+  .prose {
+    font-size: 16px;
+    line-height: 1.6;
+    max-width: 72ch;
+    display: grid;
+    gap: 10px;
+  }
+  .prose p,
+  .prose ul {
+    margin: 0;
+  }
+  .prose h5 {
+    font: var(--display-weight) 1.2rem/1.3 var(--font-display);
+    margin: 6px 0 0;
+  }
+  .prose a {
+    color: var(--accent);
+  }
+  .prose mark {
+    background: var(--warning-bg);
+    color: inherit;
+    padding: 0 2px;
+  }
+  .prose code {
+    font: 0.875em var(--font-mono);
+    background: var(--sunken);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+  .prose .tasks {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+  }
+  .prose .tasks label {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .prose .tasks input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    margin: 0;
+  }
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--sunken);
+    padding: 8px 12px;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 15px;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>
+
+<header class="page-head">
+  <div>
+    <h1 data-t="title"></h1>
+    <p data-t="intro"></p>
+  </div>
+  <div class="switches">
+    <fieldset>
+      <legend data-t="theme"></legend>
+      <label
+        ><input type="radio" name="theme" value="system" id="theme-system" checked /><span
+          data-t="system"
+        ></span
+      ></label>
+      <label
+        ><input type="radio" name="theme" value="light" id="theme-light" /><span
+          data-t="light"
+        ></span
+      ></label>
+      <label
+        ><input type="radio" name="theme" value="dark" id="theme-dark" /><span data-t="dark"></span
+      ></label>
+    </fieldset>
+    <fieldset>
+      <legend data-t="language"></legend>
+      <label
+        ><input type="radio" name="lang" value="en" id="lang-en" checked /><span
+          >English</span
+        ></label
+      >
+      <label><input type="radio" name="lang" value="it" id="lang-it" /><span>Italiano</span></label>
+    </fieldset>
+    <fieldset>
+      <legend data-t="density"></legend>
+      <label
+        ><input
+          type="radio"
+          name="density"
+          value="comfortable"
+          id="density-comfortable"
+          checked /><span data-t="comfortable"></span
+      ></label>
+      <label
+        ><input type="radio" name="density" value="compact" id="density-compact" /><span
+          data-t="compact"
+        ></span
+      ></label>
+    </fieldset>
+  </div>
+</header>
+
+<main class="columns">
+  <div class="dir dir-a" id="col-a"></div>
+  <div class="dir dir-b" id="col-b"></div>
+</main>
+
+<script>
+  const strings = {
+    en: {
+      title: 'homelab: visual direction',
+      intro:
+        'Two candidate directions, side by side, each in every state. Choose one: its tokens and rules go into a decision.',
+      theme: 'Theme',
+      system: 'System',
+      light: 'Light',
+      dark: 'Dark',
+      language: 'Language',
+      density: 'Density',
+      comfortable: 'Comfortable',
+      compact: 'Compact',
+      aName: 'A. Paper and cobalt',
+      aSub: 'The legacy brief: warm paper, ink, one cobalt accent, serif titles. Measured, with a darker border for controls.',
+      bName: 'B. Slate and teal',
+      bSub: 'Cool slate neutrals, one deep teal accent, sans only, smaller radius and denser controls.',
+      colours: 'Colours and contrast',
+      contrastNote:
+        'Each pair is measured against the surface it sits on. Text needs 4.5:1; borders of controls and the focus ring need 3:1.',
+      pair: 'Pair',
+      ratio: 'Ratio',
+      needs: 'Needs',
+      result: 'Result',
+      pass: 'Pass',
+      fail: 'Fail',
+      type: 'Type',
+      display: 'Release checklist',
+      body: 'Interface text: labels, menus, tables.',
+      meta: 'Meta: edited 5 minutes ago by Grace',
+      prose:
+        'Document text is set larger, with a comfortable line, and never wider than about 72 characters so that long reading stays easy.',
+      controls: 'Controls in every state',
+      buttons: 'Buttons',
+      default: 'default',
+      hover: 'hover',
+      focus: 'focus',
+      active: 'active',
+      disabled: 'disabled',
+      loading: 'loading',
+      create: 'Create document',
+      cancel: 'Cancel',
+      trash: 'Move to trash',
+      fields: 'Fields and choices',
+      fTitle: 'Title',
+      fHint: 'Shown in the tree and in search.',
+      fError: 'Write a title: every document needs one.',
+      fDisabled: 'Collection',
+      notify: 'Notify me of changes',
+      whoReads: 'Who can read',
+      members: 'Collection members',
+      onlyMe: 'Only me',
+      offline: 'Available offline',
+      badgesT: 'Badges',
+      personal: 'Personal',
+      shared: 'Shared',
+      readOnly: 'Read only',
+      offlineB: 'Offline',
+      noticesT: 'Notices',
+      saved: 'Saved.',
+      offlineN:
+        'You are offline. Your changes stay on this device and are sent when the connection returns.',
+      errorN: 'The server did not answer. Try again in a moment.',
+      requestId: 'Request ID',
+      dialogT: 'Confirmation',
+      dialogH: 'Move “Release checklist” to the trash?',
+      dialogP: 'Its 3 documents go with it. You can restore them from the trash.',
+      emptyT: 'Empty state',
+      emptyH: 'This collection has no documents yet.',
+      emptyP: 'Create the first one, or import an archive of markdown files.',
+      sampleT: 'In a screen',
+      handbook: 'Team handbook',
+      onboarding: 'Onboarding',
+      checklist: 'Release checklist',
+      meetings: 'Meeting notes',
+      personalC: 'My notes',
+      ideas: 'Ideas',
+      sharedG: 'Shared',
+      personalG: 'Personal',
+      editedBy: 'Edited 5 minutes ago by Grace',
+      p1: 'Before each release, go through this list with the person on call. Anything that cannot be ticked goes into the',
+      p1link: 'release notes',
+      h5: 'Before tagging',
+      t1: 'Tests and checks pass on main',
+      t2: 'The changelog names every visible change',
+      t3: 'Translations are complete in both languages',
+      callout: 'A release is never tagged on a Friday afternoon.',
+      p2: 'Run',
+      p2b: 'and keep the',
+      p2c: 'it prints.',
+    },
+    it: {
+      title: 'homelab: direzione visiva',
+      intro:
+        'Due direzioni candidate, affiancate, ognuna in tutti gli stati. Scegline una: i suoi token e le sue regole finiscono in una decisione.',
+      theme: 'Tema',
+      system: 'Sistema',
+      light: 'Chiaro',
+      dark: 'Scuro',
+      language: 'Lingua',
+      density: 'Densità',
+      comfortable: 'Comoda',
+      compact: 'Compatta',
+      aName: 'A. Carta e cobalto',
+      aSub: 'Il brief legacy: carta calda, inchiostro, un solo accento cobalto, titoli con grazie. Misurato, con un bordo più scuro per i controlli.',
+      bName: 'B. Ardesia e verde petrolio',
+      bSub: 'Neutri freddi color ardesia, un solo accento verde petrolio, solo senza grazie, raggi più piccoli e controlli più densi.',
+      colours: 'Colori e contrasto',
+      contrastNote:
+        'Ogni coppia è misurata sulla superficie su cui sta. Il testo vuole 4,5:1; i bordi dei controlli e l’anello del focus 3:1.',
+      pair: 'Coppia',
+      ratio: 'Rapporto',
+      needs: 'Minimo',
+      result: 'Esito',
+      pass: 'Passa',
+      fail: 'Non passa',
+      type: 'Tipografia',
+      display: 'Checklist di rilascio',
+      body: 'Testo dell’interfaccia: etichette, menu, tabelle.',
+      meta: 'Meta: modificato 5 minuti fa da Grace',
+      prose:
+        'Il testo dei documenti è più grande, con un’interlinea comoda, e mai più largo di circa 72 caratteri, perché la lettura lunga resti facile.',
+      controls: 'Controlli in ogni stato',
+      buttons: 'Pulsanti',
+      default: 'normale',
+      hover: 'passaggio',
+      focus: 'focus',
+      active: 'premuto',
+      disabled: 'disattivato',
+      loading: 'in corso',
+      create: 'Crea documento',
+      cancel: 'Annulla',
+      trash: 'Sposta nel cestino',
+      fields: 'Campi e scelte',
+      fTitle: 'Titolo',
+      fHint: 'Si vede nell’albero e nella ricerca.',
+      fError: 'Scrivi un titolo: ogni documento ne ha bisogno.',
+      fDisabled: 'Collezione',
+      notify: 'Avvisami delle modifiche',
+      whoReads: 'Chi può leggere',
+      members: 'I membri della collezione',
+      onlyMe: 'Solo io',
+      offline: 'Disponibile offline',
+      badgesT: 'Etichette',
+      personal: 'Personale',
+      shared: 'Condivisa',
+      readOnly: 'Sola lettura',
+      offlineB: 'Offline',
+      noticesT: 'Avvisi',
+      saved: 'Salvato.',
+      offlineN:
+        'Sei offline. Le modifiche restano su questo dispositivo e partono quando torna la connessione.',
+      errorN: 'Il server non ha risposto. Riprova tra poco.',
+      requestId: 'ID richiesta',
+      dialogT: 'Conferma',
+      dialogH: 'Spostare “Checklist di rilascio” nel cestino?',
+      dialogP: 'I suoi 3 documenti la seguono. Puoi ripristinarli dal cestino.',
+      emptyT: 'Stato vuoto',
+      emptyH: 'Questa collezione non ha ancora documenti.',
+      emptyP: 'Crea il primo, o importa un archivio di file markdown.',
+      sampleT: 'In una schermata',
+      handbook: 'Manuale del team',
+      onboarding: 'Inserimento',
+      checklist: 'Checklist di rilascio',
+      meetings: 'Verbali delle riunioni',
+      personalC: 'I miei appunti',
+      ideas: 'Idee',
+      sharedG: 'Condivise',
+      personalG: 'Personali',
+      editedBy: 'Modificato 5 minuti fa da Grace',
+      p1: 'Prima di ogni rilascio, ripercorri questa lista con chi è di turno. Quello che non si può spuntare va nelle',
+      p1link: 'note di rilascio',
+      h5: 'Prima del tag',
+      t1: 'Test e controlli passano su main',
+      t2: 'Il changelog nomina ogni modifica visibile',
+      t3: 'Le traduzioni sono complete in entrambe le lingue',
+      callout: 'Non si fa mai il tag di un rilascio il venerdì pomeriggio.',
+      p2: 'Esegui',
+      p2b: 'e conserva l’',
+      p2c: 'che stampa.',
+    },
+  }
+
+  // Simple 24 px stroke icons drawn for these mockups; the product's icon set is chosen in the decision.
+  const icon = {
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+    folder: '<path d="M3 6h6l2 2h10v11H3z"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
+    cloudOff:
+      '<path d="M3 3l18 18"/><path d="M7 18h10a4 4 0 0 0 1.5-7.7M16 8.3A6 6 0 0 0 6.6 10 4 4 0 0 0 7 18"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    users:
+      '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
+  }
+  const svg = (name) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon[name]}</svg>`
+
+  let lang = 'en'
+  const t = (key) => strings[lang][key] ?? strings.en[key]
+
+  const pairs = [
+    ['--ink', '--bg', 4.5],
+    ['--ink-muted', '--bg', 4.5],
+    ['--ink-muted', '--sunken', 4.5],
+    ['--ink-muted', '--raised', 4.5],
+    ['--accent', '--bg', 4.5],
+    ['--accent', '--raised', 4.5],
+    ['--on-accent', '--accent', 4.5],
+    ['--on-accent', '--accent-strong', 4.5],
+    ['--on-danger', '--danger', 4.5],
+    ['--danger', '--raised', 4.5],
+    ['--success', '--raised', 4.5],
+    ['--ink', '--warning-bg', 4.5],
+    ['--ink', '--selection', 4.5],
+    ['--control', '--raised', 3],
+    ['--control', '--bg', 3],
+    ['--accent', '--sunken', 3],
+  ]
+
+  const states = (d, cls, label, iconName) =>
+    ['default', 'hover', 'focus', 'active', 'disabled', 'loading']
+      .map(
+        (s) => `
+      <div class="state">
+        <button type="button" class="btn ${cls} ${['hover', 'focus', 'active'].includes(s) ? 'is-' + s : ''}" ${s === 'disabled' ? 'disabled' : ''} ${s === 'loading' ? 'aria-busy="true"' : ''}>
+          ${s === 'loading' ? '<span class="spinner" aria-hidden="true"></span>' + label : svg(iconName) + label}
+        </button>
+        <small>${t(s)}</small>
+      </div>`,
+      )
+      .join('')
+
+  const specimen = (d) => `
+    <div class="dir-head">
+      <h2>${t(d + 'Name')}</h2>
+      <p>${t(d + 'Sub')}</p>
+    </div>
+
+    <section aria-labelledby="${d}-colours">
+      <h3 id="${d}-colours">${t('colours')}</h3>
+      <p class="note">${t('contrastNote')}</p>
+      <div class="contrast" tabindex="0" role="region" aria-label="${t('colours')}"><table>
+        <thead><tr><th scope="col">${t('pair')}</th><th scope="col">${t('ratio')}</th><th scope="col">${t('needs')}</th><th scope="col">${t('result')}</th></tr></thead>
+        <tbody id="${d}-pairs"></tbody>
+      </table></div>
+    </section>
+
+    <section aria-labelledby="${d}-type">
+      <h3 id="${d}-type">${t('type')}</h3>
+      <p class="type-display" style="margin:0">${t('display')}</p>
+      <p class="type-body" style="margin:0">${t('body')}</p>
+      <p class="type-meta" style="margin:0">${t('meta')}</p>
+      <p class="type-prose" style="margin:0">${t('prose')}</p>
+      <p class="type-mono" style="margin:0">pnpm run verify --filter server</p>
+    </section>
+
+    <section aria-labelledby="${d}-controls">
+      <h3 id="${d}-controls">${t('controls')}</h3>
+      <div class="row">${states(d, 'btn-primary', t('create'), 'plus')}</div>
+      <div class="row">${states(d, 'btn-secondary', t('cancel'), 'file')}</div>
+      <div class="row">${states(d, 'btn-danger', t('trash'), 'trash')}</div>
+    </section>
+
+    <section aria-labelledby="${d}-fields">
+      <h3 id="${d}-fields">${t('fields')}</h3>
+      <div class="field">
+        <label for="${d}-title">${t('fTitle')}</label>
+        <input class="input" id="${d}-title" value="${t('checklist')}" aria-describedby="${d}-title-hint" />
+        <p class="hint" id="${d}-title-hint">${t('fHint')}</p>
+      </div>
+      <div class="field">
+        <label for="${d}-title-err">${t('fTitle')}</label>
+        <input class="input" id="${d}-title-err" value="" aria-invalid="true" aria-describedby="${d}-title-msg" />
+        <p class="error" id="${d}-title-msg">${t('fError')}</p>
+      </div>
+      <div class="field">
+        <label for="${d}-coll">${t('fDisabled')}</label>
+        <input class="input" id="${d}-coll" value="${t('handbook')}" disabled />
+      </div>
+      <div class="choices">
+        <label><input type="checkbox" id="${d}-notify" checked /> ${t('notify')}</label>
+      </div>
+      <fieldset class="choices" style="border:0;padding:0;margin:0">
+        <legend style="font-weight:500;font-size:14px;margin-bottom:4px">${t('whoReads')}</legend>
+        <label><input type="radio" name="${d}-reads" id="${d}-reads-members" checked /> ${t('members')}</label>
+        <label><input type="radio" name="${d}-reads" id="${d}-reads-me" /> ${t('onlyMe')}</label>
+      </fieldset>
+      <button type="button" class="switch" role="switch" aria-checked="true" id="${d}-offline"><span class="track" aria-hidden="true"></span>${t('offline')}</button>
+    </section>
+
+    <section aria-labelledby="${d}-badges">
+      <h3 id="${d}-badges">${t('badgesT')}</h3>
+      <div class="badges">
+        <span class="badge">${svg('user')}${t('personal')}</span>
+        <span class="badge badge-accent">${svg('users')}${t('shared')}</span>
+        <span class="badge">${svg('lock')}${t('readOnly')}</span>
+        <span class="badge">${svg('cloudOff')}${t('offlineB')}</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="${d}-notices">
+      <h3 id="${d}-notices">${t('noticesT')}</h3>
+      <div class="notice notice-ok" role="status">${svg('check')}<span>${t('saved')}</span></div>
+      <div class="notice notice-warn">${svg('cloudOff')}<span>${t('offlineN')}</span></div>
+      <div class="notice notice-error">${svg('alert')}<span>${t('errorN')} ${t('requestId')}: <code>7f3a9c1e</code></span></div>
+    </section>
+
+    <section aria-labelledby="${d}-dialog">
+      <h3 id="${d}-dialog">${t('dialogT')}</h3>
+      <div class="dialog" role="group" aria-labelledby="${d}-dialog-h">
+        <h4 id="${d}-dialog-h">${t('dialogH')}</h4>
+        <p>${t('dialogP')}</p>
+        <div class="row">
+          <button type="button" class="btn btn-secondary">${t('cancel')}</button>
+          <button type="button" class="btn btn-danger">${svg('trash')}${t('trash')}</button>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="${d}-empty">
+      <h3 id="${d}-empty">${t('emptyT')}</h3>
+      <div class="empty">
+        <h4>${t('emptyH')}</h4>
+        <p>${t('emptyP')}</p>
+        <button type="button" class="btn btn-primary">${svg('plus')}${t('create')}</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="${d}-sample">
+      <h3 id="${d}-sample">${t('sampleT')}</h3>
+      <div class="sample">
+        <nav aria-label="${t('handbook')}">
+          <span class="group">${t('sharedG')}</span>
+          <a href="#${d}-sample">${svg('folder')}${t('handbook')}</a>
+          <a href="#${d}-sample" class="child">${svg('file')}${t('onboarding')}</a>
+          <a href="#${d}-sample" class="child" aria-current="page">${svg('file')}${t('checklist')}</a>
+          <a href="#${d}-sample" class="child">${svg('file')}${t('meetings')}</a>
+          <span class="group">${t('personalG')}</span>
+          <a href="#${d}-sample">${svg('folder')}${t('personalC')}</a>
+          <a href="#${d}-sample" class="child">${svg('file')}${t('ideas')}</a>
+        </nav>
+        <article>
+          <div class="crumbs"><a href="#${d}-sample">${t('handbook')}</a><span aria-hidden="true">/</span><span>${t('checklist')}</span></div>
+          <h4>${t('checklist')}</h4>
+          <div class="meta"><span class="badge badge-accent">${svg('users')}${t('shared')}</span><span>${t('editedBy')}</span></div>
+          <div class="prose">
+            <p>${t('p1')} <a href="#${d}-sample">${t('p1link')}</a>.</p>
+            <h5>${t('h5')}</h5>
+            <ul class="tasks">
+              <li><label><input type="checkbox" id="${d}-t1" checked /> ${t('t1')}</label></li>
+              <li><label><input type="checkbox" id="${d}-t2" /> <span><mark>${t('t2')}</mark></span></label></li>
+              <li><label><input type="checkbox" id="${d}-t3" /> ${t('t3')}</label></li>
+            </ul>
+            <div class="callout">${t('callout')}</div>
+            <p>${t('p2')} <code>make verify</code> ${t('p2b')}<code>x-request-id</code> ${t('p2c')}</p>
+          </div>
+        </article>
+      </div>
+    </section>`
+
+  // WCAG 2.2 relative luminance and contrast ratio.
+  const luminance = (hex) => {
+    const n = parseInt(hex.trim().slice(1), 16)
+    const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+      const c = v / 255
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const ratio = (a, b) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+    return (hi + 0.05) / (lo + 0.05)
+  }
+
+  const measure = () => {
+    for (const d of ['a', 'b']) {
+      const col = document.getElementById('col-' + d)
+      const style = getComputedStyle(col)
+      document.getElementById(d + '-pairs').innerHTML = pairs
+        .map(([fg, bg, need]) => {
+          const f = style.getPropertyValue(fg),
+            b = style.getPropertyValue(bg)
+          const r = ratio(f, b)
+          return `<tr data-ratio="${r.toFixed(2)}" data-need="${need}">
+          <td>${
+            need === 3
+              ? `<span class="chip" style="background:var(${bg});border:2px solid var(${fg})"><span class="swatch" style="background:var(${fg})"></span></span> ${fg.slice(2)} / ${bg.slice(2)}`
+              : `<span class="chip" style="color:var(${fg});background:var(${bg})">${fg.slice(2)} / ${bg.slice(2)}</span>`
+          }</td>
+          <td>${r.toFixed(2)}</td><td>${need}</td>
+          <td class="${r >= need ? '' : 'verdict-fail'}">${r >= need ? t('pass') : t('fail')}</td></tr>`
+        })
+        .join('')
+    }
+  }
+
+  const render = () => {
+    document.documentElement.lang = lang
+    document.querySelectorAll('[data-t]').forEach((el) => {
+      el.textContent = t(el.dataset.t)
+    })
+    for (const d of ['a', 'b']) document.getElementById('col-' + d).innerHTML = specimen(d)
+    measure()
+  }
+
+  const root = document.documentElement
+  document.addEventListener('change', (e) => {
+    const { name, value } = e.target
+    if (name === 'theme') {
+      value === 'system'
+        ? root.removeAttribute('data-theme')
+        : root.setAttribute('data-theme', value)
+      measure()
+    }
+    if (name === 'lang') {
+      lang = value
+      render()
+    }
+    if (name === 'density') root.setAttribute('data-density', value)
+  })
+  document.addEventListener('click', (e) => {
+    const sw = e.target.closest('.switch')
+    if (sw) sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true'))
+  })
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', measure)
+  new MutationObserver(measure).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
+  render()
+</script>

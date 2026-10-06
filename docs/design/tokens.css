@@ -1,0 +1,147 @@
+/*
+ * Design tokens of the two candidate directions (docs/plans/d-design-iteration.md, step 1).
+ * A: the legacy brief (legacy:mockup/DESIGN.md), with a control-border token added for contrast.
+ * B: an alternative. Once the owner chooses, this file keeps one direction.
+ * Every colour has a light value on the first rule and a dark value in both dark blocks.
+ */
+
+:root,
+.dir-a {
+  --bg: #faf9f7;
+  --raised: #ffffff;
+  --sunken: #f1efeb;
+  --ink: #1c1b18;
+  --ink-muted: #6b675e;
+  --line: #e4e1da;
+  --control: #8a8478;
+  --accent: #2450d8;
+  --accent-strong: #1c3fb0;
+  --on-accent: #ffffff;
+  --danger: #b3261e;
+  --on-danger: #ffffff;
+  --success: #146c43;
+  --warning-bg: #fbeecb;
+  --selection: #e6ecfc;
+
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --font-ui: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', Consolas, Menlo, monospace;
+  --display-weight: 600;
+  --title-size: 1.875rem;
+  --radius: 8px;
+  --radius-panel: 12px;
+  --ctl: 2.25rem;
+  --shadow-raise: 0 2px 8px rgb(28 27 24 / 0.08);
+  --shadow-dialog: 0 12px 32px rgb(28 27 24 / 0.18);
+}
+
+.dir-b {
+  --bg: #f6f7f9;
+  --raised: #ffffff;
+  --sunken: #eceff3;
+  --ink: #12161c;
+  --ink-muted: #535c6b;
+  --line: #dce1e7;
+  --control: #7a8494;
+  --accent: #0a6b62;
+  --accent-strong: #07524b;
+  --on-accent: #ffffff;
+  --danger: #b42318;
+  --on-danger: #ffffff;
+  --success: #17703a;
+  --warning-bg: #fcefc2;
+  --selection: #d9eeeb;
+
+  --font-display: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --display-weight: 700;
+  --title-size: 1.5rem;
+  --radius: 4px;
+  --radius-panel: 6px;
+  --ctl: 2rem;
+  --shadow-raise: 0 1px 3px rgb(18 22 28 / 0.12);
+  --shadow-dialog: 0 8px 24px rgb(18 22 28 / 0.2);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']),
+  :root:not([data-theme='light']) .dir-a {
+    --bg: #171613;
+    --raised: #201e1a;
+    --sunken: #131210;
+    --ink: #ece9e3;
+    --ink-muted: #a39e93;
+    --line: #35322c;
+    --control: #7d776d;
+    --accent: #7ea0ff;
+    --accent-strong: #a3bcff;
+    --on-accent: #10162a;
+    --danger: #ff8a7f;
+    --on-danger: #2a0b08;
+    --success: #6fd39a;
+    --warning-bg: #463a1d;
+    --selection: #232c48;
+    color-scheme: dark;
+  }
+  :root:not([data-theme='light']) .dir-b {
+    --bg: #111418;
+    --raised: #191d23;
+    --sunken: #0c0f12;
+    --ink: #e5e8ec;
+    --ink-muted: #98a1ae;
+    --line: #29303a;
+    --control: #6f7988;
+    --accent: #5cc4b8;
+    --accent-strong: #8adbd1;
+    --on-accent: #04241f;
+    --danger: #ff8b80;
+    --on-danger: #2a0b08;
+    --success: #6fd39a;
+    --warning-bg: #3b3317;
+    --selection: #16332f;
+  }
+}
+
+:root[data-theme='dark'],
+:root[data-theme='dark'] .dir-a {
+  --bg: #171613;
+  --raised: #201e1a;
+  --sunken: #131210;
+  --ink: #ece9e3;
+  --ink-muted: #a39e93;
+  --line: #35322c;
+  --control: #7d776d;
+  --accent: #7ea0ff;
+  --accent-strong: #a3bcff;
+  --on-accent: #10162a;
+  --danger: #ff8a7f;
+  --on-danger: #2a0b08;
+  --success: #6fd39a;
+  --warning-bg: #463a1d;
+  --selection: #232c48;
+  color-scheme: dark;
+}
+:root[data-theme='dark'] .dir-b {
+  --bg: #111418;
+  --raised: #191d23;
+  --sunken: #0c0f12;
+  --ink: #e5e8ec;
+  --ink-muted: #98a1ae;
+  --line: #29303a;
+  --control: #6f7988;
+  --accent: #5cc4b8;
+  --accent-strong: #8adbd1;
+  --on-accent: #04241f;
+  --danger: #ff8b80;
+  --on-danger: #2a0b08;
+  --success: #6fd39a;
+  --warning-bg: #3b3317;
+  --selection: #16332f;
+}
+
+/* FR-F-10: the compact layout; targets stay at least 24 px (NFR-020). */
+:root {
+  --dens: 1;
+}
+:root[data-density='compact'] {
+  --dens: 0.8;
+}
