@@ -3,6 +3,9 @@ packages:
 
 # Supply-chain settings (decision-9 point 4, decision-16).
 minimumReleaseAge: 10080 # 7 days, in minutes
+# Named exceptions for security fixes only (decision-9 point 4), each removed once 7 days old.
+minimumReleaseAgeExclude:
+  - source-map-js@1.2.2 # GHSA-68fv-2mgg-jv7q; released 2026-09-30, through vitest > vite > postcss
 strictDepBuilds: true
 blockExoticSubdeps: true
 allowBuilds: {}
