@@ -24,14 +24,10 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is be
 
 ## Next
 
-1. Branch `feature/s1-12-screens` (task-48.12), S1 step 12 in three parts: (a) the server serves the
-   client and a development identity provider runs, done; (b) screens and component tests, done; (c)
-   end-to-end tests, done; to merge on the owner's word. Steps 1 to 11 are on `main`. Lingui 6.9 waits for the release that fixes
-   lingui/js-lingui#2702; `minimumReleaseAgeExclude` names `source-map-js@1.2.2`: remove it from
-   2026-10-07.
-2. S1 step 13 (task-48.13): the container image behind a reverse proxy; then S1 closes (AGENTS.md
-   §12.2).
-3. Decision 17 (stemmer package) waits for S6.
+1. S1 step 13 (task-48.13): the container image behind a reverse proxy; then S1 closes (AGENTS.md
+   §12.2). Steps 1 to 12 are on `main`. Lingui 6.9 waits for the release that fixes
+   lingui/js-lingui#2702.
+2. Decision 17 (stemmer package) waits for S6.
 
 ## How the owner works with agents
 

@@ -1,10 +1,10 @@
 ---
 id: TASK-48.12
 title: 'S1 step 12: Members use the S1 screens from sign-in to reading a document'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-05 12:03'
-updated_date: '2026-10-06 10:23'
+updated_date: '2026-10-06 10:53'
 labels:
   - s1
 dependencies: []
