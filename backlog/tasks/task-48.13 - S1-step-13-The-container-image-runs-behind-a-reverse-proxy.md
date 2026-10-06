@@ -1,10 +1,10 @@
 ---
 id: TASK-48.13
 title: 'S1 step 13: The container image runs behind a reverse proxy'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-05 12:03'
-updated_date: '2026-10-06 11:26'
+updated_date: '2026-10-06 11:40'
 labels:
   - s1
 dependencies: []

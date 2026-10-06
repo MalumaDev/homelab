@@ -24,8 +24,7 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is do
 
 ## Next
 
-1. Branch `feature/s1-13-container` (task-48.13): S1 step 13 done and S1 closed (plan Done, 2026-10-06);
-   to merge on the owner's word, then task-48.13 and task-48 *Done*.
+1. S1 is on `main` and closed (plan Done, 2026-10-06; task-48 *Done*). No branch open.
 2. Open from S1, as tasks: task-51 (remove the `source-map-js` release-age exception from 2026-10-07
    14:08 UTC), task-52 (Lingui's native macro transform), task-53 (Caddy's latest release), task-54
    (the `braces` audit exception).
