@@ -17,6 +17,7 @@ verify: docs deps code build e2e ## Full tier: run before closing a step
 check: verify ## Alias of verify
 
 docs: ## Links, IDs, traceability
+	$(PYTHON) -m unittest tools/test_doclint.py
 	$(PYTHON) tools/doclint.py trace --check
 	$(PYTHON) tools/doclint.py check
 

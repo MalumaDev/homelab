@@ -62,16 +62,28 @@ def markdown_files() -> list[Path]:
     return [p for p in ROOT.rglob("*.md") if not SKIP_DIRS.intersection(p.parts)]
 
 
+def definitions(text: str) -> list[str]:
+    """The IDs a document defines: as the first cell of a table row, a heading or a bold criterion."""
+    return [m.group(1) for m in DEF_TABLE_RE.finditer(text)] + [
+        g for m in DEF_HEADING_RE.finditer(text) for g in m.groups() if g
+    ]
+
+
+def duplicate_definitions(text: str) -> list[str]:
+    """IDs a document defines more than once. Across documents a row may only name an ID, so it is not checked."""
+    return sorted(i for i, n in collections.Counter(definitions(text)).items() if n > 1)
+
+
 def check(*, legacy: bool) -> int:
-    """Report broken relative links, undefined ID references and, with ``legacy``, unresolvable legacy citations."""
+    """Report broken relative links, undefined or twice-defined IDs and, with ``legacy``, unresolvable legacy citations."""
     defined: set[str] = set()
     refs: list[tuple[str, Path]] = []
     problems: list[str] = []
     for path in markdown_files():
         text = path.read_text(encoding="utf-8")
         rel = path.relative_to(ROOT)
-        defined.update(m.group(1) for m in DEF_TABLE_RE.finditer(text))
-        defined.update(g for m in DEF_HEADING_RE.finditer(text) for g in m.groups() if g)
+        defined.update(definitions(text))
+        problems += [f"id {i} defined twice in {rel}" for i in duplicate_definitions(text)]
         if (decision := re.match(r"(decision-\d+) - ", path.name)) is not None:
             defined.add(decision.group(1))
         refs.extend((m.group(1), rel) for m in ID_RE.finditer(text))

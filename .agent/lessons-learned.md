@@ -72,3 +72,10 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   release-age exception could already go; the system clock said 2026-10-06. Found at step 13, corrected.
 - **Rule:** a date written in a document or a dated claim (a release seven days old, an exception that
   may go) comes from the system clock (`date -u`) at the time of writing.
+
+## L-009 A check that keeps a set cannot see a duplicate (2026-10-06)
+
+- **What happened:** in the design iteration a script that edits requirements ran twice and wrote FR-F-11
+  twice; `doclint check` passed because it collected defined IDs in a set. Caught by reading the diff.
+- **Rule:** a document that defines the same ID twice fails `make docs` (task-57). Scripts that edit
+  documents check that the text they insert is not already there before writing.

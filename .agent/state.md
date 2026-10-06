@@ -30,8 +30,8 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is do
    (the `braces` audit exception).
 3. The design iteration (D): plan `docs/plans/d-design-iteration.md` approved 2026-10-06 (task-55,
    subtasks task-55.1 to task-55.5). Step 1 done: direction A, decision-17 accepted 2026-10-06
-   (`docs/design/`); FR-F-11, FR-F-12, FR-G-16 added, OQ-033 resolved. Next: the `doclint` duplicate-ID
-   fix (owner: right after), then step 2, the shell, home and tree.
+   (`docs/design/`); FR-F-11, FR-F-12, FR-G-16 added, OQ-033 resolved. The `doclint` duplicate-ID fix is on
+   `fix/doclint-duplicate-ids` (task-57), awaiting merge; then step 2, the shell, home and tree.
 4. Decision 18 (stemmer package) waits for S6.
 
 ## How the owner works with agents
