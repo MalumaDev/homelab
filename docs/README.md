@@ -48,5 +48,6 @@ requirements and their order.
 ## Design (D)
 
 [design/](design/): the visual direction and the mockups of the key screens, agreed with the owner in the
-design iteration ([plans/d-design-iteration.md](plans/d-design-iteration.md)); plain HTML pages over one
-`tokens.css`, opened in a browser.
+design iteration ([plans/d-design-iteration.md](plans/d-design-iteration.md)); plain HTML, CSS and
+JavaScript files over one `tokens.css`, opened in a browser: `direction.html` (the visual direction) and
+`shell.html` (the clickable prototype, one file pair per step).

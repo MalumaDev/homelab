@@ -21,6 +21,10 @@
   --success: #146c43;
   --warning-bg: #fbeecb;
   --selection: #e6ecfc;
+  /* Other people in a document (FR-C-04): caret and name label; the label text is on-presence. */
+  --presence-1: #6d3fc0;
+  --presence-2: #9a4f00;
+  --on-presence: #ffffff;
 
   --font-display:
     'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, 'Liberation Serif',
@@ -54,6 +58,9 @@
     --success: #6fd39a;
     --warning-bg: #463a1d;
     --selection: #232c48;
+    --presence-1: #c3a6ff;
+    --presence-2: #f2b06b;
+    --on-presence: #1b1208;
     color-scheme: dark;
   }
 }
@@ -75,6 +82,9 @@
   --success: #6fd39a;
   --warning-bg: #463a1d;
   --selection: #232c48;
+  --presence-1: #c3a6ff;
+  --presence-2: #f2b06b;
+  --on-presence: #1b1208;
   color-scheme: dark;
 }
 
