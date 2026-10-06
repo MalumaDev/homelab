@@ -2,7 +2,7 @@
 id: decision-17
 title: 'Visual direction A: paper and cobalt, system fonts, Lucide icons'
 date: '2026-10-06 15:05'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -47,7 +47,7 @@ Lucide releases almost daily; the 7-day minimum release age (decision-9) and exa
 
 ## Decision
 
-Proposed:
+Accepted by the owner on 2026-10-06.
 
 1. **Direction A** is the visual direction. Its tokens are `docs/design/tokens.css` (direction A), with
    the three corrections above; the client's styles in S2 read the same values, so a token changes in one
@@ -60,7 +60,9 @@ Proposed:
    drawer under 900 px; no horizontal scroll at 320 px; no emoji in the interface. Copy is written in
    English and Italian, and every text must fit in both (FR-G-13).
 3. **System font stacks**, no font files: a serif stack for titles (Iowan Old Style, Palatino Linotype,
-   Book Antiqua, Palatino, Georgia), the system sans for the interface and body, the system monospace for
+   Book Antiqua, Palatino, Georgia, then Liberation Serif and DejaVu Serif, which Linux
+   systems usually have and the others often lack, as Wikipedia adds Times for the same reason
+   ([MediaWiki, Typography Update](https://www.mediawiki.org/wiki/Typography_Update))), the system sans for the interface and body, the system monospace for
    code. Nothing to bundle, licence or cache offline.
 4. **Icons from `lucide-react`**, exact version, added in S2 with its first use; each icon imported by
    name; an icon-only button carries its label on the button.
@@ -77,7 +79,8 @@ Proposed:
   removed from `tokens.css` and `direction.html` keeps only A.
 - `frontend.md` §7 point 1 is settled; §8 names Lucide and the tokens.
 - Titles look slightly different from one system to another (Palatino on Windows, Iowan Old Style on
-  Apple devices, Georgia elsewhere). A bundled serif would make them identical at the cost of a font file
+  Apple devices, Liberation or DejaVu Serif on Linux), as on Wikipedia and GitHub, which use system
+  fonts too. A bundled serif would make them identical at the cost of a font file
   to ship and cache; it can replace the stack later without changing anything else.
 - A configured accent can only be one that passes the contrast check, so accessibility does not depend
   on the administrator's taste; the check runs when the colour is saved and in the client's tests.

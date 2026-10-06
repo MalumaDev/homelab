@@ -29,10 +29,9 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is do
    14:08 UTC), task-52 (Lingui's native macro transform), task-53 (Caddy's latest release), task-54
    (the `braces` audit exception).
 3. The design iteration (D): plan `docs/plans/d-design-iteration.md` approved 2026-10-06 (task-55,
-   subtasks task-55.1 to task-55.5). Step 1 on branch `plans/d-1-visual-direction`: the owner chose
-   direction A; FR-F-11, FR-F-12, FR-G-16 added, OQ-033 resolved. decision-17 (direction A, system fonts,
-   Lucide) proposed on `decisions/decision-17-visual-direction` (task-56), stacked on the step 1 branch.
-   Next after it: task for `doclint` missing duplicate ID definitions (owner: right after).
+   subtasks task-55.1 to task-55.5). Step 1 done: direction A, decision-17 accepted 2026-10-06
+   (`docs/design/`); FR-F-11, FR-F-12, FR-G-16 added, OQ-033 resolved. Next: the `doclint` duplicate-ID
+   fix (owner: right after), then step 2, the shell, home and tree.
 4. Decision 18 (stemmer package) waits for S6.
 
 ## How the owner works with agents

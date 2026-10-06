@@ -3,9 +3,10 @@ id: TASK-56
 title: >-
   Propose decision-17: visual direction A, its design tokens, system fonts and
   Lucide icons
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-06 15:05'
+updated_date: '2026-10-06 15:32'
 labels: []
 dependencies: []
 ordinal: 74000
@@ -19,6 +20,6 @@ Records the owner's choice of direction A in step 1 of docs/plans/d-design-itera
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 decision-17 is proposed with its sources
-- [ ] #2 The owner accepts or rejects it
+- [x] #1 decision-17 is proposed with its sources
+- [x] #2 The owner accepts or rejects it
 <!-- AC:END -->

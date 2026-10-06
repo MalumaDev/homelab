@@ -33,7 +33,7 @@ Each one is a `decision-<n>`, checked at primary sources (L-002).
 | 14 | Client routing and server-state caching | S1 | decision-14 (TanStack Router and Query), accepted 2026-10-05 |
 | 15 | Run-time validation of server responses (owner: decided at G3, still open) and the generated API client | S1 | decision-15 (Zod 4 contract, responses validated on the server), accepted 2026-10-05; NFR-016 |
 | 16 | Package manager: pnpm 12 instead of pnpm 11 (replaces decision-9 point 2) | S1 | decision-16, accepted 2026-10-05; decision-9 superseded in part |
-| 17 | Visual direction, design tokens, fonts and icon set (`frontend.md` §6, §7 point 1) | D, S2 | decision-17 (direction A, system fonts, Lucide), proposed 2026-10-06 |
+| 17 | Visual direction, design tokens, fonts and icon set (`frontend.md` §6, §7 point 1) | D, S2 | decision-17 (direction A, system fonts, Lucide), accepted 2026-10-06 |
 | 18 | Stemmer package (`@orama/stemmers` or Snowball's own JavaScript) | S6 | to write |
 
 ## Process

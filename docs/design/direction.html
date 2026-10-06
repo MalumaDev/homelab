@@ -1,7 +1,7 @@
 <title>homelab visual direction</title>
 <link rel="stylesheet" href="tokens.css" />
 <style>
-  /* Two columns, one per candidate direction, each drawn only from its own tokens (tokens.css). */
+  /* Direction A (decision-17), drawn only from its tokens (tokens.css). */
   * {
     box-sizing: border-box;
   }
@@ -724,7 +724,6 @@
 
 <main class="columns">
   <div class="dir dir-a" id="col-a"></div>
-  <div class="dir dir-b" id="col-b"></div>
 </main>
 
 <script>
@@ -732,7 +731,7 @@
     en: {
       title: 'homelab: visual direction',
       intro:
-        'Two candidate directions, side by side, each in every state. Choose one: its tokens and rules go into a decision.',
+        'Direction A, chosen by the owner (decision-17): every control in every state, light and dark, English and Italian.',
       theme: 'Theme',
       system: 'System',
       light: 'Light',
@@ -743,8 +742,6 @@
       compact: 'Compact',
       aName: 'A. Paper and cobalt',
       aSub: 'The legacy brief: warm paper, ink, one cobalt accent, serif titles. Measured, with a darker border for controls.',
-      bName: 'B. Slate and teal',
-      bSub: 'Cool slate neutrals, one deep teal accent, sans only, smaller radius and denser controls.',
       colours: 'Colours and contrast',
       contrastNote:
         'Each pair is measured against the surface it sits on. Text needs 4.5:1; borders of controls and the focus ring need 3:1.',
@@ -826,7 +823,7 @@
     it: {
       title: 'homelab: direzione visiva',
       intro:
-        'Due direzioni candidate, affiancate, ognuna in tutti gli stati. Scegline una: i suoi token e le sue regole finiscono in una decisione.',
+        'La direzione A, scelta dal proprietario (decision-17): ogni controllo in ogni stato, chiaro e scuro, inglese e italiano.',
       theme: 'Tema',
       system: 'Sistema',
       light: 'Chiaro',
@@ -837,8 +834,6 @@
       compact: 'Compatta',
       aName: 'A. Carta e cobalto',
       aSub: 'Il brief legacy: carta calda, inchiostro, un solo accento cobalto, titoli con grazie. Misurato, con un bordo più scuro per i controlli.',
-      bName: 'B. Ardesia e verde petrolio',
-      bSub: 'Neutri freddi color ardesia, un solo accento verde petrolio, solo senza grazie, raggi più piccoli e controlli più densi.',
       colours: 'Colori e contrasto',
       contrastNote:
         'Ogni coppia è misurata sulla superficie su cui sta. Il testo vuole 4,5:1; i bordi dei controlli e l’anello del focus 3:1.',
@@ -1120,7 +1115,7 @@
   }
 
   const measure = () => {
-    for (const d of ['a', 'b']) {
+    for (const d of ['a']) {
       const col = document.getElementById('col-' + d)
       const style = getComputedStyle(col)
       document.getElementById(d + '-pairs').innerHTML = pairs
@@ -1146,7 +1141,7 @@
     document.querySelectorAll('[data-t]').forEach((el) => {
       el.textContent = t(el.dataset.t)
     })
-    for (const d of ['a', 'b']) document.getElementById('col-' + d).innerHTML = specimen(d)
+    for (const d of ['a']) document.getElementById('col-' + d).innerHTML = specimen(d)
     measure()
   }
 

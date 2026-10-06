@@ -1,7 +1,7 @@
 # Frontend
 
 Status: In use from S1, 2026-10-05: §1 to §5 and §8 rest on accepted decisions (decision-6, decision-9,
-decision-13 to decision-15); §6 and §7 are settled in the design iteration (D). Task: task-11, task-12,
+decision-13 to decision-15); §7 point 1 settled by decision-17 (2026-10-06); §6 is in progress in the design iteration (D). Task: task-11, task-12,
 task-13.
 
 How the browser client is written. The technology is named in §8, once each decision is accepted
@@ -67,12 +67,10 @@ How the browser client is written. The technology is named in §8, once each dec
 
 ## 7. To discuss
 
-1. Visual design: whether the legacy design brief (`legacy:mockup/DESIGN.md`) is reused; settled in
-   the design iteration before the first screens (§6).
-2. A component catalogue (one page per component state), or component tests only: decided later
+1. A component catalogue (one page per component state), or component tests only: decided later
    (owner, 2026-10-02).
 
-Settled since: offline storage and overlaps (decision-2, decision-6, FR-C-06 to FR-C-09, FR-C-13);
+Settled since: the visual design, direction A from the legacy brief (decision-17, `docs/design/`); offline storage and overlaps (decision-2, decision-6, FR-C-06 to FR-C-09, FR-C-13);
 browsers, screen sizes and performance targets (NFR-001, NFR-002, NFR-050).
 
 ## 8. Technology
@@ -103,6 +101,9 @@ y-indexeddb):
 - The API contract: Zod 4 schemas shared with the server; the client imports their types only, through
   the `api` module, and does not validate responses again (the server does, NFR-016); no generated
   client; a release-version guard asks a stale tab to reload (NFR-044) (decision-15).
+
+- The visual direction: the tokens of `docs/design/tokens.css`, system font stacks, `lucide-react` icons;
+  the accent colour set by an administrator within AA contrast (FR-G-16) (decision-17).
 
 ### Still open
 
