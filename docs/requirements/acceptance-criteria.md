@@ -198,6 +198,10 @@ not from whoever runs the server.
 gives no reason, then it is refused; when they give it to another member with a reason, then that member owns it, the administrator has
 read none of its documents, the action is audited with its reason, and both members are notified.
 
+**AC-B-18-1 (FR-B-18)** Given a member creating or renaming a document, when the title has 101 characters,
+then it is refused with the limit of 100 stated, in the interface and in the API; when it has 100, it
+is kept; when 85 are typed, the form shows that 15 are left.
+
 ## C. Writing
 
 **AC-C-01-1 (FR-C-01)** Given the editor, when an editor uses each element of FR-C-01, then each

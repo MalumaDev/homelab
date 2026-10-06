@@ -56,6 +56,7 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-B-15 | A link to a document keeps working after the document is renamed or moved. | B2 | owner (OQ-017) |
 | FR-B-16 | Every member creates personal collections, with a name, stored in the database. Its creator is its owner and, until they invite others (FR-A-19), its only member; administrators do not see its documents (FR-A-06). When creating one, the member is told that it is private within the system, not from whoever runs the server. | B6 | owner, 2026-10-05 (OQ-032) |
 | FR-B-17 | An administrator gives a personal collection to another member, never to themselves, or archives it, without reading its documents, and gives a reason. The action is audited with the reason, and the owner and the new owner are notified. | B6 | owner, 2026-10-05 (OQ-032) |
+| FR-B-18 | A document's title has 1 to 100 characters, spaces at either end removed. A longer one is refused with the limit stated; while typing, the member sees how many characters are left once fewer than 20 remain. | B2 | Owner, 2026-10-06 (design iteration, step 2) |
 
 ## C. Writing
 
