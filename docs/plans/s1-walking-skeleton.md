@@ -159,5 +159,9 @@ Step 7 notes:
 - A provider over plain HTTP is accepted only on this machine (development, tests); there,
   `openid-client`'s `allowInsecureRequests` is used, which the library marks deprecated only to make it
   stand out. The one `oxlint-disable-next-line typescript/no-deprecated` in `identity.ts` carries that
-  reason, for the owner's review (`workflow.md` §3).
+  reason; the owner accepted it on 2026-10-06, never in production: with `NODE_ENV=production` the
+  configuration refuses a provider over plain HTTP wherever it runs, and a test proves it.
+- On 2026-10-06 `pnpm audit` found GHSA-68fv-2mgg-jv7q (`source-map-js` 1.2.1, high, through
+  vitest > vite > postcss); 1.2.2 fixes it but was six days old, so it is installed through a named
+  exception in `minimumReleaseAgeExclude` (decision-9 point 4), to remove once it is seven days old.
 - `Kysely`, `Transaction`, `IncomingMessage` and `ServerResponse` join the read-only exceptions.

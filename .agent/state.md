@@ -24,8 +24,8 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is be
 
 ## Next
 
-1. Branch `feature/s1-7-sign-in` (task-48.7): S1 step 7 done, to merge on the owner's word; one
-   rule exception (`allowInsecureRequests` for a loopback provider) awaits the owner's review.
+1. Branch `feature/s1-7-sign-in` (task-48.7): S1 step 7 done, to merge on the owner's word.
+   `minimumReleaseAgeExclude` names `source-map-js@1.2.2`: remove it from 2026-10-07.
    Steps 1 to 6 are on `main`; the unlocalised-text
    check moved to step 11 (an unfixed advisory in `eslint-plugin-lingui`'s tree).
 2. S1 step 8 (task-48.8): session expiry, return address, sign-out.

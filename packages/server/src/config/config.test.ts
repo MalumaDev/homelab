@@ -49,6 +49,15 @@ describe('configuration', () => {
     expect(problems.join('\n')).not.toMatch(/synthetic-secret/)
   })
 
+  test('a provider over plain HTTP is accepted on this machine, never elsewhere, never in production', () => {
+    const local = { ...complete, HOMELAB_OIDC_ISSUER: 'http://127.0.0.1:9000' }
+    expect(problemsOf(local)).toEqual([])
+    expect(
+      problemsOf({ ...complete, HOMELAB_OIDC_ISSUER: 'http://id.example.test' }).join(),
+    ).toMatch(/HOMELAB_OIDC_ISSUER/)
+    expect(problemsOf({ ...local, NODE_ENV: 'production' }).join()).toMatch(/HOMELAB_OIDC_ISSUER/)
+  })
+
   test('a secret is read from its _FILE variant', () => {
     const { HOMELAB_OIDC_CLIENT_SECRET: _secret, ...rest } = complete
     const config = loadConfig(
