@@ -50,4 +50,8 @@ describe('repository checks', () => {
       'eslint(no-restricted-properties)',
     )
   })
+
+  test('interface text in JSX goes through the translation layer', () => {
+    expect(rulesBrokenBy('client/src/untranslated.tsx')).toContain('lingui(no-unlocalized-strings)')
+  })
 })

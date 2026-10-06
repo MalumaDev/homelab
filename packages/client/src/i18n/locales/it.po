@@ -1,0 +1,36 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-10-06 11:42+0200\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: it\n"
+
+#: src/routes/__root.tsx:13
+msgid "A new version is available. Reload the page to keep working."
+msgstr "È disponibile una nuova versione. Ricarica la pagina per continuare a lavorare."
+
+#: src/routes/__root.tsx:41
+msgid "English"
+msgstr "Inglese"
+
+#: src/routes/__root.tsx:42
+msgid "Italian"
+msgstr "Italiano"
+
+#: src/routes/__root.tsx:57
+msgid "Knowledge base"
+msgstr "Base di conoscenza"
+
+#: src/routes/__root.tsx:30
+msgid "Language"
+msgstr "Lingua"
+
+#: src/routes/__root.tsx:20
+msgid "Reload"
+msgstr "Ricarica"
+
+#: src/routes/index.tsx:7
+msgid "Your collections"
+msgstr "Le tue collezioni"

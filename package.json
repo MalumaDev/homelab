@@ -28,6 +28,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.3",
+    "eslint-plugin-lingui": "0.16.0",
     "oxlint": "1.86.0",
     "oxlint-tsgolint": "7.0.2003",
     "prettier": "3.9.9",

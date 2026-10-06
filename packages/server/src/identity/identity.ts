@@ -2,7 +2,12 @@
 // FR-A-01 to FR-A-06).
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { errorResponse } from '@homelab/contract/errors'
-import { me } from '@homelab/contract/identity'
+import {
+  language as languages,
+  languageChoice,
+  me,
+  type Language,
+} from '@homelab/contract/identity'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
 import * as oidc from 'openid-client'
@@ -23,6 +28,7 @@ export interface Member {
   readonly name: string
   readonly email: string | null
   readonly isAdmin: boolean
+  readonly language: Language
 }
 
 // The member of the request's session, or undefined.
@@ -37,7 +43,13 @@ export const memberOf = async (
   const row = await db
     .selectFrom('sessions')
     .innerJoin('members', 'members.id', 'sessions.member_id')
-    .select(['members.id', 'members.display_name', 'members.email', 'sessions.groups'])
+    .select([
+      'members.id',
+      'members.display_name',
+      'members.email',
+      'members.language',
+      'sessions.groups',
+    ])
     .where('sessions.token_hash', '=', hash(token))
     // A session past its time is no session (FR-A-04).
     .where('sessions.expires_at', '>', now().toISOString())
@@ -49,6 +61,7 @@ export const memberOf = async (
     name: row.display_name,
     email: row.email,
     isAdmin: Array.isArray(groups) && groups.includes(config.oidc.adminGroup),
+    language: languages.safeParse(row.language).data ?? 'en',
   }
 }
 
@@ -239,6 +252,21 @@ export const registerIdentity = (
     '/api/me',
     { schema: { response: { 200: me, default: errorResponse } } },
     async (request, _reply) => authenticator(db, config, now)(request),
+  )
+
+  // A preference of the member's own, not a change the audit records (FR-D-07).
+  app.put(
+    '/api/me/language',
+    { schema: { body: languageChoice, response: { 204: z.null(), default: errorResponse } } },
+    async (request, reply) => {
+      const member = await authenticator(db, config, now)(request)
+      await db
+        .updateTable('members')
+        .set({ language: request.body.language })
+        .where('id', '=', member.id)
+        .execute()
+      return reply.code(204).send(null)
+    },
   )
 
   // Ends the session here only; the provider's own session stays, as is common (FR-A-05).

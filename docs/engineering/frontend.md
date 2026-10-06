@@ -35,8 +35,9 @@ How the browser client is written. The technology is named in §8, once each dec
 
 ## 3. Talking to the server
 
-- **One access layer** for every request: it handles the CSRF token, the request ID and retries.
-  No screen calls the server any other way.
+- **One access layer** for every request (`packages/client/src/api/`): it reads the error shape and the
+  request ID, and stops calling a server of a newer release (NFR-044). No screen calls the server any
+  other way.
 - **A failure has one shape:** status, code and the violations, built from the server's error
   response, never a raw body.
 - **One place shows errors:** the message and the request ID, never a stack trace.

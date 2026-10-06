@@ -86,6 +86,7 @@ One entry per step, written in the step's commit: date, RED (one line), GREEN (t
 | 8 | 2026-10-06 | `session-life.test.ts` before the code: AC-A-04-1 "expected 200 to be 401" (a session past its time was still accepted) | `make PYTHON=python verify` |
 | 9 | 2026-10-06 | `forgery.test.ts` before the hook: AC-NFR-011-1 "expected 200 to be 403" (a cross-site POST with the member's cookie was carried out) | `make PYTHON=python verify` |
 | 10 | 2026-10-06 | `content.test.ts` before the routes: 12 failed, e.g. AC-A-06-2 "expected 404 to be 403" | `make PYTHON=python verify` |
+| 11 | 2026-10-06 | `make verify` passed with seven interface texts missing in Italian; with `lingui check missing --verbose` it failed naming each. Also `language.test.ts` ("expected { …(4) } to match object { language: 'en' }"), `api.test.ts` ("Cannot find module './api.ts'"), and the untranslated-text fixture ("expected [] to include 'lingui(no-unlocalized-strings)'") | `make PYTHON=python verify` |
 
 Step 1 notes: pnpm 12.8.0 (the only 12.x release 7 days old) installed on the machine; Node 26.10.0
 comes from `devEngines.runtime`. The four packages hold only their `package.json` until a step gives
@@ -193,3 +194,27 @@ as a member answers 403, an administration function refused (AC-A-06-2). Storage
 until git collections (S3), and no route changes it. Every creation goes through the audit writer. The
 authorisation matrix covers no session, member and administrator for each S1 endpoint; the other roles
 of NFR-015 arrive with permissions (S2) and agents (S8).
+
+Step 11 notes:
+
+- The client (`packages/client`): Vite 8, React 19, TanStack Router with file-based routes (the
+  generated `routeTree.gen.ts` is committed, with `.ts` extensions, and kept out of the formatter and
+  linter), TanStack Query, Lingui 6 in English and Italian. The shell shows the language choice and,
+  when the server runs a newer release, a prompt to reload; the screens are step 12.
+- Lingui 6.8's macros need `@rolldown/plugin-babel` with `linguiTransformerBabelPreset()` under Vite 8;
+  the documented `macroTransform` option belongs to a later release. A first build passed without it
+  but left the macros untransformed, which would have failed in the browser; the bundle now carries
+  message IDs. `failOnMissing` makes a build with a missing translation fail.
+- `make verify` runs `lingui check sync` (catalogs match the code, nothing written) and
+  `lingui check missing --verbose` (names every missing text, AC-NFR-021-1), and builds the client.
+- The member's language is stored on the server (`PUT /api/me/language`, migration 0004); a new member
+  has none, so English (AC-G-13-1, server part; the screens in step 12).
+- `api` throws `ApiError` from the error shape and, after one answer from a newer release, refuses to
+  call again and tells the shell (AC-NFR-044-1, S1 part).
+- Unlocalised JSX text: `eslint-plugin-lingui` through oxlint's JS plugins, on the client's `.tsx`
+  files, told which functions and attributes hold no visible text (language codes, selectors, query
+  keys, API paths); its `braces` is covered by the audit exception of step 5.
+- For the owner's review (`workflow.md` §3): one `oxlint-disable-next-line
+  typescript/no-unsafe-type-assertion` in `api.ts`, the trust boundary of decision-15 point 4; and
+  `react/react-in-jsx-scope` off, a rule for React's old JSX runtime that does not apply to the
+  automatic one. `RequestInit` and `Response` join the read-only exceptions.

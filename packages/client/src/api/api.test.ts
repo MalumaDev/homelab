@@ -1,0 +1,60 @@
+import { describe, expect, test } from 'vitest'
+import { ApiError, createApi, StaleRelease } from './api.ts'
+
+const answer = (status: number, body: unknown, release = '1.0.0') =>
+  new Response(status === 204 ? null : JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json', 'x-release': release },
+  })
+
+const recording = (responses: readonly Response[]) => {
+  const calls: string[] = []
+  const queue = [...responses]
+  const fetcher = async (path: string): Promise<Response> => {
+    calls.push(path)
+    const next = queue.shift()
+    if (next === undefined) throw new Error('no answer left')
+    return Promise.resolve(next)
+  }
+  return { calls, fetcher }
+}
+
+describe('the api module', () => {
+  test('an answer of the same release is returned as it is', async () => {
+    const { fetcher } = recording([answer(200, { id: 'm1' })])
+    const api = createApi({ release: '1.0.0', fetcher })
+    expect(await api.get('/api/me')).toEqual({ id: 'm1' })
+  })
+
+  test('an error answer becomes an ApiError with its code, violations and request ID', async () => {
+    const body = {
+      status: 400,
+      code: 'bad_request',
+      violations: [{ path: 'body/title', code: 'too_small' }],
+      requestId: 'r-1',
+    }
+    const { fetcher } = recording([answer(400, body)])
+    const api = createApi({ release: '1.0.0', fetcher })
+    const failure = await api
+      .post('/api/collections', { name: '' })
+      .catch((error: unknown) => error)
+    expect(failure).toBeInstanceOf(ApiError)
+    expect(failure).toMatchObject({ status: 400, code: 'bad_request', requestId: 'r-1' })
+  })
+
+  test('AC-NFR-044-1 a newer server asks to reload, and no request is sent after that answer', async () => {
+    const { calls, fetcher } = recording([answer(200, {}, '1.1.0')])
+    const stale: string[] = []
+    const api = createApi({
+      release: '1.0.0',
+      fetcher,
+      onStale: (served) => {
+        stale.push(served)
+      },
+    })
+    await expect(api.get('/api/me')).rejects.toBeInstanceOf(StaleRelease)
+    expect(stale).toEqual(['1.1.0'])
+    await expect(api.get('/api/collections')).rejects.toBeInstanceOf(StaleRelease)
+    expect(calls).toEqual(['/api/me'])
+  })
+})

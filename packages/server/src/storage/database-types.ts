@@ -45,6 +45,7 @@ export interface Members {
   display_name: string;
   email: string | null;
   id: string;
+  language: string | null;
   last_sign_in_at: string;
   subject: string;
 }

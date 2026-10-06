@@ -64,7 +64,7 @@
           },
           {
             "from": "lib",
-            "name": ["URL"]
+            "name": ["URL", "RequestInit", "Response"]
           },
           {
             "from": "package",
@@ -124,9 +124,14 @@
         "property": "raw",
         "message": "sql.raw only in migrations (decision-11 point 7)."
       }
-    ]
+    ],
+    "react/react-in-jsx-scope": "off"
   },
-  "ignorePatterns": ["**/dist/**", "packages/server/src/storage/database-types.ts"],
+  "ignorePatterns": [
+    "**/dist/**",
+    "packages/server/src/storage/database-types.ts",
+    "packages/client/src/routeTree.gen.ts"
+  ],
   "overrides": [
     {
       "files": ["**/packages/client/**"],
@@ -259,10 +264,29 @@
       }
     },
     {
+      "files": ["**/packages/client/**/*.tsx"],
+      "rules": {
+        "lingui/no-unlocalized-strings": [
+          "error",
+          {
+            "ignoreFunctions": [
+              "activate",
+              "document.querySelector",
+              "api.get",
+              "api.post",
+              "api.put"
+            ],
+            "ignoreNames": ["value", "queryKey", "type", "role", "lang"]
+          }
+        ]
+      }
+    },
+    {
       "files": ["**/*.test.ts", "**/*.test.tsx", "**/test/**", "tools/checks/*.ts"],
       "rules": {
         "no-restricted-imports": "off"
       }
     }
-  ]
+  ],
+  "jsPlugins": ["eslint-plugin-lingui"]
 }
