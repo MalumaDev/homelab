@@ -1,10 +1,10 @@
 ---
 id: TASK-57
 title: doclint reports an ID defined twice in the same document
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-06 15:33'
-updated_date: '2026-10-06 15:34'
+updated_date: '2026-10-06 15:35'
 labels:
   - bug
 dependencies: []

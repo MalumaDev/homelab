@@ -3,9 +3,10 @@ id: TASK-55.2
 title: >-
   D step 2: The owner agrees the mockups of the shell, the home and the document
   tree
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-06 13:18'
+updated_date: '2026-10-06 15:35'
 labels: []
 dependencies: []
 parent_task_id: TASK-55
