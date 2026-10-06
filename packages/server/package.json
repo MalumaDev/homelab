@@ -6,11 +6,14 @@
   "scripts": {
     "start": "node src/main.ts",
     "typecheck": "tsc --noEmit -p .",
-    "db:types": "node src/storage/generate-types.ts"
+    "db:types": "node src/storage/generate-types.ts",
+    "dev:idp": "node dev/identity-provider.ts",
+    "dev:server": "node --env-file=dev/dev.env src/main.ts"
   },
   "dependencies": {
     "@fastify/cookie": "11.1.2",
     "@fastify/rate-limit": "11.2.0",
+    "@fastify/static": "10.1.5",
     "@fastify/swagger": "9.9.0",
     "@homelab/contract": "workspace:*",
     "better-sqlite3": "13.0.3",

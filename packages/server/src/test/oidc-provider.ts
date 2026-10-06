@@ -1,0 +1,120 @@
+// A standards-compliant OIDC provider for tests and local development (decision-12 point 4), with
+// synthetic accounts only. It never ships: nothing outside tests and `dev/` imports it.
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
+import { Provider } from 'oidc-provider'
+
+export interface Account {
+  readonly name?: string
+  readonly preferred_username?: string
+  readonly email?: string
+  readonly groups?: readonly string[]
+}
+
+export const clientId = 'homelab'
+export const clientSecret = 'synthetic-secret'
+
+interface ProviderOptions {
+  readonly port: number
+  readonly publicUrl: string
+  readonly accounts: ReadonlyMap<string, Account>
+  // The account to sign in as without asking; when it gives none, a page lets a person choose.
+  readonly signInAs: () => string | undefined
+}
+
+const escape = (text: string): string =>
+  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
+
+const formField = async (request: IncomingMessage, name: string): Promise<string> => {
+  let body = ''
+  for await (const chunk of request) body += String(chunk)
+  return new URLSearchParams(body).get(name) ?? ''
+}
+
+export const startProvider = async ({ port, publicUrl, accounts, signInAs }: ProviderOptions) => {
+  let requests = 0
+  const issuer = `http://127.0.0.1:${port}`
+  const provider = new Provider(issuer, {
+    clients: [
+      {
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uris: [`${publicUrl}/auth/callback`],
+        response_types: ['code'],
+        grant_types: ['authorization_code'],
+      },
+    ],
+    findAccount: (_context, id) => {
+      const account = accounts.get(id)
+      return account === undefined
+        ? undefined
+        : {
+            accountId: id,
+            claims: () => ({ sub: id, ...account, groups: [...(account.groups ?? [])] }),
+          }
+    },
+    claims: {
+      openid: ['sub'],
+      profile: ['name', 'preferred_username'],
+      email: ['email'],
+      groups: ['groups'],
+    },
+    conformIdTokenClaims: false,
+    features: { devInteractions: { enabled: false } },
+    interactions: { url: (_context, interaction) => `/interaction/${interaction.uid}` },
+    pkce: { required: () => true },
+    cookies: { keys: ['synthetic-cookie-key'] },
+  })
+
+  const chooser = (uid: string): string => `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Sign in (development)</title></head>
+<body><main><h1>Sign in as a synthetic account</h1>
+<form method="post" action="/interaction/${escape(uid)}">
+${[...accounts]
+  .map(
+    ([id, account]) =>
+      `<button type="submit" name="account" value="${escape(id)}">${escape(account.name ?? id)}</button>`,
+  )
+  .join('\n')}
+</form></main></body></html>`
+
+  const interact = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
+    const details = await provider.interactionDetails(request, response)
+    if (details.prompt.name === 'login') {
+      const chosen = request.method === 'POST' ? await formField(request, 'account') : signInAs()
+      if (chosen === undefined || !accounts.has(chosen)) {
+        response.setHeader('content-type', 'text/html; charset=utf-8')
+        response.end(chooser(details.uid))
+        return
+      }
+      await provider.interactionFinished(request, response, { login: { accountId: chosen } })
+      return
+    }
+    const accountId = details.session?.accountId ?? ''
+    const grant = new provider.Grant({ accountId, clientId })
+    grant.addOIDCScope('openid profile email groups')
+    const grantId = await grant.save()
+    await provider.interactionFinished(
+      request,
+      response,
+      { consent: { grantId } },
+      { mergeWithLastSubmission: true },
+    )
+  }
+
+  const callback = provider.callback()
+  const server = createServer((request, response) => {
+    requests += 1
+    if (request.url?.startsWith('/interaction/') === true) void interact(request, response)
+    else void callback(request, response)
+  })
+  await new Promise<void>((resolve) => {
+    server.listen(port, '127.0.0.1', resolve)
+  })
+  return {
+    issuer,
+    requests: () => requests,
+    close: () => {
+      server.close()
+    },
+  }
+}

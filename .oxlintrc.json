@@ -276,7 +276,7 @@
       }
     },
     {
-      "files": ["**/*.test.ts", "**/*.test.tsx", "**/test/**", "tools/checks/*.ts"],
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/test/**", "tools/checks/*.ts", "**/dev/**"],
       "rules": {
         "no-restricted-imports": "off"
       }

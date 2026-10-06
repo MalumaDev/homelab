@@ -83,6 +83,11 @@ check that scans files fails when it scans none (decision-13).
 Coverage is measured and shown in the report, never enforced as a minimum: every criterion already
 has its test, and a minimum invites tests written for the number (owner, 2026-10-05).
 
+Local development: `pnpm --filter @homelab/server dev:idp` starts the development identity provider
+(port 9000, synthetic accounts to pick from), `pnpm --filter @homelab/client build` builds the client,
+and `pnpm --filter @homelab/server dev:server` serves both on http://localhost:8080 with the settings of
+`packages/server/dev/dev.env`.
+
 Set-up, once per machine: install the pnpm release named in `package.json` (`packageManager`), then
 `pnpm install`, which also downloads the project's Node 26 (`devEngines.runtime`) without changing the
 machine's own Node; Playwright's browsers come with `pnpm exec playwright install --with-deps` once

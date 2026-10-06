@@ -3,6 +3,7 @@
 import { randomUUID } from 'node:crypto'
 import cookie from '@fastify/cookie'
 import rateLimit from '@fastify/rate-limit'
+import fastifyStatic from '@fastify/static'
 import swagger from '@fastify/swagger'
 import Fastify, { type FastifyError, type FastifyReply, type FastifyRequest } from 'fastify'
 import {
@@ -13,6 +14,8 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod'
 import type { Kysely } from 'kysely'
+import { z } from 'zod'
+import { errorResponse } from '@homelab/contract/errors'
 import type { DB } from './storage/database-types.ts'
 import type { Config } from './config/config.ts'
 import { registerHealth } from './health/health.ts'
@@ -145,7 +148,9 @@ export const buildApp = async ({
 
   // A page asked with no session leads to sign-in (AC-A-01-1); the API answers 401 instead.
   app.addHook('onRequest', async (request, reply) => {
-    const free = ['/api/', '/auth/', '/health/'].some((prefix) => request.url.startsWith(prefix))
+    const free = ['/api/', '/auth/', '/health/', '/assets/'].some((prefix) =>
+      request.url.startsWith(prefix),
+    )
     if (request.method !== 'GET' || free) return undefined
     if ((await memberOf(db, config, request, now)) !== undefined) return undefined
     return reply.redirect(`/auth/login?returnTo=${encodeURIComponent(request.url)}`)
@@ -167,7 +172,29 @@ export const buildApp = async ({
     return sendError(request, reply, status, violationsOf(error))
   })
 
-  app.setNotFoundHandler((request, reply) => sendError(request, reply, 404))
+  // The client: its built files, and its page for every address that is not the API's (decision-10
+  // point 4). Fastify's own static routes are off, so that every route keeps its response schema.
+  await app.register(fastifyStatic, { root: config.clientDir, serve: false })
+  app.get(
+    '/assets/*',
+    {
+      schema: {
+        params: z.object({ '*': z.string() }),
+        response: { 200: z.unknown().describe('A file of the client'), default: errorResponse },
+      },
+    },
+    // Built file names carry their content's hash, so they never change.
+    async (request, reply) =>
+      reply.sendFile(`assets/${request.params['*']}`, { immutable: true, maxAge: '365d' }),
+  )
+
+  app.setNotFoundHandler(async (request, reply) => {
+    const api = ['/api/', '/auth/', '/health/', '/assets/'].some((prefix) =>
+      request.url.startsWith(prefix),
+    )
+    if (request.method !== 'GET' || api) return sendError(request, reply, 404)
+    return reply.header('cache-control', 'no-cache').sendFile('index.html')
+  })
 
   registerHealth(app, config, db)
   registerIdentity(app, config, db, now)

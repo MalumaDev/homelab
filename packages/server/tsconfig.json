@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "types": ["node"], "resolveJsonModule": true },
-  "include": ["src", "measure"]
+  "include": ["src", "measure", "dev"]
 }

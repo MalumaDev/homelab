@@ -1,4 +1,5 @@
 // Every setting comes from the environment and is checked at start (NFR-040, decision-8 point 3).
+import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
 
 type Env = Readonly<Record<string, string | undefined>>
@@ -36,6 +37,10 @@ const schema = z
   .object({
     HOMELAB_PUBLIC_URL: url,
     HOMELAB_DATA_DIR: required,
+    // The browser client's build; by default the one built in this repository.
+    HOMELAB_CLIENT_DIR: required.default(
+      fileURLToPath(new URL('../../../client/dist', import.meta.url)),
+    ),
     HOMELAB_HOST: required.default('0.0.0.0'),
     HOMELAB_PORT: z.coerce.number().int().min(1).max(65535).default(8080),
     HOMELAB_LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug']).default('info'),
@@ -86,6 +91,7 @@ export const loadConfig = (env: Env, readFile: ReadFile) => {
   return {
     publicUrl: settings.HOMELAB_PUBLIC_URL,
     dataDir: settings.HOMELAB_DATA_DIR,
+    clientDir: settings.HOMELAB_CLIENT_DIR,
     host: settings.HOMELAB_HOST,
     port: settings.HOMELAB_PORT,
     logLevel: settings.HOMELAB_LOG_LEVEL,
