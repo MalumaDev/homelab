@@ -1,10 +1,10 @@
 ---
 id: TASK-48.8
 title: 'S1 step 8: Sessions expire, return to the asked page and end at sign-out'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-05 12:03'
-updated_date: '2026-10-06 07:19'
+updated_date: '2026-10-06 08:02'
 labels:
   - s1
 dependencies: []
