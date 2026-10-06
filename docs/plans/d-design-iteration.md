@@ -1,0 +1,67 @@
+# D: design iteration
+
+Status: Written 2026-10-06, awaiting the owner's approval. Task: task-55.
+
+The iteration between S1 and S2 ([implementation-plan.md](implementation-plan.md), D) that
+[`frontend.md`](../engineering/frontend.md) §6 requires before the first real screens: a visual
+direction and interactive mockups of the key screens, agreed with the owner. It writes no product code.
+
+**Exit:** the owner has chosen a visual direction, recorded in a decision with its design tokens, and
+has agreed the mockups of the shell, the document tree and view, the editor, search, sharing and
+administration; `frontend.md` §6 and §7 say what was agreed. S2 builds its views from these mockups.
+
+## What D starts from
+
+- **The legacy design brief** (`legacy:mockup/DESIGN.md`) [LF]: warm paper neutrals, ink text, one
+  cobalt accent, a serif for titles over a system sans; quiet sidebar and top bar, the document owns the
+  screen; light and dark token tables; one primary action per view, red for every destructive action;
+  every control with its default, hover, focus, active, disabled, loading, error and selected states;
+  sidebar as a drawer under 900 px, no horizontal scroll at 320 px; lucide icons; no emoji. The legacy
+  mockups (`legacy:mockup/Knowledge Base Mockups.dc.html`) show the screens built on it.
+- **Where the brief no longer fits** [ND]:
+  - it names shadcn components on Radix; decision-6 chose React Aria Components with Tailwind CSS;
+  - lucide is a library: adopting it, or another icon set, needs a decision (AGENTS.md §11.2);
+  - its contrast has not been measured: WCAG 2.2 AA (NFR-020) is checked, not assumed;
+  - its copy rules are English only; every text must also fit in Italian, often longer (FR-G-13).
+- **Rules already set**: `frontend.md` §1 (accessible, offline, only what the user may do, small parts);
+  NFR-050 (360 px and up); WCAG reflow at 320 px.
+
+Whether the brief is reused (`frontend.md` §7 point 1) is the owner's choice in step 1, between it and
+one alternative, side by side.
+
+## How the mockups are made
+
+- **Plain HTML and CSS with a little JavaScript, no build and no dependency** [ND]: one page per screen
+  in `docs/design/`, sharing one `tokens.css`. They switch light and dark, English and Italian, desktop
+  and phone width, and the states of each screen (empty, loading, error, read-only, editable).
+  Synthetic content only (AGENTS.md §9).
+- **The repository holds the source**; each version is also published as a private page on claude.ai,
+  so the owner can review it from any device. Feedback rounds change the files in the repository.
+- **Checked as they are made**: axe-core (already installed, decision-12) on every page in light and
+  dark, at 1280 px and 360 px; the contrast of every token pair in the token table. The check runs from
+  the scratchpad and its result goes in Evidence: the mockups are not product code and do not join the
+  test suite.
+- **Not mockups of everything**: screens that later slices own and that reuse the agreed parts (audit,
+  emergency access, MCP tokens, git sync, notifications, templates) are designed in their slices.
+
+Rejected: building the mockups with React Aria and Tailwind in the client. It would let S2 reuse them,
+but it is product code before the design is agreed, and each feedback round would cost a build, tests
+and translations.
+
+## Steps
+
+Each step is one subtask of task-55 and one branch (`plans/d-<n>-<slug>`). A step ends when the owner
+agrees its pages; then it is merged.
+
+| # | Step | Shows | Requirements it must fit | Verification |
+|---|---|---|---|---|
+| 1 | **Visual direction** | Two directions side by side: (A) the legacy brief, measured and corrected for contrast; (B) an alternative. For each: colours, type, spacing, radius, focus, icons, and every control in every state, light and dark, English and Italian | NFR-020, NFR-050, FR-G-13, FR-F-10 (compact and comfortable), decision-6 | axe and contrast clean; the owner chooses; a new decision records the direction, the tokens and the icon set |
+| 2 | **Shell, home and tree** | Sidebar with the collections and the document tree (personal and shared), top bar with breadcrumb, search, notifications and user menu; home with pinned, recent and created documents; command palette; phone width with the drawer | FR-B-03, FR-B-16, FR-E-09, FR-E-12, FR-E-13, FR-F-06 to FR-F-08, FR-G-13 | axe clean; keyboard path through tree and palette shown |
+| 3 | **Document and editor** | Reading and editing a document: toolbar, outline, cover, tags, people editing at the same time, offline and overlap notices, read-only view with no edit controls, archived and trash states, comments beside the text, history and comparing two versions | FR-A-13, FR-B-07, FR-B-10, FR-C-01, FR-C-04, FR-C-06 to FR-C-10, FR-D-03 to FR-D-05, FR-E-01, FR-E-02, FR-E-05, FR-F-07, FR-F-09, CON-003 | axe clean; long Italian labels fit |
+| 4 | **Search and sharing** | Search results with filters and the empty and no-access cases; the share dialog: permissions by group and member, inherited and narrowed, invitations to a personal collection, the public link, a request for access | FR-F-01, FR-F-03, FR-F-04, FR-A-07 to FR-A-09, FR-A-12, FR-A-14, FR-A-15, FR-A-19 | axe clean; every destructive action red, trigger and confirmation alike |
+| 5 | **Administration and closure** | Members, groups and collections, with their empty and error states; `frontend.md` §6 and §7 updated; the plan closed | FR-G-11, FR-G-12, FR-B-01, FR-B-17, `frontend.md` §6, §7 | axe clean; the owner agrees the whole set |
+
+## Evidence
+
+| # | Pages | Checks | Owner's word |
+|---|---|---|---|

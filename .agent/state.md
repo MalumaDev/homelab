@@ -1,6 +1,6 @@
 # State
 
-Updated 2026-10-05.
+Updated 2026-10-06.
 
 ## Phase
 
@@ -28,7 +28,9 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is do
 2. Open from S1, as tasks: task-51 (remove the `source-map-js` release-age exception from 2026-10-07
    14:08 UTC), task-52 (Lingui's native macro transform), task-53 (Caddy's latest release), task-54
    (the `braces` audit exception).
-3. Next slice: the design iteration (D) before S2 (`implementation-plan.md`); its plan is written first.
+3. The design iteration (D): plan `docs/plans/d-design-iteration.md` written on branch
+   `plans/d-design-iteration` (task-55, *In Progress*), awaiting the owner's approval; its subtasks are
+   created on approval.
 4. Decision 17 (stemmer package) waits for S6.
 
 ## How the owner works with agents
