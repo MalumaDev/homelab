@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="shell.css" />
 <link rel="stylesheet" href="document.css" />
 <link rel="stylesheet" href="sharing.css" />
+<link rel="stylesheet" href="admin.css" />
 
 <div class="mockbar" role="region" aria-label="Mockup controls">
   <strong data-t="mock"></strong>
@@ -4496,5 +4497,657 @@
       f()
     }
   }
+  render()
+</script>
+<!-- administration -->
+<script>
+  // Administration (D step 5): collections (FR-B-01, FR-G-12), git bindings and SSH hosts (FR-G-01,
+  // FR-G-04, FR-G-05), members and groups (FR-G-11), appearance (FR-G-16, FR-B-20). Synthetic content.
+  Object.assign(S.en, {
+    administration: 'Administration',
+    screenAdmin: 'Administration',
+    tabCollections: 'Collections',
+    tabGit: 'Git',
+    tabMembers: 'Members and groups',
+    tabAppearance: 'Appearance',
+    collectionsIntro:
+      'Shared collections. Personal collections are not listed: an administrator reaches one only through emergency access.',
+    colName: 'Name',
+    colStorage: 'Storage',
+    colAdmins: 'Collection admins',
+    colDocs: 'Documents',
+    database: 'Database',
+    gitRepo: 'Git repository',
+    none: 'none, falls to administrators',
+    newCollection: 'New collection',
+    ncStorage: 'Storage',
+    ncStorageNote: 'Chosen now; it cannot change later.',
+    dbHelp: 'Documents live in homelab’s database.',
+    gitHelp: 'Every document is a markdown file in a repository.',
+    remote: 'Repository address',
+    branchLbl: 'Branch',
+    folderLbl: 'Folder (optional)',
+    credentialLbl: 'Credential',
+    httpsToken: 'HTTPS token',
+    sshKey: 'SSH key',
+    tokenLbl: 'Token',
+    tokenHelp: 'Stored encrypted; never shown again.',
+    sshHostHelp: 'SSH works only with a host approved in Git › Trusted SSH hosts.',
+    firstAdmins: 'First collection admin',
+    everyoneReads: 'Every member reads it',
+    create: 'Create collection',
+    created: (n) => `Collection “${n}” created.`,
+    nameRequired: 'Write a name: every collection needs one.',
+    remoteRequired: 'Write the repository address.',
+    bindings: 'Bindings',
+    bindSubtree: 'Bind a document’s subtree',
+    colWhere: 'Bound part',
+    colRepo: 'Repository',
+    colBranch: 'Branch · folder',
+    colSync: 'Last sync',
+    colStatus: 'Status',
+    ok: 'Working',
+    pushRefused: 'Push refused: the token can no longer write',
+    settings: 'Settings',
+    hosts: 'Trusted SSH hosts',
+    hostsIntro: 'A binding over SSH connects only to a host approved here.',
+    colHost: 'Host',
+    colFp: 'Fingerprint (SHA-256)',
+    colApproved: 'Approved',
+    remove: 'Remove',
+    hostToScan: 'Host to scan',
+    scan: 'Scan',
+    scanned: (h) => `Fingerprint offered by ${h}`,
+    verifyFp: 'Check this fingerprint against the one your git host publishes before approving it.',
+    approve: 'Approve host',
+    reject: 'Reject',
+    approvedNow: (h) => `${h} approved.`,
+    membersIntro:
+      'Members and groups are managed at the identity provider. This list shows what it reported at each member’s last sign-in.',
+    searchMembers: 'Search members',
+    colMember: 'Member',
+    colGroups: 'Groups',
+    colSeen: 'Last sign-in',
+    admin: 'Administrator',
+    groupsH: 'Groups',
+    membersN: (n) => `${n} members`,
+    accentH: 'Accent colour',
+    accentIntro:
+      'Links, primary actions, selection and the focus ring use it. A colour that fails WCAG 2.2 AA on a surface is refused.',
+    lightTheme: 'Light interface',
+    darkTheme: 'Dark interface',
+    onPage: 'on the page',
+    onPanels: 'on panels',
+    onSidebar: 'focus ring on the sidebar',
+    textOnIt: 'text on the colour',
+    needs: (n) => `needs ${n}:1`,
+    saveAccent: 'Save colours',
+    resetAccent: 'Back to the default',
+    savedAccent: 'Colours saved for everyone.',
+    refused: (where, r, n) => `Refused: ${r}:1 ${where}; it needs ${n}:1.`,
+    previewLink: 'A link',
+    previewSel: 'Selected',
+    previewLater: 'The preview shows once the colour passes.',
+    emojiH: 'Emoji as icons',
+    emojiP: 'Lets editors choose an emoji as a document’s or a collection’s icon. Off by default.',
+    forbiddenH: 'This area is for administrators',
+    forbiddenP: 'Ask an administrator if you need something changed here.',
+    undefinedDelete: 'Deleting a collection is not defined yet (OQ-035).',
+  })
+  Object.assign(S.it, {
+    administration: 'Amministrazione',
+    screenAdmin: 'Amministrazione',
+    tabCollections: 'Collezioni',
+    tabGit: 'Git',
+    tabMembers: 'Membri e gruppi',
+    tabAppearance: 'Aspetto',
+    collectionsIntro:
+      'Le collezioni condivise. Quelle personali non sono elencate: un amministratore ne apre una solo con l’accesso d’emergenza.',
+    colName: 'Nome',
+    colStorage: 'Archiviazione',
+    colAdmins: 'Admin della collezione',
+    colDocs: 'Documenti',
+    database: 'Database',
+    gitRepo: 'Repository git',
+    none: 'nessuno, la gestiscono gli amministratori',
+    newCollection: 'Nuova collezione',
+    ncStorage: 'Archiviazione',
+    ncStorageNote: 'Si sceglie ora; poi non cambia.',
+    dbHelp: 'I documenti stanno nel database di homelab.',
+    gitHelp: 'Ogni documento è un file markdown in un repository.',
+    remote: 'Indirizzo del repository',
+    branchLbl: 'Branch',
+    folderLbl: 'Cartella (facoltativa)',
+    credentialLbl: 'Credenziale',
+    httpsToken: 'Token HTTPS',
+    sshKey: 'Chiave SSH',
+    tokenLbl: 'Token',
+    tokenHelp: 'Salvato cifrato; non viene più mostrato.',
+    sshHostHelp: 'SSH funziona solo con un host approvato in Git › Host SSH fidati.',
+    firstAdmins: 'Primo admin della collezione',
+    everyoneReads: 'Tutti i membri la leggono',
+    create: 'Crea collezione',
+    created: (n) => `Collezione “${n}” creata.`,
+    nameRequired: 'Scrivi un nome: ogni collezione ne ha bisogno.',
+    remoteRequired: 'Scrivi l’indirizzo del repository.',
+    bindings: 'Collegamenti',
+    bindSubtree: 'Collega il sottoalbero di un documento',
+    colWhere: 'Parte collegata',
+    colRepo: 'Repository',
+    colBranch: 'Branch · cartella',
+    colSync: 'Ultima sincronizzazione',
+    colStatus: 'Stato',
+    ok: 'Funziona',
+    pushRefused: 'Push rifiutato: il token non può più scrivere',
+    settings: 'Impostazioni',
+    hosts: 'Host SSH fidati',
+    hostsIntro: 'Un collegamento SSH si connette solo a un host approvato qui.',
+    colHost: 'Host',
+    colFp: 'Impronta (SHA-256)',
+    colApproved: 'Approvato',
+    remove: 'Togli',
+    hostToScan: 'Host da scansionare',
+    scan: 'Scansiona',
+    scanned: (h) => `Impronta offerta da ${h}`,
+    verifyFp:
+      'Confronta questa impronta con quella pubblicata dal tuo host git prima di approvarla.',
+    approve: 'Approva l’host',
+    reject: 'Rifiuta',
+    approvedNow: (h) => `${h} approvato.`,
+    membersIntro:
+      'Membri e gruppi si gestiscono nel provider di identità. Qui c’è quanto ha comunicato all’ultimo accesso di ciascun membro.',
+    searchMembers: 'Cerca membri',
+    colMember: 'Membro',
+    colGroups: 'Gruppi',
+    colSeen: 'Ultimo accesso',
+    admin: 'Amministratore',
+    groupsH: 'Gruppi',
+    membersN: (n) => `${n} membri`,
+    accentH: 'Colore d’accento',
+    accentIntro:
+      'Lo usano link, azioni principali, selezione e anello del focus. Un colore che non regge WCAG 2.2 AA su una superficie viene rifiutato.',
+    lightTheme: 'Interfaccia chiara',
+    darkTheme: 'Interfaccia scura',
+    onPage: 'sulla pagina',
+    onPanels: 'sui pannelli',
+    onSidebar: 'anello del focus sulla barra laterale',
+    textOnIt: 'testo sul colore',
+    needs: (n) => `serve ${n}:1`,
+    saveAccent: 'Salva i colori',
+    resetAccent: 'Torna al predefinito',
+    savedAccent: 'Colori salvati per tutti.',
+    refused: (where, r, n) => `Rifiutato: ${r}:1 ${where}; serve ${n}:1.`,
+    previewLink: 'Un link',
+    previewSel: 'Selezionato',
+    previewLater: 'L’anteprima compare quando il colore passa.',
+    emojiH: 'Emoji come icone',
+    emojiP:
+      'Permette di scegliere un’emoji come icona di un documento o di una collezione. Spente per default.',
+    forbiddenH: 'Quest’area è per gli amministratori',
+    forbiddenP: 'Chiedi a un amministratore se serve cambiare qualcosa qui.',
+    undefinedDelete: 'L’eliminazione di una collezione non è ancora definita (OQ-035).',
+  })
+  Object.assign(icons, {
+    shield: '<path d="M12 3 5 6v6c0 4 3 7.5 7 9 4-1.5 7-5 7-9V6z"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>',
+    palette:
+      '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 3 0 4-1 2-2.5 2-4.5C20 6 16.4 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>',
+  })
+
+  document
+    .getElementById('mock-screen')
+    .insertAdjacentHTML('beforeend', '<option value="admin" data-t="screenAdmin"></option>')
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    '<dialog id="new-coll" aria-labelledby="nc2-title"></dialog>',
+  )
+
+  const adm = {
+    tab: 'collections',
+    q: '',
+    host: '',
+    scanned: null,
+    msg: '',
+    accent: { light: '#2450d8', dark: '#7ea0ff' },
+    saved: { light: '#2450d8', dark: '#7ea0ff' },
+  }
+  const hosts = [
+    [
+      'git.example.test',
+      'SHA256:4n1c9T0bVq3oR7yXw2Lk8Hm5Zp6sDf0aGj1Ue4Qi9Yc',
+      'Grace Example, 1 October',
+    ],
+  ]
+  const bindingsList = [
+    ['p-homelab', 'git.example.test/team/homelab', 'main · docs/', [-2, 'minute'], true],
+    ['p-site', 'git.example.test/team/website', 'main', [-3, 'hour'], false],
+  ]
+  const membersList = [
+    ['Ada Example', 'ada@example.test', ['Platform team'], [-1, 'hour'], false],
+    [
+      'Grace Example',
+      'grace@example.test',
+      ['Editors', 'Platform team', 'Administrators'],
+      [-5, 'minute'],
+      true,
+    ],
+    ['Carla Example', 'carla@example.test', ['Support'], [-1, 'day'], false],
+    ['Dan Example', 'dan@example.test', ['Support'], [-4, 'day'], false],
+    ['Erin Example', 'erin@example.test', ['Editors'], [-2, 'day'], false],
+  ]
+
+  // WCAG 2.2 contrast, as the server will check it (FR-G-16).
+  const lum = (hex) => {
+    const n = parseInt(hex.slice(1), 16)
+    const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+      v /= 255
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+  }
+  const ratioOf = (a, b) => {
+    const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p)
+    return (x + 0.05) / (y + 0.05)
+  }
+  const surfaces = {
+    light: { bg: '#faf9f7', raised: '#ffffff', sunken: '#f1efeb', ink: '#1c1b18' },
+    dark: { bg: '#171613', raised: '#201e1a', sunken: '#131210', ink: '#ece9e3' },
+  }
+  // Text on the accent is white or near-black, whichever contrasts more (FR-G-16).
+  const onAccent = (theme, a) =>
+    ratioOf(a, '#ffffff') >= ratioOf(a, '#10162a') ? '#ffffff' : '#10162a'
+  const accentChecks = (theme) => {
+    const a = adm.accent[theme],
+      s = surfaces[theme]
+    return [
+      ['onPage', ratioOf(a, s.bg), 4.5],
+      ['onPanels', ratioOf(a, s.raised), 4.5],
+      ['onSidebar', ratioOf(a, s.sunken), 3],
+      ['textOnIt', ratioOf(onAccent(theme, a), a), 4.5],
+    ]
+  }
+  const validHex = (v) => /^#[0-9a-f]{6}$/i.test(v)
+
+  const tabs = [
+    ['collections', 'tabCollections', 'folder'],
+    ['git', 'tabGit', 'git'],
+    ['members', 'tabMembers', 'users'],
+    ['appearance', 'tabAppearance', 'palette'],
+  ]
+  const collectionsPanel = () => `
+  <header><div><h2>${t('tabCollections')}</h2><p class="muted">${t('collectionsIntro')}</p></div><button type="button" class="btn btn-primary" data-adm="new-collection">${svg('plus')}${t('newCollection')}</button></header>
+  ${adm.msg ? `<div class="notice notice-ok" role="status">${svg('check')}<span>${esc(adm.msg)}</span></div>` : ''}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="${t('tabCollections')}"><table>
+    <thead><tr><th scope="col">${t('colName')}</th><th scope="col">${t('colStorage')}</th><th scope="col">${t('colAdmins')}</th><th scope="col">${t('colDocs')}</th><th scope="col"><span class="sr-only">${t('colAction')}</span></th></tr></thead>
+    <tbody>${collections
+      .filter((c) => c.kind === 'shared')
+      .map((c) => {
+        const admins = (roles[c.id] ?? []).filter(([, r]) => r === 'admin').map(([n]) => n)
+        const gitParts = c.docs.filter((d) => d.git).length
+        return `<tr><td>${docLink(c.id)}</td><td>${c.git ? `${svg('git')} ${t('gitRepo')}` : t('database')}${gitParts ? `<div class="muted">${gitParts} × git</div>` : ''}</td><td class="wrap">${admins.length ? admins.map(esc).join(', ') : `<span class="muted">${t('none')}</span>`}</td><td>${c.docs.length}</td>
+        <td><div class="actions"><button type="button" class="btn btn-secondary" data-roles-open="${c.id}">${svg('users')}${t('membersRoles')}</button></div></td></tr>`
+      })
+      .join('')}</tbody>
+  </table></div>
+  <p class="muted">${t('undefinedDelete')}</p>`
+  const gitPanelAdmin = () => `
+  <header><div><h2>${t('bindings')}</h2></div><button type="button" class="btn btn-secondary">${svg('git')}${t('bindSubtree')}</button></header>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="${t('bindings')}"><table>
+    <thead><tr><th scope="col">${t('colWhere')}</th><th scope="col">${t('colRepo')}</th><th scope="col">${t('colBranch')}</th><th scope="col">${t('colSync')}</th><th scope="col">${t('colStatus')}</th><th scope="col"><span class="sr-only">${t('colAction')}</span></th></tr></thead>
+    <tbody>${bindingsList
+      .map(
+        ([
+          id,
+          repo,
+          br,
+          when,
+          ok,
+        ]) => `<tr><td>${docLink(id)}<div class="muted">${where(id)}</div></td><td><code>${esc(repo)}</code></td><td>${esc(br)}</td><td>${ago(...when)}</td>
+      <td class="wrap">${ok ? `<span class="status-ok">${svg('check')}${t('ok')}</span>` : `<span class="status-err">${svg('alert')}${t('pushRefused')}</span>`}</td>
+      <td><div class="actions"><button type="button" class="btn btn-secondary" data-git="${id}">${t('settings')}</button></div></td></tr>`,
+      )
+      .join('')}</tbody>
+  </table></div>
+  <header><div><h2>${t('hosts')}</h2><p class="muted">${t('hostsIntro')}</p></div></header>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="${t('hosts')}"><table>
+    <thead><tr><th scope="col">${t('colHost')}</th><th scope="col">${t('colFp')}</th><th scope="col">${t('colApproved')}</th><th scope="col"><span class="sr-only">${t('colAction')}</span></th></tr></thead>
+    <tbody>${hosts.map(([h, fp, by]) => `<tr><td><code>${esc(h)}</code></td><td class="fingerprint">${esc(fp)}</td><td>${esc(by)}</td><td><div class="actions"><button type="button" class="btn btn-danger" data-host-remove="${esc(h)}" aria-label="${esc(t('remove') + ' ' + h)}">${t('remove')}</button></div></td></tr>`).join('')}</tbody>
+  </table></div>
+  <form class="search-line" data-scan><label for="scan-host" class="sr-only">${t('hostToScan')}</label><input id="scan-host" placeholder="${t('hostToScan')}" value="${esc(adm.host)}" autocomplete="off" /><button type="submit" class="btn btn-secondary">${svg('key')}${t('scan')}</button></form>
+  ${adm.scanned ? `<div class="notice notice-warn" role="alert">${svg('alert')}<div style="display:grid;gap:6px"><strong>${esc(t('scanned', adm.scanned))}</strong><span class="fingerprint">SHA256:Qp8vX2mJ5nT9wR3eY7uI1oL4kH6gF0dS2aZ8xC5vB1n</span><span>${t('verifyFp')}</span><div class="row"><button type="button" class="btn btn-secondary" data-scan-reject>${t('reject')}</button><button type="button" class="btn btn-primary" data-scan-approve>${t('approve')}</button></div></div></div>` : ''}`
+  const membersPanel = () => {
+    const q = fold(adm.q)
+    const list = membersList.filter(([n, e, g]) => !q || fold([n, e, ...g].join(' ')).includes(q))
+    const groups = [...new Set(membersList.flatMap(([, , g]) => g))].sort()
+    return `
+  <header><div><h2>${t('tabMembers')}</h2><p class="muted">${t('membersIntro')}</p></div></header>
+  <div class="search-line">${svg('search')}<input id="adm-q" aria-label="${t('searchMembers')}" placeholder="${t('searchMembers')}" value="${esc(adm.q)}" autocomplete="off" /></div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="${t('tabMembers')}"><table>
+    <thead><tr><th scope="col">${t('colMember')}</th><th scope="col">${t('email')}</th><th scope="col">${t('colGroups')}</th><th scope="col">${t('colSeen')}</th></tr></thead>
+    <tbody>${list.map(([n, e, g, seen, isAdmin]) => `<tr><td><span class="person-link" role="button" tabindex="0" data-person="${esc(n)}">${esc(n)}</span>${isAdmin ? ` <span class="badge">${svg('shield')}${t('admin')}</span>` : ''}</td><td>${esc(e)}</td><td class="wrap">${g.map(esc).join(', ')}</td><td>${ago(...seen)}</td></tr>`).join('')}</tbody>
+  </table></div>
+  <h2 style="font:600 0.75rem/1.2 var(--font-ui);text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-muted)">${t('groupsH')}</h2>
+  <ul class="chips">${groups.map((g) => `<li class="static">${svg('users')}${esc(g)} · ${t('membersN', membersList.filter(([, , x]) => x.includes(g)).length)}</li>`).join('')}</ul>`
+  }
+  const accentCard = (theme) => {
+    const checks = accentChecks(theme),
+      s = surfaces[theme],
+      a = adm.accent[theme]
+    return `
+  <div class="accent-card">
+    <h3>${t(theme === 'light' ? 'lightTheme' : 'darkTheme')}</h3>
+    <div class="accent-row"><input type="color" id="acc-${theme}-pick" value="${a}" aria-label="${t('accentH')}: ${t(theme === 'light' ? 'lightTheme' : 'darkTheme')}" /><input type="text" id="acc-${theme}" value="${a}" aria-label="${t('accentH')} (hex)" spellcheck="false" /></div>
+    <ul class="ratios">${checks.map(([k, r, need]) => `<li><span class="r ${r < need ? 'bad' : ''}">${r.toFixed(2)}:1</span><span>${t(k)}</span><span class="muted">${t('needs', need)}</span>${r < need ? `<span class="bad">${svg('alert')}</span>` : ''}</li>`).join('')}</ul>
+    ${
+      checks.some(([, r, need]) => r < need)
+        ? `<p class="muted">${t('previewLater')}</p>`
+        : `<div class="preview" style="background:${s.bg};color:${s.ink}">
+      <span class="pv-btn" style="background:${a};color:${onAccent(theme, a)}">${t('newDocument')}</span>
+      <a href="#preview" style="color:${a}">${t('previewLink')}</a>
+      <span class="pv-sel" style="outline:2px solid ${a};outline-offset:2px">${t('previewSel')}</span>
+    </div>`
+    }
+  </div>`
+  }
+  const appearancePanel = () => {
+    const fails = ['light', 'dark'].flatMap((th) =>
+      accentChecks(th)
+        .filter(([, r, n]) => r < n)
+        .map(([k, r, n]) =>
+          t(
+            'refused',
+            `${t(k)} (${t(th === 'light' ? 'lightTheme' : 'darkTheme').toLowerCase()})`,
+            r.toFixed(2),
+            n,
+          ),
+        ),
+    )
+    return `
+  <header><div><h2>${t('accentH')}</h2><p class="muted">${t('accentIntro')}</p></div></header>
+  <div class="accent-grid">${accentCard('light')}${accentCard('dark')}</div>
+  ${fails.length ? `<div class="notice notice-error" role="alert">${svg('alert')}<div>${fails.map((f) => `<div>${esc(f)}</div>`).join('')}</div></div>` : ''}
+  ${adm.msg ? `<div class="notice notice-ok" role="status">${svg('check')}<span>${esc(adm.msg)}</span></div>` : ''}
+  <div class="row"><button type="button" class="btn btn-secondary" data-adm="reset-accent">${t('resetAccent')}</button><button type="button" class="btn btn-primary" data-adm="save-accent" ${fails.length ? 'disabled aria-disabled="true"' : ''}>${t('saveAccent')}</button></div>
+  <div class="setting-row"><div><strong>${t('emojiH')}</strong><p>${t('emojiP')}</p></div><button type="button" class="switch" role="switch" aria-checked="${!!ui.emoji}" data-adm="emoji"><span class="track" aria-hidden="true"></span>${t(ui.emoji ? 'on' : 'off')}</button></div>`
+  }
+  const adminScreen = () => {
+    if (!ui.sysAdmin)
+      return `<div class="forbidden">${svg('shield').replace('<svg ', '<svg style="width:32px;height:32px;color:var(--ink-muted)" ')}<h1>${t('forbiddenH')}</h1><p>${t('forbiddenP')}</p></div>`
+    const panel = {
+      collections: collectionsPanel,
+      git: gitPanelAdmin,
+      members: membersPanel,
+      appearance: appearancePanel,
+    }[adm.tab]()
+    return `
+  <div class="page admin">
+    <h1 style="font:var(--display-weight) var(--title-size)/1.25 var(--font-display)">${t('administration')}</h1>
+    <div class="admin-tabs" role="tablist" aria-label="${t('administration')}">${tabs.map(([k, l, ic]) => `<button type="button" role="tab" id="tab-${k}" aria-controls="panel-${k}" aria-selected="${adm.tab === k}" tabindex="${adm.tab === k ? 0 : -1}" data-adm-tab="${k}">${svg(ic)}${t(l)}</button>`).join('')}</div>
+    <section class="admin-panel" role="tabpanel" id="panel-${adm.tab}" aria-labelledby="tab-${adm.tab}">${panel}</section>
+  </div>`
+  }
+  window.screens.admin = adminScreen
+
+  // New collection (FR-B-01)
+  const nc = { storage: 'database', cred: 'token', err: {} }
+  const newCollDialog = () => `
+  <form class="dlg" data-new-coll novalidate>
+    <h2 id="nc2-title">${t('newCollection')}</h2>
+    <div class="form-grid">
+      <div class="field"><label for="nc2-name">${t('name')}</label><input class="input" id="nc2-name" autocomplete="off" ${nc.err.name ? 'aria-invalid="true" aria-describedby="nc2-name-err"' : ''} />${nc.err.name ? `<p class="error" id="nc2-name-err">${t('nameRequired')}</p>` : ''}</div>
+      <fieldset class="storage-choice"><legend>${t('ncStorage')} <span class="muted" style="font-weight:400">· ${t('ncStorageNote')}</span></legend>
+        <label><input type="radio" name="nc2-storage" value="database" ${nc.storage === 'database' ? 'checked' : ''} /><span>${t('database')}</span><small>${t('dbHelp')}</small></label>
+        <label><input type="radio" name="nc2-storage" value="git" ${nc.storage === 'git' ? 'checked' : ''} /><span>${t('gitRepo')}</span><small>${t('gitHelp')}</small></label>
+      </fieldset>
+      ${
+        nc.storage === 'git'
+          ? `
+      <div class="field"><label for="nc2-remote">${t('remote')}</label><input class="input" id="nc2-remote" placeholder="https://git.example.test/team/docs.git" autocomplete="off" ${nc.err.remote ? 'aria-invalid="true" aria-describedby="nc2-remote-err"' : ''} />${nc.err.remote ? `<p class="error" id="nc2-remote-err">${t('remoteRequired')}</p>` : ''}</div>
+      <div class="two"><div class="field"><label for="nc2-branch">${t('branchLbl')}</label><input class="input" id="nc2-branch" value="main" /></div><div class="field"><label for="nc2-folder">${t('folderLbl')}</label><input class="input" id="nc2-folder" placeholder="docs/" /></div></div>
+      <div class="field"><label for="nc2-cred">${t('credentialLbl')}</label><select class="select" id="nc2-cred"><option value="token" ${nc.cred === 'token' ? 'selected' : ''}>${t('httpsToken')}</option><option value="ssh" ${nc.cred === 'ssh' ? 'selected' : ''}>${t('sshKey')}</option></select>
+        ${nc.cred === 'token' ? `<label for="nc2-token" class="sr-only">${t('tokenLbl')}</label><input class="input" id="nc2-token" type="password" placeholder="${t('tokenLbl')}" autocomplete="off" aria-describedby="nc2-token-help" /><p class="hint" id="nc2-token-help">${t('tokenHelp')}</p>` : `<p class="hint">${t('sshHostHelp')}</p>`}</div>`
+          : ''
+      }
+      <div class="field"><label for="nc2-admin">${t('firstAdmins')}</label><select class="select" id="nc2-admin">${directory.map(([n]) => `<option ${n === 'Ada Example' ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+      <label class="choices" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="nc2-all" checked style="width:18px;height:18px;accent-color:var(--accent)" />${t('everyoneReads')}</label>
+    </div>
+    <div class="row"><button type="button" class="btn btn-secondary" data-nc2-cancel>${t('cancel')}</button><button type="submit" class="btn btn-primary">${t('create')}</button></div>
+  </form>`
+  const drawNc = (focus) => {
+    const d = document.getElementById('new-coll')
+    const keep = d.querySelector('#nc2-name')?.value
+    d.innerHTML = newCollDialog()
+    if (keep) d.querySelector('#nc2-name').value = keep
+    if (focus) d.querySelector(focus)?.focus()
+  }
+
+  const beforeAdmin = window.afterRender
+  window.afterRender = () => {
+    beforeAdmin?.()
+    if (ui.screen === 'admin')
+      document.querySelector('.crumbs').innerHTML =
+        `<span aria-current="page">${t('administration')}</span>`
+    const acct = document.querySelector('#account .account-body')
+    if (acct && ui.sysAdmin && !acct.querySelector('[data-goto-admin]'))
+      acct.insertAdjacentHTML(
+        'beforeend',
+        `<button type="button" class="btn btn-secondary" data-goto-admin style="justify-content:center">${svg('shield')}${t('administration')}</button>`,
+      )
+  }
+  const accentStyle = () => {
+    let el = document.getElementById('accent-style')
+    if (!el) {
+      el = document.createElement('style')
+      el.id = 'accent-style'
+      document.head.append(el)
+    }
+    const L = adm.saved.light,
+      D = adm.saved.dark
+    const dark = `--accent:${D};--accent-strong:color-mix(in srgb, ${D} 80%, white);--on-accent:${onAccent('dark', D)};--selection:color-mix(in srgb, ${D} 22%, #201e1a)`
+    el.textContent = `:root{--accent:${L};--accent-strong:color-mix(in srgb, ${L} 82%, black);--on-accent:${onAccent('light', L)};--selection:color-mix(in srgb, ${L} 14%, white)}
+    @media (prefers-color-scheme: dark){:root:not([data-theme='light']){${dark}}}:root[data-theme='dark']{${dark}}`
+  }
+
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest(
+      '[data-adm],[data-adm-tab],[data-goto-admin],[data-nc2-cancel],[data-host-remove],[data-scan-approve],[data-scan-reject]',
+    )
+    if (!el) return
+    if (el.hasAttribute('data-goto-admin')) {
+      document.getElementById('account').hidePopover()
+      ui.screen = 'admin'
+      ui.current = null
+      return render()
+    }
+    if (el.dataset.admTab) {
+      adm.tab = el.dataset.admTab
+      adm.msg = ''
+      render()
+      return document.getElementById('tab-' + adm.tab).focus()
+    }
+    if (el.hasAttribute('data-nc2-cancel')) return document.getElementById('new-coll').close()
+    if (el.dataset.hostRemove) {
+      hosts.splice(
+        hosts.findIndex(([h]) => h === el.dataset.hostRemove),
+        1,
+      )
+      render()
+      return document.getElementById('scan-host').focus()
+    }
+    if (el.hasAttribute('data-scan-reject')) {
+      adm.scanned = null
+      render()
+      return document.getElementById('scan-host').focus()
+    }
+    if (el.hasAttribute('data-scan-approve')) {
+      hosts.push([
+        adm.scanned,
+        'SHA256:Qp8vX2mJ5nT9wR3eY7uI1oL4kH6gF0dS2aZ8xC5vB1n',
+        'Ada Example, ' + t('justNow'),
+      ])
+      live(t('approvedNow', adm.scanned))
+      adm.scanned = null
+      adm.host = ''
+      render()
+      return document.getElementById('scan-host').focus()
+    }
+    const a = el.dataset.adm
+    if (a === 'new-collection') {
+      Object.assign(nc, { storage: 'database', cred: 'token', err: {} })
+      drawNc()
+      document.getElementById('new-coll').showModal()
+      document.getElementById('nc2-name').focus()
+    }
+    if (a === 'save-accent') {
+      adm.saved = { ...adm.accent }
+      accentStyle()
+      adm.msg = t('savedAccent')
+      render()
+      document.querySelector('[data-adm="save-accent"]').focus()
+    }
+    if (a === 'reset-accent') {
+      adm.accent = { light: '#2450d8', dark: '#7ea0ff' }
+      adm.saved = { ...adm.accent }
+      accentStyle()
+      adm.msg = ''
+      render()
+      document.querySelector('[data-adm="reset-accent"]').focus()
+    }
+    if (a === 'emoji') {
+      ui.emoji = !ui.emoji
+      render()
+      document.querySelector('[data-adm="emoji"]').focus()
+    }
+  })
+  document.addEventListener('keydown', (e) => {
+    const tab = e.target.closest?.('[role="tab"]')
+    if (!tab || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return
+    e.preventDefault()
+    const i = tabs.findIndex(([k]) => k === adm.tab)
+    const next =
+      e.key === 'Home'
+        ? 0
+        : e.key === 'End'
+          ? tabs.length - 1
+          : (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length
+    adm.tab = tabs[next][0]
+    adm.msg = ''
+    render()
+    document.getElementById('tab-' + adm.tab).focus()
+  })
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'adm-q') {
+      adm.q = e.target.value
+      const pos = e.target.selectionStart
+      render()
+      const q = document.getElementById('adm-q')
+      q.focus()
+      q.setSelectionRange(pos, pos)
+    }
+    const m = e.target.id?.match(/^acc-(light|dark)(-pick)?$/)
+    if (m) {
+      const v = e.target.value.trim()
+      if (!validHex(v)) return
+      adm.accent[m[1]] = v.toLowerCase()
+      adm.msg = ''
+      const id = e.target.id,
+        pos = e.target.selectionStart
+      render()
+      const f = document.getElementById(id)
+      f.focus()
+      if (f.type === 'text') f.setSelectionRange(pos, pos)
+    }
+    if (e.target.id === 'scan-host') adm.host = e.target.value
+  })
+  document.addEventListener('change', (e) => {
+    if (e.target.name === 'nc2-storage') {
+      nc.storage = e.target.value
+      drawNc(`input[name="nc2-storage"][value="${nc.storage}"]`)
+    }
+    if (e.target.id === 'nc2-cred') {
+      nc.cred = e.target.value
+      drawNc('#nc2-cred')
+    }
+  })
+  document.addEventListener('submit', (e) => {
+    if (e.target.matches('[data-scan]')) {
+      e.preventDefault()
+      const h = adm.host.trim()
+      if (!h) return document.getElementById('scan-host').focus()
+      adm.scanned = h
+      render()
+      document.querySelector('[data-scan-approve]').focus()
+    }
+    if (e.target.matches('[data-new-coll]')) {
+      e.preventDefault()
+      const name = document.getElementById('nc2-name').value.trim()
+      const remote = document.getElementById('nc2-remote')?.value.trim()
+      nc.err = { name: !name, remote: nc.storage === 'git' && !remote }
+      if (nc.err.name || nc.err.remote) return drawNc(nc.err.name ? '#nc2-name' : '#nc2-remote')
+      const id = 'c' + Date.now()
+      collections.push({
+        id,
+        kind: 'shared',
+        git: nc.storage === 'git',
+        name: { en: name, it: name },
+        docs: [],
+      })
+      roles[id] = [
+        ...(document.getElementById('nc2-all').checked ? [['Every member', 'reader', 'all']] : []),
+        [document.getElementById('nc2-admin').value, 'admin', ''],
+      ]
+      reindex()
+      document.getElementById('new-coll').close()
+      adm.msg = t('created', name)
+      render()
+      document.querySelector('.admin-panel [role="status"]').tabIndex = -1
+      document.querySelector('.admin-panel [role="status"]').focus()
+    }
+  })
+
+  const admState =
+    (tab, then, admin = true) =>
+    () => {
+      document.getElementById('new-coll').close()
+      ui.sysAdmin = admin
+      ui.screen = 'admin'
+      ui.state = 'normal'
+      ui.current = null
+      adm.tab = tab
+      adm.msg = ''
+      adm.scanned = null
+      render()
+      then?.()
+    }
+  Object.assign(window.__mock.states, {
+    'admin collections': admState('collections'),
+    'admin new collection git': admState('collections', () => {
+      document.querySelector('[data-adm="new-collection"]').click()
+      nc.storage = 'git'
+      drawNc()
+    }),
+    'admin new collection errors': admState('collections', () => {
+      document.querySelector('[data-adm="new-collection"]').click()
+      nc.storage = 'git'
+      nc.err = { name: true, remote: true }
+      drawNc()
+    }),
+    'admin git': admState('git'),
+    'admin host scanned': admState('git', () => {
+      adm.host = 'code.example.test'
+      adm.scanned = 'code.example.test'
+      render()
+    }),
+    'admin members': admState('members'),
+    'admin appearance': admState('appearance', () => {
+      adm.accent = { light: '#2450d8', dark: '#7ea0ff' }
+      render()
+    }),
+    'admin accent refused': admState('appearance', () => {
+      adm.accent = { light: '#7aa2ff', dark: '#3355cc' }
+      render()
+    }),
+    'admin forbidden': admState('collections', null, false),
+  })
   render()
 </script>

@@ -3,9 +3,10 @@ id: TASK-55.5
 title: >-
   D step 5: The owner agrees the mockups of administration; the design iteration
   is closed
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-06 13:18'
+updated_date: '2026-10-07 10:55'
 labels: []
 dependencies: []
 parent_task_id: TASK-55
