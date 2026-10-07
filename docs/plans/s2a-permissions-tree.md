@@ -1,6 +1,6 @@
 # S2a: permissions and tree
 
-Status: Written 2026-10-07, awaiting the owner's approval. Task: task-60.
+Status: Approved by the owner on 2026-10-07, with the split; in progress. Task: task-60.
 
 The first half of S2 ([implementation-plan.md](implementation-plan.md)): who may do what, and the tree
 documents live in. S2 as planned held 30 requirements, more than one slice should; this plan proposes to
@@ -44,7 +44,7 @@ collection administrator, administrator. The agent roles join it in S8.
 
 ## Steps
 
-Each step is one subtask and one branch (`feature/s2a-<n>-<slug>`). "Starts from" is the first failing test;
+Each step is one subtask of task-60 (task-60.1 to task-60.11, in step order) and one branch (`feature/s2a-<n>-<slug>`). "Starts from" is the first failing test;
 "Verification" is what closes the step besides `make verify`.
 
 | # | Step | Starts from | Closes | Verification |

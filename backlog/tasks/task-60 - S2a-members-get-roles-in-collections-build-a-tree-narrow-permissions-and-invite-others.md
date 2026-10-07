@@ -6,6 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-07 14:47'
+updated_date: '2026-10-07 14:51'
 labels: []
 dependencies: []
 ordinal: 78000
@@ -19,6 +20,6 @@ Plan: docs/plans/s2a-permissions-tree.md (the first half of S2 in docs/plans/imp
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The plan is approved by the owner
+- [x] #1 The plan is approved by the owner
 - [ ] #2 Every step is merged and the plan is closed (AGENTS.md section 12.2)
 <!-- AC:END -->
