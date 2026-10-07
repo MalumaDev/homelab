@@ -1,0 +1,85 @@
+# S2a: permissions and tree
+
+Status: Written 2026-10-07, awaiting the owner's approval. Task: task-60.
+
+The first half of S2 ([implementation-plan.md](implementation-plan.md)): who may do what, and the tree
+documents live in. S2 as planned held 30 requirements, more than one slice should; this plan proposes to
+split it (below) and covers the first part. The screens follow the agreed prototype
+([`docs/design/shell.html`](../design/shell.html), `frontend.md` §6).
+
+**Exit:** in a shared collection, an administrator gives roles to groups and members (reader, writer,
+collection administrator) and a collection administrator changes them; a writer builds a tree of documents,
+renames, moves and orders them, and narrows a document's permissions; a reader sees the same tree with no
+editing control; a document a member may not read never reaches them, by any route; the owner of a personal
+collection invites a member, who accepts, and a group, whose members get in at once; every member chooses a
+light or dark interface. All of it in the agreed design, in Italian and English.
+
+How each step is done: [`workflow.md`](../engineering/workflow.md) §2; how code is written:
+[`backend.md`](../engineering/backend.md), [`frontend.md`](../engineering/frontend.md); how tests are
+written: [`testing.md`](../engineering/testing.md).
+
+## The split proposed
+
+| Part | Requirements | Why there |
+|---|---|---|
+| **S2a**, this plan | FR-A-07 to FR-A-13, FR-A-19, FR-B-03, FR-B-05, FR-B-06, FR-B-15, FR-B-18, FR-F-11, FR-F-12 | Permissions first: every later screen and endpoint depends on them |
+| **S2b**, sharing and organising | FR-A-15 to FR-A-18, FR-B-07 to FR-B-10, FR-B-13, FR-B-14, FR-B-20 | Public links, archive and trash, tags, export and import, icons (task-59, the emoji decisions, comes with it) |
+| **S3**, gains | FR-B-11, FR-B-12, FR-B-19 | Templates and collection descriptions are written with the editor, which S3 builds |
+| **S5**, gains | FR-A-14 | An access request notifies administrators; notifications are S5's |
+
+## Criteria
+
+Closed in S2a:
+
+- Roles and permissions: AC-A-07-1, AC-A-07-2, AC-A-07-3, AC-A-08-1, AC-A-09-1, AC-A-09-2, AC-A-10-1,
+  AC-A-11-1, AC-A-11-2, AC-A-12-1, AC-A-13-1.
+- Invitations: AC-A-19-1 to AC-A-19-4.
+- Tree: AC-B-03-1, AC-B-05-1, AC-B-05-2, AC-B-06-1, AC-B-15-1, AC-B-18-1 (task-58).
+- Interface: AC-F-11-1, AC-F-11-2, AC-F-12-1.
+- Started in S1, closed here: AC-B-01-1 (default permissions; git storage stays for S3), AC-B-04-1
+  (read-only folders), AC-D-09-1 (permission changes audited).
+
+Every new endpoint joins the authorisation matrix (NFR-015) with five roles: no session, reader, writer,
+collection administrator, administrator. The agent roles join it in S8.
+
+## Steps
+
+Each step is one subtask and one branch (`feature/s2a-<n>-<slug>`). "Starts from" is the first failing test;
+"Verification" is what closes the step besides `make verify`.
+
+| # | Step | Starts from | Closes | Verification |
+|---|---|---|---|---|
+| 1 | **Component catalogue decision**: Storybook or component tests only (`frontend.md` §7 point 1, owner's question of 2026-10-06), checked at primary sources against Vite 8, Vitest 5 and React 19.3 | (a decision, no code) | `frontend.md` §7 point 1 | The decision proposed with its sources; accepted or rejected by the owner |
+| 2 | **Client foundations**: Tailwind CSS over `docs/design/tokens.css`, `lucide-react` (decision-17), the shell from the prototype (sidebar, top bar, account menu), the member's theme kept on the server like the language | A component test of the account menu's theme choice fails; the server refuses an unknown theme | AC-F-12-1 | Every shell part tested in light and dark with axe; the size budget of the build holds |
+| 3 | **Permissions data and the access rule**: a `permissions` table (target collection or document, right read, edit or administer, subject every member, a group or a member); effective rights computed through every ancestor, narrowing only | AC-A-09-1: a document narrower than its parent is read by more members than its parent allows | AC-A-07-1, AC-A-08-1, AC-A-09-1, AC-A-09-2, AC-A-10-1 | The rule tested on its own with a table of cases; `data-model.md` updated |
+| 4 | **Nothing unreadable leaks**: every collection and document route reads through the rule; the readable-documents query; 404 for what cannot be read | AC-A-11-1: a member lists a collection and receives a title they may not read | AC-A-11-1, AC-A-11-2 | The authorisation matrix with the five roles over every route; one query per list, measured on 5,000 documents |
+| 5 | **Roles**: assign, change and remove roles in a shared collection; a collection created with its roles; at least one collection administrator, else the system's administrators; the people and groups directory for the search fields | AC-A-07-2: a writer assigns a role | AC-A-07-2, AC-A-07-3, AC-B-01-1 (S2 part), AC-D-09-1 (roles) | Every change audited with its actor; `interfaces.md` updated |
+| 6 | **Document permissions**: set or clear a document's own read and edit lists, within its parent's | AC-A-12-1: a reader changes a document's permissions | AC-A-12-1, AC-D-09-1 (documents) | Narrowing enforced on save; inheritance shown as such in the API |
+| 7 | **Invitations to a personal collection**: invite a member, who accepts or declines; invite a group, whose members get in at once and lose it on leaving the group at their next sign-in; leave; withdraw | AC-A-19-1: an invited member reads the collection before accepting | AC-A-19-1 to AC-A-19-4 | Never open to every member (refused at the API); notices to the invited member in the interface |
+| 8 | **The tree**: documents under documents, at any level where the member writes; rename; move with children, refused into itself; order kept for everyone; links by identifier survive; titles of 1 to 100 characters | AC-B-05-2: a document moved into its own child | AC-B-03-1, AC-B-04-1, AC-B-05-1, AC-B-05-2, AC-B-06-1, AC-B-15-1, AC-B-18-1 | Order kept under concurrent moves (two members, one test); task-58 closed |
+| 9 | **Tree and collection screens**: the sidebar tree (React Aria tree, keyboard as in the prototype), the item menu, long titles that scroll or wrap, breadcrumbs, the collection page with "your role" | Component tests of the tree in every state of the prototype | AC-F-11-1, AC-F-11-2 | axe on every state; the keyboard path of the prototype passes in a real browser |
+| 10 | **Permission screens**: members and roles, a new collection with its roles, a document's own permissions, invitations sent, received and left; only allowed controls shown | AC-A-13-1: a reader sees an editing control | AC-A-13-1 | axe on every state; Italian and English complete |
+| 11 | **End to end and closure**: a reader, a writer, a collection administrator and an administrator through the slice in a real browser; the keyboard and screen-reader walkthrough of NFR-020 | The end-to-end test for a reader opening a document they may not read | NFR-020 walkthrough for S2a | `make verify`; the plan closed (AGENTS.md §12.2) |
+
+## Decisions and questions
+
+- **Step 1** proposes the component catalogue decision. Tailwind CSS and Lucide are already decided
+  (decision-6, decision-17); their exact versions are checked when installed (decision-9).
+- **Order of siblings** (FR-B-06): an integer position per sibling, renumbered on move, is the simplest that
+  passes AC-B-06-1; a fractional key is kept for when real-time moves (S3) need it. Decided in step 8, with
+  the test that drives it.
+- **OQ-035** (deleting a collection) does not block S2a; it belongs with S2b's trash.
+
+## Risks
+
+| Risk | Effect | What reduces it |
+|---|---|---|
+| Effective rights computed per document make lists slow | NFR-001 missed on large trees | Step 4 measures one query per list on 5,000 documents before the screens depend on it |
+| A route forgets the rule | A title leaks (FR-A-11) | One read path through the rule, and the authorisation matrix over every route |
+| Group membership changes at the provider between sign-ins | A member keeps a group's access until they sign in again | Accepted by FR-A-03 and FR-A-19; the screens say so |
+| The prototype's tree behaviour is not React Aria's | Rework in step 9 | React Aria's tree is checked against the prototype's keyboard path at the start of step 9 |
+
+## Evidence
+
+| # | RED | GREEN |
+|---|---|---|

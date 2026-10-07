@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-07 14:37'
+updated_date: '2026-10-07 14:47'
 labels: []
 dependencies: []
 ordinal: 77000
@@ -14,7 +15,7 @@ ordinal: 77000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-FR-B-20 (owner, 2026-10-07): emoji, when an administrator turns them on, come from one open set that looks the same on every device, with names searchable in Italian and English. The design iteration compared the options (docs/plans/d-design-iteration.md, step 4 evidence): Twemoji (@twemoji/api, MIT code and CC-BY 4.0 graphics) and emojibase-data (MIT, CLDR names). Check them at primary sources again and propose them as decisions in the slice that builds FR-B-20 (S2).
+FR-B-20 (owner, 2026-10-07): emoji, when an administrator turns them on, come from one open set that looks the same on every device, with names searchable in Italian and English. The design iteration compared the options (docs/plans/d-design-iteration.md, step 4 evidence): Twemoji (@twemoji/api, MIT code and CC-BY 4.0 graphics) and emojibase-data (MIT, CLDR names). Check them at primary sources again and propose them as decisions in S2b, the slice that builds FR-B-20.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

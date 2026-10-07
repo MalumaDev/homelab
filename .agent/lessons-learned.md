@@ -107,3 +107,10 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
 - **Rule:** a check finds these, not a review. In the product, Lingui's catalogue and `lingui check` fail on
   a missing message, and Tailwind utilities avoid global class names; in a mockup that grows by blocks, run
   the key audit before showing it.
+
+## L-013 "Go ahead with" is not "merge" (2026-10-07)
+
+- **What happened:** after "via con task-51 e poi il piano S2", task-51's branch was merged into `main`
+  without the word "merge"; AGENTS.md §13 allows a merge only when the owner asks for it in so many words.
+  The change was small and verified; it was reported at once.
+- **Rule:** a request to do work ends at a verified branch and a report; the merge waits for "merge".

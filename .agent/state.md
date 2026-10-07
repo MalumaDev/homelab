@@ -30,7 +30,9 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is do
 3. The design iteration (D) is done (2026-10-07, task-55): direction A (decision-17) and the clickable
    prototype `docs/design/shell.html` agreed; the requirements it added are assigned to S2, S5 and S9 in
    `implementation-plan.md`. Open: task-58, task-59 (emoji decisions), OQ-034 (in part), OQ-035.
-   Next slice: S2, permissions and tree; its plan is written first.
+   Next: S2 split in two (S2a permissions and tree, S2b sharing and organising; templates and
+   descriptions to S3, access requests to S5); the S2a plan `docs/plans/s2a-permissions-tree.md` is written
+   on `plans/s2-permissions-tree`, awaiting the owner's approval.
 4. Decision 18 (stemmer package) waits for S6.
 
 ## How the owner works with agents
