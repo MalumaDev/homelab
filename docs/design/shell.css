@@ -382,6 +382,18 @@ svg {
   align-items: center;
   justify-content: space-between;
 }
+.greeting {
+  display: grid;
+  gap: 4px;
+}
+.greeting h1 {
+  font: var(--display-weight) var(--title-size) / 1.25 var(--font-display);
+}
+.greeting p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
 .page-title h1 {
   font: var(--display-weight) var(--title-size)/1.25 var(--font-display);
 }

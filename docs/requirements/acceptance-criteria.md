@@ -368,6 +368,9 @@ in the other's.
 they open their home, then they see their pins, the 30 most recent views without that one, and the
 documents they created.
 
+**AC-E-14-1 (FR-E-14)** Given a member named Ada whose device says 08:10 on a Tuesday, when they open
+their home, then its heading greets Ada for the morning; at 19:45, for the evening; in Italian, in Italian.
+
 ## F. Finding
 
 **AC-F-01-1 (FR-F-01)** Given a word that appears in a document the member may read, one they may not,

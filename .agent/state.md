@@ -32,7 +32,8 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is do
    subtasks task-55.1 to task-55.5). Step 1 done: direction A, decision-17 accepted 2026-10-06
    (`docs/design/`); FR-F-11, FR-F-12, FR-G-16 added, OQ-033 resolved. Step 2 done 2026-10-07: the shell, home and tree (`docs/design/shell.html`), look A kept; FR-B-18
    (titles up to 100 characters; code in S2, task-58); `doclint` duplicate-ID fix merged (task-57).
-   Next: step 3, the document view and the editor.
+   Step 3 done 2026-10-07: the document and the editor in the same prototype; palette A kept after three
+   proposals; FR-E-14 (the home's greeting). Next: step 4, search and sharing.
 4. Decision 18 (stemmer package) waits for S6.
 
 ## How the owner works with agents

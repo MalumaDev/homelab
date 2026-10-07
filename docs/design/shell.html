@@ -25,6 +25,18 @@
       <option value="offline" data-t="offline"></option>
     </select>
   </label>
+  <label
+    ><span data-t="time"></span>
+    <select id="mock-time">
+      <option value="" data-t="timeNow"></option>
+      <option value="2026-10-06T08:10" data-t="timeMorning"></option>
+      <option value="2026-10-06T15:30" data-t="timeAfternoon"></option>
+      <option value="2026-10-06T19:45" data-t="timeEvening"></option>
+      <option value="2026-10-06T23:40" data-t="timeNight"></option>
+      <option value="2026-10-05T09:00" data-t="timeMonday"></option>
+      <option value="2026-10-09T16:00" data-t="timeFriday"></option>
+    </select>
+  </label>
 </div>
 
 <a class="skip" href="#content" data-t="skip"></a>
@@ -94,6 +106,14 @@
       wrap: 'Wrapped',
       signOut: 'Sign out',
       homeTitle: 'Home',
+      time: 'Time',
+      timeNow: 'Now',
+      timeMorning: 'Tuesday morning',
+      timeAfternoon: 'Tuesday afternoon',
+      timeEvening: 'Tuesday evening',
+      timeNight: 'Tuesday night',
+      timeMonday: 'Monday morning',
+      timeFriday: 'Friday afternoon',
       pinned: 'Pinned',
       recent: 'Recently viewed',
       created: 'Created by you',
@@ -194,6 +214,14 @@
       wrap: 'A capo',
       signOut: 'Esci',
       homeTitle: 'Home',
+      time: 'Ora',
+      timeNow: 'Adesso',
+      timeMorning: 'Martedì mattina',
+      timeAfternoon: 'Martedì pomeriggio',
+      timeEvening: 'Martedì sera',
+      timeNight: 'Martedì notte',
+      timeMonday: 'Lunedì mattina',
+      timeFriday: 'Venerdì pomeriggio',
       pinned: 'Fissati',
       recent: 'Visti di recente',
       created: 'Creati da te',
@@ -486,11 +514,73 @@
     <li>${svg('file')}<span class="grow">${docLink(id)}<span class="where">${where(id)}</span></span><time>${ago(n, unit)}</time>${pinBtn(id)}</li>`,
       )
       .join('')}</ul>`
+  // FR-E-14: the home greets the member by name, after the time of day on their device; the variant
+  // changes from day to day, and Monday morning and Friday afternoon have their own.
+  const greetings = {
+    en: {
+      morning: [
+        'Good morning, {n}',
+        'Morning, {n}. Coffee first?',
+        'Good morning, {n}. A fresh page.',
+      ],
+      afternoon: ['Good afternoon, {n}', 'Hello again, {n}', 'Good afternoon, {n}. Halfway there.'],
+      evening: [
+        'Good evening, {n}',
+        'Evening, {n}. Wrapping up?',
+        'Good evening, {n}. Nearly done.',
+      ],
+      night: ['Working late, {n}?', 'Quiet hours, {n}', 'Still at it, {n}?'],
+      monday: 'A new week, {n}',
+      friday: 'Almost the weekend, {n}',
+    },
+    it: {
+      morning: [
+        'Buongiorno, {n}',
+        'Buongiorno, {n}. Prima il caffè?',
+        'Buongiorno, {n}. Pagina bianca.',
+      ],
+      afternoon: [
+        'Buon pomeriggio, {n}',
+        'Di nuovo qui, {n}',
+        'Buon pomeriggio, {n}. Metà strada.',
+      ],
+      evening: ['Buonasera, {n}', 'Buonasera, {n}. Si chiude?', 'Buonasera, {n}. Quasi fatto.'],
+      night: ['Lavori fino a tardi, {n}?', 'Ore tranquille, {n}', 'Ancora al lavoro, {n}?'],
+      monday: 'Una nuova settimana, {n}',
+      friday: 'Quasi weekend, {n}',
+    },
+  }
+  const now = () => (ui.time ? new Date(ui.time) : new Date())
+  const greeting = (d) => {
+    const g = greetings[ui.lang],
+      h = d.getHours(),
+      day = d.getDay()
+    const part =
+      h >= 5 && h < 12
+        ? 'morning'
+        : h >= 12 && h < 18
+          ? 'afternoon'
+          : h >= 18 && h < 23
+            ? 'evening'
+            : 'night'
+    const dayOfYear = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000)
+    const text =
+      day === 1 && part === 'morning'
+        ? g.monday
+        : day === 5 && part === 'afternoon'
+          ? g.friday
+          : g[part][dayOfYear % g[part].length]
+    return text.replace('{n}', 'Ada')
+  }
+  const homeHeading = () => {
+    const d = now()
+    return `<div class="greeting"><h1>${greeting(d)}</h1><p>${new Intl.DateTimeFormat(ui.lang, { weekday: 'long', day: 'numeric', month: 'long' }).format(d).replace(/^./, (c) => c.toLocaleUpperCase(ui.lang))}</p></div>`
+  }
   const homeScreen = () => {
     if (ui.state === 'first')
       return `
     <div class="page">
-      <div class="page-title"><h1>${t('homeTitle')}</h1></div>
+      ${homeHeading()}
       <div class="empty"><h3 style="font:var(--display-weight) 1.25rem/1.3 var(--font-display)">${t('welcomeH')}</h3><p>${t('welcomeP')}</p>
         <button type="button" class="btn btn-primary" data-action="new-collection">${svg('plus')}${t('newPersonal')}</button></div>
       <section class="section" aria-labelledby="h-pinned"><h2 id="h-pinned">${t('pinned')}</h2><p class="muted">${t('pinnedEmpty')}</p></section>
@@ -500,7 +590,7 @@
     const pins = [...ui.pins]
     return `
     <div class="page">
-      <div class="page-title"><h1>${t('homeTitle')}</h1></div>
+      ${homeHeading()}
       <section class="section" aria-labelledby="h-pinned"><h2 id="h-pinned">${t('pinned')}</h2>
         ${pins.length ? `<ul class="cards">${pins.map((id) => `<li class="card">${svg('file')}<div>${docLink(id)}<span class="where">${where(id)}</span></div>${pinBtn(id)}</li>`).join('')}</ul>` : `<p class="muted">${t('pinnedEmpty')}</p>`}
       </section>
@@ -1016,6 +1106,10 @@
       if (value === 'collection') ui.current = 'handbook'
       if (value === 'document') ui.current = 'checklist'
       if (value === 'home') ui.current = null
+      render()
+    }
+    if (id === 'mock-time') {
+      ui.time = value
       render()
     }
     if (id === 'mock-state') {

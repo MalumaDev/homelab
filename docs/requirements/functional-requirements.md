@@ -110,6 +110,7 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-E-11 | Notifications are shown in the system only. Who is notified of what (FR-E-07, FR-E-08) does not depend on how a notification is delivered, so that e-mail or chat can be added later. | E3 | LD-010, CON-012 |
 | FR-E-12 | A member pins documents and unpins them; their pins are theirs alone. | E4 | `legacy:server/data/pins.ts` |
 | FR-E-13 | A member's home shows their pinned documents, the 30 they viewed most recently and those they created, leaving out any they may no longer read. | E4 | `legacy:server/data/recent-views.ts:9`, legacy commit `f07f4261` |
+| FR-E-14 | A member's home is headed by a greeting with their name, after the time of day on their device (morning, afternoon, evening, night), in their language; its wording varies from day to day. | E4 | Owner, 2026-10-07 (design iteration, step 3) |
 
 ## F. Finding
 
