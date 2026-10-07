@@ -5,6 +5,7 @@ import { identity } from './0002-identity.ts'
 import { content } from './0003-content.ts'
 import { memberLanguage } from './0004-member-language.ts'
 import { memberTheme } from './0005-member-theme.ts'
+import { permissions } from './0006-permissions.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -12,4 +13,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0003-content': content,
   '0004-member-language': memberLanguage,
   '0005-member-theme': memberTheme,
+  '0006-permissions': permissions,
 }

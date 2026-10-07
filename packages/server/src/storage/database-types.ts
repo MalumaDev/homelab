@@ -51,6 +51,15 @@ export interface Members {
   theme: string | null;
 }
 
+export interface Permissions {
+  collection_id: string;
+  document_id: string | null;
+  id: string;
+  right: string;
+  subject: string | null;
+  subject_kind: string;
+}
+
 export interface Sessions {
   created_at: string;
   expires_at: string;
@@ -72,6 +81,7 @@ export interface DB {
   collections: Collections;
   documents: Documents;
   members: Members;
+  permissions: Permissions;
   sessions: Sessions;
   sign_ins: SignIns;
 }

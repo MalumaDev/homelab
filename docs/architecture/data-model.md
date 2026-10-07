@@ -54,7 +54,7 @@ erDiagram
 | `invitation_answers` | Invitation, member, answer (accepted, left), date; a group's access also needs current membership | FR-A-19 |
 | `emergency_accesses` | Administrator, personal collection, reason, start, end | FR-A-20 |
 | `documents` | Stable id, collection, parent, order, title, status, tags, creator, dates; body for database collections, repository path for git ones | FR-B-02 to FR-B-10, FR-B-15 |
-| `permissions` | Target (collection or document), right (read or edit), subject (every member, group, member) | FR-A-07 to FR-A-10 |
+| `permissions` | Collection, document (none for the collection's roles), right (read, edit, or admin on a collection only), subject (every member, a group by name, a member); a document's rows only narrow its parent's; one row per grant | FR-A-07 to FR-A-10 |
 | `versions` | Document, author (member, or agent with its member), date, content snapshot (database collections) | FR-D-01, FR-D-02, CON-009 |
 | `yjs_state` | Document, encoded Yjs state (Hocuspocus persistence) | decision-2 |
 | `comments`, `reactions` | Anchor, thread, author, text; detached flag | FR-E-01 to FR-E-04 |

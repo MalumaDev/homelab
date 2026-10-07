@@ -1,0 +1,69 @@
+// What a member may do at one place in a collection: the one rule every way in uses (components.md
+// rule 2). Roles come from the collection (FR-A-07); each document on the way down may narrow who reads
+// and who edits, never widen it (FR-A-08, FR-A-09); editing includes reading (FR-A-10).
+
+export type Right = 'read' | 'edit' | 'admin'
+
+export type Subject =
+  | { readonly kind: 'everyone' }
+  | { readonly kind: 'group'; readonly name: string }
+  | { readonly kind: 'member'; readonly id: string }
+
+export interface Grant {
+  readonly right: Right
+  readonly subject: Subject
+}
+
+export interface Who {
+  readonly id: string
+  readonly groups: readonly string[]
+  readonly isAdmin: boolean
+}
+
+export interface Place {
+  readonly collection: {
+    readonly kind: 'personal' | 'shared'
+    readonly ownerId: string | null
+    readonly grants: readonly Grant[]
+  }
+  // From the top-level document down to the place itself; empty for the collection's top level.
+  readonly documents: readonly { readonly grants: readonly Grant[] }[]
+}
+
+export interface Rights {
+  readonly read: boolean
+  readonly edit: boolean
+  readonly administer: boolean
+}
+
+const all: Rights = { read: true, edit: true, administer: true }
+const none: Rights = { read: false, edit: false, administer: false }
+
+const names = (who: Who, subject: Subject): boolean =>
+  subject.kind === 'everyone' ||
+  (subject.kind === 'group' && who.groups.includes(subject.name)) ||
+  (subject.kind === 'member' && subject.id === who.id)
+
+const named = (who: Who, grants: readonly Grant[], right: Right): boolean =>
+  grants.some((grant) => grant.right === right && names(who, grant.subject))
+
+export const rightsAt = (who: Who, place: Place): Rights => {
+  const { collection } = place
+  // A personal collection is its owner's alone until invitations (FR-B-16, FR-A-06; FR-A-19 in S2a step 7).
+  if (collection.kind === 'personal') return collection.ownerId === who.id ? all : none
+  // Administrators, and a collection's own administrators, see and change everything in it (FR-A-06,
+  // FR-A-07, FR-A-12).
+  if (who.isAdmin || named(who, collection.grants, 'admin')) return all
+  let edit = named(who, collection.grants, 'edit')
+  let read = edit || named(who, collection.grants, 'read')
+  for (const { grants } of place.documents) {
+    const editors = grants.filter((grant) => grant.right === 'edit')
+    const readers = grants.filter((grant) => grant.right === 'read')
+    const editsHere = editors.length === 0 || named(who, editors, 'edit')
+    const readsHere =
+      readers.length === 0 || named(who, readers, 'read') || (editors.length > 0 && editsHere)
+    edit = edit && editsHere
+    read = read && readsHere
+  }
+  return { read, edit: edit && read, administer: false }
+}
