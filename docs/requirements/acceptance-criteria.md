@@ -458,6 +458,13 @@ then the interface turns dark.
 subtree to a subfolder of a repository, then that subtree's documents are the subfolder's files;
 when they bind a part inside an existing binding, then it is refused.
 
+**AC-G-01-2 (FR-G-01)** Given a member who owns a personal collection, when they bind a subtree in it with a
+token of their own, then it works with no administrator involved; given a member who does not own it, then
+binding it is refused.
+
+**AC-G-01-3 (FR-G-01)** Given a bound subtree, when an administrator changes its branch, then the next
+sync uses the new branch; when they remove the binding, then its documents stay in the system, unbound.
+
 **AC-G-02-1 (FR-G-02)** Given a bound collection, when a member and then an agent record versions, then
 the repository receives two commits, authored by the member and by the agent for its member.
 
@@ -478,7 +485,7 @@ binding through the system, then the token is not returned; given the stored dat
 not in clear.
 
 **AC-G-04-2 (FR-G-04)** Given a binding with per-member credentials, when a member without their own
-saves, then the shared credential is used and the commit's author is still the member.
+saves, then the binding's credential is used and the commit's author is still the member.
 
 **AC-G-05-1 (FR-G-05)** Given an SSH host not approved, or whose key changed since approval, when a
 binding connects to it, then the connection is refused; after an administrator approves the shown
@@ -510,6 +517,10 @@ the option off (the default), then the system writes neither.
 repository, branch and last sync, with no credential detail; when an administrator does, then they also see the
 subfolder, the credential kind, the last push, the last call from the host and the last error. Either
 brings changes in now, which updates the time of the last sync.
+
+**AC-G-18-1 (FR-G-18)** Given an SSH key Grace added and did not share, when Ada sets a binding, then the
+key is not offered to her; when Grace shares it with a group Ada belongs to, then Ada may choose it;
+neither of them ever sees its value.
 
 **AC-G-14-1 (FR-G-14)** Given a read-only token, when an agent asks the MCP server for its tools, then
 only reading tools are offered, each with a description and its inputs; given a read-and-write token,

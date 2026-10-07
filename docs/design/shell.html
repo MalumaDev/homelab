@@ -694,6 +694,7 @@
     return `
   <button role="menuitem" type="button" tabindex="-1">${svg('plus')}${t(isColl ? 'newDocument' : 'newInside')}</button>
   ${isColl ? '' : `<button role="menuitem" type="button" tabindex="-1" data-pin="${id}">${svg('pin')}${t(pinned ? 'unpinItem' : 'pinItem')}</button>`}
+  ${window.bindMenuItem?.(id) ?? ''}
   <button role="menuitem" type="button" tabindex="-1">${svg('pencil')}${t('rename')}</button>
   ${
     isColl
@@ -771,7 +772,8 @@
   const runPalette = (item) => {
     document.getElementById('palette').close()
     if (item.open) return open(item.open)
-    if (item.action === 'new-collection') return openNewCollection()
+    if (item.action === 'new-collection')
+      return (window.openPersonalCollection ?? openNewCollection)()
     if (item.action === 'home') return goHome()
     if (item.action === 'search')
       return window.openSearch?.(document.getElementById('pal-q').value.trim())
@@ -4238,7 +4240,7 @@
     const wait = GAP - since
     const busy = sync.state === 'checking'
     const button = `<button type="button" class="btn btn-secondary" data-git-check="${id}" ${busy || wait > 0 ? 'disabled' : ''} ${busy ? 'aria-busy="true"' : ''} ${wait > 0 ? 'aria-describedby="git-wait"' : ''}>${busy ? `<span class="spinner" aria-hidden="true"></span>${t('checking')}` : `${svg('restore')}${t('checkNow')}`}</button>`
-    return `${button}${ui.sysAdmin ? `<button type="button" class="link-btn">${t('bindingSettings')}</button>` : ''}
+    return `${button}${ui.sysAdmin ? `<button type="button" class="link-btn" data-bind-edit="${id}">${t('bindingSettings')}</button>` : ''}
     ${wait > 0 && !busy ? `<p class="muted" id="git-wait">${t('checkedAgo', since, wait)}</p>` : ''}
     ${ui.sysAdmin ? '' : `<p class="muted">${t('memberNote')}</p>`}`
   }
@@ -4826,7 +4828,7 @@
       ${
         fix.open
           ? `<form class="err-fix" data-fix="${id}"><label for="fix-token">${t('newToken')}</label><input class="input" id="fix-token" type="password" autocomplete="off" aria-describedby="fix-help" /><p class="hint" id="fix-help">${t('tokenHelp')}</p><div class="row"><button type="button" class="btn btn-secondary" data-fix-cancel>${t('cancel')}</button><button type="submit" class="btn btn-primary">${t('saveToken')}</button></div></form>`
-          : `<div class="actions"><button type="button" class="btn btn-primary" data-fix-open>${svg('key')}${t('updateCredential')}</button><button type="button" class="btn btn-secondary" data-fix-retry="${id}" ${fix.trying ? 'disabled aria-busy="true"' : ''}>${fix.trying ? `<span class="spinner" aria-hidden="true"></span>${t('checking')}` : `${svg('restore')}${t('tryAgain')}`}</button></div>`
+          : `<div class="actions"><button type="button" class="btn btn-primary" data-bind-edit="${id}">${svg('key')}${t('updateCredential')}</button><button type="button" class="btn btn-secondary" data-fix-retry="${id}" ${fix.trying ? 'disabled aria-busy="true"' : ''}>${fix.trying ? `<span class="spinner" aria-hidden="true"></span>${t('checking')}` : `${svg('restore')}${t('tryAgain')}`}</button></div>`
       }
     </div></td></tr>`
   const gitPanelAdmin = () => `
@@ -4844,8 +4846,8 @@
           when,
           ok,
         ]) => `<tr><td>${docLink(id)}<div class="muted">${where(id)}</div></td><td><code>${esc(repo)}</code></td><td>${esc(br)}</td><td>${ago(...when)}</td>
-      <td class="wrap">${ok ? `<span class="status-ok">${svg('check')}${t('ok')}</span>` : `<span class="pill-err">${svg('alert')}${t('needsAttention')}</span>`}</td>
-      <td><div class="actions"><button type="button" class="btn btn-secondary" data-git="${id}">${t('settings')}</button></div></td></tr>${ok ? '' : errorRow(id, repo)}`,
+      <td class="wrap">${ok ? `<span class="status-ok">${svg('check')}${t('ok')}</span>` : `<span class="status-err">${svg('alert')}${t('needsAttention')}</span>`}</td>
+      <td><div class="actions"><button type="button" class="btn btn-secondary" data-bind-edit="${id}">${t('settings')}</button></div></td></tr>${ok ? '' : errorRow(id, repo)}`,
       )
       .join('')}</tbody>
   </table></div>
@@ -4933,7 +4935,7 @@
   const nc = { storage: 'database', cred: 'token', err: {} }
   const newCollDialog = () => `
   <form class="dlg" data-new-coll novalidate>
-    <h2 id="nc2-title">${t('newCollection')}</h2>
+    <h2 id="nc2-title">${t(nc.kind === 'personal' ? 'newPersonal' : 'newCollection')}</h2>
     <div class="form-grid">
       <div class="field"><label for="nc2-name">${t('name')}</label><input class="input" id="nc2-name" autocomplete="off" ${nc.err.name ? 'aria-invalid="true" aria-describedby="nc2-name-err"' : ''} />${nc.err.name ? `<p class="error" id="nc2-name-err">${t('nameRequired')}</p>` : ''}</div>
       <fieldset class="storage-choice"><legend>${t('ncStorage')} <span class="muted" style="font-weight:400">· ${t('ncStorageNote')}</span></legend>
@@ -4945,20 +4947,26 @@
           ? `
       <div class="field"><label for="nc2-remote">${t('remote')}</label><input class="input" id="nc2-remote" placeholder="https://git.example.test/team/docs.git" autocomplete="off" ${nc.err.remote ? 'aria-invalid="true" aria-describedby="nc2-remote-err"' : ''} />${nc.err.remote ? `<p class="error" id="nc2-remote-err">${t('remoteRequired')}</p>` : ''}</div>
       <div class="two"><div class="field"><label for="nc2-branch">${t('branchLbl')}</label><input class="input" id="nc2-branch" value="main" /></div><div class="field"><label for="nc2-folder">${t('folderLbl')}</label><input class="input" id="nc2-folder" placeholder="docs/" /></div></div>
-      <div class="field"><label for="nc2-cred">${t('credentialLbl')}</label><select class="select" id="nc2-cred"><option value="token" ${nc.cred === 'token' ? 'selected' : ''}>${t('httpsToken')}</option><option value="ssh" ${nc.cred === 'ssh' ? 'selected' : ''}>${t('sshKey')}</option></select>
-        ${nc.cred === 'token' ? `<label for="nc2-token" class="sr-only">${t('tokenLbl')}</label><input class="input" id="nc2-token" type="password" placeholder="${t('tokenLbl')}" autocomplete="off" aria-describedby="nc2-token-help" /><p class="hint" id="nc2-token-help">${t('tokenHelp')}</p>` : `<p class="hint">${t('sshHostHelp')}</p>`}</div>`
+      ${window.credField('nc2-cred', nc.credId)}`
           : ''
       }
-      <div class="field"><label for="nc2-admin">${t('firstAdmins')}</label><select class="select" id="nc2-admin">${directory.map(([n]) => `<option ${n === 'Ada Example' ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
-      <label class="choices" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="nc2-all" checked style="width:18px;height:18px;accent-color:var(--accent)" />${t('everyoneReads')}</label>
+      ${nc.kind === 'personal' ? `<p class="private">${svg('lock')}<span>${t('privateNote')}</span></p>` : window.ncRolesEditor()}
     </div>
     <div class="row"><button type="button" class="btn btn-secondary" data-nc2-cancel>${t('cancel')}</button><button type="submit" class="btn btn-primary">${t('create')}</button></div>
   </form>`
   const drawNc = (focus) => {
     const d = document.getElementById('new-coll')
-    const keep = d.querySelector('#nc2-name')?.value
+    // Keep what was typed across redraws.
+    const keep = Object.fromEntries(
+      [...d.querySelectorAll('input[id]:not([type=radio]):not([type=checkbox]), textarea[id]')].map(
+        (x) => [x.id, x.value],
+      ),
+    )
     d.innerHTML = newCollDialog()
-    if (keep) d.querySelector('#nc2-name').value = keep
+    for (const [k, v] of Object.entries(keep)) {
+      const x = d.querySelector('#' + k)
+      if (x && v) x.value = v
+    }
     if (focus) d.querySelector(focus)?.focus()
   }
 
@@ -5128,15 +5136,18 @@
       const id = 'c' + Date.now()
       collections.push({
         id,
-        kind: 'shared',
+        kind: nc.kind ?? 'shared',
         git: nc.storage === 'git',
         name: { en: name, it: name },
         docs: [],
       })
-      roles[id] = [
-        ...(document.getElementById('nc2-all').checked ? [['Every member', 'reader', 'all']] : []),
-        [document.getElementById('nc2-admin').value, 'admin', ''],
-      ]
+      if (nc.kind !== 'personal') {
+        if (!ncr.list.some(([, r]) => r === 'admin')) {
+          ncr.err = true
+          return drawNc('#ncr-q')
+        }
+        roles[id] = ncr.list.map((x) => [...x])
+      }
       reindex()
       document.getElementById('new-coll').close()
       if (ui.screen !== 'admin') return open(id)
@@ -5273,6 +5284,745 @@
       render()
       document.querySelector('#sidebar [data-adm="new-collection"]').click()
     },
+  })
+  render()
+</script>
+<!-- credentials -->
+<script>
+  // Owner's review of step 5: editable bindings (FR-G-01), roles chosen while creating a collection
+  // (FR-A-07), git in personal collections, and git credentials that are each member's own unless shared
+  // (FR-G-18).
+  Object.assign(S.en, {
+    rolesInitial: 'Who can use it',
+    addRole: 'Add',
+    needAdmin: 'Give at least one group or member the collection admin role.',
+    credsTitle: 'Your git credentials',
+    credsIntro:
+      'Tokens and SSH keys you added. Only you can use one until you share it; no one sees its value again, you included.',
+    addCredential: 'Add a credential',
+    credName: 'Name',
+    credKind: 'Kind',
+    credHost: 'Host',
+    colShared: 'Shared with',
+    colUsedBy: 'Used by',
+    noOne: 'No one',
+    nothingYet: 'Not used yet',
+    privateKey: 'Private key',
+    pasteKey: 'Paste a private key',
+    generateKey: 'Generate a key pair',
+    publicKey: 'Public key: add it to your git host',
+    keyGenerated: 'Key pair generated. The private key stays in homelab, encrypted.',
+    shareCred: 'Share',
+    shareCredTitle: (n) => `Share “${n}”`,
+    shareCredNote:
+      'Whoever you share it with can use it in their bindings, never see it. By default it is shared with no one.',
+    deleteCred: 'Delete',
+    deleteCredConfirm: (n, list) =>
+      list
+        ? `Delete “${n}”? These bindings stop until they get another credential: ${list}.`
+        : `Delete “${n}”? No binding uses it.`,
+    credAdded: (n) => `Credential “${n}” added.`,
+    credDeleted: (n) => `Credential “${n}” deleted.`,
+    yours: 'yours',
+    sharedBy: (w) => `shared by ${w}`,
+    manageCreds: 'Manage your credentials',
+    noCreds: 'You have no credential you can use. Add one first.',
+    credRequired: 'Write a name and the token or key.',
+    bindTitle: (n) => `Git binding of “${n}”`,
+    connectTitle: (n) => `Connect “${n}” to git`,
+    connect: 'Connect',
+    connectGit: 'Connect to git…',
+    saveBinding: 'Save',
+    bindingSaved: 'Binding saved.',
+    mcpFile: 'Write an MCP client configuration and instructions into the folder',
+    removeBinding: 'Remove the binding',
+    removeBindingConfirm:
+      'Remove the binding? Its documents stay in homelab; the repository is not changed.',
+    bindingRemoved: 'Binding removed; the documents stay in homelab.',
+    gitCollectionNote:
+      'A git collection keeps its repository; its address, branch and credential can change.',
+  })
+  Object.assign(S.it, {
+    rolesInitial: 'Chi può usarla',
+    addRole: 'Aggiungi',
+    needAdmin: 'Dai il ruolo di admin della collezione ad almeno un gruppo o un membro.',
+    credsTitle: 'Le tue credenziali git',
+    credsIntro:
+      'I token e le chiavi SSH che hai aggiunto. Solo tu puoi usarne una finché non la condividi; nessuno ne rivede il valore, tu compreso.',
+    addCredential: 'Aggiungi una credenziale',
+    credName: 'Nome',
+    credKind: 'Tipo',
+    credHost: 'Host',
+    colShared: 'Condivisa con',
+    colUsedBy: 'Usata da',
+    noOne: 'Nessuno',
+    nothingYet: 'Non ancora usata',
+    privateKey: 'Chiave privata',
+    pasteKey: 'Incolla una chiave privata',
+    generateKey: 'Genera una coppia di chiavi',
+    publicKey: 'Chiave pubblica: aggiungila al tuo host git',
+    keyGenerated: 'Coppia di chiavi generata. La chiave privata resta in homelab, cifrata.',
+    shareCred: 'Condividi',
+    shareCredTitle: (n) => `Condividi “${n}”`,
+    shareCredNote:
+      'Chi la riceve può usarla nei suoi collegamenti, mai vederla. Di default non è condivisa con nessuno.',
+    deleteCred: 'Elimina',
+    deleteCredConfirm: (n, list) =>
+      list
+        ? `Eliminare “${n}”? Questi collegamenti si fermano finché non ricevono un’altra credenziale: ${list}.`
+        : `Eliminare “${n}”? Nessun collegamento la usa.`,
+    credAdded: (n) => `Credenziale “${n}” aggiunta.`,
+    credDeleted: (n) => `Credenziale “${n}” eliminata.`,
+    yours: 'tua',
+    sharedBy: (w) => `condivisa da ${w}`,
+    manageCreds: 'Gestisci le tue credenziali',
+    noCreds: 'Non hai credenziali utilizzabili. Prima aggiungine una.',
+    credRequired: 'Scrivi un nome e il token o la chiave.',
+    bindTitle: (n) => `Collegamento git di “${n}”`,
+    connectTitle: (n) => `Collega “${n}” a git`,
+    connect: 'Collega',
+    connectGit: 'Collega a git…',
+    saveBinding: 'Salva',
+    bindingSaved: 'Collegamento salvato.',
+    mcpFile: 'Scrivi nella cartella una configurazione per client MCP e le istruzioni',
+    removeBinding: 'Togli il collegamento',
+    removeBindingConfirm:
+      'Togliere il collegamento? I documenti restano in homelab; il repository non cambia.',
+    bindingRemoved: 'Collegamento tolto; i documenti restano in homelab.',
+    gitCollectionNote:
+      'Una collezione git resta legata al suo repository; indirizzo, branch e credenziale si possono cambiare.',
+  })
+  S.en.screenCreds = 'Git credentials'
+  S.it.screenCreds = 'Credenziali git'
+
+  // Credentials: Ada sees hers and those shared with her or with a group of hers (FR-G-18).
+  const creds = [
+    {
+      id: 'k-ada',
+      name: 'Laptop key',
+      kind: 'ssh',
+      host: 'git.example.test',
+      owner: 'Ada Example',
+      shared: [],
+      created: [-20, 'day'],
+    },
+    {
+      id: 't-ada',
+      name: 'Docs token',
+      kind: 'token',
+      host: 'git.example.test',
+      owner: 'Ada Example',
+      shared: ['Grace Example'],
+      created: [-3, 'day'],
+    },
+    {
+      id: 't-site',
+      name: 'Website deploy token',
+      kind: 'token',
+      host: 'git.example.test',
+      owner: 'Grace Example',
+      shared: ['Platform team'],
+      created: [-40, 'day'],
+    },
+    {
+      id: 't-grace',
+      name: 'Grace’s own token',
+      kind: 'token',
+      host: 'git.example.test',
+      owner: 'Grace Example',
+      shared: [],
+      created: [-1, 'day'],
+    },
+  ]
+  const myGroups = ['Platform team']
+  const usable = (c) =>
+    c.owner === 'Ada Example' ||
+    c.shared.includes('Ada Example') ||
+    c.shared.some((g) => myGroups.includes(g))
+  const credLabel = (c) =>
+    `${c.name} · ${c.kind === 'ssh' ? t('sshKey') : t('httpsToken')} · ${c.owner === 'Ada Example' ? t('yours') : t('sharedBy', c.owner.split(' ')[0])}`
+  const bindCfg = {
+    'p-homelab': {
+      repo: 'git.example.test/team/homelab',
+      branch: 'main',
+      folder: 'docs/',
+      cred: 't-ada',
+      mcp: false,
+    },
+    'p-site': {
+      repo: 'git.example.test/team/website',
+      branch: 'main',
+      folder: '',
+      cred: 't-site',
+      mcp: false,
+    },
+  }
+  const usedBy = (credId) =>
+    Object.entries(bindCfg)
+      .filter(([, b]) => b.cred === credId)
+      .map(([id]) => title(id))
+  window.credField = (fieldId, selected) => {
+    const list = creds.filter(usable)
+    return `<div class="field"><label for="${fieldId}">${t('credentialLbl')}</label>
+    ${list.length ? `<select class="select" id="${fieldId}">${list.map((c) => `<option value="${c.id}" ${selected === c.id ? 'selected' : ''}>${esc(credLabel(c))}</option>`).join('')}</select>` : `<p class="error">${t('noCreds')}</p>`}
+    <p class="hint"><button type="button" class="link-btn" data-goto-creds>${t('manageCreds')}</button> · ${t('sshHostHelp')}</p></div>`
+  }
+
+  // Roles while creating a shared collection: search, add, then choose each role.
+  const ncr = { list: [], q: '', open: false, active: 0, role: 'reader', err: false }
+  const ncrReset = () =>
+    Object.assign(ncr, {
+      list: [
+        ['Ada Example', 'admin', ''],
+        ['Every member', 'reader', 'all'],
+      ],
+      q: '',
+      open: false,
+      active: 0,
+      role: 'reader',
+      err: false,
+    })
+  window.ncRolesEditor = () => {
+    const items = ncr.open
+      ? [['Every member', 'all'], ...directory].filter(
+          ([n]) => fold(n).includes(fold(ncr.q)) && !ncr.list.some((p) => p[0] === n),
+        )
+      : []
+    const label = (n) => (n === 'Every member' ? t('everyMember') : n)
+    return `
+  <div class="field"><span class="lbl" id="ncr-lbl" style="font-weight:500;font-size:14px">${t('rolesInitial')}</span>
+    <div class="adder">
+      <input id="ncr-q" role="combobox" aria-expanded="${items.length > 0}" aria-controls="sug-ncr" aria-autocomplete="list" ${items[ncr.active] ? `aria-activedescendant="sug-ncr-${ncr.active}"` : ''} aria-label="${t('addPeople')}" placeholder="${t('addPeople')}" value="${esc(ncr.q)}" autocomplete="off" />
+      <select id="ncr-role" aria-label="${t('membersRoles')}">${['reader', 'writer', 'admin'].map((r) => `<option value="${r}" ${ncr.role === r ? 'selected' : ''}>${roleName(r)}</option>`).join('')}</select>
+      <button type="button" class="btn btn-secondary" data-ncr-add>${svg('plus')}${t('addRole')}</button>
+      ${items.length ? `<ul class="suggest" id="sug-ncr" role="listbox" aria-label="${t('addPeople')}">${items.map(([n, g], i) => `<li role="option" id="sug-ncr-${i}" data-ncr-pick="${esc(n)}" aria-selected="${i === ncr.active}">${svg(g ? 'users' : 'user')}<span>${esc(label(n))}</span><small>${g === 'group' ? t('group') : ''}</small></li>`).join('')}</ul>` : ''}
+    </div>
+    ${ncr.err ? `<p class="error" role="alert">${t('needAdmin')}</p>` : ''}
+    <ul class="people" aria-labelledby="ncr-lbl">${ncr.list
+      .map(
+        ([
+          n,
+          r,
+          kind,
+        ]) => `<li><span class="mini" aria-hidden="true">${kind ? svg('users') : initials(n)}</span><span class="p-name">${esc(label(n))}</span><span class="grow"></span>
+      <select aria-label="${esc(label(n))}" data-ncr-role="${esc(n)}">${[
+        'reader',
+        'writer',
+        'admin',
+      ]
+        .filter((x) => kind !== 'all' || x !== 'admin')
+        .map((x) => `<option value="${x}" ${r === x ? 'selected' : ''}>${roleName(x)}</option>`)
+        .join('')}</select>
+      <button type="button" class="btn btn-secondary" data-ncr-remove="${esc(n)}">${t('removeShort')}</button></li>`,
+      )
+      .join('')}</ul>
+  </div>`
+  }
+  const ncrAdd = () => {
+    const n = [['Every member', 'all'], ...directory].find(
+      ([x]) => x === ncr.q.trim() || (x === 'Every member' && ncr.q.trim() === t('everyMember')),
+    )
+    if (!n) return drawNc('#ncr-q')
+    ncr.list.push([n[0], n[1] === 'all' && ncr.role === 'admin' ? 'reader' : ncr.role, n[1]])
+    Object.assign(ncr, { q: '', open: false, err: false })
+    drawNc('#ncr-q')
+  }
+  const openCollDialog = (kind) => {
+    Object.assign(nc, {
+      kind,
+      storage: 'database',
+      cred: 'token',
+      credId: creds.find(usable)?.id,
+      err: {},
+    })
+    ncrReset()
+    drawNc()
+    document.getElementById('new-coll').showModal()
+    document.getElementById('nc2-name').focus()
+  }
+  window.openPersonalCollection = () => openCollDialog('personal')
+  document.addEventListener(
+    'click',
+    (e) => {
+      const personal = e.target.closest('[data-action="new-collection"]')
+      const shared = e.target.closest('[data-adm="new-collection"]')
+      if (!personal && !shared) return
+      e.stopPropagation()
+      e.preventDefault()
+      openCollDialog(personal ? 'personal' : 'shared')
+    },
+    true,
+  )
+
+  // The binding's settings (FR-G-01), and "Connect to git…" where the member may bind.
+  const mayBind = (id) => {
+    const e = index.get(id)
+    if (!e || e.isColl) return false
+    const c = e.coll
+    return c.kind === 'personal' ? !c.owner : ui.sysAdmin
+  }
+  const inBinding = (id) => path(id).some((x) => index.get(x).node.git)
+  window.bindMenuItem = (id) =>
+    mayBind(id) && !inBinding(id)
+      ? `<button role="menuitem" type="button" tabindex="-1" data-bind-new="${id}">${svg('git')}${t('connectGit')}</button>`
+      : ''
+  const bd = { id: null, isNew: false, confirm: false, msg: '' }
+  const bindDialog = () => {
+    const b = bindCfg[bd.id] ?? {
+      repo: '',
+      branch: 'main',
+      folder: '',
+      cred: creds.find(usable)?.id,
+      mcp: false,
+    }
+    return `
+  <form class="dlg" data-bind-form novalidate>
+    <h2 id="bind-title">${esc(t(bd.isNew ? 'connectTitle' : 'bindTitle', title(bd.id)))}</h2>
+    ${bd.msg ? `<div class="notice notice-ok" role="status">${svg('check')}<span>${bd.msg}</span></div>` : ''}
+    <div class="form-grid">
+      <div class="field"><label for="bd-repo">${t('remote')}</label><input class="input" id="bd-repo" value="${esc(b.repo)}" placeholder="git.example.test/team/docs" autocomplete="off" /></div>
+      <div class="two"><div class="field"><label for="bd-branch">${t('branchLbl')}</label><input class="input" id="bd-branch" value="${esc(b.branch)}" /></div><div class="field"><label for="bd-folder">${t('folderLbl')}</label><input class="input" id="bd-folder" value="${esc(b.folder)}" placeholder="docs/" /></div></div>
+      ${window.credField('bd-cred', b.cred)}
+      <label class="choices" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="bd-mcp" ${b.mcp ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent)" />${t('mcpFile')}</label>
+    </div>
+    ${!bd.isNew ? (bd.confirm ? `<div class="notice notice-error" role="alert">${svg('alert')}<div><span>${t('removeBindingConfirm')}</span><div class="row" style="margin-top:6px"><button type="button" class="btn btn-secondary" data-bind-keep>${t('cancel')}</button><button type="button" class="btn btn-danger" data-bind-remove-yes>${svg('trash')}${t('removeBinding')}</button></div></div></div>` : `<div><button type="button" class="btn btn-danger" data-bind-remove>${svg('trash')}${t('removeBinding')}</button></div>`) : ''}
+    <div class="row"><button type="button" class="btn btn-secondary" data-bind-close>${t('cancel')}</button><button type="submit" class="btn btn-primary">${t(bd.isNew ? 'connect' : 'saveBinding')}</button></div>
+  </form>`
+  }
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    '<dialog id="bind" aria-labelledby="bind-title"></dialog><dialog id="cred-share" aria-labelledby="cs-title"></dialog>',
+  )
+  const drawBind = (focus) => {
+    const d = document.getElementById('bind')
+    d.innerHTML = bindDialog()
+    if (focus) d.querySelector(focus)?.focus()
+  }
+  const openBind = (id, isNew) => {
+    Object.assign(bd, { id, isNew, confirm: false, msg: '' })
+    document.getElementById('info-pop')?.hidePopover?.()
+    document.getElementById('item-menu')?.hidePopover?.()
+    drawBind()
+    document.getElementById('bind').showModal()
+    document.getElementById('bd-repo').focus()
+  }
+
+  // Credentials page and sharing a credential (FR-G-18)
+  const cr = {
+    adding: false,
+    kind: 'token',
+    keyMode: 'paste',
+    generated: false,
+    msg: '',
+    confirmDelete: null,
+    err: false,
+  }
+  const cs = { id: null, q: '', open: false, active: 0 }
+  const credsScreen = () => {
+    const mine = creds.filter((c) => c.owner === 'Ada Example')
+    const others = creds.filter((c) => c.owner !== 'Ada Example' && usable(c))
+    const row = (c) => {
+      const used = usedBy(c.id)
+      return `<tr><td><strong>${esc(c.name)}</strong><div class="muted">${c.kind === 'ssh' ? t('sshKey') : t('httpsToken')} · ${esc(c.host)}</div></td><td>${ago(...c.created)}</td>
+      <td class="wrap">${c.owner === 'Ada Example' ? (c.shared.length ? c.shared.map(esc).join(', ') : `<span class="muted">${t('noOne')}</span>`) : `<span class="muted">${esc(t('sharedBy', c.owner))}</span>`}</td>
+      <td class="wrap">${used.length ? used.map(esc).join(', ') : `<span class="muted">${t('nothingYet')}</span>`}</td>
+      <td>${c.owner === 'Ada Example' ? `<div class="actions"><button type="button" class="btn btn-secondary" data-cred-share="${c.id}">${svg('share')}${t('shareCred')}</button><button type="button" class="btn btn-danger" data-cred-delete="${c.id}" aria-label="${esc(t('deleteCred') + ' ' + c.name)}">${t('deleteCred')}</button></div>` : ''}</td></tr>
+      ${cr.confirmDelete === c.id ? `<tr class="err-row"><td colspan="5"><div class="err-detail" role="alert"><div class="err-text"><p>${esc(t('deleteCredConfirm', c.name, used.join(', ')))}</p></div><div class="actions"><button type="button" class="btn btn-secondary" data-cred-keep>${t('cancel')}</button><button type="button" class="btn btn-danger" data-cred-delete-yes="${c.id}">${t('deleteCred')}</button></div></div></td></tr>` : ''}`
+    }
+    return `
+  <div class="page admin">
+    <div><h1 style="font:var(--display-weight) var(--title-size)/1.25 var(--font-display)">${t('credsTitle')}</h1><p class="muted" style="margin-top:6px">${t('credsIntro')}</p></div>
+    ${cr.msg ? `<div class="notice notice-ok" role="status">${svg('check')}<span>${esc(cr.msg)}</span></div>` : ''}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="${t('credsTitle')}"><table>
+      <thead><tr><th scope="col">${t('credName')}</th><th scope="col">${t('colCreated')}</th><th scope="col">${t('colShared')}</th><th scope="col">${t('colUsedBy')}</th><th scope="col"><span class="sr-only">${t('colAction')}</span></th></tr></thead>
+      <tbody>${[...mine, ...others].map(row).join('')}</tbody>
+    </table></div>
+    ${
+      cr.adding
+        ? `
+    <form class="accent-card" data-cred-form novalidate>
+      <h3>${t('addCredential')}</h3>
+      ${cr.err ? `<p class="error" role="alert">${t('credRequired')}</p>` : ''}
+      <div class="two" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:12px">
+        <div class="field"><label for="cr-name">${t('credName')}</label><input class="input" id="cr-name" autocomplete="off" /></div>
+        <div class="field"><label for="cr-kind">${t('credKind')}</label><select class="select" id="cr-kind"><option value="token" ${cr.kind === 'token' ? 'selected' : ''}>${t('httpsToken')}</option><option value="ssh" ${cr.kind === 'ssh' ? 'selected' : ''}>${t('sshKey')}</option></select></div>
+      </div>
+      ${
+        cr.kind === 'token'
+          ? `<div class="field"><label for="cr-secret">${t('tokenLbl')}</label><input class="input" id="cr-secret" type="password" autocomplete="off" aria-describedby="cr-help" /><p class="hint" id="cr-help">${t('tokenHelp')}</p></div>`
+          : `
+        <div class="radio-row" role="radiogroup" aria-label="${t('sshKey')}"><label><input type="radio" name="cr-mode" value="paste" ${cr.keyMode === 'paste' ? 'checked' : ''} />${t('pasteKey')}</label><label><input type="radio" name="cr-mode" value="generate" ${cr.keyMode === 'generate' ? 'checked' : ''} />${t('generateKey')}</label></div>
+        ${
+          cr.keyMode === 'paste'
+            ? `<div class="field"><label for="cr-secret">${t('privateKey')}</label><textarea class="input" id="cr-secret" rows="4" style="font:12px var(--font-mono);padding:8px" aria-describedby="cr-help"></textarea><p class="hint" id="cr-help">${t('tokenHelp')}</p></div>`
+            : `<div class="field"><label for="cr-public">${t('publicKey')}</label><textarea class="input" id="cr-public" rows="2" readonly style="font:12px var(--font-mono);padding:8px">ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleOnlyNotARealKey0000000000000000 ada@homelab</textarea><p class="hint">${t('keyGenerated')}</p></div>`
+        }`
+      }
+      <div class="row"><button type="button" class="btn btn-secondary" data-cred-cancel>${t('cancel')}</button><button type="submit" class="btn btn-primary">${t('addCredential')}</button></div>
+    </form>`
+        : `<div><button type="button" class="btn btn-primary" data-cred-add>${svg('plus')}${t('addCredential')}</button></div>`
+    }
+  </div>`
+  }
+  window.screens.creds = credsScreen
+  const credShareDialog = () => {
+    const c = creds.find((x) => x.id === cs.id)
+    const items = cs.open
+      ? directory.filter(
+          ([n]) => n !== 'Ada Example' && fold(n).includes(fold(cs.q)) && !c.shared.includes(n),
+        )
+      : []
+    return `
+  <form class="dlg share" data-cs-form>
+    <div class="share-head"><h2 id="cs-title">${esc(t('shareCredTitle', c.name))}</h2><button type="button" class="icon-btn" data-cs-close aria-label="${t('close')}">${svg('x')}</button></div>
+    <section>
+      <p class="muted">${t('shareCredNote')}</p>
+      <div class="adder"><input id="cs-q" role="combobox" aria-expanded="${items.length > 0}" aria-controls="sug-cs" aria-autocomplete="list" ${items[cs.active] ? `aria-activedescendant="sug-cs-${cs.active}"` : ''} aria-label="${t('addPeople')}" placeholder="${t('addPeople')}" value="${esc(cs.q)}" autocomplete="off" /><button type="submit" class="btn btn-secondary">${svg('plus')}${t('addRole')}</button>
+        ${items.length ? `<ul class="suggest" id="sug-cs" role="listbox" aria-label="${t('addPeople')}">${items.map(([n, g], i) => `<li role="option" id="sug-cs-${i}" data-cs-pick="${esc(n)}" aria-selected="${i === cs.active}">${svg(g ? 'users' : 'user')}<span>${esc(n)}</span><small>${g ? t('group') : ''}</small></li>`).join('')}</ul>` : ''}</div>
+    </section>
+    <section><h3>${t('colShared')}</h3>
+      ${c.shared.length ? `<ul class="people">${c.shared.map((n) => `<li><span class="mini" aria-hidden="true">${directory.find((d) => d[0] === n)?.[1] ? svg('users') : initials(n)}</span><span class="p-name">${esc(n)}</span><span class="grow"></span><button type="button" class="btn btn-secondary" data-cs-remove="${esc(n)}">${t('removeShort')}</button></li>`).join('')}</ul>` : `<p class="muted">${t('noOne')}</p>`}
+    </section>
+    <section><div class="row" style="justify-content:end"><button type="button" class="btn btn-primary" data-cs-close>${t('done')}</button></div></section>
+  </form>`
+  }
+  const drawCs = (focus) => {
+    const d = document.getElementById('cred-share')
+    d.innerHTML = credShareDialog()
+    if (focus) d.querySelector(focus)?.focus()
+  }
+
+  const beforeCreds = window.afterRender
+  window.afterRender = () => {
+    beforeCreds?.()
+    // Every bound part carries its git mark in the tree, personal ones included.
+    for (const [id, e] of index)
+      if (e.node.git && !e.isColl) {
+        const row = document.querySelector(`#ti-${id} > .ti-row`)
+        if (row && !row.querySelector('.git-mark'))
+          row
+            .querySelector('.tree-label')
+            .insertAdjacentHTML(
+              'afterend',
+              `<button type="button" class="badge git-mark" tabindex="-1" data-git="${id}" aria-label="${t('gitDetails')}">${svg('git')}git</button>`,
+            )
+      }
+    if (ui.screen === 'creds')
+      document.querySelector('.crumbs').innerHTML =
+        `<span aria-current="page">${t('credsTitle')}</span>`
+    const acct = document.querySelector('#account .account-body')
+    if (acct && !acct.querySelector('[data-goto-creds]'))
+      acct.insertAdjacentHTML(
+        'beforeend',
+        `<button type="button" class="btn btn-secondary" data-goto-creds style="justify-content:center">${svg('key')}${t('credsTitle')}</button>`,
+      )
+  }
+  document
+    .getElementById('mock-screen')
+    .insertAdjacentHTML('beforeend', '<option value="creds" data-t="screenCreds"></option>')
+
+  document.addEventListener(
+    'click',
+    (e) => {
+      const el = e.target.closest(
+        '[data-ncr-add],[data-ncr-pick],[data-ncr-remove],[data-bind-edit],[data-bind-new],[data-bind-close],[data-bind-remove],[data-bind-keep],[data-bind-remove-yes],[data-goto-creds],[data-cred-add],[data-cred-cancel],[data-cred-share],[data-cred-delete],[data-cred-keep],[data-cred-delete-yes],[data-cs-close],[data-cs-pick],[data-cs-remove]',
+      )
+      if (!el) return
+      const d = el.dataset
+      if ('ncrAdd' in d) return ncrAdd()
+      if (d.ncrPick) {
+        ncr.q = d.ncrPick === 'Every member' ? t('everyMember') : d.ncrPick
+        ncr.open = false
+        return drawNc('#ncr-role')
+      }
+      if (d.ncrRemove) {
+        ncr.list = ncr.list.filter((p) => p[0] !== d.ncrRemove)
+        return drawNc('#ncr-q')
+      }
+      if (d.bindEdit) {
+        e.stopPropagation()
+        return openBind(d.bindEdit, false)
+      }
+      if (d.bindNew) {
+        e.stopPropagation()
+        return openBind(d.bindNew, true)
+      }
+      if ('bindClose' in d) return document.getElementById('bind').close()
+      if ('bindRemove' in d) {
+        bd.confirm = true
+        return drawBind('[data-bind-keep]')
+      }
+      if ('bindKeep' in d) {
+        bd.confirm = false
+        return drawBind('[data-bind-remove]')
+      }
+      if ('bindRemoveYes' in d) {
+        delete bindCfg[bd.id]
+        const n = index.get(bd.id).node
+        delete n.git
+        const i = bindingsList.findIndex(([x]) => x === bd.id)
+        if (i >= 0) bindingsList.splice(i, 1)
+        document.getElementById('bind').close()
+        render()
+        return live(t('bindingRemoved'))
+      }
+      if ('gotoCreds' in d) {
+        document.getElementById('account').hidePopover?.()
+        for (const id of ['bind', 'new-coll']) document.getElementById(id).close()
+        ui.screen = 'creds'
+        ui.current = null
+        return render()
+      }
+      if ('credAdd' in d) {
+        Object.assign(cr, { adding: true, kind: 'token', keyMode: 'paste', err: false, msg: '' })
+        render()
+        return document.getElementById('cr-name').focus()
+      }
+      if ('credCancel' in d) {
+        cr.adding = false
+        render()
+        return document.querySelector('[data-cred-add]').focus()
+      }
+      if (d.credShare) {
+        Object.assign(cs, { id: d.credShare, q: '', open: false, active: 0 })
+        drawCs()
+        document.getElementById('cred-share').showModal()
+        return document.getElementById('cs-q').focus()
+      }
+      if (d.credDelete) {
+        cr.confirmDelete = d.credDelete
+        render()
+        return document.querySelector('[data-cred-keep]').focus()
+      }
+      if ('credKeep' in d) {
+        const id = cr.confirmDelete
+        cr.confirmDelete = null
+        render()
+        return document.querySelector(`[data-cred-delete="${id}"]`)?.focus()
+      }
+      if (d.credDeleteYes) {
+        const c = creds.find((x) => x.id === d.credDeleteYes)
+        creds.splice(creds.indexOf(c), 1)
+        cr.confirmDelete = null
+        cr.msg = t('credDeleted', c.name)
+        render()
+        return document.querySelector('.admin [role="status"]')?.focus()
+      }
+      if ('csClose' in d) {
+        document.getElementById('cred-share').close()
+        render()
+        return document.querySelector(`[data-cred-share="${cs.id}"]`)?.focus()
+      }
+      if (d.csPick) {
+        cs.q = d.csPick
+        cs.open = false
+        return drawCs('#cs-q')
+      }
+      if (d.csRemove) {
+        const c = creds.find((x) => x.id === cs.id)
+        c.shared = c.shared.filter((n) => n !== d.csRemove)
+        return drawCs('#cs-q')
+      }
+    },
+    true,
+  )
+  document.addEventListener('input', (e) => {
+    const keepCaret = (id, draw) => {
+      const pos = e.target.selectionStart
+      draw('#' + id)
+      document.getElementById(id).setSelectionRange(pos, pos)
+    }
+    if (e.target.id === 'ncr-q') {
+      ncr.q = e.target.value
+      ncr.open = !!ncr.q
+      ncr.active = 0
+      keepCaret('ncr-q', drawNc)
+    }
+    if (e.target.id === 'cs-q') {
+      cs.q = e.target.value
+      cs.open = !!cs.q
+      cs.active = 0
+      keepCaret('cs-q', drawCs)
+    }
+  })
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'ncr-role') ncr.role = e.target.value
+    if (e.target.dataset.ncrRole) {
+      const entry = ncr.list.find((p) => p[0] === e.target.dataset.ncrRole)
+      entry[1] = e.target.value
+      drawNc(`[data-ncr-role="${entry[0]}"]`)
+    }
+    if (e.target.id === 'nc2-cred') nc.credId = e.target.value
+    if (e.target.id === 'cr-kind') {
+      cr.kind = e.target.value
+      render()
+      document.getElementById('cr-kind').focus()
+    }
+    if (e.target.name === 'cr-mode') {
+      cr.keyMode = e.target.value
+      render()
+      document.querySelector(`input[name="cr-mode"][value="${cr.keyMode}"]`).focus()
+    }
+  })
+  document.addEventListener('keydown', (e) => {
+    for (const [id, st, list, draw] of [
+      ['ncr-q', ncr, 'sug-ncr', drawNc],
+      ['cs-q', cs, 'sug-cs', drawCs],
+    ]) {
+      if (e.target.id !== id) continue
+      const opts = [...document.querySelectorAll(`#${list} [role="option"]`)]
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        if (opts.length) opts[st.active].click()
+        else if (id === 'ncr-q') ncrAdd()
+        else document.querySelector('[data-cs-form]').requestSubmit()
+        return
+      }
+      if (!opts.length) return
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault()
+        st.active = (st.active + (e.key === 'ArrowDown' ? 1 : opts.length - 1)) % opts.length
+        draw('#' + id)
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        st.open = false
+        draw('#' + id)
+      }
+    }
+  })
+  document.addEventListener('submit', (e) => {
+    if (e.target.matches('[data-bind-form]')) {
+      e.preventDefault()
+      const repo = document.getElementById('bd-repo').value.trim()
+      if (!repo) return document.getElementById('bd-repo').focus()
+      const cfg = {
+        repo,
+        branch: document.getElementById('bd-branch').value.trim() || 'main',
+        folder: document.getElementById('bd-folder').value.trim(),
+        cred: document.getElementById('bd-cred')?.value,
+        mcp: document.getElementById('bd-mcp').checked,
+      }
+      const prevCred = bindCfg[bd.id]?.cred
+      bindCfg[bd.id] = cfg
+      const n = index.get(bd.id).node
+      n.git = [repo, cfg.branch + (cfg.folder ? ' · ' + cfg.folder : '')]
+      const row = bindingsList.find(([x]) => x === bd.id)
+      if (row) {
+        if (row[4] === false && cfg.cred !== prevCred) {
+          row[4] = true
+          row[3] = [0, 'minute']
+        }
+        row[1] = repo
+        row[2] = n.git[1]
+      } else bindingsList.push([bd.id, repo, n.git[1], [0, 'minute'], true])
+      bd.isNew = false
+      bd.msg = t('bindingSaved')
+      render()
+      drawBind('[role="status"]')
+    }
+    if (e.target.matches('[data-cred-form]')) {
+      e.preventDefault()
+      const name = document.getElementById('cr-name').value.trim()
+      const secret = document.getElementById('cr-secret')?.value.trim() ?? 'generated'
+      if (!name || !secret) {
+        cr.err = true
+        render()
+        return document.getElementById('cr-name').focus()
+      }
+      creds.unshift({
+        id: 'c' + Date.now(),
+        name,
+        kind: cr.kind,
+        host: 'git.example.test',
+        owner: 'Ada Example',
+        shared: [],
+        created: [0, 'minute'],
+      })
+      Object.assign(cr, { adding: false, err: false, msg: t('credAdded', name) })
+      render()
+      document.querySelector('.admin [role="status"]').tabIndex = -1
+      document.querySelector('.admin [role="status"]').focus()
+    }
+    if (e.target.matches('[data-cs-form]')) {
+      e.preventDefault()
+      const n = directory.find(([x]) => x === cs.q.trim())
+      if (!n) return document.getElementById('cs-q').focus()
+      creds.find((x) => x.id === cs.id).shared.push(n[0])
+      cs.q = ''
+      cs.open = false
+      drawCs('#cs-q')
+    }
+  })
+
+  const credState = (fn) => () => {
+    for (const id of ['bind', 'cred-share', 'new-coll']) document.getElementById(id).close()
+    fn()
+  }
+  Object.assign(window.__mock.states, {
+    'new shared collection roles': credState(() => {
+      window.__mock.states['admin collections']()
+      openCollDialog('shared')
+      ncr.q = 'pla'
+      ncr.open = true
+      drawNc('#ncr-q')
+    }),
+    'new personal git collection': credState(() => {
+      ui.screen = 'home'
+      ui.state = 'normal'
+      render()
+      openCollDialog('personal')
+      nc.storage = 'git'
+      drawNc()
+    }),
+    'binding settings': credState(() => {
+      window.__mock.states['admin git']()
+      openBind('p-site', false)
+    }),
+    'binding remove confirm': credState(() => {
+      window.__mock.states['admin git']()
+      openBind('p-homelab', false)
+      bd.confirm = true
+      drawBind()
+    }),
+    'connect subtree': credState(() => {
+      window.__mock.states['personal collection']()
+      openBind('reading', true)
+    }),
+    'credentials page': credState(() => {
+      ui.screen = 'creds'
+      ui.state = 'normal'
+      ui.current = null
+      Object.assign(cr, { adding: false, msg: '', confirmDelete: null })
+      render()
+    }),
+    'credential add ssh': credState(() => {
+      ui.screen = 'creds'
+      ui.state = 'normal'
+      Object.assign(cr, {
+        adding: true,
+        kind: 'ssh',
+        keyMode: 'generate',
+        msg: '',
+        confirmDelete: null,
+      })
+      render()
+    }),
+    'credential delete confirm': credState(() => {
+      ui.screen = 'creds'
+      ui.state = 'normal'
+      Object.assign(cr, { adding: false, msg: '', confirmDelete: 't-ada' })
+      render()
+    }),
+    'credential share': credState(() => {
+      ui.screen = 'creds'
+      ui.state = 'normal'
+      Object.assign(cr, { adding: false, msg: '', confirmDelete: null })
+      render()
+      Object.assign(cs, { id: 'k-ada', q: 'pl', open: true, active: 0 })
+      drawCs()
+      document.getElementById('cred-share').showModal()
+    }),
   })
   render()
 </script>
