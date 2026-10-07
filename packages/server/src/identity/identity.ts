@@ -302,8 +302,8 @@ export const registerIdentity = (
     },
   )
 
-  // Members by name and the groups members signed in with, for naming who gets a role (FR-A-07). Names
-  // only: no e-mail address (§9 of AGENTS.md applies to what members see of each other too).
+  // Members by name or e-mail address, and the groups members signed in with, for naming who gets a role
+  // (FR-A-07; e-mail addresses shown, owner, 2026-10-07).
   app.get(
     '/api/directory',
     {
@@ -317,8 +317,10 @@ export const registerIdentity = (
       const q = request.query.q.toLowerCase()
       const members = await db
         .selectFrom('members')
-        .select(['id', 'display_name as name'])
-        .where(sql<boolean>`instr(lower(display_name), ${q}) > 0`)
+        .select(['id', 'display_name as name', 'email'])
+        .where(
+          sql<boolean>`instr(lower(display_name), ${q}) > 0 or instr(lower(coalesce(email, '')), ${q}) > 0`,
+        )
         .orderBy('display_name')
         .limit(20)
         .execute()

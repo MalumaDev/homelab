@@ -62,14 +62,19 @@ export const writeRoles = async (
     .execute()
 }
 
-// The collection's rights for the member: 404 when they may not read it, 403 when they may not
-// administer it (FR-A-11).
-export const administered = async (db: Kysely<DB>, member: Member, id: string) => {
+// A collection the member may read, with their rights in it; 404 otherwise (FR-A-11).
+const readable = async (db: Kysely<DB>, member: Member, id: string) => {
   const collection = await collectionOf(db, id)
   const rights = collection === undefined ? undefined : collectionRights(member, collection)
   if (collection === undefined || rights === undefined || !rights.read) {
     throw httpError(404, 'no such collection')
   }
+  return { collection, rights }
+}
+
+// As readable, and 403 when the member may not administer it.
+export const administered = async (db: Kysely<DB>, member: Member, id: string) => {
+  const { collection, rights } = await readable(db, member, id)
   if (!rights.administer) throw httpError(403, 'only collection administrators do this')
   return collection
 }
@@ -85,7 +90,8 @@ export const registerRoles = (
     { schema: { params: byId, response: { 200: roleViews, default: errorResponse } } },
     async (request, _reply) => {
       const member = await authenticate(request)
-      await administered(db, member, request.params.id)
+      // Whoever reads a collection sees who has access to it, as in Notion (owner, 2026-10-07).
+      await readable(db, member, request.params.id)
       const rows = await db
         .selectFrom('permissions')
         .leftJoin('members', (join) =>

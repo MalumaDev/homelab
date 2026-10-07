@@ -131,13 +131,13 @@ describe('roles in a shared collection (FR-A-07)', () => {
     ).toBe(400)
   })
 
-  test('FR-A-07 the directory finds members and groups by name for the search fields', async () => {
+  test('FR-A-07 the directory finds members by name or e-mail address and groups by name for the search fields', async () => {
     const { as, call, memberId } = await setUp()
     const found: unknown = (await call(as('sub-reader'), 'GET', '/api/directory?q=edit')).json()
     expect(found).toEqual({ members: [], groups: ['editors'] })
-    const writer: unknown = (await call(as('sub-reader'), 'GET', '/api/directory?q=writ')).json()
+    const writer: unknown = (await call(as('sub-reader'), 'GET', '/api/directory?q=writer@')).json()
     expect(writer).toEqual({
-      members: [{ id: await memberId('sub-writer'), name: 'Writer' }],
+      members: [{ id: await memberId('sub-writer'), name: 'Writer', email: 'writer@example.test' }],
       groups: [],
     })
   })
@@ -153,7 +153,7 @@ describe('authorisation for the roles routes (NFR-015)', () => {
     ]
     const roles = ['sub-reader', 'sub-writer', 'sub-coll-admin', 'sub-admin', 'sub-outsider']
     const expected = [
-      ['list roles', 'GET', `/api/collections/${team}/roles`, undefined, [403, 403, 200, 200, 404]],
+      ['list roles', 'GET', `/api/collections/${team}/roles`, undefined, [200, 200, 200, 200, 404]],
       [
         'set roles',
         'PUT',

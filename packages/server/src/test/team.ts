@@ -11,7 +11,11 @@ export const idOf = (response: { readonly json: () => unknown }): string =>
 export const team = async () => {
   const idp = await identityProvider()
   idp.accounts.set('sub-reader', { name: 'Reader', groups: ['staff'] })
-  idp.accounts.set('sub-writer', { name: 'Writer', groups: ['staff', 'editors'] })
+  idp.accounts.set('sub-writer', {
+    name: 'Writer',
+    email: 'writer@example.test',
+    groups: ['staff', 'editors'],
+  })
   idp.accounts.set('sub-coll-admin', { name: 'Collection admin', groups: [] })
   idp.accounts.set('sub-admin', { name: 'Admin', groups: ['kb-admins'] })
   idp.accounts.set('sub-outsider', { name: 'Outsider', groups: ['guests'] })
