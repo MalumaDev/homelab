@@ -28,17 +28,23 @@ export const role = z.object({ right, subject })
 export const roleList = z.object({ roles: z.array(role).max(500).readonly() })
 
 // As listed: a member is shown with their name.
-export const roleViews = z.object({
-  roles: z.array(
-    z.object({
-      right,
-      subject: z.discriminatedUnion('kind', [
-        z.object({ kind: z.literal('everyone') }),
-        z.object({ kind: z.literal('group'), name: z.string() }),
-        z.object({ kind: z.literal('member'), id: z.string(), name: z.string() }),
-      ]),
-    }),
-  ),
+const subjectView = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('everyone') }),
+  z.object({ kind: z.literal('group'), name: z.string() }),
+  z.object({ kind: z.literal('member'), id: z.string(), name: z.string() }),
+])
+
+export const roleViews = z.object({ roles: z.array(z.object({ right, subject: subjectView })) })
+
+// A document's own read and edit lists; none means it inherits its parent's (FR-A-08). A list only
+// narrows (FR-A-09).
+const ownList = z.array(subject).min(1).max(500).readonly().nullable()
+
+export const documentPermissions = z.object({ read: ownList, edit: ownList })
+
+export const documentPermissionViews = z.object({
+  read: z.array(subjectView).nullable(),
+  edit: z.array(subjectView).nullable(),
 })
 
 export const newCollection = z.object({
@@ -70,6 +76,7 @@ export type Collection = z.infer<typeof collection>
 export type Collections = z.infer<typeof collections>
 export type NewCollection = z.input<typeof newCollection>
 export type Role = z.infer<typeof role>
+export type DocumentPermissions = z.infer<typeof documentPermissions>
 export type RoleViews = z.infer<typeof roleViews>
 export type DocumentSummary = z.infer<typeof documentSummary>
 export type Documents = z.infer<typeof documents>

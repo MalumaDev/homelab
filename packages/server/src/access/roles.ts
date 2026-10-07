@@ -35,15 +35,17 @@ export const checkedRoles = async (db: Kysely<DB>, roles: readonly Role[]): Prom
   return once
 }
 
-export const writeRoles = async (
+// Replaces the grants of a collection (no document) or of one of its documents.
+export const writeGrants = async (
   trx: Transaction<DB>,
   collectionId: string,
+  documentId: string | null,
   roles: readonly Role[],
 ): Promise<void> => {
   await trx
     .deleteFrom('permissions')
     .where('collection_id', '=', collectionId)
-    .where('document_id', 'is', null)
+    .where('document_id', documentId === null ? 'is' : '=', documentId)
     .execute()
   if (roles.length === 0) return
   await trx
@@ -52,7 +54,7 @@ export const writeRoles = async (
       roles.map(({ right, subject }) => ({
         id: randomUUID(),
         collection_id: collectionId,
-        document_id: null,
+        document_id: documentId,
         right,
         subject_kind: subject.kind,
         subject:
@@ -60,6 +62,40 @@ export const writeRoles = async (
       })),
     )
     .execute()
+}
+
+// The grants of a collection (no document) or of one of its documents, members with their names.
+export const grantViews = async (
+  db: Kysely<DB>,
+  collectionId: string,
+  documentId: string | null,
+): Promise<RoleViews['roles']> => {
+  const rows = await db
+    .selectFrom('permissions')
+    .leftJoin('members', (join) =>
+      join
+        .onRef('members.id', '=', 'permissions.subject')
+        .on('permissions.subject_kind', '=', 'member'),
+    )
+    .select([
+      'permissions.right',
+      'permissions.subject_kind',
+      'permissions.subject',
+      'members.display_name',
+    ])
+    .where('permissions.collection_id', '=', collectionId)
+    .where('permissions.document_id', documentId === null ? 'is' : '=', documentId)
+    .orderBy('permissions.right')
+    .orderBy('permissions.subject_kind')
+    .orderBy('permissions.subject')
+    .execute()
+  return rows.flatMap((row): RoleViews['roles'] => {
+    const grant = grantOf(row)
+    if (grant === undefined) return []
+    const { right, subject } = grant
+    if (subject.kind !== 'member') return [{ right, subject }]
+    return [{ right, subject: { ...subject, name: row.display_name ?? subject.id } }]
+  })
 }
 
 // A collection the member may read, with their rights in it; 404 otherwise (FR-A-11).
@@ -92,34 +128,7 @@ export const registerRoles = (
       const member = await authenticate(request)
       // Whoever reads a collection sees who has access to it, as in Notion (owner, 2026-10-07).
       await readable(db, member, request.params.id)
-      const rows = await db
-        .selectFrom('permissions')
-        .leftJoin('members', (join) =>
-          join
-            .onRef('members.id', '=', 'permissions.subject')
-            .on('permissions.subject_kind', '=', 'member'),
-        )
-        .select([
-          'permissions.right',
-          'permissions.subject_kind',
-          'permissions.subject',
-          'members.display_name',
-        ])
-        .where('permissions.collection_id', '=', request.params.id)
-        .where('permissions.document_id', 'is', null)
-        .orderBy('permissions.right')
-        .orderBy('permissions.subject_kind')
-        .orderBy('permissions.subject')
-        .execute()
-      return {
-        roles: rows.flatMap((row): RoleViews['roles'] => {
-          const grant = grantOf(row)
-          if (grant === undefined) return []
-          const { right, subject } = grant
-          if (subject.kind !== 'member') return [{ right, subject }]
-          return [{ right, subject: { ...subject, name: row.display_name ?? subject.id } }]
-        }),
-      }
+      return { roles: await grantViews(db, request.params.id, null) }
     },
   )
 
@@ -141,7 +150,7 @@ export const registerRoles = (
       const roles = await checkedRoles(db, request.body.roles)
       await withAudit(
         db,
-        async (trx) => writeRoles(trx, request.params.id, roles),
+        async (trx) => writeGrants(trx, request.params.id, null, roles),
         () => ({
           actor: { member: member.id },
           action: 'collection.roles',

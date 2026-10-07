@@ -14,7 +14,7 @@ import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
 import { z } from 'zod'
 import { mayCreate } from '../access/access.ts'
-import { administered, checkedRoles, writeRoles } from '../access/roles.ts'
+import { administered, checkedRoles, writeGrants } from '../access/roles.ts'
 import { collectionOf, placeOf, readableChildren, readableCollections } from '../access/places.ts'
 import { collectionRights, rightsAt } from '../access/rights.ts'
 import { httpError, type App } from '../app.ts'
@@ -83,7 +83,7 @@ export const registerContent = (
               created_at: now().toISOString(),
             })
             .execute()
-          await writeRoles(trx, id, checked)
+          await writeGrants(trx, id, null, checked)
         },
         () => ({
           actor: { member: member.id },
