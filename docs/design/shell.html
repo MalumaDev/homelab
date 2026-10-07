@@ -2319,6 +2319,7 @@
     hideList()
     document.getElementById('float-bar').hidden = true
     render()
+    document.getElementById('content').scrollTop = 0
     then?.()
   }
   Object.assign(window.__mock.states, {
@@ -3896,6 +3897,8 @@
   }
   const tile = (id, size) => {
     const s = iconOf[id]
+    if (s?.emoji)
+      return `<span class="icon-tile emoji ${size ?? ''}" aria-hidden="true">${s.emoji}</span>`
     return s
       ? `<span class="icon-tile ${size ?? ''}" style="--h:${hueValue[s.hue]};--c:${s.hue === 'gray' ? 0 : 0.07}" aria-hidden="true">${svg(s.icon)}</span>`
       : ''
@@ -3942,7 +3945,7 @@
     ${ui.sysAdmin ? `${row('folder', folder ? `<code>${esc(folder)}</code>` : '/')}${row('credential', t('credKind'))}${row('lastPush', ago(-12, 'minute'))}${row('lastCall', ago(-2, 'minute'))}${row('lastError', t('noError'))}` : ''}
   </dl>
   ${sync.state === 'done' ? `<div class="notice notice-ok pop-note" role="status">${svg('check')}<span>${sync.alt ? t('broughtIn', 2) : t('upToDate')}</span></div>` : ''}
-  <div class="pop-foot">${ui.sysAdmin ? `<button type="button" class="btn btn-secondary" data-git-check="${id}" ${sync.state === 'checking' ? 'aria-busy="true" disabled' : ''}>${sync.state === 'checking' ? `<span class="spinner" aria-hidden="true"></span>${t('checking')}` : `${svg('restore')}${t('checkNow')}`}</button><button type="button" class="link-btn">${t('bindingSettings')}</button>` : `<p class="muted">${t('adminOnly')}</p>`}</div>`
+  <div class="pop-foot">${window.gitFoot(id)}</div>`
   }
 
   // FR-E-15: a person's card
@@ -4082,6 +4085,7 @@
         pop.innerHTML = gitPanel(id)
         setTimeout(() => {
           sync.state = 'done'
+          sync.lastAt = Date.now()
           sync.alt = !sync.alt
           pop.innerHTML = gitPanel(id)
           pop.querySelector('[data-git-check]')?.focus()
@@ -4095,20 +4099,20 @@
       }
       if (el.dataset.iconFor) {
         popAnchor = el
-        return showPop(iconPicker(el.dataset.iconFor), el, t('icon'))
+        return showPop((window.iconPicker2 ?? iconPicker)(el.dataset.iconFor), el, t('icon'))
       }
       if (el.dataset.pickIcon) {
         const [id, ic] = el.dataset.pickIcon.split(':')
         iconOf[id] = { hue: iconOf[id]?.hue ?? 'blue', icon: ic }
         render()
-        pop.innerHTML = iconPicker(id)
+        pop.innerHTML = (window.iconPicker2 ?? iconPicker)(id)
         return pop.querySelector(`[data-pick-icon="${id}:${ic}"]`).focus()
       }
       if (el.dataset.pickHue) {
         const [id, h] = el.dataset.pickHue.split(':')
         iconOf[id] = { icon: iconOf[id]?.icon ?? 'file', hue: h }
         render()
-        pop.innerHTML = iconPicker(id)
+        pop.innerHTML = (window.iconPicker2 ?? iconPicker)(id)
         return pop.querySelector(`[data-pick-hue="${id}:${h}"]`).focus()
       }
       if (el.dataset.removeIcon) {
@@ -4179,6 +4183,314 @@
     const f = window.__mock.states[k]
     window.__mock.states[k] = () => {
       if (pop.matches(':popover-open')) pop.hidePopover()
+      f()
+    }
+  }
+  render()
+</script>
+<!-- review of step 4 -->
+<script>
+  // Owner's review of step 4 (2026-10-07): anyone who reads a bound part may check git now, throttled
+  // (FR-G-03); many people present collapse into "+N" (FR-C-04); icons are searched by name, and emoji
+  // are offered when an administrator enables them (FR-B-20).
+  Object.assign(S.en, {
+    checkedAgo: (s, w) => `Checked ${s} s ago; you can check again in ${w} s.`,
+    memberNote: 'An administrator also sees the folder, the credential and the last error.',
+    othersHere: (n) => `${n} more`,
+    everyoneHere: 'Everyone in this document',
+    reading: 'reading',
+    namesMany: (a, n) => `Also here: ${a} and ${n} more`,
+    iconsTab: 'Icons',
+    emojiTab: 'Emoji',
+    searchIcons: 'Search icons',
+    searchEmoji: 'Search emoji',
+    noIcon: (q) => `No icon matches “${q}”.`,
+    emojiOn: 'Emoji icons',
+    on: 'On',
+    off: 'Off',
+    emojiNote: 'Emoji look as the device draws them.',
+  })
+  Object.assign(S.it, {
+    checkedAgo: (s, w) => `Controllato ${s} s fa; puoi ricontrollare tra ${w} s.`,
+    memberNote: 'Un amministratore vede anche la cartella, la credenziale e l’ultimo errore.',
+    othersHere: (n) => `altri ${n}`,
+    everyoneHere: 'Tutti in questo documento',
+    reading: 'sta leggendo',
+    namesMany: (a, n) => `Qui anche: ${a} e altri ${n}`,
+    iconsTab: 'Icone',
+    emojiTab: 'Emoji',
+    searchIcons: 'Cerca un’icona',
+    searchEmoji: 'Cerca un’emoji',
+    noIcon: (q) => `Nessuna icona per “${q}”.`,
+    emojiOn: 'Icone emoji',
+    on: 'Attive',
+    off: 'Spente',
+    emojiNote: 'Le emoji appaiono come le disegna il dispositivo.',
+  })
+
+  // FR-G-03: one check at a time per binding, and none sooner than a minute after the last.
+  const GAP = 60
+  window.gitFoot = (id) => {
+    const since = sync.lastAt ? Math.round((Date.now() - sync.lastAt) / 1000) : Infinity
+    const wait = GAP - since
+    const busy = sync.state === 'checking'
+    const button = `<button type="button" class="btn btn-secondary" data-git-check="${id}" ${busy || wait > 0 ? 'disabled' : ''} ${busy ? 'aria-busy="true"' : ''} ${wait > 0 ? 'aria-describedby="git-wait"' : ''}>${busy ? `<span class="spinner" aria-hidden="true"></span>${t('checking')}` : `${svg('restore')}${t('checkNow')}`}</button>`
+    return `${button}${ui.sysAdmin ? `<button type="button" class="link-btn">${t('bindingSettings')}</button>` : ''}
+    ${wait > 0 && !busy ? `<p class="muted" id="git-wait">${t('checkedAgo', since, wait)}</p>` : ''}
+    ${ui.sysAdmin ? '' : `<p class="muted">${t('memberNote')}</p>`}`
+  }
+
+  // FR-C-04: who is here; past three faces, "+N" lists everyone.
+  const crowd = [
+    'Carla Example',
+    'Dan Example',
+    'Erin Example',
+    'Femi Example',
+    'Gio Example',
+    'Hana Example',
+    'Ivo Example',
+  ]
+  crowd.forEach((n, i) => {
+    people2[n] ??= {
+      email: n.split(' ')[0].toLowerCase() + '@example.test',
+      groups: ['Support'],
+      role: i % 3 ? 'reader' : 'writer',
+      present: true,
+    }
+  })
+  ui.present = 'few'
+  const present = () => [
+    ['Grace Example', 'editing', '--presence-1'],
+    ['Release bot', 'editing', '--presence-2'],
+    ...(ui.present === 'many' ? crowd.map((n, i) => [n, i % 2 ? 'reading' : 'editing', null]) : []),
+  ]
+  const face = ([n, , c], i) =>
+    `<span class="face" role="button" tabindex="0" data-person="${esc(n)}" aria-label="${esc(t('card', n))}" style="${c ? `--c:var(${c})` : `--c:oklch(var(--tile-l) 0.06 ${(i * 47) % 360});color:oklch(var(--tile-ink-l) 0.1 ${(i * 47) % 360})`}">${n === 'Release bot' ? svg('bot') : initials(n)}</span>`
+  const beforeMore = window.afterRender
+  window.afterRender = () => {
+    beforeMore?.()
+    const box = document.querySelector('.presence')
+    if (box) {
+      const all = present()
+      const shown = all.slice(0, 3)
+      const rest = all.length - shown.length
+      box.innerHTML = `<span class="faces">${shown.map(face).join('')}${rest > 0 ? `<button type="button" class="face more-faces" data-crowd aria-label="${t('everyoneHere')}: ${all.length}">+${rest}</button>` : ''}</span>
+      <span class="names">${rest > 0 ? t('namesMany', 'Grace, Release bot', all.length - 2) : `${t('hereToo')}: ${t('grace')} (${t('editing')}), ${t('bot')} (${t('agent')}, ${t('editing')})`}</span>`
+    }
+    document.getElementById('mock-emoji').value = ui.emoji ? '1' : ''
+    document
+      .querySelectorAll('#mock-emoji [data-t], [data-t="emojiOn"]')
+      .forEach((o) => (o.textContent = t(o.dataset.t)))
+  }
+  const crowdList = () => `
+  <div class="pop-head"><h2>${t('everyoneHere')}</h2><button type="button" class="icon-btn" data-pop-close aria-label="${t('close')}">${svg('x')}</button></div>
+  <ul class="people crowd">${present()
+    .map(
+      ([n, what], i) =>
+        `<li>${face([n, what, present()[i][2]], i)
+          .replace(' role="button" tabindex="0"', ' aria-hidden="true"')
+          .replace(/ data-person="[^"]*"/, '')
+          .replace(
+            / aria-label="[^"]*"/,
+            '',
+          )}<span class="p-name person-link" role="button" tabindex="0" data-person="${esc(n)}">${esc(n)}</span>${n === 'Release bot' ? `<span class="agent-badge">${svg('bot')}${t('agent')}</span>` : ''}<span class="grow"></span><span class="muted">${t(what)}</span></li>`,
+    )
+    .join('')}</ul>`
+
+  // FR-B-20: icons found by name in either language; emoji when an administrator enables them.
+  const iconWords = {
+    file: 'page file document pagina',
+    folder: 'folder cartella',
+    book: 'book manual guide libro manuale guida',
+    rocket: 'rocket launch release razzo lancio rilascio',
+    flag: 'flag goal milestone bandiera obiettivo',
+    star: 'star favourite stella preferito',
+    bug: 'bug issue error errore problema',
+    calendar: 'calendar date meeting calendario data riunione',
+    bulb: 'idea light lamp lampadina',
+    code: 'code program codice programma',
+    users: 'people team group persone squadra gruppo',
+    globe: 'world web globe mondo',
+    lock: 'lock private secure lucchetto privato',
+    heart: 'heart love cuore',
+    archive: 'box archive scatola archivio',
+    chat: 'chat comment message commento messaggio',
+    check: 'done check task fatto compito',
+    clock: 'time clock orologio tempo',
+    home: 'home house casa',
+    mail: 'mail email posta',
+    alert: 'warning alert attenzione avviso',
+    list: 'list elenco lista',
+    table: 'table data tabella dati',
+    git: 'git repository branch ramo',
+  }
+  const emojis = [
+    ['🚀', 'rocket launch razzo'],
+    ['📘', 'book manual libro'],
+    ['📝', 'memo note nota appunti'],
+    ['📌', 'pin puntina'],
+    ['✅', 'done check fatto'],
+    ['🐛', 'bug insetto'],
+    ['💡', 'idea lampadina'],
+    ['📅', 'calendar calendario'],
+    ['🔒', 'lock lucchetto'],
+    ['🧪', 'test lab esperimento'],
+    ['📦', 'package box pacco'],
+    ['🛠️', 'tools strumenti'],
+    ['🌍', 'world mondo'],
+    ['🎯', 'goal target obiettivo'],
+    ['📊', 'chart grafico'],
+    ['🧭', 'compass bussola'],
+    ['🏠', 'home casa'],
+    ['👥', 'people team persone'],
+    ['💬', 'chat comment commento'],
+    ['⚠️', 'warning attenzione'],
+    ['🔥', 'fire hot fuoco'],
+    ['🌱', 'plant growth pianta'],
+    ['🎉', 'party festa'],
+    ['📣', 'announce annuncio'],
+  ]
+  const ip = { tab: 'icons', q: '' }
+  window.iconPicker2 = (id) => {
+    const cur = iconOf[id] ?? { icon: null, hue: 'blue' }
+    const q = fold(ip.q.trim())
+    const tab = ui.emoji ? ip.tab : 'icons'
+    const icList = iconChoices.filter(
+      (ic) => !q || fold(iconWords[ic] ?? ic).includes(q) || fold(t('iconNames')[ic]).includes(q),
+    )
+    const emList = emojis.filter(([, w]) => !q || fold(w).includes(q))
+    return `
+  <div class="pop-head"><h2>${t('icon')}</h2><button type="button" class="icon-btn" data-pop-close aria-label="${t('close')}">${svg('x')}</button></div>
+  ${ui.emoji ? `<div class="toggles pick-tabs" role="group" aria-label="${t('icon')}"><button type="button" data-ip-tab="icons" aria-pressed="${tab === 'icons'}">${t('iconsTab')}</button><button type="button" data-ip-tab="emoji" aria-pressed="${tab === 'emoji'}">${t('emojiTab')}</button></div>` : ''}
+  <div class="pick-search">${svg('search')}<input id="ip-q" aria-label="${t(tab === 'icons' ? 'searchIcons' : 'searchEmoji')}" placeholder="${t(tab === 'icons' ? 'searchIcons' : 'searchEmoji')}" value="${esc(ip.q)}" autocomplete="off" /></div>
+  ${
+    tab === 'icons'
+      ? `
+    ${icList.length ? `<div class="icon-grid" role="group" aria-label="${t('icon')}">${icList.map((ic) => `<button type="button" class="icon-choice" data-pick-icon="${id}:${ic}" aria-pressed="${cur.icon === ic}" aria-label="${t('iconNames')[ic]}" title="${t('iconNames')[ic]}" style="--h:${hueValue[cur.hue]};--c:${cur.hue === 'gray' ? 0 : 0.07}">${svg(ic)}</button>`).join('')}</div>` : `<p class="muted pop-note">${esc(t('noIcon', ip.q))}</p>`}
+    <div class="hue-row" role="group" aria-label="${t('iconColour')}">${Object.keys(hueValue)
+      .map(
+        (h) =>
+          `<button type="button" class="hue" data-pick-hue="${id}:${h}" aria-pressed="${cur.hue === h}" aria-label="${t('hues')[h]}" style="--h:${hueValue[h]};--c:${h === 'gray' ? 0 : 0.11}"></button>`,
+      )
+      .join('')}</div>`
+      : `
+    ${emList.length ? `<div class="icon-grid" role="group" aria-label="${t('emojiTab')}">${emList.map(([e, w]) => `<button type="button" class="icon-choice emoji-choice" data-pick-emoji="${id}:${e}" aria-pressed="${cur.emoji === e}" aria-label="${esc(w.split(' ')[ui.lang === 'it' ? w.split(' ').length - 1 : 0])}" title="${esc(w)}">${e}</button>`).join('')}</div>` : `<p class="muted pop-note">${esc(t('noIcon', ip.q))}</p>`}
+    <p class="muted pop-note">${t('emojiNote')}</p>`
+  }
+  ${iconOf[id] ? `<div class="pop-foot"><button type="button" class="btn btn-secondary" data-remove-icon="${id}">${t('removeIcon')}</button></div>` : ''}`
+  }
+
+  // The administrator's switch for emoji, in the mockup bar until step 5 gives it a page.
+  document
+    .querySelector('.mockbar')
+    .insertAdjacentHTML(
+      'beforeend',
+      `<label><span data-t="emojiOn"></span><select id="mock-emoji"><option value="" data-t="off"></option><option value="1" data-t="on"></option></select></label>`,
+    )
+
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-crowd],[data-ip-tab],[data-pick-emoji]')
+    if (!el) return
+    if (el.hasAttribute('data-crowd')) {
+      popAnchor = el
+      return showPop(crowdList(), el, t('everyoneHere'))
+    }
+    if (el.dataset.ipTab) {
+      ip.tab = el.dataset.ipTab
+      ip.q = ''
+      pop.innerHTML = iconPicker2(currentIconFor)
+      return pop.querySelector(`[data-ip-tab="${ip.tab}"]`).focus()
+    }
+    if (el.dataset.pickEmoji) {
+      const i = el.dataset.pickEmoji.indexOf(':')
+      const id = el.dataset.pickEmoji.slice(0, i),
+        em = el.dataset.pickEmoji.slice(i + 1)
+      iconOf[id] = { emoji: em }
+      render()
+      pop.innerHTML = iconPicker2(id)
+      return pop.querySelector(`[data-pick-emoji="${id}:${em}"]`)?.focus()
+    }
+  })
+  let currentIconFor = null
+  document.addEventListener(
+    'click',
+    (e) => {
+      const el = e.target.closest('[data-icon-for]')
+      if (el) {
+        currentIconFor = el.dataset.iconFor
+        ip.q = ''
+      }
+    },
+    true,
+  )
+  document.addEventListener('input', (e) => {
+    if (e.target.id !== 'ip-q') return
+    ip.q = e.target.value
+    const pos = e.target.selectionStart
+    pop.innerHTML = iconPicker2(currentIconFor)
+    const q = document.getElementById('ip-q')
+    q.focus()
+    q.setSelectionRange(pos, pos)
+  })
+  document.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.face[role="button"]')) {
+      e.preventDefault()
+      e.target.click()
+    }
+  })
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'mock-emoji') {
+      ui.emoji = !!e.target.value
+      render()
+    }
+  })
+
+  Object.assign(window.__mock.states, {
+    'many present': () => {
+      window.__mock.states['doc editor']()
+      ui.present = 'many'
+      render()
+    },
+    'everyone here': () => {
+      window.__mock.states['doc editor']()
+      ui.present = 'many'
+      render()
+      document.querySelector('[data-crowd]').click()
+    },
+    'git throttled': () => {
+      ui.sysAdmin = false
+      window.__mock.states['projects with git']()
+      sync.lastAt = Date.now() - 20000
+      document.querySelector('.content [data-git="p-homelab"]').click()
+    },
+    'icon search': () => {
+      window.__mock.states['doc editor']()
+      document.querySelector('[data-icon-for]').click()
+      ip.q = 'release'
+      pop.innerHTML = iconPicker2('checklist')
+    },
+    'emoji tab': () => {
+      window.__mock.states['doc editor']()
+      ui.emoji = true
+      render()
+      document.querySelector('[data-icon-for]').click()
+      ip.tab = 'emoji'
+      pop.innerHTML = iconPicker2('checklist')
+    },
+    'emoji icon in tree': () => {
+      window.__mock.states['personal collection']()
+      ui.emoji = true
+      iconOf.reading = { emoji: '📘' }
+      render()
+    },
+  })
+  for (const k of Object.keys(window.__mock.states)) {
+    if (['many present', 'everyone here', 'emoji tab', 'emoji icon in tree'].includes(k)) continue
+    const f = window.__mock.states[k]
+    window.__mock.states[k] = () => {
+      ui.present = 'few'
+      ui.emoji = false
+      sync.lastAt = k === 'git throttled' ? sync.lastAt : 0
       f()
     }
   }

@@ -221,6 +221,10 @@ change it.
 tree, then the document shows that icon; when a reader opens the document, then no control to change it is
 offered.
 
+**AC-B-20-2 (FR-B-20)** Given emoji turned off, when an editor opens the icon picker, then only the
+product's icons are offered, and searching "razzo" in Italian finds the rocket; given emoji turned on by an
+administrator, then an emoji tab is offered too.
+
 ## C. Writing
 
 **AC-C-01-1 (FR-C-01)** Given the editor, when an editor uses each element of FR-C-01, then each
@@ -464,6 +468,10 @@ refused and nothing changes.
 same lines, when the repository change is brought in, then both are in the document and the history,
 and the member who made the local change is told.
 
+**AC-G-03-3 (FR-G-03)** Given a binding checked 20 seconds ago, when a reader of the bound part asks to check
+it now, then no check starts and they are told when they can ask again; given two requests at once, then
+one check runs.
+
 **AC-G-04-1 (FR-G-04)** Given a binding with a token, when anyone, an administrator included, reads the
 binding through the system, then the token is not returned; given the stored data, then the token is
 not in clear.
@@ -498,9 +506,9 @@ reference for the token, and an instructions file; no token or secret is in any 
 the option off (the default), then the system writes neither.
 
 **AC-G-17-1 (FR-G-17)** Given a bound subtree, when a writer selects its git mark, then they see the
-repository, branch and last sync, with no credential detail and no way to sync; when an administrator does,
-then they also see the subfolder, the credential kind, the last push, the last call from the host and the
-last error, and bringing changes in now updates the time of the last sync.
+repository, branch and last sync, with no credential detail; when an administrator does, then they also see the
+subfolder, the credential kind, the last push, the last call from the host and the last error. Either
+brings changes in now, which updates the time of the last sync.
 
 **AC-G-14-1 (FR-G-14)** Given a read-only token, when an agent asks the MCP server for its tools, then
 only reading tools are offered, each with a description and its inputs; given a read-and-write token,

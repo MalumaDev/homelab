@@ -669,3 +669,68 @@
     white-space: nowrap;
   }
 }
+/* Review of step 4: the crowd, the icon search and emoji. */
+.more-faces {
+  --c: var(--sunken);
+  color: var(--ink);
+  border: 2px solid var(--bg);
+  font: 600 11px/1 var(--font-ui);
+  cursor: pointer;
+  padding: 0;
+  outline-offset: 2px;
+  box-shadow: inset 0 0 0 1px var(--control);
+}
+.crowd {
+  padding: 4px 12px;
+  max-height: 18rem;
+  overflow-y: auto;
+}
+.crowd li {
+  padding: 6px 0;
+}
+.pick-tabs {
+  margin: 10px 12px 0;
+}
+.pick-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 12px 0;
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  padding: 0 8px;
+  background: var(--raised);
+}
+.pick-search:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.pick-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  min-height: 32px;
+  outline: none;
+}
+.icon-tile.emoji {
+  background: none;
+  font-size: 16px;
+  line-height: 1;
+}
+.icon-tile.emoji.large {
+  font-size: 34px;
+}
+.icon-tile.emoji.small {
+  font-size: 14px;
+}
+.emoji-choice {
+  font-size: 20px;
+  line-height: 1;
+}
+.more-faces {
+  margin-left: 0;
+}
