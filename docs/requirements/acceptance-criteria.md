@@ -180,6 +180,9 @@ leave the tree with it; when they restore it, then the children come back with i
 **AC-B-10-1 (FR-B-10)** Given tags on documents a member may read and on one they may not, when the
 member lists the tags in use, then they see the first ones and not those only on the other.
 
+**AC-B-10-2 (FR-B-10)** Given a tag an editor coloured green, when any member sees it on any document or in a
+filter, then it is green; given a new tag, then it has a colour without anyone choosing one.
+
 **AC-B-11-1 (FR-B-11)** Given a document created from a template, when the template is changed
 afterwards, then the document stays as it was.
 
@@ -521,6 +524,9 @@ brings changes in now, which updates the time of the last sync.
 **AC-G-18-1 (FR-G-18)** Given an SSH key Grace added and did not share, when Ada sets a binding, then the
 key is not offered to her; when Grace shares it with a group Ada belongs to, then Ada may choose it;
 neither of them ever sees its value.
+
+**AC-G-19-1 (FR-G-19)** Given an administrator who sets the name "Example Co" and a logo, when any member
+opens the system, or anyone opens a public link, then they see that name and logo instead of homelab.
 
 **AC-G-14-1 (FR-G-14)** Given a read-only token, when an agent asks the MCP server for its tools, then
 only reading tools are offered, each with a description and its inputs; given a read-and-write token,

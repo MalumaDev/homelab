@@ -448,7 +448,7 @@
       ${missing ? 'aria-disabled="true"' : ''} aria-labelledby="tl-${node.id}" ${missing ? `aria-describedby="off-note"` : ''} tabindex="-1">
     <div class="ti-row" style="--level:${level}">
       <span class="chev">${kids.length ? svg('chev') : ''}</span>
-      ${svg(isColl ? 'folder' : 'file')}
+      ${svg(isColl || kids.length ? 'folder' : 'file')}
       <span class="tree-label" id="tl-${node.id}">${esc(label)}</span>
       ${missing ? svg('cloudOff') : ''}
       <button type="button" class="icon-btn ti-more" tabindex="-1" aria-label="${esc(t('actionsFor', label))}" aria-haspopup="menu" data-menu="${node.id}">${svg('more')}</button>
@@ -630,8 +630,8 @@
       <p class="note-box">${t('step3')}</p>
       ${kids.length ? `<section class="section" aria-labelledby="h-inside"><h2 id="h-inside">${t('insideDoc')}</h2><ul class="rows">${kids.map((k) => `<li>${svg('file')}<span class="grow">${docLink(k.id)}</span></li>`).join('')}</ul></section>` : ''}
       <nav class="prevnext" aria-label="${t('previous')} / ${t('next')}">
-        ${i > 0 ? `<a href="#${sib[i - 1].id}" data-open="${sib[i - 1].id}"><small>${t('previous')}</small>${esc(title(sib[i - 1].id))}</a>` : '<span></span>'}
-        ${i < sib.length - 1 ? `<a href="#${sib[i + 1].id}" data-open="${sib[i + 1].id}" style="text-align:right"><small>${t('next')}</small>${esc(title(sib[i + 1].id))}</a>` : ''}
+        ${i > 0 ? `<a href="#${sib[i - 1].id}" data-open="${sib[i - 1].id}"><small>${t('previous')}</small><span class="pn-title">${esc(title(sib[i - 1].id))}</span><span class="pn-full" aria-hidden="true">${esc(title(sib[i - 1].id))}</span></a>` : '<span></span>'}
+        ${i < sib.length - 1 ? `<a href="#${sib[i + 1].id}" data-open="${sib[i + 1].id}" style="text-align:right"><small>${t('next')}</small><span class="pn-title">${esc(title(sib[i + 1].id))}</span><span class="pn-full" aria-hidden="true">${esc(title(sib[i + 1].id))}</span></a>` : ''}
       </nav>
     </div>`
   }
@@ -1753,8 +1753,8 @@
           ${tagsRow()}
           <div class="doc-body" id="doc-body" ${editable() ? 'contenteditable="true" role="textbox" aria-multiline="true"' : ''} aria-label="${t('bodyLabel')}" aria-keyshortcuts="Alt+F10">${body()}</div>
           <nav class="prevnext" aria-label="${t('previous')} / ${t('next')}">
-            ${i > 0 ? `<a href="#${sib[i - 1].id}" data-open="${sib[i - 1].id}"><small>${t('previous')}</small>${esc(title(sib[i - 1].id))}</a>` : '<span></span>'}
-            ${i < sib.length - 1 ? `<a href="#${sib[i + 1].id}" data-open="${sib[i + 1].id}" style="text-align:right"><small>${t('next')}</small>${esc(title(sib[i + 1].id))}</a>` : ''}
+            ${i > 0 ? `<a href="#${sib[i - 1].id}" data-open="${sib[i - 1].id}"><small>${t('previous')}</small><span class="pn-title">${esc(title(sib[i - 1].id))}</span><span class="pn-full" aria-hidden="true">${esc(title(sib[i - 1].id))}</span></a>` : '<span></span>'}
+            ${i < sib.length - 1 ? `<a href="#${sib[i + 1].id}" data-open="${sib[i + 1].id}" style="text-align:right"><small>${t('next')}</small><span class="pn-title">${esc(title(sib[i + 1].id))}</span><span class="pn-full" aria-hidden="true">${esc(title(sib[i + 1].id))}</span></a>` : ''}
           </nav>
         </article>
         ${rail()}
@@ -3902,6 +3902,8 @@
     const s = iconOf[id]
     if (s?.emoji)
       return `<span class="icon-tile emoji ${size ?? ''}" aria-hidden="true">${s.emoji}</span>`
+    if (s && s.hue === 'none')
+      return `<span class="icon-tile plain ${size ?? ''}" aria-hidden="true">${svg(s.icon)}</span>`
     return s
       ? `<span class="icon-tile ${size ?? ''}" style="--h:${hueValue[s.hue]};--c:${s.hue === 'gray' ? 0 : 0.07}" aria-hidden="true">${svg(s.icon)}</span>`
       : ''
@@ -4106,14 +4108,19 @@
       }
       if (el.dataset.pickIcon) {
         const [id, ic] = el.dataset.pickIcon.split(':')
-        iconOf[id] = { hue: iconOf[id]?.hue ?? 'blue', icon: ic }
+        iconOf[id] = { hue: iconOf[id]?.hue ?? 'none', icon: ic }
         render()
         pop.innerHTML = (window.iconPicker2 ?? iconPicker)(id)
         return pop.querySelector(`[data-pick-icon="${id}:${ic}"]`).focus()
       }
       if (el.dataset.pickHue) {
         const [id, h] = el.dataset.pickHue.split(':')
-        iconOf[id] = { icon: iconOf[id]?.icon ?? 'file', hue: h }
+        iconOf[id] = {
+          icon:
+            iconOf[id]?.icon ??
+            (index.get(id).node.children?.length || index.get(id).isColl ? 'folder' : 'file'),
+          hue: h,
+        }
         render()
         pop.innerHTML = (window.iconPicker2 ?? iconPicker)(id)
         return pop.querySelector(`[data-pick-hue="${id}:${h}"]`).focus()
@@ -4946,7 +4953,7 @@
         nc.storage === 'git'
           ? `
       <div class="field"><label for="nc2-remote">${t('remote')}</label><input class="input" id="nc2-remote" placeholder="https://git.example.test/team/docs.git" autocomplete="off" ${nc.err.remote ? 'aria-invalid="true" aria-describedby="nc2-remote-err"' : ''} />${nc.err.remote ? `<p class="error" id="nc2-remote-err">${t('remoteRequired')}</p>` : ''}</div>
-      <div class="two"><div class="field"><label for="nc2-branch">${t('branchLbl')}</label><input class="input" id="nc2-branch" value="main" /></div><div class="field"><label for="nc2-folder">${t('folderLbl')}</label><input class="input" id="nc2-folder" placeholder="docs/" /></div></div>
+      <div class="two"><div class="field"><label for="nc2-branch">${t('branchLbl')}</label><input class="input" id="nc2-branch" value="main" /></div><div class="field"><label for="nc2-folder">${t('folderLbl')}</label><input class="input" id="nc2-folder" value="docs/" /></div></div>
       ${window.credField('nc2-cred', nc.credId)}`
           : ''
       }
@@ -5571,7 +5578,7 @@
     const b = bindCfg[bd.id] ?? {
       repo: '',
       branch: 'main',
-      folder: '',
+      folder: 'docs/',
       cred: creds.find(usable)?.id,
       mcp: false,
     }
@@ -6023,6 +6030,294 @@
       drawCs()
       document.getElementById('cred-share').showModal()
     }),
+  })
+  render()
+</script>
+<!-- second review of step 5 -->
+<script>
+  // Owner's review of step 5, second round: icons with no colour by default (FR-B-20), coloured tags
+  // (FR-B-10), the organisation's name and logo (FR-G-19), credentials found by search.
+  Object.assign(S.en, {
+    noColour: 'No colour',
+    tagColour: (g) => `Colour of the tag “${g}”`,
+    brandH: 'Name and logo',
+    brandP: 'Shown in the sidebar, the browser tab, the sign-in page and public pages.',
+    brandName: 'Name shown',
+    logo: 'Logo',
+    chooseLogo: 'Choose an image',
+    removeLogo: 'Remove the logo',
+    saveBrand: 'Save name and logo',
+    brandSaved: 'Name and logo saved for everyone.',
+    logoHelp: 'A square PNG or SVG works best; it shows at 22 pixels.',
+    searchCreds: 'Search your credentials',
+    noCredMatch: (q) => `No credential matches “${q}”.`,
+  })
+  Object.assign(S.it, {
+    noColour: 'Nessun colore',
+    tagColour: (g) => `Colore dell’etichetta “${g}”`,
+    brandH: 'Nome e logo',
+    brandP:
+      'Si vedono nella barra laterale, nella scheda del browser, nella pagina di accesso e nelle pagine pubbliche.',
+    brandName: 'Nome mostrato',
+    logo: 'Logo',
+    chooseLogo: 'Scegli un’immagine',
+    removeLogo: 'Togli il logo',
+    saveBrand: 'Salva nome e logo',
+    brandSaved: 'Nome e logo salvati per tutti.',
+    logoHelp: 'Va meglio un PNG o SVG quadrato; si vede a 22 pixel.',
+    searchCreds: 'Cerca tra le tue credenziali',
+    noCredMatch: (q) => `Nessuna credenziale per “${q}”.`,
+  })
+  S.en.hues.none = 'No colour'
+  S.it.hues.none = 'Nessun colore'
+
+  // FR-B-20: icons may have no colour behind them, the default.
+  const hueKeys = ['none', ...Object.keys(hueValue)]
+  const hueButton = (attr, id, h, pressed) =>
+    `<button type="button" class="hue ${h === 'none' ? 'hue-none' : ''}" ${attr}="${id}:${h}" aria-pressed="${pressed}" aria-label="${t('hues')[h]}" style="--h:${hueValue[h] ?? 0};--c:${h === 'gray' || h === 'none' ? 0 : 0.11}"></button>`
+  const baseIconPicker = window.iconPicker2
+  window.iconPicker2 = (id) => {
+    const html = baseIconPicker(id)
+    const cur = iconOf[id] ?? { hue: 'none' }
+    return html
+      .replace(
+        /<div class="hue-row"[\s\S]*?<\/div>/,
+        `<div class="hue-row" role="group" aria-label="${t('iconColour')}">${hueKeys.map((h) => hueButton('data-pick-hue', id, h, (cur.hue ?? 'none') === h)).join('')}</div>`,
+      )
+      .replace(
+        /(data-pick-icon="[^"]+" aria-pressed="(?:true|false)" aria-label="[^"]*" title="[^"]*" style=")[^"]*"/g,
+        (m, a) => (cur.hue === 'none' || !cur.hue ? `${a}"` : m),
+      )
+  }
+
+  // FR-B-10: every tag has a colour, the same everywhere; a new tag gets one from its name.
+  const tagHue = {}
+  const hueFor = (g) =>
+    tagHue[g] ??
+    Object.keys(hueValue)[
+      [...g].reduce((n, c) => n + c.charCodeAt(0), 0) % Object.keys(hueValue).length
+    ]
+  const tagStyle = (g) => {
+    const h = hueFor(g)
+    return h === 'none'
+      ? ''
+      : `background:oklch(var(--tile-l) ${h === 'gray' ? 0 : 0.06} ${hueValue[h]});border-color:transparent;color:oklch(var(--tile-ink-l) ${h === 'gray' ? 0 : 0.09} ${hueValue[h]})`
+  }
+  const tagPicker = (g) => `
+  <div class="pop-head"><h2>${esc(t('tagColour', g))}</h2><button type="button" class="icon-btn" data-pop-close aria-label="${t('close')}">${svg('x')}</button></div>
+  <div class="hue-row" style="padding-top:12px" role="group" aria-label="${esc(t('tagColour', g))}">${hueKeys.map((h) => hueButton('data-tag-hue', g, h, hueFor(g) === h)).join('')}</div>`
+
+  // FR-G-19: the organisation's name and logo.
+  const brand = { name: 'homelab', logo: null, draftName: null, draftLogo: undefined, msg: '' }
+  const logoImg = (src, size) =>
+    src
+      ? `<img src="${src}" alt="" width="${size}" height="${size}" style="border-radius:5px;object-fit:contain" />`
+      : ''
+  const brandSection = () => `
+  <section class="accent-card brand-card" aria-labelledby="brand-h">
+    <h3 id="brand-h">${t('brandH')}</h3><p class="muted" style="margin:0;font-size:13px">${t('brandP')}</p>
+    <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))">
+      <div class="field"><label for="brand-name">${t('brandName')}</label><input class="input" id="brand-name" value="${esc(brand.draftName ?? brand.name)}" maxlength="40" autocomplete="organization" /></div>
+      <div class="field"><span style="font-weight:500;font-size:14px">${t('logo')}</span>
+        <div class="row" style="justify-content:start;align-items:center">${logoImg(brand.draftLogo === undefined ? brand.logo : brand.draftLogo, 32)}
+          <label class="btn btn-secondary" for="brand-logo">${t('chooseLogo')}</label><input type="file" id="brand-logo" accept="image/png,image/svg+xml" class="sr-only" aria-describedby="logo-help" />
+          ${(brand.draftLogo === undefined ? brand.logo : brand.draftLogo) ? `<button type="button" class="btn btn-secondary" data-brand-nologo>${t('removeLogo')}</button>` : ''}</div>
+        <p class="hint" id="logo-help">${t('logoHelp')}</p></div>
+    </div>
+    ${brand.msg ? `<div class="notice notice-ok" role="status">${svg('check')}<span>${brand.msg}</span></div>` : ''}
+    <div class="row"><button type="button" class="btn btn-primary" data-brand-save>${t('saveBrand')}</button></div>
+  </section>`
+
+  // Credentials found by search, not only by scrolling.
+  const credQuery = {}
+  window.credField = (fieldId, selected) => {
+    const list = creds.filter(usable)
+    if (!list.length)
+      return `<div class="field"><span style="font-weight:500;font-size:14px">${t('credentialLbl')}</span><p class="error">${t('noCreds')}</p><p class="hint"><button type="button" class="link-btn" data-goto-creds>${t('manageCreds')}</button></p></div>`
+    const sel = selected && list.some((c) => c.id === selected) ? selected : list[0].id
+    const q = fold(credQuery[fieldId] ?? '')
+    const shown = list.filter(
+      (c) =>
+        !q ||
+        fold(
+          [c.name, c.owner, c.kind === 'ssh' ? t('sshKey') : t('httpsToken'), c.host].join(' '),
+        ).includes(q),
+    )
+    return `<div class="field cred-field"><label for="${fieldId}-q">${t('credentialLbl')}</label>
+    <input type="hidden" id="${fieldId}" value="${sel}" />
+    <div class="pick-search">${svg('search')}<input id="${fieldId}-q" role="combobox" aria-expanded="true" aria-controls="${fieldId}-list" aria-autocomplete="list" ${shown.some((c) => c.id === sel) ? `aria-activedescendant="${fieldId}-opt-${sel}"` : ''} placeholder="${t('searchCreds')}" value="${esc(credQuery[fieldId] ?? '')}" autocomplete="off" /></div>
+    ${shown.length ? `<ul class="cred-list" id="${fieldId}-list" role="listbox" aria-label="${t('credentialLbl')}">${shown.map((c) => `<li role="option" id="${fieldId}-opt-${c.id}" data-cred-pick="${fieldId}:${c.id}" aria-selected="${c.id === sel}">${svg(c.kind === 'ssh' ? 'key' : 'lock')}<span>${esc(c.name)}</span><small>${c.kind === 'ssh' ? t('sshKey') : t('httpsToken')} · ${c.owner === 'Ada Example' ? t('yours') : esc(t('sharedBy', c.owner.split(' ')[0]))}</small></li>`).join('')}</ul>` : `<p class="muted">${esc(t('noCredMatch', credQuery[fieldId]))}</p>`}
+    <p class="hint"><button type="button" class="link-btn" data-goto-creds>${t('manageCreds')}</button> · ${t('sshHostHelp')}</p></div>`
+  }
+  // A dialog opens with an empty search.
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (
+        e.target.closest(
+          '[data-bind-edit],[data-bind-new],[data-adm="new-collection"],[data-action="new-collection"]',
+        )
+      )
+        for (const k of Object.keys(credQuery)) delete credQuery[k]
+    },
+    true,
+  )
+  const redrawCredField = (fieldId) => {
+    const old = document.getElementById(fieldId)?.closest('.cred-field')
+    if (!old) return
+    const pos = document.getElementById(fieldId + '-q').selectionStart
+    old.outerHTML = window.credField(fieldId, document.getElementById(fieldId).value)
+    const q = document.getElementById(fieldId + '-q')
+    q.focus()
+    q.setSelectionRange(pos, pos)
+  }
+  const pickCred = (fieldId, id) => {
+    document.getElementById(fieldId).value = id
+    if (fieldId === 'nc2-cred') nc.credId = id
+    document
+      .querySelectorAll(`#${fieldId}-list [role="option"]`)
+      .forEach((o) => o.setAttribute('aria-selected', String(o.id === `${fieldId}-opt-${id}`)))
+    document
+      .getElementById(fieldId + '-q')
+      .setAttribute('aria-activedescendant', `${fieldId}-opt-${id}`)
+  }
+
+  const beforeReview6 = window.afterRender
+  window.afterRender = () => {
+    beforeReview6?.()
+    // Name and logo wherever the product names itself.
+    const bName = `${logoImg(brand.logo, 22)}<span>${esc(brand.name)}</span>`
+    const side = document.querySelector('.sidebar .brand > span')
+    if (side) {
+      side.innerHTML = bName
+      side.style.display = 'inline-flex'
+      side.style.gap = '8px'
+      side.style.alignItems = 'center'
+    }
+    const pub = document.querySelector('.public-bar strong')
+    if (pub)
+      pub.innerHTML = `<span style="display:inline-flex;gap:8px;align-items:center">${bName}</span>`
+    document.title = brand.name
+    if (ui.screen === 'admin' && adm.tab === 'appearance' && !document.querySelector('.brand-card'))
+      document.querySelector('.admin-panel')?.insertAdjacentHTML('afterbegin', brandSection())
+    // Coloured tags; editors change a tag's colour.
+    document.querySelectorAll('.tags .tag').forEach((li) => {
+      const g = li.textContent.trim()
+      li.setAttribute('style', tagStyle(g))
+      if (
+        ui.screen === 'document' &&
+        typeof editable === 'function' &&
+        editable() &&
+        !li.querySelector('button')
+      )
+        li.innerHTML = `<button type="button" class="tag-btn" data-tag="${esc(g)}" aria-label="${esc(t('tagColour', g))}">${esc(g)}</button>`
+    })
+  }
+
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest(
+      '[data-tag],[data-tag-hue],[data-brand-save],[data-brand-nologo],[data-cred-pick]',
+    )
+    if (!el) return
+    const d = el.dataset
+    if (d.tag) {
+      popAnchor = el
+      return showPop(tagPicker(d.tag), el, t('tagColour', d.tag))
+    }
+    if (d.tagHue) {
+      const i = d.tagHue.lastIndexOf(':')
+      const g = d.tagHue.slice(0, i)
+      tagHue[g] = d.tagHue.slice(i + 1)
+      render()
+      pop.innerHTML = tagPicker(g)
+      return pop.querySelector(`[data-tag-hue="${CSS.escape(d.tagHue)}"]`)?.focus()
+    }
+    if ('brandNologo' in d) {
+      brand.draftName = document.getElementById('brand-name').value
+      brand.draftLogo = null
+      render()
+      return document.querySelector('[for="brand-logo"]').focus()
+    }
+    if ('brandSave' in d) {
+      const name = document.getElementById('brand-name').value.trim()
+      brand.name = name || 'homelab'
+      if (brand.draftLogo !== undefined) brand.logo = brand.draftLogo
+      Object.assign(brand, { draftName: null, draftLogo: undefined, msg: t('brandSaved') })
+      render()
+      return document.querySelector('.brand-card [role="status"]').focus?.()
+    }
+    if (d.credPick) {
+      const [f, id] = d.credPick.split(':')
+      return pickCred(f, id)
+    }
+  })
+  document.addEventListener('change', (e) => {
+    if (e.target.id !== 'brand-logo' || !e.target.files[0]) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      brand.draftName = document.getElementById('brand-name').value
+      brand.draftLogo = reader.result
+      brand.msg = ''
+      render()
+      document.querySelector('[for="brand-logo"]').focus()
+    }
+    reader.readAsDataURL(e.target.files[0])
+  })
+  document.addEventListener('input', (e) => {
+    const m = e.target.id?.match(/^(.+)-q$/)
+    if (
+      m &&
+      document.getElementById(m[1] + '-list') !== undefined &&
+      e.target.closest('.cred-field')
+    ) {
+      credQuery[m[1]] = e.target.value
+      redrawCredField(m[1])
+    }
+  })
+  document.addEventListener('keydown', (e) => {
+    if (!e.target.closest?.('.cred-field') || e.target.getAttribute('role') !== 'combobox') return
+    const fieldId = e.target.id.slice(0, -2)
+    const opts = [...document.querySelectorAll(`#${fieldId}-list [role="option"]`)]
+    if (!opts.length) return
+    const i = opts.findIndex((o) => o.getAttribute('aria-selected') === 'true')
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      const n =
+        opts[(i + (e.key === 'ArrowDown' ? 1 : opts.length - 1) + opts.length) % opts.length]
+      pickCred(fieldId, n.id.split('-opt-')[1])
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      if (i < 0) pickCred(fieldId, opts[0].id.split('-opt-')[1])
+    }
+  })
+
+  Object.assign(window.__mock.states, {
+    'icon no colour': () => {
+      window.__mock.states['doc editor']()
+      iconOf.checklist = { icon: 'rocket', hue: 'none' }
+      render()
+      document.querySelector('[data-icon-for]').click()
+    },
+    'tag colours': () => {
+      window.__mock.states['doc editor']()
+      document.querySelector('[data-tag]').click()
+    },
+    'brand set': () => {
+      window.__mock.states['admin appearance']()
+      brand.name = 'Example Co'
+      render()
+    },
+    'credential search': () => {
+      window.__mock.states['binding settings']()
+      credQuery['bd-cred'] = 'web'
+      redrawCredField('bd-cred')
+    },
+    'prev next long': () => {
+      window.__mock.states['doc editor']()
+      ui.current = 'checklist'
+      render()
+    },
   })
   render()
 </script>

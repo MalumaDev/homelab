@@ -898,3 +898,40 @@
   max-height: none;
   overflow: visible;
 }
+
+/* Previous and next: a title stops before the middle of the page; the whole title shows on hover or focus. */
+.prevnext a {
+  position: relative;
+  max-width: min(42%, 24rem);
+  min-width: 0;
+}
+.prevnext .pn-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.prevnext .pn-full {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 3;
+  width: max-content;
+  max-width: min(32rem, 80vw);
+  white-space: normal;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-raise);
+  font-size: 14px;
+}
+.prevnext a[style*='right'] .pn-full {
+  left: auto;
+  right: 0;
+}
+.prevnext a:hover .pn-full,
+.prevnext a:focus-visible .pn-full {
+  display: block;
+}

@@ -734,3 +734,57 @@
 .more-faces {
   margin-left: 0;
 }
+
+/* Second review of step 5: icons without colour, coloured tags, credentials found by search. */
+.icon-tile.plain {
+  background: none;
+  color: var(--ink-muted);
+}
+.hue-none {
+  background:
+    linear-gradient(135deg, transparent 45%, var(--danger) 45% 55%, transparent 55%), var(--raised);
+}
+.tag-btn {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  min-height: 24px;
+}
+.tags .tag:has(.tag-btn) {
+  padding-block: 0;
+}
+.cred-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: grid;
+  gap: 2px;
+}
+.cred-list [role='option'] {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 8px;
+  border-radius: calc(var(--radius) - 2px);
+  cursor: pointer;
+  font-size: 14px;
+}
+.cred-list [role='option'] small {
+  margin-left: auto;
+  color: var(--ink-muted);
+  font-size: 12px;
+  text-align: right;
+}
+.cred-list [role='option'][aria-selected='true'] {
+  background: var(--selection);
+  font-weight: 600;
+}
+.cred-list [role='option']:hover {
+  background: var(--sunken);
+}
