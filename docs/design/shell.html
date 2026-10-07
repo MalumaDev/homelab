@@ -4548,6 +4548,20 @@
     colStatus: 'Status',
     ok: 'Working',
     pushRefused: 'Push refused: the token can no longer write',
+    needsAttention: 'Needs attention',
+    pushRefusedTitle: 'Changes are not reaching the repository',
+    pushRefusedText: (r) =>
+      `The git host answered 403 since 14:02: the token can no longer write to ${r}. 3 versions are waiting; nothing is lost, they are pushed as soon as this is fixed.`,
+    lastAttempt: 'Last attempt 2 minutes ago.',
+    stillRefused: 'Tried again just now: still refused (403).',
+    updateCredential: 'Update the credential',
+    tryAgain: 'Try again',
+    newToken: 'New token',
+    saveToken: 'Save and try again',
+    summaryErr: (n) =>
+      `${n} ${n === 1 ? 'binding needs' : 'bindings need'} attention: changes are not reaching git. They are kept and sent once fixed.`,
+    fixed: 'Fixed: the 3 waiting versions were pushed.',
+    newSharedCollection: 'New shared collection',
     settings: 'Settings',
     hosts: 'Trusted SSH hosts',
     hostsIntro: 'A binding over SSH connects only to a host approved here.',
@@ -4639,6 +4653,20 @@
     colStatus: 'Stato',
     ok: 'Funziona',
     pushRefused: 'Push rifiutato: il token non può più scrivere',
+    needsAttention: 'Da sistemare',
+    pushRefusedTitle: 'Le modifiche non arrivano al repository',
+    pushRefusedText: (r) =>
+      `L’host git risponde 403 dalle 14:02: il token non può più scrivere su ${r}. 3 versioni sono in attesa; non si perde niente, partono appena è sistemato.`,
+    lastAttempt: 'Ultimo tentativo 2 minuti fa.',
+    stillRefused: 'Riprovato ora: ancora rifiutato (403).',
+    updateCredential: 'Aggiorna la credenziale',
+    tryAgain: 'Riprova',
+    newToken: 'Nuovo token',
+    saveToken: 'Salva e riprova',
+    summaryErr: (n) =>
+      `${n} ${n === 1 ? 'collegamento da sistemare' : 'collegamenti da sistemare'}: le modifiche non arrivano a git. Restano conservate e partono appena è sistemato.`,
+    fixed: 'Sistemato: le 3 versioni in attesa sono state inviate.',
+    newSharedCollection: 'Nuova collezione condivisa',
     settings: 'Impostazioni',
     hosts: 'Host SSH fidati',
     hostsIntro: 'Un collegamento SSH si connette solo a un host approvato qui.',
@@ -4790,7 +4818,20 @@
       .join('')}</tbody>
   </table></div>
   <p class="muted">${t('undefinedDelete')}</p>`
+  // A failing binding says what happened, what is waiting and what to do.
+  const fix = { open: false, trying: false, still: false }
+  const errorRow = (id, repo) => `
+    <tr class="err-row"><td colspan="6"><div class="err-detail" role="group" aria-labelledby="err-${id}">
+      <div class="err-text"><strong id="err-${id}">${t('pushRefusedTitle')}</strong><p>${t('pushRefusedText', repo)}</p><p class="muted">${fix.still ? t('stillRefused') : t('lastAttempt')}</p></div>
+      ${
+        fix.open
+          ? `<form class="err-fix" data-fix="${id}"><label for="fix-token">${t('newToken')}</label><input class="input" id="fix-token" type="password" autocomplete="off" aria-describedby="fix-help" /><p class="hint" id="fix-help">${t('tokenHelp')}</p><div class="row"><button type="button" class="btn btn-secondary" data-fix-cancel>${t('cancel')}</button><button type="submit" class="btn btn-primary">${t('saveToken')}</button></div></form>`
+          : `<div class="actions"><button type="button" class="btn btn-primary" data-fix-open>${svg('key')}${t('updateCredential')}</button><button type="button" class="btn btn-secondary" data-fix-retry="${id}" ${fix.trying ? 'disabled aria-busy="true"' : ''}>${fix.trying ? `<span class="spinner" aria-hidden="true"></span>${t('checking')}` : `${svg('restore')}${t('tryAgain')}`}</button></div>`
+      }
+    </div></td></tr>`
   const gitPanelAdmin = () => `
+  ${adm.msg ? `<div class="notice notice-ok" role="status">${svg('check')}<span>${esc(adm.msg)}</span></div>` : ''}
+  ${bindingsList.some((b) => !b[4]) ? `<div class="notice notice-error" role="alert">${svg('alert')}<span>${t('summaryErr', bindingsList.filter((b) => !b[4]).length)}</span></div>` : ''}
   <header><div><h2>${t('bindings')}</h2></div><button type="button" class="btn btn-secondary">${svg('git')}${t('bindSubtree')}</button></header>
   <div class="table-wrap" tabindex="0" role="region" aria-label="${t('bindings')}"><table>
     <thead><tr><th scope="col">${t('colWhere')}</th><th scope="col">${t('colRepo')}</th><th scope="col">${t('colBranch')}</th><th scope="col">${t('colSync')}</th><th scope="col">${t('colStatus')}</th><th scope="col"><span class="sr-only">${t('colAction')}</span></th></tr></thead>
@@ -4803,8 +4844,8 @@
           when,
           ok,
         ]) => `<tr><td>${docLink(id)}<div class="muted">${where(id)}</div></td><td><code>${esc(repo)}</code></td><td>${esc(br)}</td><td>${ago(...when)}</td>
-      <td class="wrap">${ok ? `<span class="status-ok">${svg('check')}${t('ok')}</span>` : `<span class="status-err">${svg('alert')}${t('pushRefused')}</span>`}</td>
-      <td><div class="actions"><button type="button" class="btn btn-secondary" data-git="${id}">${t('settings')}</button></div></td></tr>`,
+      <td class="wrap">${ok ? `<span class="status-ok">${svg('check')}${t('ok')}</span>` : `<span class="pill-err">${svg('alert')}${t('needsAttention')}</span>`}</td>
+      <td><div class="actions"><button type="button" class="btn btn-secondary" data-git="${id}">${t('settings')}</button></div></td></tr>${ok ? '' : errorRow(id, repo)}`,
       )
       .join('')}</tbody>
   </table></div>
@@ -5098,6 +5139,7 @@
       ]
       reindex()
       document.getElementById('new-coll').close()
+      if (ui.screen !== 'admin') return open(id)
       adm.msg = t('created', name)
       render()
       document.querySelector('.admin-panel [role="status"]').tabIndex = -1
@@ -5148,6 +5190,89 @@
       render()
     }),
     'admin forbidden': admState('collections', null, false),
+  })
+  render()
+</script>
+
+<!-- review of step 5 -->
+<script>
+  const beforeReview5 = window.afterRender
+  window.afterRender = () => {
+    beforeReview5?.()
+    // Administrators create shared collections from the tree too (FR-B-01).
+    const head = document.getElementById('th-shared')?.parentElement
+    if (head && ui.sysAdmin && !head.querySelector('[data-adm="new-collection"]'))
+      head.insertAdjacentHTML(
+        'beforeend',
+        `<button type="button" class="icon-btn" data-adm="new-collection" aria-label="${t('newSharedCollection')}">${svg('plus')}</button>`,
+      )
+    // A failing binding is flagged on its git mark, for administrators (FR-G-17).
+    if (ui.sysAdmin)
+      for (const [id, , , , ok] of bindingsList)
+        if (!ok)
+          document.querySelectorAll(`[data-git="${id}"].git-mark`).forEach((m) => {
+            m.classList.add('err')
+            m.setAttribute('aria-label', `${t('gitDetails')}: ${t('needsAttention')}`)
+          })
+  }
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-fix-open],[data-fix-cancel],[data-fix-retry]')
+    if (!el) return
+    if (el.hasAttribute('data-fix-open')) {
+      fix.open = true
+      render()
+      return document.getElementById('fix-token').focus()
+    }
+    if (el.hasAttribute('data-fix-cancel')) {
+      fix.open = false
+      render()
+      return document.querySelector('[data-fix-open]').focus()
+    }
+    if (el.dataset.fixRetry) {
+      fix.trying = true
+      render()
+      setTimeout(() => {
+        fix.trying = false
+        fix.still = true
+        render()
+        document.querySelector('[data-fix-retry]').focus()
+      }, 900)
+    }
+  })
+  document.addEventListener('submit', (e) => {
+    if (!e.target.matches('[data-fix]')) return
+    e.preventDefault()
+    if (!document.getElementById('fix-token').value)
+      return document.getElementById('fix-token').focus()
+    const b = bindingsList.find(([id]) => id === e.target.dataset.fix)
+    b[4] = true
+    b[3] = [0, 'minute']
+    fix.open = false
+    fix.still = false
+    adm.msg = t('fixed')
+    render()
+    live(t('fixed'))
+    document.getElementById('tab-git').focus()
+  })
+  Object.assign(window.__mock.states, {
+    'admin git error': () => {
+      window.__mock.states['admin git']()
+      bindingsList[1][4] = false
+      Object.assign(fix, { open: false, trying: false, still: false })
+      render()
+    },
+    'admin git fixing': () => {
+      window.__mock.states['admin git']()
+      bindingsList[1][4] = false
+      Object.assign(fix, { open: true, still: true })
+      render()
+    },
+    'tree new shared collection': () => {
+      window.__mock.states['admin collections']()
+      ui.screen = 'home'
+      render()
+      document.querySelector('#sidebar [data-adm="new-collection"]').click()
+    },
   })
   render()
 </script>

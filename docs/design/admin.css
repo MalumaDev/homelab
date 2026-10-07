@@ -320,3 +320,70 @@
   margin: 0;
   color: var(--ink-muted);
 }
+
+/* A binding that needs attention (owner's review of step 5). */
+.pill-err {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: var(--on-danger);
+}
+.pill-err svg {
+  width: 13px;
+  height: 13px;
+}
+.admin tr:has(+ .err-row) td {
+  border-bottom: 0;
+  background: color-mix(in srgb, var(--danger) 6%, var(--raised));
+}
+.err-row td {
+  white-space: normal;
+  background: color-mix(in srgb, var(--danger) 6%, var(--raised));
+  padding-top: 0;
+}
+.err-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: start;
+  justify-content: space-between;
+  border-left: 3px solid var(--danger);
+  padding: 4px 0 4px 12px;
+}
+.err-text {
+  display: grid;
+  gap: 4px;
+  max-width: 60ch;
+}
+.err-text p {
+  margin: 0;
+  font-size: 14px;
+}
+.err-fix {
+  display: grid;
+  gap: 6px;
+  min-width: min(20rem, 100%);
+}
+.err-fix label {
+  font-weight: 500;
+  font-size: 14px;
+}
+.err-fix .row {
+  justify-content: end;
+}
+.git-mark.err {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.git-mark.err::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--danger);
+}
