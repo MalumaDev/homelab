@@ -212,6 +212,11 @@ read none of its documents, the action is audited with its reason, and both memb
 then it is refused with the limit of 100 stated, in the interface and in the API; when it has 100, it
 is kept; when 85 are typed, the form shows that 15 are left.
 
+**AC-B-19-1 (FR-B-19)** Given a collection without a description, when a reader opens it, then no empty
+description is shown, and a collection administrator is offered to add one; given a description with a
+heading and a list, then every member who may read the collection sees it formatted, and a writer cannot
+change it.
+
 ## C. Writing
 
 **AC-C-01-1 (FR-C-01)** Given the editor, when an editor uses each element of FR-C-01, then each

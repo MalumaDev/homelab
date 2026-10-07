@@ -3257,6 +3257,89 @@
   })
   render()
 </script>
+<!-- descriptions -->
+<script>
+  // FR-B-19: a collection's description, in markdown with the editor's formatting; its administrators write it.
+  Object.assign(S.en, {
+    description: 'Description',
+    addDescription: 'Add a description',
+    editDescription: 'Edit description',
+    save: 'Save',
+    descLabel: 'Description of the collection',
+  })
+  Object.assign(S.it, {
+    description: 'Descrizione',
+    addDescription: 'Aggiungi una descrizione',
+    editDescription: 'Modifica la descrizione',
+    save: 'Salva',
+    descLabel: 'Descrizione della collezione',
+  })
+  Object.assign(icons, { pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/>' })
+  const descriptions = {
+    projects:
+      '<h2>How we run projects</h2><p>Every project with code has its repository bound here, so its documentation is edited in homelab and lands in git as markdown. Notes that do not belong to a repository stay in <strong>Project notes</strong>.</p><ul><li>Ask a system administrator to bind a new repository.</li><li>Comments and permissions stay in homelab, never in git.</li></ul>',
+    handbook:
+      '<p>How the team works: onboarding, releases, incidents and meetings. Anyone can read it; Editors keep it current.</p>',
+  }
+  const desc = { editing: null }
+  const isCollAdmin = (c) =>
+    c.kind === 'personal'
+      ? !c.owner
+      : roles[c.id]?.some(([n, r]) => n === 'Ada Example' && r === 'admin')
+  const beforeDesc = window.afterRender
+  window.afterRender = () => {
+    beforeDesc?.()
+    if (ui.screen !== 'collection' || !ui.current) return
+    const c = index.get(ui.current).coll
+    const list = document.querySelector('.content .rows')
+    // Git-bound subtrees are told apart in the collection's list too (FR-G-01).
+    for (const d of c.docs.filter((x) => x.git)) {
+      const link = list?.querySelector(`a[data-open="${d.id}"]`)
+      if (link && !link.parentElement.querySelector('.badge'))
+        link.insertAdjacentHTML(
+          'afterend',
+          `<span class="badge">${svg('git')}git · ${esc(d.git[0])}</span>`,
+        )
+    }
+    const html = descriptions[c.id]
+    const admin = isCollAdmin(c)
+    const at = document.querySelector('.content .page > div')
+    if (!at || document.querySelector('.coll-desc')) return
+    if (desc.editing === c.id)
+      at.insertAdjacentHTML(
+        'afterend',
+        `<section class="coll-desc editing"><div class="doc-body" id="desc-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${t('descLabel')}">${html ?? '<p></p>'}</div><div class="row"><button type="button" class="btn btn-secondary" data-desc="cancel">${t('cancel')}</button><button type="button" class="btn btn-primary" data-desc="save">${t('save')}</button></div></section>`,
+      )
+    else if (html)
+      at.insertAdjacentHTML(
+        'afterend',
+        `<section class="coll-desc" aria-label="${t('description')}"><div class="doc-body">${html}</div>${admin ? `<button type="button" class="btn btn-secondary" data-desc="edit">${svg('pencil')}${t('editDescription')}</button>` : ''}</section>`,
+      )
+    else if (admin)
+      at.insertAdjacentHTML(
+        'afterend',
+        `<button type="button" class="tag-add coll-desc-add" data-desc="edit">+ ${t('addDescription')}</button>`,
+      )
+  }
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-desc]')
+    if (!el) return
+    const a = el.dataset.desc
+    if (a === 'edit') {
+      desc.editing = ui.current
+      render()
+      return document.getElementById('desc-body').focus()
+    }
+    if (a === 'save') {
+      const v = document.getElementById('desc-body').innerHTML.trim()
+      if (v && v !== '<p></p>') descriptions[ui.current] = v
+      else delete descriptions[ui.current]
+    }
+    desc.editing = null
+    render()
+    document.querySelector('[data-desc="edit"]')?.focus()
+  })
+</script>
 <!-- roles -->
 <script>
   // Roles in a shared collection (FR-A-07: reader, writer, collection administrator) and git-bound
@@ -3572,6 +3655,22 @@
       ui.screen = 'collection'
       ui.state = 'normal'
       ui.current = 'engineering'
+      render()
+    },
+    'description editing': () => {
+      document.getElementById('roles').close()
+      ui.screen = 'collection'
+      ui.state = 'normal'
+      ui.current = 'projects'
+      desc.editing = 'projects'
+      render()
+      desc.editing = null
+    },
+    'collection no description, admin': () => {
+      document.getElementById('roles').close()
+      ui.screen = 'collection'
+      ui.state = 'normal'
+      ui.current = 'mine'
       render()
     },
     'projects with git': () => {

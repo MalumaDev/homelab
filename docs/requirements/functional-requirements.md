@@ -57,6 +57,7 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-B-16 | Every member creates personal collections, with a name, stored in the database. Its creator is its owner and, until they invite others (FR-A-19), its only member; administrators do not see its documents (FR-A-06). When creating one, the member is told that it is private within the system, not from whoever runs the server. | B6 | owner, 2026-10-05 (OQ-032) |
 | FR-B-17 | An administrator gives a personal collection to another member, never to themselves, or archives it, without reading its documents, and gives a reason. The action is audited with the reason, and the owner and the new owner are notified. | B6 | owner, 2026-10-05 (OQ-032) |
 | FR-B-18 | A document's title has 1 to 100 characters, spaces at either end removed. A longer one is refused with the limit stated; while typing, the member sees how many characters are left once fewer than 20 remain. | B2 | Owner, 2026-10-06 (design iteration, step 2) |
+| FR-B-19 | A collection may have a description, written with the editor's formatting (FR-C-01) and kept as markdown, shown at the top of the collection's page. Its collection administrators (FR-A-07), or for a personal collection its owner, write and change it. | B1 | Owner, 2026-10-07 (design iteration, step 4) |
 
 ## C. Writing
 

@@ -355,6 +355,28 @@
   min-height: 28px;
 }
 
+.coll-desc {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--raised);
+}
+.coll-desc .doc-body {
+  font-size: 15px;
+  width: 100%;
+}
+.coll-desc.editing {
+  border-color: var(--accent);
+}
+.coll-desc.editing .row {
+  justify-self: end;
+}
+.coll-desc-add {
+  justify-self: start;
+}
 .invite {
   margin-bottom: 4px;
 }
