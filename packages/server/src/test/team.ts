@@ -33,7 +33,7 @@ export const team = async () => {
   const as = (account: string) => sessions.get(account) ?? ''
   const call = async (
     session: string,
-    method: 'GET' | 'POST' | 'PUT',
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE',
     url: string,
     body?: object,
   ) =>
@@ -80,5 +80,11 @@ export const team = async () => {
   await grant(null, 'edit', 'group', 'editors')
   await grant(null, 'admin', 'member', await memberId('sub-coll-admin'))
   await grant(secret, 'read', 'group', 'editors')
-  return { as, call, db, memberId, team: collection, open, secret }
+  // The provider now reports other groups; the member signs in again with them (FR-A-03).
+  const signInAgain = async (account: string, groups: readonly string[]) => {
+    const claims = idp.accounts.get(account)
+    if (claims !== undefined) idp.accounts.set(account, { ...claims, groups: [...groups] })
+    sessions.set(account, (await signIn(server, idp, account)).session?.value ?? '')
+  }
+  return { as, call, db, memberId, signInAgain, team: collection, open, secret }
 }

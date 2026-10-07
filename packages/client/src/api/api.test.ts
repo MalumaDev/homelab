@@ -30,11 +30,13 @@ describe('the api module', () => {
   test('callers reach the server only through typed endpoints, never a free-typed request', () => {
     const api = createApi({ release: '1.0.0', fetcher: recording([]).fetcher })
     expect(Object.keys(api).toSorted()).toEqual([
+      'answerInvitation',
       'collections',
       'createCollection',
       'createDocument',
       'document',
       'documents',
+      'invitations',
       'me',
       'setLanguage',
       'setTheme',

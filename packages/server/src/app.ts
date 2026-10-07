@@ -20,6 +20,7 @@ import type { DB } from './storage/database-types.ts'
 import type { Config } from './config/config.ts'
 import { registerHealth } from './health/health.ts'
 import { registerDocumentPermissions } from './access/document-permissions.ts'
+import { registerInvitations } from './access/invitations.ts'
 import { registerRoles } from './access/roles.ts'
 import { registerContent } from './content/content.ts'
 import { authenticator, memberOf, registerIdentity } from './identity/identity.ts'
@@ -203,6 +204,7 @@ export const buildApp = async ({
   registerContent(app, db, authenticator(db, config, now), now)
   registerRoles(app, db, authenticator(db, config, now), now)
   registerDocumentPermissions(app, db, authenticator(db, config, now), now)
+  registerInvitations(app, db, authenticator(db, config, now), now)
   return app
 }
 

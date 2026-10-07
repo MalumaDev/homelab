@@ -25,6 +25,7 @@ as an OpenAPI document generated from the Zod contracts; no client is generated 
 | `directory` | Members by name or e-mail address and groups by name, for the fields that name who gets a role or a permission | identity |
 | `collections` | List; create, with its roles (administrators); list the roles (whoever reads it); rename and replace the roles at once (collection administrators); unreadable answers 404, not allowed 403 | content, access, admin |
 | `documents` | Tree, read, create, rename, move, reorder, archive, trash, restore, delete | content |
+| `invitations` | Invite to a personal collection, list its invitations (whoever reads it), withdraw (its owner); the member's pending ones, accept, decline; leave a collection one was given | access |
 | `permissions` | A document's own read and edit lists, none meaning inherited: listed by whoever reads it, replaced by whoever edits it; a list giving more than the parent is refused (400) | access |
 | `access-requests` | Ask, list (administrators) | access |
 | `shares` | Create, revoke, list own / all | access |

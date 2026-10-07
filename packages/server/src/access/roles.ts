@@ -99,7 +99,7 @@ export const grantViews = async (
 }
 
 // A collection the member may read, with their rights in it; 404 otherwise (FR-A-11).
-const readable = async (db: Kysely<DB>, member: Member, id: string) => {
+export const readable = async (db: Kysely<DB>, member: Member, id: string) => {
   const collection = await collectionOf(db, id)
   const rights = collection === undefined ? undefined : collectionRights(member, collection)
   if (collection === undefined || rights === undefined || !rights.read) {

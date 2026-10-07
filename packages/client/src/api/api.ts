@@ -8,6 +8,7 @@ import type {
   Documents,
   NewCollection,
   NewDocument,
+  PendingInvitations,
 } from '@homelab/contract/content'
 import type { ErrorResponse } from '@homelab/contract/errors'
 import type { Language, Me, Theme } from '@homelab/contract/identity'
@@ -92,5 +93,11 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<Document>('POST', `/api/collections/${id(collectionId)}/documents`, body),
     document: async (documentId: string) =>
       request<Document>('GET', `/api/documents/${id(documentId)}`),
+    invitations: async () => request<PendingInvitations>('GET', '/api/invitations'),
+    answerInvitation: async (invitationId: string, accept: boolean) =>
+      request<undefined>(
+        'POST',
+        `/api/invitations/${id(invitationId)}/${accept ? 'accept' : 'decline'}`,
+      ),
   }
 }

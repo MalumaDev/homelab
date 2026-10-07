@@ -13,10 +13,12 @@ export const collection = z.object({
 })
 
 // Who a role or a permission names (FR-A-07, FR-A-08).
+const group = z.object({ kind: z.literal('group'), name: z.string().trim().min(1).max(200) })
+const member = z.object({ kind: z.literal('member'), id: z.string() })
 const subject = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('everyone') }),
-  z.object({ kind: z.literal('group'), name: z.string().trim().min(1).max(200) }),
-  z.object({ kind: z.literal('member'), id: z.string() }),
+  group,
+  member,
 ])
 
 const right = z.enum(['read', 'edit', 'admin'])
@@ -45,6 +47,35 @@ export const documentPermissions = z.object({ read: ownList, edit: ownList })
 export const documentPermissionViews = z.object({
   read: z.array(subjectView).nullable(),
   edit: z.array(subjectView).nullable(),
+})
+
+// An invitation to a personal collection: a member or a group, never every member at once (FR-A-19).
+const invitedRight = z.enum(['read', 'edit'])
+
+export const newInvitation = z.object({
+  right: invitedRight,
+  subject: z.discriminatedUnion('kind', [group, member]),
+})
+
+export const created = z.object({ id: z.string() })
+
+// A collection's invitations, for whoever reads it; a member's is accepted or still pending.
+export const invitationViews = z.object({
+  invitations: z.array(
+    z.object({ id: z.string(), right: invitedRight, subject: subjectView, accepted: z.boolean() }),
+  ),
+})
+
+// The invitations waiting for the member's answer.
+export const pendingInvitations = z.object({
+  invitations: z.array(
+    z.object({
+      id: z.string(),
+      collection: z.object({ id: z.string(), name: z.string() }),
+      from: z.string(),
+      right: invitedRight,
+    }),
+  ),
 })
 
 export const newCollection = z.object({
@@ -77,6 +108,7 @@ export type Collections = z.infer<typeof collections>
 export type NewCollection = z.input<typeof newCollection>
 export type Role = z.infer<typeof role>
 export type DocumentPermissions = z.infer<typeof documentPermissions>
+export type PendingInvitations = z.infer<typeof pendingInvitations>
 export type RoleViews = z.infer<typeof roleViews>
 export type DocumentSummary = z.infer<typeof documentSummary>
 export type Documents = z.infer<typeof documents>

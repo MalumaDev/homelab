@@ -12,6 +12,8 @@ export type Subject =
 export interface Grant {
   readonly right: Right
   readonly subject: Subject
+  // Members it no longer counts for: those who left a personal collection they were given (FR-A-19).
+  readonly except?: readonly string[]
 }
 
 export interface Who {
@@ -37,7 +39,6 @@ export interface Rights {
 }
 
 const all: Rights = { read: true, edit: true, administer: true }
-const none: Rights = { read: false, edit: false, administer: false }
 
 const names = (who: Who, subject: Subject): boolean =>
   subject.kind === 'everyone' ||
@@ -45,17 +46,28 @@ const names = (who: Who, subject: Subject): boolean =>
   (subject.kind === 'member' && subject.id === who.id)
 
 const named = (who: Who, grants: readonly Grant[], right: Right): boolean =>
-  grants.some((grant) => grant.right === right && names(who, grant.subject))
+  grants.some(
+    (grant) =>
+      grant.right === right && names(who, grant.subject) && !(grant.except ?? []).includes(who.id),
+  )
+
+// What a collection's grants give a member who does not administer it.
+const granted = (who: Who, grants: readonly Grant[]): Rights => {
+  const edit = named(who, grants, 'edit')
+  return { read: edit || named(who, grants, 'read'), edit, administer: false }
+}
 
 // What a member may do at a collection's top level.
 export const collectionRights = (who: Who, collection: Place['collection']): Rights => {
-  // A personal collection is its owner's alone until invitations (FR-B-16, FR-A-06; FR-A-19 in S2a step 7).
-  if (collection.kind === 'personal') return collection.ownerId === who.id ? all : none
+  // A personal collection is its owner's, and whoever they invited; never an administrator's as such
+  // (FR-B-16, FR-A-06, FR-A-19).
+  if (collection.kind === 'personal') {
+    return collection.ownerId === who.id ? all : granted(who, collection.grants)
+  }
   // Administrators, and a collection's own administrators, see and change everything in it (FR-A-06,
   // FR-A-07, FR-A-12).
   if (who.isAdmin || named(who, collection.grants, 'admin')) return all
-  const edit = named(who, collection.grants, 'edit')
-  return { read: edit || named(who, collection.grants, 'read'), edit, administer: false }
+  return granted(who, collection.grants)
 }
 
 // One step down: a document's own grants narrow what its parent allows, never widen it.

@@ -40,6 +40,22 @@ export interface Documents {
   updated_at: string;
 }
 
+export interface InvitationLeaves {
+  at: string;
+  invitation_id: string;
+  member_id: string;
+}
+
+export interface Invitations {
+  accepted_at: string | null;
+  collection_id: string;
+  created_at: string;
+  id: string;
+  right: string;
+  subject: string;
+  subject_kind: string;
+}
+
 export interface Members {
   created_at: string;
   display_name: string;
@@ -80,6 +96,8 @@ export interface DB {
   audit: Audit;
   collections: Collections;
   documents: Documents;
+  invitation_leaves: InvitationLeaves;
+  invitations: Invitations;
   members: Members;
   permissions: Permissions;
   sessions: Sessions;

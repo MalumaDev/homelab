@@ -7,9 +7,21 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: it\n"
 
+#: src/views/invitations.tsx
+msgid "{from} invites you to edit {name}"
+msgstr "{from} ti invita a modificare {name}"
+
+#: src/views/invitations.tsx
+msgid "{from} invites you to read {name}"
+msgstr "{from} ti invita a leggere {name}"
+
 #: src/ui/reload-prompt.tsx
 msgid "A new version is available. Reload the page to keep working."
 msgstr "È disponibile una nuova versione. Ricarica la pagina per continuare a lavorare."
+
+#: src/views/invitations.tsx
+msgid "Accept"
+msgstr "Accetta"
 
 #. placeholder {0}: me.name
 #: src/shell/account-menu.tsx
@@ -28,6 +40,10 @@ msgstr "Crea documento"
 msgid "Dark"
 msgstr "Scuro"
 
+#: src/views/invitations.tsx
+msgid "Decline"
+msgstr "Rifiuta"
+
 #: src/shell/account-menu.tsx
 msgid "Device"
 msgstr "Dispositivo"
@@ -39,6 +55,10 @@ msgstr "Inglese"
 #: src/ui/feedback.tsx
 msgid "If it happens again, give this code to an administrator: {requestId}"
 msgstr "Se succede di nuovo, comunica questo codice a un amministratore: {requestId}"
+
+#: src/views/invitations.tsx
+msgid "Invitations"
+msgstr "Inviti"
 
 #: src/shell/account-menu.tsx
 msgid "Italian"

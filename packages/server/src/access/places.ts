@@ -25,6 +25,38 @@ export const grantOf = (row: GrantRow): Grant | undefined => {
 const grants = (rows: readonly GrantRow[]): Grant[] =>
   rows.map(grantOf).filter((grant): grant is Grant => grant !== undefined)
 
+// A personal collection's grants are its invitations: a member's once accepted, a group's at once,
+// each but for the members who left (FR-A-19).
+const invitationGrants = async (db: Kysely<DB>, collectionId: string): Promise<Grant[]> => {
+  const rows = await db
+    .selectFrom('invitations')
+    .leftJoin('invitation_leaves', 'invitation_leaves.invitation_id', 'invitations.id')
+    .select([
+      'invitations.id',
+      'invitations.right',
+      'invitations.subject_kind',
+      'invitations.subject',
+      'invitation_leaves.member_id',
+    ])
+    .where('invitations.collection_id', '=', collectionId)
+    .where((w) =>
+      w.or([
+        w('invitations.subject_kind', '=', 'group'),
+        w('invitations.accepted_at', 'is not', null),
+      ]),
+    )
+    .execute()
+  const byId = new Map<string, { grant: Grant; except: string[] }>()
+  for (const row of rows) {
+    const grant = byId.get(row.id)?.grant ?? grantOf(row)
+    if (grant === undefined) continue
+    const except = byId.get(row.id)?.except ?? []
+    if (row.member_id !== null) except.push(row.member_id)
+    byId.set(row.id, { grant, except })
+  }
+  return [...byId.values()].map(({ grant, except }) => ({ ...grant, except }))
+}
+
 export const placeOf = async (db: Kysely<DB>, documentId: string): Promise<Place | undefined> => {
   const chain = await db
     .withRecursive('chain(id, parent_id, collection_id, depth)', (q) =>
@@ -76,7 +108,10 @@ export const placeOf = async (db: Kysely<DB>, documentId: string): Promise<Place
     collection: {
       kind: first.kind === 'personal' ? 'personal' : 'shared',
       ownerId: first.owner_id,
-      grants: grants(rows.filter((row) => row.document_id === null)),
+      grants:
+        first.kind === 'personal'
+          ? await invitationGrants(db, first.collection)
+          : grants(rows.filter((row) => row.document_id === null)),
     },
     documents: chain.map((link) => ({
       grants: grants(rows.filter((row) => row.document_id === link.id)),
@@ -107,8 +142,15 @@ export const collectionOf = async (
     .execute()
   const first = rows[0]
   if (first === undefined) return undefined
+  if (first.kind === 'personal') {
+    return {
+      kind: 'personal',
+      ownerId: first.owner_id,
+      grants: await invitationGrants(db, collectionId),
+    }
+  }
   return {
-    kind: first.kind === 'personal' ? 'personal' : 'shared',
+    kind: 'shared',
     ownerId: first.owner_id,
     grants: grants(
       rows.flatMap((row) =>
@@ -120,8 +162,8 @@ export const collectionOf = async (
   }
 }
 
-// The collections a member may open, in one query: their personal ones, and the shared ones that give
-// them a role, or all shared ones for an administrator (FR-A-06, FR-A-07, FR-A-11).
+// The collections a member may open, in one query: their personal ones and those they were invited
+// to, and the shared ones that give them a role, or all shared ones for an administrator (FR-A-06, FR-A-07, FR-A-11).
 export const readableCollections = async (db: Kysely<DB>, who: Who) =>
   db
     .selectFrom('collections')
@@ -129,6 +171,44 @@ export const readableCollections = async (db: Kysely<DB>, who: Who) =>
     .where((w) =>
       w.or([
         w.and([w('kind', '=', 'personal'), w('owner_id', '=', who.id)]),
+        // Invited: by name and accepted, or through a group the member is in; and not left.
+        w.and([
+          w('kind', '=', 'personal'),
+          w.exists(
+            w
+              .selectFrom('invitations')
+              .select('invitations.id')
+              .whereRef('invitations.collection_id', '=', 'collections.id')
+              .where((s) =>
+                s.or([
+                  s.and([
+                    s('invitations.subject_kind', '=', 'member'),
+                    s('invitations.subject', '=', who.id),
+                    s('invitations.accepted_at', 'is not', null),
+                  ]),
+                  ...(who.groups.length === 0
+                    ? []
+                    : [
+                        s.and([
+                          s('invitations.subject_kind', '=', 'group'),
+                          s('invitations.subject', 'in', who.groups),
+                        ]),
+                      ]),
+                ]),
+              )
+              .where((s) =>
+                s.not(
+                  s.exists(
+                    s
+                      .selectFrom('invitation_leaves')
+                      .select('invitation_leaves.member_id')
+                      .whereRef('invitation_leaves.invitation_id', '=', 'invitations.id')
+                      .where('invitation_leaves.member_id', '=', who.id),
+                  ),
+                ),
+              ),
+          ),
+        ]),
         w.and([
           w('kind', '=', 'shared'),
           who.isAdmin
