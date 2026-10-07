@@ -2,7 +2,7 @@
 id: decision-18
 title: 'Component catalogue: Storybook 10, stories as the component tests, dev-only'
 date: '2026-10-07 15:20'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -45,7 +45,7 @@ What it must serve:
 
 ## Decision
 
-Proposed:
+Accepted by the owner on 2026-10-07.
 
 1. **Storybook 10** (`storybook`, `@storybook/react-vite`, `@storybook/addon-vitest`,
    `@storybook/addon-a11y`), exact versions, in `packages/client` as development dependencies only; the

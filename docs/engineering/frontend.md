@@ -75,7 +75,7 @@ How the browser client is written. The technology is named in §8, once each dec
 1. A component catalogue (one page per component state), or component tests only: decided later
    (owner, 2026-10-02).
 
-Settled since: the visual design, direction A from the legacy brief (decision-17, `docs/design/`); offline storage and overlaps (decision-2, decision-6, FR-C-06 to FR-C-09, FR-C-13);
+Settled since: the component catalogue, Storybook with stories as the component tests (decision-18); the visual design, direction A from the legacy brief (decision-17, `docs/design/`); offline storage and overlaps (decision-2, decision-6, FR-C-06 to FR-C-09, FR-C-13);
 browsers, screen sizes and performance targets (NFR-001, NFR-002, NFR-050).
 
 ## 8. Technology
@@ -109,6 +109,10 @@ y-indexeddb):
 
 - The visual direction: the tokens of `docs/design/tokens.css`, system font stacks, `lucide-react` icons;
   the accent colour set by an administrator within AA contrast (FR-G-16) (decision-17).
+
+- Storybook 10 as the component catalogue, development only: a story per state of a view is its component
+  test, run by Vitest in the browser with axe; the catalogue's static build is the owner's review page
+  (decision-18).
 
 ### Still open
 

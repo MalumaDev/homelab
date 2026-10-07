@@ -34,7 +34,7 @@ Each one is a `decision-<n>`, checked at primary sources (L-002).
 | 15 | Run-time validation of server responses (owner: decided at G3, still open) and the generated API client | S1 | decision-15 (Zod 4 contract, responses validated on the server), accepted 2026-10-05; NFR-016 |
 | 16 | Package manager: pnpm 12 instead of pnpm 11 (replaces decision-9 point 2) | S1 | decision-16, accepted 2026-10-05; decision-9 superseded in part |
 | 17 | Visual direction, design tokens, fonts and icon set (`frontend.md` §6, §7 point 1) | D, S2 | decision-17 (direction A, system fonts, Lucide), accepted 2026-10-06 |
-| 18 | Component catalogue (`frontend.md` §7 point 1) | S2a | decision-18 (Storybook 10, stories as the component tests, dev-only), proposed 2026-10-07 |
+| 18 | Component catalogue (`frontend.md` §7 point 1) | S2a | decision-18 (Storybook 10, stories as the component tests, dev-only), accepted 2026-10-07 |
 | 19 | Stemmer package (`@orama/stemmers` or Snowball's own JavaScript) | S6 | to write |
 
 ## Process
