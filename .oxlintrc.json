@@ -182,6 +182,8 @@
                   "**/*.test",
                   "**/*.test.ts",
                   "**/*.test.tsx",
+                  "**/*.stories",
+                  "**/*.stories.tsx",
                   "**/fixtures/**"
                 ],
                 "message": "Test-only code is never imported by the product (frontend.md section 2)."
@@ -302,12 +304,26 @@
               "form.get",
               "window.location.assign"
             ],
-            "ignoreNames": ["value", "queryKey", "type", "role", "lang", "name", "to", "href"],
+            "ignoreNames": [
+              "value",
+              "queryKey",
+              "type",
+              "role",
+              "lang",
+              "name",
+              "to",
+              "href",
+              "className",
+              "placement",
+              "id",
+              "slot",
+              "selectionMode"
+            ],
             "ignore": ["^\\s*$"]
           }
         ]
       },
-      "excludeFiles": ["**/*.test.tsx", "**/test/**"]
+      "excludeFiles": ["**/*.test.tsx", "**/test/**", "**/*.stories.tsx", "**/.storybook/**"]
     },
     {
       "files": [

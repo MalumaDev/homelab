@@ -7,7 +7,10 @@ minimumReleaseAge: 10080 # 7 days, in minutes
 minimumReleaseAgeExclude: []
 strictDepBuilds: true
 blockExoticSubdeps: true
-allowBuilds: {}
+# esbuild comes with Storybook; its install script is not run, as it works from its platform package
+# (decision-18 point 4).
+allowBuilds:
+  esbuild: false
 engineStrict: true
 saveExact: true
 

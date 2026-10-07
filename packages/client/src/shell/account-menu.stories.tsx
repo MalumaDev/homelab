@@ -1,0 +1,61 @@
+// The account menu in each of its states; each story is also a test, with axe (decision-18).
+import type { Language, Theme } from '@homelab/contract/identity'
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, fn, screen, userEvent } from 'storybook/test'
+import { AccountMenu } from './account-menu.tsx'
+
+const meta = {
+  component: AccountMenu,
+  args: {
+    me: {
+      id: 'm1',
+      name: 'Ada Example',
+      email: 'ada@example.test',
+      isAdmin: false,
+      language: 'en',
+      theme: 'device',
+    },
+    onLanguage: fn<(language: Language) => void>(),
+    onTheme: fn<(theme: Theme) => void>(),
+    onSignOut: fn<() => void>(),
+  },
+} satisfies Meta<typeof AccountMenu>
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const Closed: Story = {}
+
+export const Open: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Ada Example/ }))
+    await expect(await screen.findByText('ada@example.test')).toBeVisible()
+  },
+}
+
+export const ChoosingDark: Story = {
+  name: 'AC-F-12-1 the member chooses the dark interface',
+  play: async ({ args, canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Ada Example/ }))
+    await userEvent.click(await screen.findByRole('radio', { name: 'Dark' }))
+    await expect(args.onTheme).toHaveBeenCalledWith('dark')
+  },
+}
+
+export const InItalian: Story = {
+  globals: { language: 'it' },
+  args: { me: { ...meta.args.me, language: 'it', theme: 'dark' } },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Ada Example/ }))
+    await expect(await screen.findByRole('radio', { name: 'Scuro' })).toBeChecked()
+    await expect(screen.getByRole('button', { name: 'Esci' })).toBeVisible()
+  },
+}
+
+export const OpenInDark: Story = {
+  globals: { theme: 'dark' },
+  args: { me: { ...meta.args.me, theme: 'dark' } },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Ada Example/ }))
+    await expect(await screen.findByRole('radio', { name: 'Dark' })).toBeChecked()
+  },
+}

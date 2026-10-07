@@ -80,6 +80,7 @@ flowchart LR
 | `agents` | FR-G-07 to FR-G-10, FR-G-14 | MCP tokens and scopes, the tool set, agent writes through Hocuspocus direct connections |
 | `admin` | FR-G-11, FR-G-12 | Members and groups views, collection settings |
 | `i18n` (client) | FR-G-13 | Lingui catalogues, language choice |
+| `shell` (client) | FR-F-12, FR-A-05 | The frame around every screen: the top bar, the member's menu (language, theme, signing out), the theme on the page |
 | `jobs` | NFR-001 to NFR-003, NFR-031 | Background work off the request path: versions, indexing, git, backups |
 | `config` | NFR-040, NFR-043 | Settings from the environment, checked at start |
 

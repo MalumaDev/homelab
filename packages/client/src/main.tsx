@@ -6,7 +6,7 @@ import { RouterProvider, createRouter } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { activate } from './i18n/i18n.ts'
-import './ui/base.css'
+import './ui/app.css'
 import { routeTree } from './routeTree.gen.ts'
 
 const router = createRouter({ routeTree })

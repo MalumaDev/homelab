@@ -48,6 +48,7 @@ export interface Members {
   language: string | null;
   last_sign_in_at: string;
   subject: string;
+  theme: string | null;
 }
 
 export interface Sessions {

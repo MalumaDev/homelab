@@ -55,6 +55,8 @@ test('AC-G-13-1 a member who chooses Italian finds it again at the next sign-in'
   page,
 }) => {
   await signInAs(page, 'Carla Example')
+  // Language, theme and signing out live in the member's own menu (FR-G-13, FR-F-12).
+  await page.getByRole('button', { name: /Carla Example/ }).click()
   await page.getByLabel(/Language|Lingua/).selectOption('it')
   await expect(page.getByRole('heading', { name: 'Le tue collezioni' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'it')
@@ -62,5 +64,18 @@ test('AC-G-13-1 a member who chooses Italian finds it again at the next sign-in'
   // The provider shows its login again (prompt=login), so the member chooses who signs in.
   await page.getByRole('button', { name: 'Carla Example' }).click()
   await expect(page.getByRole('heading', { name: 'Le tue collezioni' })).toBeVisible()
+  await accessible(page)
+})
+
+test('AC-F-12-1 a member who chooses the dark interface finds it again at the next sign-in', async ({
+  page,
+}) => {
+  await signInAs(page, 'Carla Example')
+  await page.getByRole('button', { name: /Carla Example/ }).click()
+  await page.getByRole('radio', { name: /Dark|Scuro/ }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.getByRole('button', { name: /Sign out|Esci/ }).click()
+  await page.getByRole('button', { name: 'Carla Example' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await accessible(page)
 })

@@ -21,7 +21,7 @@ as an OpenAPI document generated from the Zod contracts; no client is generated 
 
 | Group | Main operations | Module |
 |---|---|---|
-| `me` | Who I am, language, layout | identity |
+| `me` | Who I am, language, theme, layout | identity |
 | `collections` | List, create, change (administrators) | content, admin |
 | `documents` | Tree, read, create, rename, move, reorder, archive, trash, restore, delete | content |
 | `permissions` | Read effective and own, change | access |

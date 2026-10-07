@@ -10,7 +10,7 @@ import type {
   NewDocument,
 } from '@homelab/contract/content'
 import type { ErrorResponse } from '@homelab/contract/errors'
-import type { Language, Me } from '@homelab/contract/identity'
+import type { Language, Me, Theme } from '@homelab/contract/identity'
 
 type Fetcher = (path: string, init: RequestInit) => Promise<Response>
 
@@ -82,6 +82,7 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
     signOut: async () => request<undefined>('POST', '/auth/logout'),
     setLanguage: async (language: Language) =>
       request<undefined>('PUT', '/api/me/language', { language }),
+    setTheme: async (theme: Theme) => request<undefined>('PUT', '/api/me/theme', { theme }),
     collections: async () => request<Collections>('GET', '/api/collections'),
     createCollection: async (body: NewCollection) =>
       request<Collection>('POST', '/api/collections', body),

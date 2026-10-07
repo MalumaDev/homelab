@@ -107,7 +107,8 @@ y-indexeddb):
   the `api` module, and does not validate responses again (the server does, NFR-016); no generated
   client; a release-version guard asks a stale tab to reload (NFR-044) (decision-15).
 
-- The visual direction: the tokens of `docs/design/tokens.css`, system font stacks, `lucide-react` icons;
+- The visual direction: the tokens of `packages/client/src/ui/tokens.css` (the copy agreed in D stays in
+  `docs/design/tokens.css`), Tailwind CSS over them in `app.css`, system font stacks, `lucide-react` icons;
   the accent colour set by an administrator within AA contrast (FR-G-16) (decision-17).
 
 - Storybook 10 as the component catalogue, development only: a story per state of a view is its component

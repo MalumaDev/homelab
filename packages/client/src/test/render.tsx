@@ -7,7 +7,7 @@ import axe from 'axe-core'
 import type { ReactNode } from 'react'
 import { render } from 'vitest-browser-react'
 import { activate } from '../i18n/i18n.ts'
-import '../ui/base.css'
+import '../ui/app.css'
 
 export const show = async (view: ReactNode, language: Language = 'en') => {
   await activate(language)

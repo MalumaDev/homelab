@@ -1,0 +1,49 @@
+/* The client's styles: Tailwind over the design tokens (decision-6, decision-17). Every colour, font and
+   radius comes from tokens.css; targets are at least 24 by 24 pixels and focus is always visible
+   (frontend.md §1, WCAG 2.2 AA). */
+@import 'tailwindcss';
+@import './tokens.css';
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning-bg);
+  --color-selection: var(--selection);
+  --font-display: var(--font-display);
+  --font-ui: var(--font-ui);
+  --font-mono: var(--font-mono);
+  --radius-control: var(--radius);
+  --radius-panel: var(--radius-panel);
+  --shadow-raise: var(--shadow-raise);
+  --shadow-dialog: var(--shadow-dialog);
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 var(--font-ui);
+  }
+  button,
+  input,
+  select,
+  [role='radio'] {
+    min-height: 24px;
+    min-width: 24px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}

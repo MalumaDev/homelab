@@ -1,0 +1,112 @@
+// The member's own menu: who they are, their language and theme, and signing out (FR-G-13, FR-F-12, FR-A-05).
+// A view: it receives the member and reports choices; the shell route talks to the server.
+import { theme as themes, type Language, type Me, type Theme } from '@homelab/contract/identity'
+import { Trans, useLingui } from '@lingui/react/macro'
+import {
+  Button,
+  Dialog,
+  DialogTrigger,
+  Heading,
+  Popover,
+  ToggleButton,
+  ToggleButtonGroup,
+} from 'react-aria-components'
+import { useId } from 'react'
+
+interface AccountMenuProps {
+  readonly me: Me
+  readonly onLanguage: (language: Language) => void
+  readonly onTheme: (theme: Theme) => void
+  readonly onSignOut: () => void
+}
+
+const initials = (name: string): string =>
+  name
+    .split(/\s+/)
+    .map((part) => part.charAt(0))
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+
+export const AccountMenu = ({ me, onLanguage, onTheme, onSignOut }: AccountMenuProps) => {
+  const { t } = useLingui()
+  const themeLabelId = useId()
+  const themeLabel: Readonly<Record<Theme, string>> = {
+    light: t`Light`,
+    dark: t`Dark`,
+    device: t`Device`,
+  }
+  return (
+    <DialogTrigger>
+      <Button
+        aria-label={t`Account: ${me.name}`}
+        className="grid size-[30px] place-items-center rounded-full border border-control bg-selection text-xs font-semibold text-ink"
+      >
+        {initials(me.name)}
+      </Button>
+      <Popover
+        placement="bottom end"
+        className="w-[min(20rem,calc(100vw-32px))] rounded-panel border border-line bg-raised text-ink shadow-raise"
+      >
+        <Dialog className="outline-none">
+          <div className="grid border-b border-line p-3">
+            <Heading slot="title" className="text-[15px] font-semibold">
+              {me.name}
+            </Heading>
+            {me.email === null ? null : <span className="text-[13px] text-muted">{me.email}</span>}
+          </div>
+          <div className="grid gap-3.5 p-3">
+            <label className="grid gap-1 text-[13px] font-semibold">
+              <Trans>Language</Trans>
+              <select
+                value={me.language}
+                onChange={(event) => {
+                  onLanguage(event.currentTarget.value === 'it' ? 'it' : 'en')
+                }}
+                className="min-h-8 w-full rounded-control border border-control bg-raised px-2 text-sm font-normal text-ink"
+              >
+                <option value="en">{t`English`}</option>
+                <option value="it">{t`Italian`}</option>
+              </select>
+            </label>
+            <div className="grid gap-1">
+              <span id={themeLabelId} className="text-[13px] font-semibold">
+                <Trans>Theme</Trans>
+              </span>
+              <ToggleButtonGroup
+                aria-labelledby={themeLabelId}
+                selectionMode="single"
+                disallowEmptySelection
+                selectedKeys={[me.theme]}
+                onSelectionChange={(keys) => {
+                  const [chosen] = [...keys]
+                  const theme = themes.safeParse(chosen).data
+                  if (theme !== undefined) onTheme(theme)
+                }}
+                className="flex rounded-control border border-control p-0.5"
+              >
+                {themes.options.map((key) => (
+                  <ToggleButton
+                    key={key}
+                    id={key}
+                    className="min-h-7 flex-1 rounded-[calc(var(--radius)-2px)] px-1.5 text-[13px] text-ink selected:bg-selection selected:font-semibold"
+                  >
+                    {themeLabel[key]}
+                  </ToggleButton>
+                ))}
+              </ToggleButtonGroup>
+            </div>
+          </div>
+          <div className="border-t border-line px-3 py-2">
+            <Button
+              onPress={onSignOut}
+              className="min-h-9 w-full rounded-control border border-control bg-transparent text-sm font-medium text-ink hover:bg-sunken"
+            >
+              <Trans>Sign out</Trans>
+            </Button>
+          </div>
+        </Dialog>
+      </Popover>
+    </DialogTrigger>
+  )
+}

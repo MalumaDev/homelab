@@ -4,10 +4,12 @@ import { audit } from './0001-audit.ts'
 import { identity } from './0002-identity.ts'
 import { content } from './0003-content.ts'
 import { memberLanguage } from './0004-member-language.ts'
+import { memberTheme } from './0005-member-theme.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
   '0002-identity': identity,
   '0003-content': content,
   '0004-member-language': memberLanguage,
+  '0005-member-theme': memberTheme,
 }

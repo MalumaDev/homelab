@@ -11,6 +11,11 @@ msgstr ""
 msgid "A new version is available. Reload the page to keep working."
 msgstr "È disponibile una nuova versione. Ricarica la pagina per continuare a lavorare."
 
+#. placeholder {0}: me.name
+#: src/shell/account-menu.tsx
+msgid "Account: {0}"
+msgstr "Account: {0}"
+
 #: src/views/new-collection.tsx
 msgid "Create collection"
 msgstr "Crea collezione"
@@ -19,7 +24,15 @@ msgstr "Crea collezione"
 msgid "Create document"
 msgstr "Crea documento"
 
-#: src/routes/__root.tsx
+#: src/shell/account-menu.tsx
+msgid "Dark"
+msgstr "Scuro"
+
+#: src/shell/account-menu.tsx
+msgid "Device"
+msgstr "Dispositivo"
+
+#: src/shell/account-menu.tsx
 msgid "English"
 msgstr "Inglese"
 
@@ -27,7 +40,7 @@ msgstr "Inglese"
 msgid "If it happens again, give this code to an administrator: {requestId}"
 msgstr "Se succede di nuovo, comunica questo codice a un amministratore: {requestId}"
 
-#: src/routes/__root.tsx
+#: src/shell/account-menu.tsx
 msgid "Italian"
 msgstr "Italiano"
 
@@ -39,9 +52,13 @@ msgstr "Tipo"
 msgid "Knowledge base"
 msgstr "Base di conoscenza"
 
-#: src/routes/__root.tsx
+#: src/shell/account-menu.tsx
 msgid "Language"
 msgstr "Lingua"
+
+#: src/shell/account-menu.tsx
+msgid "Light"
+msgstr "Chiaro"
 
 #: src/ui/feedback.tsx
 msgid "Loading…"
@@ -77,13 +94,17 @@ msgstr "Ricarica"
 msgid "Shared"
 msgstr "Condivisa"
 
-#: src/routes/__root.tsx
+#: src/shell/account-menu.tsx
 msgid "Sign out"
 msgstr "Esci"
 
 #: src/ui/feedback.tsx
 msgid "Something went wrong."
 msgstr "Qualcosa è andato storto."
+
+#: src/shell/account-menu.tsx
+msgid "Theme"
+msgstr "Tema"
 
 #: src/views/documents.tsx
 msgid "This collection has no documents yet."

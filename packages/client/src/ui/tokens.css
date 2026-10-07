@@ -1,0 +1,94 @@
+/*
+ * The interface's design tokens: direction A (decision-17). This file is the product's; the copy agreed in
+ * the design iteration stays in docs/design/tokens.css for the prototype. Every colour has a light value on
+ * the first rule and a dark value in both dark blocks.
+ */
+
+:root {
+  --bg: #faf9f7;
+  --raised: #ffffff;
+  --sunken: #f1efeb;
+  --ink: #1c1b18;
+  --ink-muted: #6b675e;
+  --line: #e4e1da;
+  --control: #8a8478;
+  --accent: #2450d8;
+  --accent-strong: #1c3fb0;
+  --on-accent: #ffffff;
+  --danger: #b3261e;
+  --on-danger: #ffffff;
+  --success: #146c43;
+  --warning-bg: #fbeecb;
+  --selection: #e6ecfc;
+  /* Other people in a document (FR-C-04): caret and name label; the label text is on-presence. */
+  --presence-1: #6d3fc0;
+  --presence-2: #9a4f00;
+  --on-presence: #ffffff;
+
+  --font-display:
+    'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, 'Liberation Serif',
+    'DejaVu Serif', serif;
+  --font-ui: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', Consolas, Menlo, monospace;
+  --display-weight: 600;
+  --title-size: 1.875rem;
+  --radius: 8px;
+  --radius-panel: 12px;
+  --ctl: 2.25rem;
+  --shadow-raise: 0 2px 8px rgb(28 27 24 / 0.08);
+  --shadow-dialog: 0 12px 32px rgb(28 27 24 / 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #171613;
+    --raised: #201e1a;
+    --sunken: #131210;
+    --ink: #ece9e3;
+    --ink-muted: #a39e93;
+    --line: #35322c;
+    --control: #7d776d;
+    --accent: #7ea0ff;
+    --accent-strong: #a3bcff;
+    --on-accent: #10162a;
+    --danger: #ff8a7f;
+    --on-danger: #2a0b08;
+    --success: #6fd39a;
+    --warning-bg: #463a1d;
+    --selection: #232c48;
+    --presence-1: #c3a6ff;
+    --presence-2: #f2b06b;
+    --on-presence: #1b1208;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #171613;
+  --raised: #201e1a;
+  --sunken: #131210;
+  --ink: #ece9e3;
+  --ink-muted: #a39e93;
+  --line: #35322c;
+  --control: #7d776d;
+  --accent: #7ea0ff;
+  --accent-strong: #a3bcff;
+  --on-accent: #10162a;
+  --danger: #ff8a7f;
+  --on-danger: #2a0b08;
+  --success: #6fd39a;
+  --warning-bg: #463a1d;
+  --selection: #232c48;
+  --presence-1: #c3a6ff;
+  --presence-2: #f2b06b;
+  --on-presence: #1b1208;
+  color-scheme: dark;
+}
+
+/* FR-F-10: the compact layout; targets stay at least 24 px (NFR-020). */
+:root {
+  --dens: 1;
+}
+:root[data-density='compact'] {
+  --dens: 0.8;
+}
