@@ -58,6 +58,7 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-B-17 | An administrator gives a personal collection to another member, never to themselves, or archives it, without reading its documents, and gives a reason. The action is audited with the reason, and the owner and the new owner are notified. | B6 | owner, 2026-10-05 (OQ-032) |
 | FR-B-18 | A document's title has 1 to 100 characters, spaces at either end removed. A longer one is refused with the limit stated; while typing, the member sees how many characters are left once fewer than 20 remain. | B2 | Owner, 2026-10-06 (design iteration, step 2) |
 | FR-B-19 | A collection may have a description, written with the editor's formatting (FR-C-01) and kept as markdown, shown at the top of the collection's page. Its collection administrators (FR-A-07), or for a personal collection its owner, write and change it. | B1 | Owner, 2026-10-07 (design iteration, step 4) |
+| FR-B-20 | An editor sets an icon for a document, and a collection administrator (or a personal collection's owner) for a collection: one of the product's icons in one of eight colours, or none. The icon shows wherever the document or collection is listed or open: the tree, lists, search results and the page title. In a git collection it is kept in the file's metadata (FR-B-02). | B2 | Owner, 2026-10-07 (design iteration, step 4) |
 
 ## C. Writing
 
@@ -112,6 +113,7 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-E-12 | A member pins documents and unpins them; their pins are theirs alone. | E4 | `legacy:server/data/pins.ts` |
 | FR-E-13 | A member's home shows their pinned documents, the 30 they viewed most recently and those they created, leaving out any they may no longer read. | E4 | `legacy:server/data/recent-views.ts:9`, legacy commit `f07f4261` |
 | FR-E-14 | A member's home is headed by a greeting with their name, after the time of day on their device (morning, afternoon, evening, night), in their language; its wording varies from day to day. | E4 | Owner, 2026-10-07 (design iteration, step 3) |
+| FR-E-15 | Selecting a member or an agent wherever one is shown (among those present in a document, as a comment's author, in a mention, in a list of people) shows their card: name, e-mail, groups and role in the current collection; for an agent, the member it acts for and whether its token only reads or also writes (FR-G-10). A card shows nothing of what the viewer may not read. | E2 | Owner, 2026-10-07 (design iteration, step 4) |
 
 ## F. Finding
 
@@ -144,6 +146,7 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-G-08 | Agents connect to the MCP server over the network, from any machine, with a token (FR-G-10). | G2 | CON-003, owner (OQ-027) |
 | FR-G-14 | An agent learns what it may do from the MCP server itself: the server offers only the tools its token allows, each described with its purpose and inputs; reading a document says whether the agent may change it and comment on it; a refused request says why, in words the agent can act on. | G2 | owner, 2026-10-03 |
 | FR-G-15 | For each git binding, an administrator may have the system write into the bound folder an MCP client configuration (the server's address, the token read from an environment variable, no secret) and a short instructions file saying that comments and permissions live in the system and how to reach them by document identifier. Off by default. | G1, G2 | owner, 2026-10-03 |
+| FR-G-17 | A bound part is marked "git" wherever it is listed or open. Selecting the mark shows its repository, branch and when changes were last brought in; to an administrator it also shows the subfolder, the kind of credential (never its value), the last push, the last call from the git host and the last error, and offers to bring changes in now (FR-G-03). | G1 | Owner, 2026-10-07 (design iteration, step 4) |
 | FR-G-09 | Every change an agent makes is recorded and shown as the agent's, with the member it acts for (FR-D-01, FR-D-08). | G2 | CON-009 |
 | FR-G-10 | A member creates personal MCP tokens, each with a name and either read access or read and write access, sees when each was last used, and revokes any of them. A token is shown once, when created, and is stored only as a hash. | G3 | LD-016, `legacy:server/data/mcp-tokens.ts:1-25`, owner (OQ-026) |
 | FR-G-11 | An administrator lists the members known to the system and the groups they belong to, as the provider last reported them; members and groups are managed at the provider, not in the system. | G4 | `legacy:server/routes/api.ts:754-756`, CON-006 |

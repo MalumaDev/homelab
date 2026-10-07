@@ -217,6 +217,10 @@ description is shown, and a collection administrator is offered to add one; give
 heading and a list, then every member who may read the collection sees it formatted, and a writer cannot
 change it.
 
+**AC-B-20-1 (FR-B-20)** Given an editor who sets a blue rocket icon on a document, when any reader opens the
+tree, then the document shows that icon; when a reader opens the document, then no control to change it is
+offered.
+
 ## C. Writing
 
 **AC-C-01-1 (FR-C-01)** Given the editor, when an editor uses each element of FR-C-01, then each
@@ -386,6 +390,10 @@ documents they created.
 **AC-E-14-1 (FR-E-14)** Given a member named Ada whose device says 08:10 on a Tuesday, when they open
 their home, then its heading greets Ada for the morning; at 19:45, for the evening; in Italian, in Italian.
 
+**AC-E-15-1 (FR-E-15)** Given a comment by Grace, when a reader selects her name, then her card shows her
+name, e-mail, groups and role in the collection; given an agent among those present, then its card names
+the member it acts for and whether its token writes.
+
 ## F. Finding
 
 **AC-F-01-1 (FR-F-01)** Given a word that appears in a document the member may read, one they may not,
@@ -488,6 +496,11 @@ and threads.
 folder holds an MCP client configuration with the server's address and an environment-variable
 reference for the token, and an instructions file; no token or secret is in any file or commit. Given
 the option off (the default), then the system writes neither.
+
+**AC-G-17-1 (FR-G-17)** Given a bound subtree, when a writer selects its git mark, then they see the
+repository, branch and last sync, with no credential detail and no way to sync; when an administrator does,
+then they also see the subfolder, the credential kind, the last push, the last call from the host and the
+last error, and bringing changes in now updates the time of the last sync.
 
 **AC-G-14-1 (FR-G-14)** Given a read-only token, when an agent asks the MCP server for its tools, then
 only reading tools are offered, each with a description and its inputs; given a read-and-write token,

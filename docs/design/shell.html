@@ -3298,7 +3298,7 @@
       if (link && !link.parentElement.querySelector('.badge'))
         link.insertAdjacentHTML(
           'afterend',
-          `<span class="badge">${svg('git')}git · ${esc(d.git[0])}</span>`,
+          `<button type="button" class="badge git-mark" data-git="${d.id}" aria-label="${t('gitDetails')}">${svg('git')}git</button>`,
         )
     }
     const html = descriptions[c.id]
@@ -3510,7 +3510,7 @@
           .querySelector('.tree-label')
           .insertAdjacentHTML(
             'afterend',
-            `<span class="badge" style="font-size:10px;padding:0 5px">${svg('git')}${t('gitBadge')}</span>`,
+            `<button type="button" class="badge git-mark" tabindex="-1" data-git="${d.id}" aria-label="${t('gitDetails')}">${svg('git')}git</button>`,
           )
     }
     if (ui.screen === 'document' && ui.current) {
@@ -3521,7 +3521,7 @@
       if (bound && meta && !meta.querySelector('.git-line'))
         meta.insertAdjacentHTML(
           'beforeend',
-          `<span class="git-line given">${svg('git')}${t('gitBound', bound.git[0], bound.git[1])}, ${t('gitSynced')}</span>`,
+          `<button type="button" class="badge git-mark git-line" data-git="${bound.id}" aria-label="${t('gitDetails')}">${svg('git')}git</button>`,
         )
     }
     if (ui.screen === 'collection' && ui.current) {
@@ -3691,5 +3691,496 @@
       render()
     },
   })
+  render()
+</script>
+<!-- details -->
+<script>
+  // Details on demand: the git mark (FR-G-17), a person's card (FR-E-15) and icons for documents and
+  // collections (FR-B-20).
+  Object.assign(S.en, {
+    adaIs: 'Ada is',
+    member: 'Member',
+    sysAdmin: 'System administrator',
+    gitDetails: 'Git: details',
+    repo: 'Repository',
+    branch: 'Branch',
+    folder: 'Folder',
+    lastPull: 'Last change brought in',
+    credential: 'Credential',
+    credKind: 'HTTPS token, shared; set by Grace on 1 October',
+    lastPush: 'Last push',
+    lastCall: 'Last call from the git host',
+    lastError: 'Last error',
+    noError: 'None',
+    checkNow: 'Check for updates now',
+    checking: 'Checking…',
+    upToDate: 'Up to date: nothing new in the repository.',
+    broughtIn: (n) => `${n} changes brought in and merged.`,
+    justNow: 'just now',
+    bindingSettings: 'Binding settings',
+    adminOnly: 'An administrator sees the credentials and can check for updates now.',
+    card: (n) => `Details: ${n}`,
+    groups: 'Groups',
+    roleHere: 'Role in this collection',
+    email: 'E-mail',
+    presentNow: 'In this document now',
+    actsFor: 'Acts for',
+    token: 'Token',
+    tokenRw: '“Release automation”, reads and writes',
+    agentNote: 'Every change it makes is recorded as the agent’s, for Grace.',
+    icon: 'Icon',
+    setIcon: 'Set an icon',
+    changeIcon: 'Change the icon',
+    removeIcon: 'Remove the icon',
+    iconColour: 'Colour',
+    hues: {
+      gray: 'Grey',
+      red: 'Red',
+      orange: 'Orange',
+      yellow: 'Yellow',
+      green: 'Green',
+      teal: 'Teal',
+      blue: 'Blue',
+      purple: 'Purple',
+    },
+    iconNames: {
+      file: 'Page',
+      folder: 'Folder',
+      book: 'Book',
+      rocket: 'Rocket',
+      flag: 'Flag',
+      star: 'Star',
+      bug: 'Bug',
+      calendar: 'Calendar',
+      bulb: 'Idea',
+      code: 'Code',
+      users: 'People',
+      globe: 'World',
+      lock: 'Lock',
+      heart: 'Heart',
+      archive: 'Box',
+      chat: 'Chat',
+      check: 'Done',
+      clock: 'Clock',
+      home: 'Home',
+      mail: 'Mail',
+      alert: 'Warning',
+      list: 'List',
+      table: 'Table',
+      git: 'Git',
+    },
+  })
+  Object.assign(S.it, {
+    adaIs: 'Ada è',
+    member: 'Membro',
+    sysAdmin: 'Amministratore di sistema',
+    gitDetails: 'Git: dettagli',
+    repo: 'Repository',
+    branch: 'Branch',
+    folder: 'Cartella',
+    lastPull: 'Ultima modifica scaricata',
+    credential: 'Credenziale',
+    credKind: 'Token HTTPS, condiviso; impostato da Grace il 1 ottobre',
+    lastPush: 'Ultimo push',
+    lastCall: 'Ultima chiamata dall’host git',
+    lastError: 'Ultimo errore',
+    noError: 'Nessuno',
+    checkNow: 'Controlla aggiornamenti ora',
+    checking: 'Controllo in corso…',
+    upToDate: 'Aggiornato: nessuna novità nel repository.',
+    broughtIn: (n) => `${n} modifiche scaricate e unite.`,
+    justNow: 'adesso',
+    bindingSettings: 'Impostazioni del collegamento',
+    adminOnly: 'Un amministratore vede le credenziali e può controllare subito gli aggiornamenti.',
+    card: (n) => `Dettagli: ${n}`,
+    groups: 'Gruppi',
+    roleHere: 'Ruolo in questa collezione',
+    email: 'E-mail',
+    presentNow: 'Ora in questo documento',
+    actsFor: 'Agisce per',
+    token: 'Token',
+    tokenRw: '“Release automation”, legge e scrive',
+    agentNote: 'Ogni modifica che fa è registrata come dell’agente, per conto di Grace.',
+    icon: 'Icona',
+    setIcon: 'Imposta un’icona',
+    changeIcon: 'Cambia l’icona',
+    removeIcon: 'Togli l’icona',
+    iconColour: 'Colore',
+    hues: {
+      gray: 'Grigio',
+      red: 'Rosso',
+      orange: 'Arancio',
+      yellow: 'Giallo',
+      green: 'Verde',
+      teal: 'Verde acqua',
+      blue: 'Blu',
+      purple: 'Viola',
+    },
+    iconNames: {
+      file: 'Pagina',
+      folder: 'Cartella',
+      book: 'Libro',
+      rocket: 'Razzo',
+      flag: 'Bandiera',
+      star: 'Stella',
+      bug: 'Bug',
+      calendar: 'Calendario',
+      bulb: 'Idea',
+      code: 'Codice',
+      users: 'Persone',
+      globe: 'Mondo',
+      lock: 'Lucchetto',
+      heart: 'Cuore',
+      archive: 'Scatola',
+      chat: 'Chat',
+      check: 'Fatto',
+      clock: 'Orologio',
+      home: 'Casa',
+      mail: 'Posta',
+      alert: 'Attenzione',
+      list: 'Elenco',
+      table: 'Tabella',
+      git: 'Git',
+    },
+  })
+  Object.assign(icons, {
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/>',
+    rocket:
+      '<path d="M12 3c4 2 6 6 5 11l-3 3h-4l-3-3c-1-5 1-9 5-11z"/><circle cx="12" cy="10" r="2"/><path d="M8 17l-3 3M16 17l3 3"/>',
+    flag: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    bug: '<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 8v12M7 13H3M21 13h-4M8 5l2 3M16 5l-2 3M4 8l3 2M20 8l-3 2M4 19l3-2M20 19l-3-2"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+  })
+  const hueValue = {
+    gray: 70,
+    red: 25,
+    orange: 55,
+    yellow: 90,
+    green: 150,
+    teal: 195,
+    blue: 255,
+    purple: 305,
+  }
+  const iconChoices = [
+    'file',
+    'folder',
+    'book',
+    'rocket',
+    'flag',
+    'star',
+    'bug',
+    'calendar',
+    'bulb',
+    'code',
+    'users',
+    'globe',
+    'lock',
+    'heart',
+    'archive',
+    'chat',
+    'check',
+    'clock',
+    'home',
+    'mail',
+    'alert',
+    'list',
+    'table',
+    'git',
+  ]
+  const iconOf = {
+    projects: { icon: 'rocket', hue: 'purple' },
+    'p-homelab': { icon: 'code', hue: 'blue' },
+    checklist: { icon: 'check', hue: 'green' },
+  }
+  const tile = (id, size) => {
+    const s = iconOf[id]
+    return s
+      ? `<span class="icon-tile ${size ?? ''}" style="--h:${hueValue[s.hue]};--c:${s.hue === 'gray' ? 0 : 0.07}" aria-hidden="true">${svg(s.icon)}</span>`
+      : ''
+  }
+
+  // Who Ada is, for the mockup: a member, or a system administrator.
+  document
+    .querySelector('.mockbar')
+    .insertAdjacentHTML(
+      'beforeend',
+      `<label><span data-t="adaIs"></span><select id="mock-admin"><option value="" data-t="member"></option><option value="1" data-t="sysAdmin"></option></select></label>`,
+    )
+  document.body.insertAdjacentHTML('beforeend', '<div popover id="info-pop"></div>')
+  const pop = document.getElementById('info-pop')
+  const showPop = (html, anchor, label) => {
+    pop.innerHTML = html
+    pop.setAttribute('role', 'dialog')
+    pop.setAttribute('aria-label', label)
+    if (!pop.matches(':popover-open')) pop.showPopover()
+    const r = anchor.getBoundingClientRect()
+    pop.style.position = 'fixed'
+    pop.style.inset = 'auto'
+    pop.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - pop.offsetHeight - 8)) + 'px'
+    pop.style.left = Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8)) + 'px'
+    pop.querySelector('button, [href], select, input')?.focus()
+  }
+  let popAnchor = null
+  pop.addEventListener('toggle', (e) => {
+    if (e.newState === 'closed') popAnchor?.focus?.()
+  })
+
+  // FR-G-17: the git mark
+  const sync = { state: 'idle', last: [-2, 'minute'], alt: false }
+  const gitPanel = (id) => {
+    const n = index.get(id).node
+    const [repo, where] = n.git
+    const [br, folder] = where.split(' · ')
+    const row = (k, v) => `<div class="kv"><dt>${t(k)}</dt><dd>${v}</dd></div>`
+    return `
+  <div class="pop-head"><h2>${svg('git')} ${esc(n.t[ui.lang])}</h2><button type="button" class="icon-btn" data-pop-close aria-label="${t('close')}">${svg('x')}</button></div>
+  <dl class="kvs">
+    ${row('repo', `<code>${esc(repo)}</code>`)}${row('branch', `<code>${esc(br)}</code>`)}
+    ${row('lastPull', sync.state === 'done' ? t('justNow') : ago(...sync.last))}
+    ${ui.sysAdmin ? `${row('folder', folder ? `<code>${esc(folder)}</code>` : '/')}${row('credential', t('credKind'))}${row('lastPush', ago(-12, 'minute'))}${row('lastCall', ago(-2, 'minute'))}${row('lastError', t('noError'))}` : ''}
+  </dl>
+  ${sync.state === 'done' ? `<div class="notice notice-ok pop-note" role="status">${svg('check')}<span>${sync.alt ? t('broughtIn', 2) : t('upToDate')}</span></div>` : ''}
+  <div class="pop-foot">${ui.sysAdmin ? `<button type="button" class="btn btn-secondary" data-git-check="${id}" ${sync.state === 'checking' ? 'aria-busy="true" disabled' : ''}>${sync.state === 'checking' ? `<span class="spinner" aria-hidden="true"></span>${t('checking')}` : `${svg('restore')}${t('checkNow')}`}</button><button type="button" class="link-btn">${t('bindingSettings')}</button>` : `<p class="muted">${t('adminOnly')}</p>`}</div>`
+  }
+
+  // FR-E-15: a person's card
+  const people2 = {
+    'Grace Example': {
+      email: 'grace@example.test',
+      groups: ['Editors', 'Platform team'],
+      role: 'writer',
+      present: true,
+    },
+    'Ada Example': { email: 'ada@example.test', groups: ['Platform team'], role: 'admin' },
+    'Carla Example': { email: 'carla@example.test', groups: ['Support'], role: 'reader' },
+    'Dan Example': { email: 'dan@example.test', groups: ['Support'], role: 'reader' },
+    'Release bot': { agent: true, present: true },
+  }
+  const personKey = (s) => {
+    const x = s
+      .replace(/^@/, '')
+      .replace(/ \(.*\)$/, '')
+      .trim()
+    return Object.keys(people2).find((k) => k === x || k.split(' ')[0] === x)
+  }
+  const personCard = (key) => {
+    const p = people2[key]
+    const row = (k, v) => `<div class="kv"><dt>${t(k)}</dt><dd>${v}</dd></div>`
+    return `
+  <div class="pop-head"><h2><span class="mini" aria-hidden="true">${p.agent ? svg('bot') : initials(key)}</span> ${esc(key)}${p.agent ? ` <span class="agent-badge">${svg('bot')}${t('agent')}</span>` : ''}</h2><button type="button" class="icon-btn" data-pop-close aria-label="${t('close')}">${svg('x')}</button></div>
+  <dl class="kvs">
+    ${p.agent ? `${row('actsFor', 'Grace Example')}${row('token', t('tokenRw'))}` : `${row('email', `<span>${esc(p.email)}</span>`)}${row('groups', p.groups.map(esc).join(', '))}${ui.screen === 'document' || ui.screen === 'collection' ? row('roleHere', roleName(p.role)) : ''}`}
+    ${p.present && ui.screen === 'document' ? row('presentNow', t('editing')) : ''}
+  </dl>
+  ${p.agent ? `<p class="muted pop-note">${t('agentNote')}</p>` : ''}`
+  }
+
+  // FR-B-20: icons
+  const editableIcon = (id) => {
+    const e = index.get(id)
+    return e.isColl ? isCollAdmin(e.node) : editable()
+  }
+  const iconPicker = (id) => {
+    const cur = iconOf[id] ?? { icon: null, hue: 'blue' }
+    return `
+  <div class="pop-head"><h2>${t('icon')}</h2><button type="button" class="icon-btn" data-pop-close aria-label="${t('close')}">${svg('x')}</button></div>
+  <div class="icon-grid" role="group" aria-label="${t('icon')}">${iconChoices.map((ic) => `<button type="button" class="icon-choice" data-pick-icon="${id}:${ic}" aria-pressed="${cur.icon === ic}" aria-label="${t('iconNames')[ic]}" style="--h:${hueValue[cur.hue]};--c:${cur.hue === 'gray' ? 0 : 0.07}">${svg(ic)}</button>`).join('')}</div>
+  <div class="hue-row" role="group" aria-label="${t('iconColour')}">${Object.keys(hueValue)
+    .map(
+      (h) =>
+        `<button type="button" class="hue" data-pick-hue="${id}:${h}" aria-pressed="${cur.hue === h}" aria-label="${t('hues')[h]}" style="--h:${hueValue[h]};--c:${h === 'gray' ? 0 : 0.11}"></button>`,
+    )
+    .join('')}</div>
+  ${iconOf[id] ? `<div class="pop-foot"><button type="button" class="btn btn-secondary" data-remove-icon="${id}">${t('removeIcon')}</button></div>` : ''}`
+  }
+
+  const beforeDetails = window.afterRender
+  window.afterRender = () => {
+    beforeDetails?.()
+    document.getElementById('mock-admin').value = ui.sysAdmin ? '1' : ''
+    document
+      .querySelectorAll('#mock-admin [data-t], [data-t="adaIs"]')
+      .forEach((o) => (o.textContent = t(o.dataset.t)))
+    // Icons in the tree, the collection's list and the page title.
+    for (const id of Object.keys(iconOf)) {
+      const svgEl = document.querySelector(`#ti-${id} > .ti-row > svg`)
+      if (svgEl) svgEl.outerHTML = tile(id, 'small')
+      const link = document.querySelector(`.content .rows a[data-open="${id}"]`)
+      link
+        ?.closest('li')
+        ?.querySelector(':scope > svg')
+        ?.replaceWith(
+          Object.assign(document.createElement('span'), { innerHTML: tile(id, 'small') })
+            .firstChild,
+        )
+    }
+    const h1 =
+      ui.screen === 'document'
+        ? document.getElementById('doc-title')
+        : ui.screen === 'collection'
+          ? document.querySelector('.page-title h1')
+          : null
+    if (h1 && ui.current && doc.as !== 'noaccess') {
+      const id = ui.screen === 'document' ? ui.current : index.get(ui.current).coll.id
+      const can = editableIcon(id)
+      const html = can
+        ? `<button type="button" class="icon-btn icon-set ${iconOf[id] ? 'has' : ''}" data-icon-for="${id}" aria-label="${t(iconOf[id] ? 'changeIcon' : 'setIcon')}">${iconOf[id] ? tile(id, 'large') : `${svg('plus')}<span>${t('setIcon')}</span>`}</button>`
+        : tile(id, 'large')
+      if (html && ui.screen === 'document')
+        h1.insertAdjacentHTML('beforebegin', `<div class="title-icon">${html}</div>`)
+      if (html && ui.screen === 'collection')
+        h1.outerHTML = `<div class="title-group">${html}${h1.outerHTML}</div>`
+    }
+    // People: faces, comment authors, names in lists and mentions open a card.
+    const faces = document.querySelector('.faces')
+    if (faces) {
+      faces.removeAttribute('aria-hidden')
+      ;['Grace Example', 'Release bot'].forEach((n, i) => {
+        const f = faces.children[i]
+        if (!f) return
+        f.dataset.person = n
+        f.setAttribute('role', 'button')
+        f.tabIndex = 0
+        f.setAttribute('aria-label', t('card', n))
+      })
+    }
+    document.querySelectorAll('.c-who, .p-name').forEach((el) => {
+      const k = personKey(el.textContent)
+      if (!k) return
+      el.dataset.person = k
+      el.setAttribute('role', 'button')
+      el.tabIndex = 0
+      el.classList.add('person-link')
+    })
+    document.querySelectorAll('.mention').forEach((el) => {
+      const k = personKey(el.textContent)
+      if (k) {
+        el.dataset.person = k
+        el.classList.add('person-link')
+      }
+    })
+  }
+  document.addEventListener(
+    'click',
+    (e) => {
+      const el = e.target.closest(
+        '[data-git],[data-git-check],[data-person],[data-icon-for],[data-pick-icon],[data-pick-hue],[data-remove-icon],[data-pop-close]',
+      )
+      if (!el) return
+      if (el.hasAttribute('data-pop-close')) return pop.hidePopover()
+      if (el.dataset.git) {
+        e.stopPropagation()
+        popAnchor = el
+        sync.state = 'idle'
+        return showPop(gitPanel(el.dataset.git), el, t('gitDetails'))
+      }
+      if (el.dataset.gitCheck) {
+        const id = el.dataset.gitCheck
+        sync.state = 'checking'
+        pop.innerHTML = gitPanel(id)
+        setTimeout(() => {
+          sync.state = 'done'
+          sync.alt = !sync.alt
+          pop.innerHTML = gitPanel(id)
+          pop.querySelector('[data-git-check]')?.focus()
+        }, 900)
+        return
+      }
+      if (el.dataset.person) {
+        e.stopPropagation()
+        popAnchor = el
+        return showPop(personCard(el.dataset.person), el, t('card', el.dataset.person))
+      }
+      if (el.dataset.iconFor) {
+        popAnchor = el
+        return showPop(iconPicker(el.dataset.iconFor), el, t('icon'))
+      }
+      if (el.dataset.pickIcon) {
+        const [id, ic] = el.dataset.pickIcon.split(':')
+        iconOf[id] = { hue: iconOf[id]?.hue ?? 'blue', icon: ic }
+        render()
+        pop.innerHTML = iconPicker(id)
+        return pop.querySelector(`[data-pick-icon="${id}:${ic}"]`).focus()
+      }
+      if (el.dataset.pickHue) {
+        const [id, h] = el.dataset.pickHue.split(':')
+        iconOf[id] = { icon: iconOf[id]?.icon ?? 'file', hue: h }
+        render()
+        pop.innerHTML = iconPicker(id)
+        return pop.querySelector(`[data-pick-hue="${id}:${h}"]`).focus()
+      }
+      if (el.dataset.removeIcon) {
+        delete iconOf[el.dataset.removeIcon]
+        render()
+        pop.hidePopover()
+      }
+    },
+    true,
+  )
+  document.addEventListener('keydown', (e) => {
+    if (
+      (e.key === 'Enter' || e.key === ' ') &&
+      e.target.matches?.('[data-person][role="button"]')
+    ) {
+      e.preventDefault()
+      e.target.click()
+    }
+  })
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'mock-admin') {
+      ui.sysAdmin = !!e.target.value
+      render()
+    }
+  })
+
+  const gitState = (admin, then) => () => {
+    pop.hidePopover?.()
+    document.getElementById('roles').close()
+    ui.sysAdmin = admin
+    ui.screen = 'collection'
+    ui.state = 'normal'
+    ui.current = 'projects'
+    ui.expanded.add('projects')
+    render()
+    then?.()
+  }
+  Object.assign(window.__mock.states, {
+    'git details member': gitState(false, () =>
+      document.querySelector('.content [data-git="p-homelab"]').click(),
+    ),
+    'git details admin': gitState(true, () =>
+      document.querySelector('.content [data-git="p-homelab"]').click(),
+    ),
+    'git checked': gitState(true, () => {
+      document.querySelector('.content [data-git="p-homelab"]').click()
+      sync.state = 'done'
+      pop.innerHTML = gitPanel('p-homelab')
+    }),
+    'person card': () => {
+      pop.hidePopover?.()
+      ui.sysAdmin = false
+      window.__mock.states['doc editor']()
+      document.querySelector('.faces [data-person]').click()
+    },
+    'agent card': () => {
+      pop.hidePopover?.()
+      window.__mock.states['doc editor']()
+      document.querySelectorAll('.faces [data-person]')[1].click()
+    },
+    'icon picker': () => {
+      pop.hidePopover?.()
+      window.__mock.states['doc editor']()
+      document.querySelector('[data-icon-for]').click()
+    },
+  })
+  for (const k of Object.keys(window.__mock.states)) {
+    const f = window.__mock.states[k]
+    window.__mock.states[k] = () => {
+      if (pop.matches(':popover-open')) pop.hidePopover()
+      f()
+    }
+  }
   render()
 </script>
