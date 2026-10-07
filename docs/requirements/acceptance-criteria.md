@@ -211,6 +211,15 @@ not from whoever runs the server.
 gives no reason, then it is refused; when they give it to another member with a reason, then that member owns it, the administrator has
 read none of its documents, the action is audited with its reason, and both members are notified.
 
+**AC-B-21-1 (FR-B-21)** Given a personal collection, when a member who is not its owner asks to make it
+shared, then it is refused; when its owner asks, then every administrator is told, and until one
+answers the collection stays personal and no administrator reads it.
+
+**AC-B-21-2 (FR-B-21)** Given a request approved by an administrator, then the collection is shared, its
+owner is its collection administrator, a group invited to read is its reader role, a member who had
+accepted an invitation to edit is a writer, the owner is told, and no way is offered to make it
+personal again.
+
 **AC-B-18-1 (FR-B-18)** Given a member creating or renaming a document, when the title has 101 characters,
 then it is refused with the limit of 100 stated, in the interface and in the API; when it has 100, it
 is kept; when 85 are typed, the form shows that 15 are left.

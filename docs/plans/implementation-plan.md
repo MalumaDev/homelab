@@ -29,7 +29,7 @@ failing test each step starts from, the acceptance criteria it closes. Architect
 | S2b | **Sharing and organising** | FR-A-15 to FR-A-18, FR-B-07 to FR-B-10, FR-B-13, FR-B-14, FR-B-20 | share a public link, archive and trash, tag, export and import, give icons | to write | Not started |
 | S3 | **Editor and real time, git included** | FR-B-02, FR-B-11, FR-B-12, FR-B-19, FR-C-01 to FR-C-06, FR-C-10 to FR-C-12, FR-D-01, FR-D-02 | write together in real time with the full editor, in database and git collections, with attachments; versions recorded | to write | Not started |
 | S4 | **History and audit** | FR-D-03 to FR-D-07, FR-D-11; the configured retention of FR-D-10 (owner, 2026-10-05) | see a document's history, compare and restore versions; administrators see and export the audit | to write | Not started |
-| S5 | **Working together** | FR-A-14, FR-E-01 to FR-E-15 | comment, reply, react, mention, follow documents, get notifications, use the home | to write | Not started |
+| S5 | **Working together** | FR-A-14, FR-B-21 (asking to make a personal collection shared, the same request and answer as FR-A-14), FR-E-01 to FR-E-15 | comment, reply, react, mention, follow documents, get notifications, use the home | to write | Not started |
 | S6 | **Finding** | FR-F-01 to FR-F-10; NFR-002 measured | search in Italian and English, filter, navigate the tree, outline and palette | to write | Not started |
 | S7 | **Offline** | FR-C-07 to FR-C-09, FR-C-13, FR-C-14; NFR-030 | keep reading and editing the offline set without a connection | to write | Not started |
 | S8 | **Agents** | FR-G-07 to FR-G-10, FR-G-14; NFR-012 for MCP | connect an AI agent with a personal token and let it read, write and comment | to write | Not started |
