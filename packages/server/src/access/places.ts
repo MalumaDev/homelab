@@ -11,7 +11,7 @@ interface GrantRow {
 }
 
 // Rows the database's checks already constrain; anything else is not a grant.
-const grantOf = (row: GrantRow): Grant | undefined => {
+export const grantOf = (row: GrantRow): Grant | undefined => {
   const right =
     row.right === 'read' || row.right === 'edit' || row.right === 'admin' ? row.right : undefined
   if (right === undefined) return undefined

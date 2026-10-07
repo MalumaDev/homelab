@@ -19,6 +19,7 @@ import { errorResponse } from '@homelab/contract/errors'
 import type { DB } from './storage/database-types.ts'
 import type { Config } from './config/config.ts'
 import { registerHealth } from './health/health.ts'
+import { registerRoles } from './access/roles.ts'
 import { registerContent } from './content/content.ts'
 import { authenticator, memberOf, registerIdentity } from './identity/identity.ts'
 
@@ -199,6 +200,7 @@ export const buildApp = async ({
   registerHealth(app, config, db)
   registerIdentity(app, config, db, now)
   registerContent(app, db, authenticator(db, config, now), now)
+  registerRoles(app, db, authenticator(db, config, now), now)
   return app
 }
 

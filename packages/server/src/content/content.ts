@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto'
 import {
   collection,
+  collectionName,
   collections,
   document,
   documents,
@@ -13,6 +14,7 @@ import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
 import { z } from 'zod'
 import { mayCreate } from '../access/access.ts'
+import { administered, checkedRoles, writeRoles } from '../access/roles.ts'
 import { collectionOf, placeOf, readableChildren, readableCollections } from '../access/places.ts'
 import { collectionRights, rightsAt } from '../access/rights.ts'
 import { httpError, type App } from '../app.ts'
@@ -58,15 +60,19 @@ export const registerContent = (
     { schema: { body: newCollection, response: { 201: collection, default: errorResponse } } },
     async (request, reply) => {
       const member = await authenticate(request)
-      const { name, kind } = request.body
+      const { name, kind, roles = [] } = request.body
       if (!mayCreate(member, kind)) {
         throw httpError(403, 'only administrators create shared collections')
       }
+      if (kind === 'personal' && roles.length > 0) {
+        throw httpError(400, 'a personal collection is shared by invitation, not roles')
+      }
+      const checked = await checkedRoles(db, roles)
       const id = randomUUID()
       await withAudit(
         db,
-        async (trx) =>
-          trx
+        async (trx) => {
+          await trx
             .insertInto('collections')
             .values({
               id,
@@ -76,7 +82,9 @@ export const registerContent = (
               owner_id: kind === 'personal' ? member.id : null,
               created_at: now().toISOString(),
             })
-            .execute(),
+            .execute()
+          await writeRoles(trx, id, checked)
+        },
         () => ({
           actor: { member: member.id },
           action: 'collection.create',
@@ -86,6 +94,39 @@ export const registerContent = (
         now,
       )
       return reply.code(201).send({ id, name, kind, storage: 'database' })
+    },
+  )
+
+  // Its collection administrators rename a collection; a personal one, its owner (FR-A-07).
+  app.put(
+    '/api/collections/:id/name',
+    {
+      schema: {
+        params: byId,
+        body: collectionName,
+        response: { 204: z.null(), default: errorResponse },
+      },
+    },
+    async (request, reply) => {
+      const member = await authenticate(request)
+      await administered(db, member, request.params.id)
+      await withAudit(
+        db,
+        async (trx) =>
+          trx
+            .updateTable('collections')
+            .set({ name: request.body.name })
+            .where('id', '=', request.params.id)
+            .execute(),
+        () => ({
+          actor: { member: member.id },
+          action: 'collection.rename',
+          target: { kind: 'collection', id: request.params.id },
+          outcome: 'done',
+        }),
+        now,
+      )
+      return reply.code(204).send(null)
     },
   )
 

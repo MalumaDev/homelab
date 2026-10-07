@@ -19,6 +19,15 @@ export const me = z.object({
 export const languageChoice = z.object({ language })
 export const themeChoice = z.object({ theme })
 
+// Members and groups by name, for the fields that name who gets a role or a permission (FR-A-07).
+export const directoryQuery = z.object({ q: z.string().trim().min(1).max(100) })
+
+export const directory = z.object({
+  members: z.array(z.object({ id: z.string(), name: z.string() })),
+  groups: z.array(z.string()),
+})
+
 export type Me = z.infer<typeof me>
 export type Language = z.infer<typeof language>
 export type Theme = z.infer<typeof theme>
+export type Directory = z.infer<typeof directory>

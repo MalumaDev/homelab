@@ -3,6 +3,8 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { errorResponse } from '@homelab/contract/errors'
 import {
+  directory,
+  directoryQuery,
   language as languages,
   languageChoice,
   theme as themes,
@@ -12,7 +14,7 @@ import {
   type Theme,
 } from '@homelab/contract/identity'
 import type { FastifyRequest } from 'fastify'
-import type { Kysely } from 'kysely'
+import { sql, type Kysely } from 'kysely'
 import * as oidc from 'openid-client'
 import { z } from 'zod'
 import { httpError, type App } from '../app.ts'
@@ -297,6 +299,34 @@ export const registerIdentity = (
         .where('id', '=', member.id)
         .execute()
       return reply.code(204).send(null)
+    },
+  )
+
+  // Members by name and the groups members signed in with, for naming who gets a role (FR-A-07). Names
+  // only: no e-mail address (§9 of AGENTS.md applies to what members see of each other too).
+  app.get(
+    '/api/directory',
+    {
+      schema: {
+        querystring: directoryQuery,
+        response: { 200: directory, default: errorResponse },
+      },
+    },
+    async (request, _reply) => {
+      await authenticator(db, config, now)(request)
+      const q = request.query.q.toLowerCase()
+      const members = await db
+        .selectFrom('members')
+        .select(['id', 'display_name as name'])
+        .where(sql<boolean>`instr(lower(display_name), ${q}) > 0`)
+        .orderBy('display_name')
+        .limit(20)
+        .execute()
+      const groups = await sql<{ name: string }>`
+        select distinct value as name from sessions, json_each(sessions.groups)
+        where json_each.type = 'text' and instr(lower(value), ${q}) > 0
+        order by value limit 20`.execute(db)
+      return { members, groups: groups.rows.map((row) => row.name) }
     },
   )
 

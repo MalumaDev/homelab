@@ -12,10 +12,43 @@ export const collection = z.object({
   storage: z.literal('database'),
 })
 
+// Who a role or a permission names (FR-A-07, FR-A-08).
+const subject = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('everyone') }),
+  z.object({ kind: z.literal('group'), name: z.string().trim().min(1).max(200) }),
+  z.object({ kind: z.literal('member'), id: z.string() }),
+])
+
+const right = z.enum(['read', 'edit', 'admin'])
+
+// A role of a shared collection: reader, writer or collection administrator (FR-A-07).
+export const role = z.object({ right, subject })
+
+// The whole set of a collection's roles, replaced at once.
+export const roleList = z.object({ roles: z.array(role).max(500).readonly() })
+
+// As listed: a member is shown with their name.
+export const roleViews = z.object({
+  roles: z.array(
+    z.object({
+      right,
+      subject: z.discriminatedUnion('kind', [
+        z.object({ kind: z.literal('everyone') }),
+        z.object({ kind: z.literal('group'), name: z.string() }),
+        z.object({ kind: z.literal('member'), id: z.string(), name: z.string() }),
+      ]),
+    }),
+  ),
+})
+
 export const newCollection = z.object({
   name: title,
   kind: z.enum(['personal', 'shared']),
+  // Shared collections only; a personal one is shared by invitation (FR-A-19).
+  roles: z.array(role).max(500).readonly().optional(),
 })
+
+export const collectionName = z.object({ name: title })
 
 export const collections = z.object({ collections: z.array(collection) })
 
@@ -36,6 +69,8 @@ export const newDocument = z.object({ title })
 export type Collection = z.infer<typeof collection>
 export type Collections = z.infer<typeof collections>
 export type NewCollection = z.input<typeof newCollection>
+export type Role = z.infer<typeof role>
+export type RoleViews = z.infer<typeof roleViews>
 export type DocumentSummary = z.infer<typeof documentSummary>
 export type Documents = z.infer<typeof documents>
 export type Document = z.infer<typeof document>

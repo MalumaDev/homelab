@@ -22,7 +22,8 @@ as an OpenAPI document generated from the Zod contracts; no client is generated 
 | Group | Main operations | Module |
 |---|---|---|
 | `me` | Who I am, language, theme, layout | identity |
-| `collections` | List, create, change (administrators) | content, admin |
+| `directory` | Members and groups by name, for the fields that name who gets a role or a permission; names only | identity |
+| `collections` | List; create, with its roles (administrators); rename; list and replace the roles at once (collection administrators); unreadable answers 404, not allowed 403 | content, access, admin |
 | `documents` | Tree, read, create, rename, move, reorder, archive, trash, restore, delete | content |
 | `permissions` | Read effective and own, change | access |
 | `access-requests` | Ask, list (administrators) | access |
