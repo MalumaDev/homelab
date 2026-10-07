@@ -1,9 +1,10 @@
 ---
 id: TASK-58
 title: 'Document titles are limited to 100 characters, with a counter near the limit'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-06 20:53'
+updated_date: '2026-10-07 21:39'
 labels: []
 dependencies: []
 ordinal: 76000
@@ -17,5 +18,5 @@ FR-B-18 (owner, 2026-10-06, design iteration step 2). The S1 contract accepts up
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AC-B-18-1 has a passing test in the API and in the interface
+- [x] #1 AC-B-18-1 has a passing test in the API and in the interface
 <!-- AC:END -->

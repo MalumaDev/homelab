@@ -23,6 +23,7 @@ import { registerDocumentPermissions } from './access/document-permissions.ts'
 import { registerInvitations } from './access/invitations.ts'
 import { registerRoles } from './access/roles.ts'
 import { registerContent } from './content/content.ts'
+import { registerTree } from './content/tree.ts'
 import { authenticator, memberOf, registerIdentity } from './identity/identity.ts'
 
 interface AppOptions {
@@ -53,6 +54,16 @@ export const httpError = (statusCode: number, message: string): Error & { status
 interface Violation {
   readonly path: string
   readonly code: string
+  readonly limit?: number
+}
+
+// The bound a too long or too short value broke, as Zod reports it.
+const limitOf = (params: unknown): { limit: number } | Record<string, never> => {
+  const bound: unknown =
+    typeof params === 'object' && params !== null
+      ? (Reflect.get(params, 'maximum') ?? Reflect.get(params, 'minimum'))
+      : undefined
+  return typeof bound === 'number' ? { limit: bound } : {}
 }
 
 // The one error shape (interfaces.md, Errors): never a stack trace or an internal message.
@@ -74,6 +85,7 @@ const violationsOf = (error: FastifyError): readonly Violation[] =>
     ? error.validation.map((issue) => ({
         path: `${error.validationContext ?? ''}${issue.instancePath}`,
         code: issue.keyword,
+        ...limitOf(issue.params),
       }))
     : []
 
@@ -202,6 +214,7 @@ export const buildApp = async ({
   registerHealth(app, config, db)
   registerIdentity(app, config, db, now)
   registerContent(app, db, authenticator(db, config, now), now)
+  registerTree(app, db, authenticator(db, config, now), now)
   registerRoles(app, db, authenticator(db, config, now), now)
   registerDocumentPermissions(app, db, authenticator(db, config, now), now)
   registerInvitations(app, db, authenticator(db, config, now), now)

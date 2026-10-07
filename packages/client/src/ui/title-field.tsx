@@ -1,0 +1,37 @@
+// A document's title: 1 to 100 characters; once fewer than 20 are left the field says how many, and a
+// longer title is refused with the limit stated (FR-B-18).
+import { documentTitleLimit } from '@homelab/contract/limits'
+import { Plural, Trans, useLingui } from '@lingui/react/macro'
+import { useState } from 'react'
+import { FieldError, Input, Label, Text, TextField } from 'react-aria-components'
+
+export const TitleField = ({ defaultValue = '' }: { readonly defaultValue?: string }) => {
+  const { t } = useLingui()
+  const [title, setTitle] = useState(defaultValue)
+  const left = documentTitleLimit - title.trim().length
+  return (
+    <TextField
+      name="title"
+      isRequired
+      value={title}
+      onChange={setTitle}
+      // Checked as the member types, so the field and the form agree at once.
+      isInvalid={left < 0}
+    >
+      <Label>
+        <Trans>Title</Trans>
+      </Label>
+      <Input />
+      {left >= 0 && left < 20 ? (
+        <Text slot="description">
+          <Plural value={left} one="# character left" other="# characters left" />
+        </Text>
+      ) : null}
+      <FieldError>
+        {({ validationErrors }) =>
+          left < 0 ? t`At most ${documentTitleLimit} characters.` : validationErrors.join(' ')
+        }
+      </FieldError>
+    </TextField>
+  )
+}

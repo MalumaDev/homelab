@@ -29,11 +29,11 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is do
    (the `braces` audit exception).
 3. The design iteration (D) is done (2026-10-07, task-55): direction A (decision-17) and the clickable
    prototype `docs/design/shell.html` agreed; the requirements it added are assigned to S2, S5 and S9 in
-   `implementation-plan.md`. Open: task-58, task-59 (emoji decisions), OQ-034 (in part), OQ-035.
+   `implementation-plan.md`. Open: task-59 (emoji decisions), OQ-034 (in part), OQ-035.
    Next: S2 split in two (S2a permissions and tree, S2b sharing and organising; templates and
    descriptions to S3, access requests to S5); the S2a plan `docs/plans/s2a-permissions-tree.md` approved
-   2026-10-07 (task-60, subtasks task-60.1 to task-60.11). Steps 1 to 6 merged; step 7 (invitations to a personal collection) on
-   `feature/s2a-7-invitations`, awaiting merge; task-61 (size budget) open.
+   2026-10-07 (task-60, subtasks task-60.1 to task-60.11). Steps 1 to 7 merged; step 8 (the tree) on `feature/s2a-8-tree`,
+   awaiting merge; task-61 (size budget) open.
 4. Decision 19 (stemmer package) waits for S6.
 
 ## How the owner works with agents

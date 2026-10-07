@@ -7,6 +7,7 @@ import { memberLanguage } from './0004-member-language.ts'
 import { memberTheme } from './0005-member-theme.ts'
 import { permissions } from './0006-permissions.ts'
 import { invitations } from './0007-invitations.ts'
+import { documentOrder } from './0008-document-order.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -16,4 +17,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0005-member-theme': memberTheme,
   '0006-permissions': permissions,
   '0007-invitations': invitations,
+  '0008-document-order': documentOrder,
 }

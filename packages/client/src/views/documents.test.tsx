@@ -34,6 +34,37 @@ describe('the documents of a collection', () => {
     expect(await accessibilityViolations()).toEqual([])
   })
 
+  test('AC-B-18-1 near the limit the title field says how many characters are left', async () => {
+    const screen = await show(<NewDocument onCreate={() => undefined} />)
+    await userEvent.fill(screen.getByLabelText('Title'), 'x'.repeat(80))
+    expect(screen.getByText(/characters? left/).query()).toBeNull()
+    await userEvent.fill(screen.getByLabelText('Title'), 'x'.repeat(85))
+    await expect.element(screen.getByText('15 characters left')).toBeVisible()
+    expect(await accessibilityViolations()).toEqual([])
+  })
+
+  test('AC-B-18-1 an empty title is refused without the limit, one of 101 with it; one of 100 is sent', async () => {
+    const sent: unknown[] = []
+    const screen = await show(
+      <NewDocument
+        onCreate={(document) => {
+          sent.push(document)
+        }}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Create document' }))
+    expect(screen.getByText('At most 100 characters.').query()).toBeNull()
+    expect(sent).toEqual([])
+    await userEvent.fill(screen.getByLabelText('Title'), 'x'.repeat(101))
+    await userEvent.click(screen.getByRole('button', { name: 'Create document' }))
+    await expect.element(screen.getByText('At most 100 characters.')).toBeVisible()
+    expect(sent).toEqual([])
+    await userEvent.fill(screen.getByLabelText('Title'), 'x'.repeat(100))
+    expect(screen.getByText('At most 100 characters.').query()).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Create document' }))
+    await expect.poll(() => sent).toEqual([{ title: 'x'.repeat(100) }])
+  })
+
   test('a document shows its title, and says when it is empty', async () => {
     const screen = await show(
       <DocumentPage

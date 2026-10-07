@@ -24,7 +24,7 @@ as an OpenAPI document generated from the Zod contracts; no client is generated 
 | `me` | Who I am, language, theme, layout | identity |
 | `directory` | Members by name or e-mail address and groups by name, for the fields that name who gets a role or a permission | identity |
 | `collections` | List; create, with its roles (administrators); list the roles (whoever reads it); rename and replace the roles at once (collection administrators); unreadable answers 404, not allowed 403 | content, access, admin |
-| `documents` | Tree, read, create, rename, move, reorder, archive, trash, restore, delete | content |
+| `documents` | Tree (a document's readable children; create under it), read, create, rename, place (move with its children and order among the new siblings, in one change; never into itself or another collection), archive, trash, restore, delete | content |
 | `invitations` | Invite to a personal collection, list its invitations (whoever reads it), withdraw (its owner); the member's pending ones, accept, decline; leave a collection one was given | access |
 | `permissions` | A document's own read and edit lists, none meaning inherited: listed by whoever reads it, replaced by whoever edits it; a list giving more than the parent is refused (400) | access |
 | `access-requests` | Ask, list (administrators) | access |
@@ -51,7 +51,7 @@ deletes, changes permissions or shares (OQ-026).
 
 ## Errors
 
-Every error has one shape: status, code, violations and the request ID (`frontend.md` §3, NFR-042). Every route declares it as
+Every error has one shape: status, code, violations (each with its path, its code and, for a value too long or too short, the limit it broke) and the request ID (`frontend.md` §3, NFR-042). Every route declares it as
 its `default` response, so no reply leaves unvalidated (NFR-016, decision-15). Every response, errors
 included, carries the `x-request-id` and `x-release` headers (NFR-042, NFR-044); the server makes the
 request ID and never takes it from the request.

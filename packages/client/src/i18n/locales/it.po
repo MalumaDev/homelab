@@ -15,6 +15,10 @@ msgstr "{from} ti invita a modificare {name}"
 msgid "{from} invites you to read {name}"
 msgstr "{from} ti invita a leggere {name}"
 
+#: src/ui/title-field.tsx
+msgid "{left, plural, one {# character left} other {# characters left}}"
+msgstr "{left, plural, one {# carattere rimasto} other {# caratteri rimasti}}"
+
 #: src/ui/reload-prompt.tsx
 msgid "A new version is available. Reload the page to keep working."
 msgstr "È disponibile una nuova versione. Ricarica la pagina per continuare a lavorare."
@@ -27,6 +31,10 @@ msgstr "Accetta"
 #: src/shell/account-menu.tsx
 msgid "Account: {0}"
 msgstr "Account: {0}"
+
+#: src/ui/title-field.tsx
+msgid "At most {documentTitleLimit} characters."
+msgstr "Al massimo {documentTitleLimit} caratteri."
 
 #: src/views/new-collection.tsx
 msgid "Create collection"
@@ -134,7 +142,7 @@ msgstr "Questa collezione non ha ancora documenti."
 msgid "This document is empty."
 msgstr "Questo documento è vuoto."
 
-#: src/views/documents.tsx
+#: src/ui/title-field.tsx
 msgid "Title"
 msgstr "Titolo"
 

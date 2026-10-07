@@ -1,7 +1,11 @@
 // Collections and documents (FR-B-01, FR-B-04, FR-B-16).
 import { z } from 'zod'
+import { documentTitleLimit } from './limits.ts'
 
 const title = z.string().trim().min(1).max(200)
+
+// A document's title: 1 to 100 characters, spaces at either end removed (FR-B-18).
+const documentTitle = z.string().trim().min(1).max(documentTitleLimit)
 
 export const collection = z.object({
   id: z.string(),
@@ -101,7 +105,16 @@ export const document = z.object({
   createdAt: z.iso.datetime(),
 })
 
-export const newDocument = z.object({ title })
+export const newDocument = z.object({ title: documentTitle })
+
+export const documentRename = z.object({ title: documentTitle })
+
+// Where a document goes: under a parent of the same collection, or its top level, at a position among
+// the parent's children (FR-B-05, FR-B-06).
+export const documentPlace = z.object({
+  parentId: z.string().nullable(),
+  index: z.number().int().min(0),
+})
 
 export type Collection = z.infer<typeof collection>
 export type Collections = z.infer<typeof collections>

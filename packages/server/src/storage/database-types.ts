@@ -36,6 +36,7 @@ export interface Documents {
   created_by: string;
   id: string;
   parent_id: string | null;
+  position: Generated<number>;
   title: string;
   updated_at: string;
 }

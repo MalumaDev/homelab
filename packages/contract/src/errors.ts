@@ -4,6 +4,8 @@ import { z } from 'zod'
 export const violation = z.object({
   path: z.string(),
   code: z.string(),
+  // The bound broken, for a value too long or too short (FR-B-18).
+  limit: z.number().optional(),
 })
 
 export const errorResponse = z.object({

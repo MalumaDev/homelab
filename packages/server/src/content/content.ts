@@ -15,12 +15,18 @@ import type { Kysely } from 'kysely'
 import { z } from 'zod'
 import { mayCreate } from '../access/access.ts'
 import { administered, checkedRoles, writeGrants } from '../access/roles.ts'
-import { collectionOf, placeOf, readableChildren, readableCollections } from '../access/places.ts'
-import { collectionRights, rightsAt } from '../access/rights.ts'
+import {
+  collectionOf,
+  documentAt,
+  readableChildren,
+  readableCollections,
+} from '../access/places.ts'
+import { collectionRights } from '../access/rights.ts'
 import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
+import { createDocument } from './tree.ts'
 
 const byId = z.object({ id: z.string() })
 
@@ -154,36 +160,14 @@ export const registerContent = (
       const member = await authenticate(request)
       const rights = await readable(member, request.params.id)
       if (!rights.edit) throw httpError(403, 'only editors create documents here')
-      const target = { id: request.params.id }
-      const id = randomUUID()
-      const at = now().toISOString()
-      await withAudit(
+      const created = await createDocument(
         db,
-        async (trx) =>
-          trx
-            .insertInto('documents')
-            .values({
-              id,
-              collection_id: target.id,
-              parent_id: null,
-              title: request.body.title,
-              body: '',
-              created_by: member.id,
-              created_at: at,
-              updated_at: at,
-            })
-            .execute(),
-        () => ({
-          actor: { member: member.id },
-          action: 'document.create',
-          target: { kind: 'document', id },
-          outcome: 'done',
-        }),
+        member,
+        now().toISOString(),
+        { collectionId: request.params.id, parentId: null, title: request.body.title },
         now,
       )
-      return reply
-        .code(201)
-        .send({ id, collectionId: target.id, title: request.body.title, body: '', createdAt: at })
+      return reply.code(201).send(created)
     },
   )
 
@@ -203,8 +187,7 @@ export const registerContent = (
         ])
         .where('documents.id', '=', request.params.id)
         .executeTakeFirst()
-      const place = row === undefined ? undefined : await placeOf(db, row.id)
-      if (row === undefined || place === undefined || !rightsAt(member, place).read) {
+      if (row === undefined || (await documentAt(db, member, row.id)) === undefined) {
         throw httpError(404, 'no such document')
       }
       return {

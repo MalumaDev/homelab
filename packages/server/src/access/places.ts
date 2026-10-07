@@ -2,7 +2,7 @@
 // grants, top first, in two queries whatever the depth (cross-cutting.md, Permissions).
 import { sql, type Kysely } from 'kysely'
 import type { DB } from '../storage/database-types.ts'
-import { narrow, type Grant, type Place, type Rights, type Who } from './rights.ts'
+import { narrow, rightsAt, type Grant, type Place, type Rights, type Who } from './rights.ts'
 
 interface GrantRow {
   readonly right: string
@@ -57,7 +57,13 @@ const invitationGrants = async (db: Kysely<DB>, collectionId: string): Promise<G
   return [...byId.values()].map(({ grant, except }) => ({ ...grant, except }))
 }
 
-export const placeOf = async (db: Kysely<DB>, documentId: string): Promise<Place | undefined> => {
+// A document's place, with its collection and the identifiers from the top-level document down to it.
+export interface Located extends Place {
+  readonly collectionId: string
+  readonly path: readonly string[]
+}
+
+export const placeOf = async (db: Kysely<DB>, documentId: string): Promise<Located | undefined> => {
   const chain = await db
     .withRecursive('chain(id, parent_id, collection_id, depth)', (q) =>
       q
@@ -105,6 +111,8 @@ export const placeOf = async (db: Kysely<DB>, documentId: string): Promise<Place
     )
     .execute()
   return {
+    collectionId: first.collection,
+    path: chain.map((link) => link.id),
     collection: {
       kind: first.kind === 'personal' ? 'personal' : 'shared',
       ownerId: first.owner_id,
@@ -266,8 +274,8 @@ export const readableChildren = async (
     ])
     .where('documents.collection_id', '=', collectionId)
     .where('documents.parent_id', parentId === null ? 'is' : '=', parentId)
+    .orderBy('documents.position')
     .orderBy('documents.created_at')
-    .orderBy('documents.id')
     .execute()
   const children = new Map<string, { title: string; rows: GrantRow[] }>()
   for (const row of rows) {
@@ -281,4 +289,14 @@ export const readableChildren = async (
     const rights = narrow(who, above, grants(child.rows))
     return rights.read ? [{ id, title: child.title, rights }] : []
   })
+}
+
+// A document the member may read, where it is and what they may do there; undefined otherwise, which
+// every route answers as 404 (FR-A-11).
+export const documentAt = async (db: Kysely<DB>, who: Who, documentId: string) => {
+  const located = await placeOf(db, documentId)
+  const rights = located === undefined ? undefined : rightsAt(who, located)
+  return located === undefined || rights === undefined || !rights.read
+    ? undefined
+    : { located, rights }
 }

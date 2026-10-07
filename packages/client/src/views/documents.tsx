@@ -1,8 +1,9 @@
 // A collection's documents, a new document, a document (FR-B-04): views render what they are given.
 import type { Document, DocumentSummary, NewDocument as Created } from '@homelab/contract/content'
 import { Trans } from '@lingui/react/macro'
-import { Button, Form, Input, Label, Link, TextField } from 'react-aria-components'
+import { Button, Form, Link } from 'react-aria-components'
 import { ErrorNotice } from '../ui/feedback.tsx'
+import { TitleField } from '../ui/title-field.tsx'
 
 interface DocumentsProps {
   readonly name: string
@@ -42,12 +43,7 @@ export const NewDocument = ({ onCreate, error }: NewDocumentProps) => (
       onCreate({ title: typeof title === 'string' ? title : '' })
     }}
   >
-    <TextField name="title" isRequired>
-      <Label>
-        <Trans>Title</Trans>
-      </Label>
-      <Input />
-    </TextField>
+    <TitleField />
     {error === undefined ? null : <ErrorNotice error={error} />}
     <Button type="submit">
       <Trans>Create document</Trans>

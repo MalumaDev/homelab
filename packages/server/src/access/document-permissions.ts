@@ -9,7 +9,7 @@ import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
-import { placeOf } from './places.ts'
+import { documentAt } from './places.ts'
 import { checkedRoles, grantViews, writeGrants } from './roles.ts'
 import { rightsAt, type Place, type Who } from './rights.ts'
 
@@ -43,17 +43,9 @@ const parentGives = async (db: Kysely<DB>, parent: Place, { right, subject }: Ro
 
 // The document, its collection and the member's rights there: 404 when they may not read it.
 const located = async (db: Kysely<DB>, member: Member, id: string) => {
-  const row = await db
-    .selectFrom('documents')
-    .select('collection_id')
-    .where('id', '=', id)
-    .executeTakeFirst()
-  const place = row === undefined ? undefined : await placeOf(db, id)
-  const rights = place === undefined ? undefined : rightsAt(member, place)
-  if (row === undefined || place === undefined || rights === undefined || !rights.read) {
-    throw httpError(404, 'no such document')
-  }
-  return { collectionId: row.collection_id, place, rights }
+  const found = await documentAt(db, member, id)
+  if (found === undefined) throw httpError(404, 'no such document')
+  return { collectionId: found.located.collectionId, place: found.located, rights: found.rights }
 }
 
 export const registerDocumentPermissions = (
