@@ -5,7 +5,7 @@ Updated 2026-10-07.
 ## Phase
 
 G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is done
-(`docs/plans/s1-walking-skeleton.md`, task-48); the design iteration (D) comes next.
+(`docs/plans/s1-walking-skeleton.md`, task-48) and the design iteration (D) are done; S2 comes next.
 
 ## Where work stands
 
@@ -28,14 +28,10 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is do
 2. Open from S1, as tasks: task-51 (remove the `source-map-js` release-age exception from 2026-10-07
    14:08 UTC), task-52 (Lingui's native macro transform), task-53 (Caddy's latest release), task-54
    (the `braces` audit exception).
-3. The design iteration (D): plan `docs/plans/d-design-iteration.md` approved 2026-10-06 (task-55,
-   subtasks task-55.1 to task-55.5). Step 1 done: direction A, decision-17 accepted 2026-10-06
-   (`docs/design/`); FR-F-11, FR-F-12, FR-G-16 added, OQ-033 resolved. Step 2 done 2026-10-07: the shell, home and tree (`docs/design/shell.html`), look A kept; FR-B-18
-   (titles up to 100 characters; code in S2, task-58); `doclint` duplicate-ID fix merged (task-57).
-   Step 3 done 2026-10-07: the document and the editor in the same prototype; palette A kept after three
-   proposals; FR-E-14 (the home's greeting). Step 4 done 2026-10-07: search, sharing, roles per shared collection,
-   git inside collections, descriptions, icons, person cards (FR-A-07 changed; FR-B-19, FR-B-20, FR-E-15, FR-G-17;
-   OQ-034 open). Next: step 5, administration, then the plan's closure.
+3. The design iteration (D) is done (2026-10-07, task-55): direction A (decision-17) and the clickable
+   prototype `docs/design/shell.html` agreed; the requirements it added are assigned to S2, S5 and S9 in
+   `implementation-plan.md`. Open: task-58, task-59 (emoji decisions), OQ-034 (in part), OQ-035.
+   Next slice: S2, permissions and tree; its plan is written first.
 4. Decision 18 (stemmer package) waits for S6.
 
 ## How the owner works with agents

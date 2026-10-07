@@ -1,6 +1,9 @@
 # D: design iteration
 
-Status: Approved by the owner on 2026-10-06; in progress. Task: task-55.
+Status: Done, 2026-10-07: direction A (decision-17) and the clickable prototype `docs/design/shell.html`,
+agreed by the owner. Open, elsewhere: task-58 (titles of 100 characters in the code), task-59 (decisions for
+emoji), OQ-034 (in part) and OQ-035; the screens later slices own are designed in them. The requirements this
+iteration added are assigned to slices in [implementation-plan.md](implementation-plan.md). Task: task-55.
 
 The iteration between S1 and S2 ([implementation-plan.md](implementation-plan.md), D) that
 [`frontend.md`](../engineering/frontend.md) §6 requires before the first real screens: a visual

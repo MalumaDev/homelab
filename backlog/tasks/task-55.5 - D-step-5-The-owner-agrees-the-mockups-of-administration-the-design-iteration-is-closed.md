@@ -3,10 +3,10 @@ id: TASK-55.5
 title: >-
   D step 5: The owner agrees the mockups of administration; the design iteration
   is closed
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-06 13:18'
-updated_date: '2026-10-07 10:55'
+updated_date: '2026-10-07 14:37'
 labels: []
 dependencies: []
 parent_task_id: TASK-55
@@ -21,7 +21,7 @@ Step of docs/plans/d-design-iteration.md (see its Steps table for what the pages
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The pages are in docs/design/ and published as a private page for the owner
-- [ ] #2 axe-core reports no violation on every page, light and dark, at 1280 px and 360 px
-- [ ] #3 The owner agrees the pages
+- [x] #1 The pages are in docs/design/ and published as a private page for the owner
+- [x] #2 axe-core reports no violation on every page, light and dark, at 1280 px and 360 px
+- [x] #3 The owner agrees the pages
 <!-- AC:END -->

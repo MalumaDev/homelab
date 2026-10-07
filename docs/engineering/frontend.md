@@ -1,7 +1,7 @@
 # Frontend
 
 Status: In use from S1, 2026-10-05: §1 to §5 and §8 rest on accepted decisions (decision-6, decision-9,
-decision-13 to decision-15); §7 point 1 settled by decision-17 (2026-10-06); §6 is in progress in the design iteration (D). Task: task-11, task-12,
+decision-13 to decision-15); §6 and §7 point 1 settled by the design iteration (D, done 2026-10-07) and decision-17. Task: task-11, task-12,
 task-13.
 
 How the browser client is written. The technology is named in §8, once each decision is accepted
@@ -64,6 +64,11 @@ How the browser client is written. The technology is named in §8, once each dec
   mockups of the key screens: the document tree and view, the editor, search, sharing and
   administration.
 - Views are built from the agreed mockups first; containers are wired afterwards.
+- **Agreed** (owner, 2026-10-07): direction A (decision-17, `docs/design/tokens.css`) and the clickable
+  prototype `docs/design/shell.html`: shell, home and tree, document and editor, search and sharing, roles,
+  git and credentials, administration. It is the reference for every slice's views: its layout, states and
+  copy, not its code, which is a throwaway mockup. Screens it does not show are designed in their slice with
+  the same parts.
 
 ## 7. To discuss
 
