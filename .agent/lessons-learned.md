@@ -114,3 +114,12 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   without the word "merge"; AGENTS.md §13 allows a merge only when the owner asks for it in so many words.
   The change was small and verified; it was reported at once.
 - **Rule:** a request to do work ends at a verified branch and a report; the merge waits for "merge".
+
+## L-014 A guard that skips a write must test the place it writes (2026-10-07)
+
+- **What happened:** steps 1 to 3 of S2a ticked "the step's evidence is in the plan", but the Evidence
+  table stayed empty. The script that added each row skipped it when the plan already held `| 3 | `, and
+  the Steps table above holds that text; nothing failed and the gate passed.
+- **Rule:** an idempotence guard looks inside the section it writes to, not the whole file; and an
+  acceptance criterion such as "the evidence is in the plan" is checked by reading the result before the
+  task is set *Done*.

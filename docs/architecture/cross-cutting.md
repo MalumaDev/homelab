@@ -6,7 +6,7 @@ Concerns that every module meets, and where each is decided.
 
 | Concern | Approach | Rests on |
 |---|---|---|
-| Permissions | The `access` module computes a member's effective read and edit rights from collection defaults and every ancestor, narrowing only; the same function serves HTTP, real time (per change), MCP, search (one SQL query), notifications and export | FR-A-07 to FR-A-11, CON-005, decision-4 |
+| Permissions | The `access` module computes a member's effective read and edit rights from collection defaults and every ancestor, narrowing only; the same function serves HTTP, real time (per change), MCP, search (one SQL query), notifications and export. A list loads its items with their own grants in one query and narrows each from its parent's rights; what a member may not read answers 404, what they may read but not change 403 | FR-A-07 to FR-A-11, CON-005, decision-4 |
 | Audit and history | One writer records the change and its audit entry in one transaction; no audit, no change; entries append-only by triggers; actors are members or agents with their member | FR-D-01, FR-D-07 to FR-D-10, CON-009, decision-3 |
 | Merging | Yjs merges every change; overlaps with someone else's change are reported to the member who made it, with the difference and undo | FR-C-06, FR-C-08, decision-2 |
 | Offline | Service worker for the app; y-indexeddb for the offline set chosen by the administrator; status always shown | FR-C-07 to FR-C-09, FR-C-13, decision-2, decision-6 |

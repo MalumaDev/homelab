@@ -12,7 +12,9 @@ import { errorResponse } from '@homelab/contract/errors'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
 import { z } from 'zod'
-import { mayCreate, reaches } from '../access/access.ts'
+import { mayCreate } from '../access/access.ts'
+import { collectionOf, placeOf, readableChildren, readableCollections } from '../access/places.ts'
+import { collectionRights, rightsAt } from '../access/rights.ts'
 import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Member } from '../identity/identity.ts'
@@ -26,15 +28,12 @@ export const registerContent = (
   authenticate: (request: FastifyRequest) => Promise<Member>,
   now: () => Date,
 ): void => {
-  // A collection the member may not reach does not exist for them (FR-A-11).
-  const reachable = async (member: Member, id: string) => {
-    const row = await db
-      .selectFrom('collections')
-      .select(['id', 'kind', 'owner_id'])
-      .where('id', '=', id)
-      .executeTakeFirst()
-    if (row === undefined || !reaches(member, row)) throw httpError(404, 'no such collection')
-    return row
+  // A collection the member may not read does not exist for them (FR-A-11).
+  const readable = async (member: Member, id: string) => {
+    const place = await collectionOf(db, id)
+    const rights = place === undefined ? undefined : collectionRights(member, place)
+    if (rights === undefined || !rights.read) throw httpError(404, 'no such collection')
+    return rights
   }
 
   app.get(
@@ -42,21 +41,14 @@ export const registerContent = (
     { schema: { response: { 200: collections, default: errorResponse } } },
     async (request, _reply) => {
       const member = await authenticate(request)
-      // ponytail: filters every collection in memory; S2's permissions make it one SQL query (decision-4).
-      const rows = await db
-        .selectFrom('collections')
-        .select(['id', 'name', 'kind', 'owner_id'])
-        .orderBy('name')
-        .execute()
+      const rows = await readableCollections(db, member)
       return {
-        collections: rows
-          .filter((row) => reaches(member, row))
-          .map((row) => ({
-            id: row.id,
-            name: row.name,
-            kind: row.kind === 'shared' ? ('shared' as const) : ('personal' as const),
-            storage: 'database' as const,
-          })),
+        collections: rows.map((row) => ({
+          id: row.id,
+          name: row.name,
+          kind: row.kind === 'shared' ? ('shared' as const) : ('personal' as const),
+          storage: 'database' as const,
+        })),
       }
     },
   )
@@ -102,15 +94,9 @@ export const registerContent = (
     { schema: { params: byId, response: { 200: documents, default: errorResponse } } },
     async (request, _reply) => {
       const member = await authenticate(request)
-      await reachable(member, request.params.id)
-      const rows = await db
-        .selectFrom('documents')
-        .select(['id', 'title'])
-        .where('collection_id', '=', request.params.id)
-        .where('parent_id', 'is', null)
-        .orderBy('created_at')
-        .execute()
-      return { documents: rows }
+      const rights = await readable(member, request.params.id)
+      const children = await readableChildren(db, member, request.params.id, null, rights)
+      return { documents: children.map(({ id, title }) => ({ id, title })) }
     },
   )
 
@@ -125,7 +111,9 @@ export const registerContent = (
     },
     async (request, reply) => {
       const member = await authenticate(request)
-      const target = await reachable(member, request.params.id)
+      const rights = await readable(member, request.params.id)
+      if (!rights.edit) throw httpError(403, 'only editors create documents here')
+      const target = { id: request.params.id }
       const id = randomUUID()
       const at = now().toISOString()
       await withAudit(
@@ -165,19 +153,19 @@ export const registerContent = (
       const member = await authenticate(request)
       const row = await db
         .selectFrom('documents')
-        .innerJoin('collections', 'collections.id', 'documents.collection_id')
         .select([
           'documents.id',
           'documents.collection_id',
           'documents.title',
           'documents.body',
           'documents.created_at',
-          'collections.kind',
-          'collections.owner_id',
         ])
         .where('documents.id', '=', request.params.id)
         .executeTakeFirst()
-      if (row === undefined || !reaches(member, row)) throw httpError(404, 'no such document')
+      const place = row === undefined ? undefined : await placeOf(db, row.id)
+      if (row === undefined || place === undefined || !rightsAt(member, place).read) {
+        throw httpError(404, 'no such document')
+      }
       return {
         id: row.id,
         collectionId: row.collection_id,

@@ -47,23 +47,31 @@ const names = (who: Who, subject: Subject): boolean =>
 const named = (who: Who, grants: readonly Grant[], right: Right): boolean =>
   grants.some((grant) => grant.right === right && names(who, grant.subject))
 
-export const rightsAt = (who: Who, place: Place): Rights => {
-  const { collection } = place
+// What a member may do at a collection's top level.
+export const collectionRights = (who: Who, collection: Place['collection']): Rights => {
   // A personal collection is its owner's alone until invitations (FR-B-16, FR-A-06; FR-A-19 in S2a step 7).
   if (collection.kind === 'personal') return collection.ownerId === who.id ? all : none
   // Administrators, and a collection's own administrators, see and change everything in it (FR-A-06,
   // FR-A-07, FR-A-12).
   if (who.isAdmin || named(who, collection.grants, 'admin')) return all
-  let edit = named(who, collection.grants, 'edit')
-  let read = edit || named(who, collection.grants, 'read')
-  for (const { grants } of place.documents) {
-    const editors = grants.filter((grant) => grant.right === 'edit')
-    const readers = grants.filter((grant) => grant.right === 'read')
-    const editsHere = editors.length === 0 || named(who, editors, 'edit')
-    const readsHere =
-      readers.length === 0 || named(who, readers, 'read') || (editors.length > 0 && editsHere)
-    edit = edit && editsHere
-    read = read && readsHere
-  }
-  return { read, edit: edit && read, administer: false }
+  const edit = named(who, collection.grants, 'edit')
+  return { read: edit || named(who, collection.grants, 'read'), edit, administer: false }
 }
+
+// One step down: a document's own grants narrow what its parent allows, never widen it.
+export const narrow = (who: Who, above: Rights, grants: readonly Grant[]): Rights => {
+  if (above.administer) return all
+  const editors = grants.filter((grant) => grant.right === 'edit')
+  const readers = grants.filter((grant) => grant.right === 'read')
+  const editsHere = editors.length === 0 || named(who, editors, 'edit')
+  const readsHere =
+    readers.length === 0 || named(who, readers, 'read') || (editors.length > 0 && editsHere)
+  const read = above.read && readsHere
+  return { read, edit: above.edit && editsHere && read, administer: false }
+}
+
+export const rightsAt = (who: Who, place: Place): Rights =>
+  place.documents.reduce(
+    (above, { grants }) => narrow(who, above, grants),
+    collectionRights(who, place.collection),
+  )

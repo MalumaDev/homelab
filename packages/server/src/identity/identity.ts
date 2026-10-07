@@ -31,6 +31,7 @@ export interface Member {
   readonly name: string
   readonly email: string | null
   readonly isAdmin: boolean
+  readonly groups: readonly string[]
   readonly language: Language
   readonly theme: Theme
 }
@@ -66,6 +67,9 @@ export const memberOf = async (
     name: row.display_name,
     email: row.email,
     isAdmin: Array.isArray(groups) && groups.includes(config.oidc.adminGroup),
+    groups: Array.isArray(groups)
+      ? groups.filter((group): group is string => typeof group === 'string')
+      : [],
     language: languages.safeParse(row.language).data ?? 'en',
     theme: themes.safeParse(row.theme).data ?? 'device',
   }
