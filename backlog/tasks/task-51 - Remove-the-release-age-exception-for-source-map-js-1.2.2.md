@@ -1,9 +1,10 @@
 ---
 id: TASK-51
 title: Remove the release-age exception for source-map-js 1.2.2
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-06 11:26'
+updated_date: '2026-10-07 14:44'
 labels:
   - maintenance
 dependencies: []
@@ -18,5 +19,11 @@ pnpm-workspace.yaml names source-map-js@1.2.2 in minimumReleaseAgeExclude (decis
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 the exception is removed and make verify passes
+- [x] #1 the exception is removed and make verify passes
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Removed on 2026-10-07 at 14:44 UTC; pnpm install --frozen-lockfile: lockfile passes supply-chain policies (517 entries); make verify passes.
+<!-- SECTION:NOTES:END -->

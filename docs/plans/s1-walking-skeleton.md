@@ -1,9 +1,8 @@
 # S1: walking skeleton
 
-Status: Done, 2026-10-06; not released (no release yet, S10). Open, as tasks of their own: task-51
-(a release-age exception to remove), task-52 (Lingui's native macro transform), task-53 (Caddy's latest
+Status: Done, 2026-10-06; not released (no release yet, S10). Open, as tasks of their own: task-52 (Lingui's native macro transform), task-53 (Caddy's latest
 release), task-54 (the `braces` audit exception); the criteria S1 starts and later slices close are listed
-below. Task: task-48.
+below. The release-age exception (task-51) was removed on 2026-10-07. Task: task-48.
 
 The first slice with code ([implementation-plan.md](implementation-plan.md), S1). It proves the whole
 chain before features: proxy, sign-in, server, database, client, checks.

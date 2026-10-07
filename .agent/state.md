@@ -25,8 +25,7 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is do
 ## Next
 
 1. S1 is on `main` and closed (plan Done, 2026-10-06; task-48 *Done*). No branch open.
-2. Open from S1, as tasks: task-51 (remove the `source-map-js` release-age exception from 2026-10-07
-   14:08 UTC), task-52 (Lingui's native macro transform), task-53 (Caddy's latest release), task-54
+2. Open from S1, as tasks: task-52 (Lingui's native macro transform), task-53 (Caddy's latest release), task-54
    (the `braces` audit exception).
 3. The design iteration (D) is done (2026-10-07, task-55): direction A (decision-17) and the clickable
    prototype `docs/design/shell.html` agreed; the requirements it added are assigned to S2, S5 and S9 in
