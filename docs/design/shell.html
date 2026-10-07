@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="components.css" />
 <link rel="stylesheet" href="shell.css" />
 <link rel="stylesheet" href="document.css" />
+<link rel="stylesheet" href="sharing.css" />
 
 <div class="mockbar" role="region" aria-label="Mockup controls">
   <strong data-t="mock"></strong>
@@ -640,6 +641,7 @@
     if (ui.state === 'error')
       return `<div class="page"><div class="notice notice-error" role="alert">${svg('alert')}<div style="display:grid;gap:8px;justify-items:start"><span>${t('errorText')} ${t('requestId')}: <code>7f3a9c1e</code></span><button type="button" class="btn btn-secondary" data-action="retry">${t('retry')}</button></div></div></div>`
     if (ui.screen === 'collection' && ui.current) return collectionScreen()
+    if (window.screens?.[ui.screen] && ui.screen !== 'document') return window.screens[ui.screen]()
     if (ui.screen === 'document' && ui.current)
       return (window.screens?.document ?? documentScreen)()
     return homeScreen()
@@ -729,6 +731,7 @@
       ['theme', 'switchTheme', 'sun'],
       ['lang', 'otherLang', 'globe'],
     ].filter(([, k]) => fold(t(k)).includes(q))
+    actions.unshift(['search', 'searchAll', 'search'])
     palItems = [
       ...docs.slice(0, 8).map((id) => ({ open: id })),
       ...actions.map(([a]) => ({ action: a })),
@@ -759,7 +762,7 @@
             .join('')}`
         : ''
     }
-    ${actions.length ? `<li role="presentation" class="opt-group" aria-hidden="true">${t('actions')}</li>${actions.map(([, k, ic]) => opt(svg(ic) + `<span>${t(k)}</span>`)).join('')}` : ''}
+    ${actions.length ? `<li role="presentation" class="opt-group" aria-hidden="true">${t('actions')}</li>${actions.map(([, k, ic]) => opt(svg(ic) + `<span>${esc(t(k, document.getElementById('pal-q').value.trim()))}</span>`)).join('')}` : ''}
   </ul>`
     document.getElementById('pal-q').setAttribute('aria-activedescendant', 'pal-' + palActive)
     document.getElementById('pal-' + palActive)?.scrollIntoView({ block: 'nearest' })
@@ -769,6 +772,8 @@
     if (item.open) return open(item.open)
     if (item.action === 'new-collection') return openNewCollection()
     if (item.action === 'home') return goHome()
+    if (item.action === 'search')
+      return window.openSearch?.(document.getElementById('pal-q').value.trim())
     if (item.action === 'theme') {
       const dark =
         document.documentElement.dataset.theme === 'dark' ||
@@ -907,7 +912,8 @@
       document.getElementById('notifications').hidePopover?.()
       return open(el.dataset.open)
     }
-    if (el.getAttribute('role') === 'option') return runPalette(palItems[Number(el.dataset.i)])
+    if (el.getAttribute('role') === 'option')
+      return el.closest('#palette') ? runPalette(palItems[Number(el.dataset.i)]) : undefined
     if (el.getAttribute('role') === 'treeitem') {
       const id = el.dataset.id
       ui.focus = id
@@ -2082,7 +2088,7 @@
       document.getElementById('history').querySelector('[role="status"]').tabIndex = -1
     }
     if (a === 'menu') showDocMenu(el)
-    if (a === 'share') live('Mockup: sharing is step 4.')
+    if (a === 'share') window.openShare?.()
     if (a === 'close-rail') {
       const r = doc.rail
       doc.rail = null
@@ -2370,5 +2376,884 @@
       }
     })
 
+  render()
+</script>
+<!-- sharing -->
+<script>
+  // Search (FR-F-01 to FR-F-04), sharing a document (FR-A-07 to FR-A-09, FR-A-12, FR-A-15 to FR-A-18),
+  // invitations to a personal collection (FR-A-19) and the public page (FR-A-16, FR-A-17). Synthetic content.
+  Object.assign(S.en, {
+    search: 'Search',
+    searchLabel: 'Search every document you may read',
+    allCollections: 'All collections',
+    anyTag: 'Any tag',
+    createdByMe: 'Created by me',
+    results: (n) => `${n} ${n === 1 ? 'result' : 'results'}`,
+    changed: (w) => `changed ${w}`,
+    archivedBadge: 'Archived',
+    searchHint:
+      'Type words to search the titles, text and tags of every document you may read. Filters alone list documents.',
+    noResults: (q) =>
+      `Nothing found for “${q}”. Search ignores case and accents and finds other forms of a word; try fewer words or remove a filter.`,
+    searchOffline:
+      'Search needs the connection. Documents available offline still open from the tree.',
+    searchAll: (q) => (q ? `Search every document for “${q}”` : 'Search every document'),
+    shareTitle: (x) => `Share “${x}”`,
+    whoCan: 'Who can read and edit',
+    ownPerms: 'Set permissions for this document',
+    inherited: (c) => `Same as ${c}: every member of the collection reads; Editors and Grace edit.`,
+    readers: 'Who can read',
+    editors: 'Who can edit',
+    sameAsParent: (c) => `Everyone who can read ${c}`,
+    onlyThese: 'Only these groups and members',
+    addPeople: 'Add a group or a member',
+    narrowNote: (c) => `Permissions only narrow: nobody gets more here than in ${c}.`,
+    notInParent: (c) => `cannot edit ${c}`,
+    remove: (x) => `Remove ${x}`,
+    group: 'group',
+    you: 'you',
+    publicLink: 'Public link',
+    linkExplain:
+      'Anyone with the link reads this document, without signing in: not its children, comments or history.',
+    createLink: 'Create public link',
+    linkLabel: 'Public link address',
+    copy: 'Copy',
+    linkMeta: 'Created today by you · 3 views',
+    revoke: 'Revoke link',
+    revokeConfirm:
+      'Revoke the link? It stops working at once, and whoever opens it is told the share no longer exists.',
+    revoked: 'Link revoked.',
+    readerPerms: 'Only editors change who can read and edit, or create a public link.',
+    done: 'Done',
+    inviteTitle: (x) => `Share “${x}”`,
+    invite: 'Invite',
+    canRead: 'Can read',
+    canEdit: 'Can edit',
+    owner: 'Owner',
+    peopleAccess: 'People and groups with access',
+    waiting: 'Invited; access once they accept',
+    groupNow: 'Every member has access now, and loses it on leaving the group',
+    accepted: 'Accepted',
+    withdraw: 'Withdraw',
+    inviteNote:
+      'An invitation to a member gives access once accepted. A group gets access at once. A personal collection is never opened to every member.',
+    invitedYou: 'Grace invited you to edit “Garden plans”, her personal collection.',
+    accept: 'Accept',
+    decline: 'Decline',
+    givenBy: (w) => `Shared with you by ${w}`,
+    leave: 'Leave collection',
+    leaveConfirm: 'Leave “Garden plans”? You stop seeing it; Grace can invite you again.',
+    stateInvited: 'Invitation received',
+    yourLinks: 'Your public links',
+    linksIntro: 'The public links you created. Revoking one stops it at once.',
+    colDoc: 'Document',
+    colCreated: 'Created',
+    colViews: 'Views',
+    colAction: 'Action',
+    noLinks: 'You have not created any public link.',
+    sharedReadOnly: 'Shared with you to read, without signing in',
+    fromHomelab: 'Published with homelab. Only this document is shared.',
+    goneTitle: 'This link no longer works',
+    goneText: 'The share was revoked, or the document was deleted.',
+    screenSearch: 'Search',
+    screenLinks: 'Your public links',
+    screenPublic: 'Public page',
+    screenGone: 'Revoked link',
+  })
+  Object.assign(S.it, {
+    search: 'Cerca',
+    searchLabel: 'Cerca in tutti i documenti che puoi leggere',
+    allCollections: 'Tutte le collezioni',
+    anyTag: 'Qualsiasi etichetta',
+    createdByMe: 'Creati da me',
+    results: (n) => `${n} ${n === 1 ? 'risultato' : 'risultati'}`,
+    changed: (w) => `modificato ${w}`,
+    archivedBadge: 'Archiviato',
+    searchHint:
+      'Scrivi delle parole per cercare nei titoli, nel testo e nelle etichette di tutti i documenti che puoi leggere. I soli filtri elencano i documenti.',
+    noResults: (q) =>
+      `Nessun risultato per “${q}”. La ricerca ignora maiuscole e accenti e trova le altre forme di una parola; prova con meno parole o togli un filtro.`,
+    searchOffline:
+      'La ricerca ha bisogno della connessione. I documenti disponibili offline si aprono comunque dall’albero.',
+    searchAll: (q) => (q ? `Cerca “${q}” in tutti i documenti` : 'Cerca in tutti i documenti'),
+    shareTitle: (x) => `Condividi “${x}”`,
+    whoCan: 'Chi può leggere e modificare',
+    ownPerms: 'Imposta i permessi di questo documento',
+    inherited: (c) =>
+      `Come ${c}: tutti i membri della collezione leggono; gli Editor e Grace modificano.`,
+    readers: 'Chi può leggere',
+    editors: 'Chi può modificare',
+    sameAsParent: (c) => `Chi può leggere ${c}`,
+    onlyThese: 'Solo questi gruppi e membri',
+    addPeople: 'Aggiungi un gruppo o un membro',
+    narrowNote: (c) =>
+      `I permessi possono solo restringersi: qui nessuno ha più di quanto ha in ${c}.`,
+    notInParent: (c) => `non può modificare ${c}`,
+    remove: (x) => `Togli ${x}`,
+    group: 'gruppo',
+    you: 'tu',
+    publicLink: 'Link pubblico',
+    linkExplain:
+      'Chiunque abbia il link legge questo documento senza accedere: non i sottodocumenti, i commenti o la cronologia.',
+    createLink: 'Crea il link pubblico',
+    linkLabel: 'Indirizzo del link pubblico',
+    copy: 'Copia',
+    linkMeta: 'Creato oggi da te · 3 visite',
+    revoke: 'Revoca il link',
+    revokeConfirm:
+      'Revocare il link? Smette subito di funzionare, e chi lo apre vede che la condivisione non esiste più.',
+    revoked: 'Link revocato.',
+    readerPerms:
+      'Solo chi modifica può cambiare chi legge e chi modifica, o creare un link pubblico.',
+    done: 'Fatto',
+    inviteTitle: (x) => `Condividi “${x}”`,
+    invite: 'Invita',
+    canRead: 'Può leggere',
+    canEdit: 'Può modificare',
+    owner: 'Proprietario',
+    peopleAccess: 'Persone e gruppi con accesso',
+    waiting: 'Invitato; accede quando accetta',
+    groupNow: 'Ogni membro accede subito, e perde l’accesso se esce dal gruppo',
+    accepted: 'Ha accettato',
+    withdraw: 'Ritira',
+    inviteNote:
+      'L’invito a un membro dà accesso quando lo accetta. Un gruppo accede subito. Una collezione personale non si apre mai a tutti i membri.',
+    invitedYou: 'Grace ti ha invitato a modificare “Garden plans”, una sua collezione personale.',
+    accept: 'Accetta',
+    decline: 'Rifiuta',
+    givenBy: (w) => `Condivisa con te da ${w}`,
+    leave: 'Lascia la collezione',
+    leaveConfirm: 'Lasciare “Garden plans”? Non la vedrai più; Grace può invitarti di nuovo.',
+    stateInvited: 'Invito ricevuto',
+    yourLinks: 'I tuoi link pubblici',
+    linksIntro: 'I link pubblici che hai creato. Revocarne uno lo ferma subito.',
+    colDoc: 'Documento',
+    colCreated: 'Creato',
+    colViews: 'Visite',
+    colAction: 'Azione',
+    noLinks: 'Non hai creato link pubblici.',
+    sharedReadOnly: 'Condiviso con te in sola lettura, senza accesso',
+    fromHomelab: 'Pubblicato con homelab. È condiviso solo questo documento.',
+    goneTitle: 'Questo link non funziona più',
+    goneText: 'La condivisione è stata revocata, o il documento è stato eliminato.',
+    screenSearch: 'Ricerca',
+    screenLinks: 'I tuoi link pubblici',
+    screenPublic: 'Pagina pubblica',
+    screenGone: 'Link revocato',
+  })
+  Object.assign(icons, {
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    globe:
+      '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    logout: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/>',
+  })
+
+  // The mockup bar gains the new screens and the "invitation received" state.
+  document
+    .getElementById('mock-screen')
+    .insertAdjacentHTML(
+      'beforeend',
+      '<option value="search" data-t="screenSearch"></option><option value="links" data-t="screenLinks"></option><option value="public" data-t="screenPublic"></option><option value="gone" data-t="screenGone"></option>',
+    )
+  document
+    .getElementById('mock-state')
+    .insertAdjacentHTML('beforeend', '<option value="invited" data-t="stateInvited"></option>')
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    '<dialog id="share" aria-labelledby="share-title"></dialog>',
+  )
+
+  // Search
+  const passages = {
+    checklist: {
+      tags: ['release', 'process'],
+      text: 'Before each release, go through this list with the person on call. Anything that cannot be ticked goes into the release notes.',
+      mine: false,
+      ago: [-12, 'minute'],
+    },
+    incident: {
+      tags: ['incident'],
+      text: 'The failover was released to production at 02:10; the next release adds an alert on replication lag.',
+      mine: false,
+      ago: [-2, 'hour'],
+    },
+    arch: {
+      tags: ['architecture'],
+      text: 'Each service is released on its own, behind the same reverse proxy; the database is shared.',
+      mine: false,
+      ago: [-2, 'day'],
+    },
+    backup: {
+      tags: ['runbook'],
+      text: 'Restore the nightly backup on a spare machine before every major release, and time it.',
+      mine: false,
+      ago: [-6, 'day'],
+    },
+    ideas: {
+      tags: ['personal'],
+      text: 'Perché non una piccola festa dopo il primo rilascio stabile? A release party, with cake.',
+      mine: true,
+      ago: [-3, 'day'],
+    },
+    'm-0926': {
+      tags: ['meeting'],
+      text: 'Release planning: the October release moves to Tuesday; Grace drafts the changelog.',
+      mine: true,
+      ago: [-11, 'day'],
+      archived: true,
+    },
+    'first-week': {
+      tags: ['onboarding'],
+      text: 'Your first week: accounts, the team handbook, and shadowing a release with the person on call.',
+      mine: false,
+      ago: [-1, 'day'],
+    },
+  }
+  const sq = { q: 'release', coll: '', tag: '', mine: false }
+  // Folding (case and accents) and a light stemmer stand in for FR-F-02 in the mockup.
+  const stem = (w) => fold(w).replace(/(ing|ed|es|s|i|e|o|a)$/, '')
+  const words = (s) => s.split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+  const markText = (text, terms) =>
+    esc(text).replace(/[\p{L}\p{N}]+/gu, (w) =>
+      terms.some((t) => stem(w).startsWith(t) && t.length > 2) ? `<mark>${w}</mark>` : w,
+    )
+  const runSearch = () => {
+    const terms = words(sq.q).map(stem)
+    return Object.entries(passages)
+      .filter(
+        ([id, p]) =>
+          (!sq.coll || index.get(id)?.coll.id === sq.coll) &&
+          (!sq.tag || p.tags.includes(sq.tag)) &&
+          (!sq.mine || p.mine),
+      )
+      .map(([id, p]) => {
+        const hay = [title(id), p.text, p.tags.join(' ')].join(' ')
+        const hits = terms.length
+          ? words(hay).filter((w) => terms.some((t) => stem(w).startsWith(t))).length
+          : 1
+        const inTitle = terms.some((t) => words(title(id)).some((w) => stem(w).startsWith(t)))
+        return { id, p, score: hits + (inTitle ? 10 : 0) }
+      })
+      .filter((r) => !terms.length || r.score > 0)
+      .filter((r) => terms.length || sq.coll || sq.tag || sq.mine)
+      .sort((a, b) => b.score - a.score)
+  }
+  const searchScreen = () => {
+    const terms = words(sq.q).map(stem)
+    const results = runSearch()
+    const tags = [...new Set(Object.values(passages).flatMap((p) => p.tags))].sort()
+    const anything = sq.q.trim() || sq.coll || sq.tag || sq.mine
+    return `
+  <div class="page search-page">
+    <h1 class="sr-only">${t('search')}</h1>
+    <form role="search" data-search class="search-box">${svg('search')}<input type="search" id="search-q" value="${esc(sq.q)}" aria-label="${t('searchLabel')}" placeholder="${t('searchLabel')}" autocomplete="off" /></form>
+    <div class="filters">
+      <select id="search-coll" aria-label="${t('collection')}"><option value="">${t('allCollections')}</option>${collections.map((c) => `<option value="${c.id}" ${sq.coll === c.id ? 'selected' : ''}>${esc(c.name[ui.lang])}</option>`).join('')}</select>
+      <select id="search-tag" aria-label="${t('tagsLabel')}"><option value="">${t('anyTag')}</option>${tags.map((g) => `<option ${sq.tag === g ? 'selected' : ''}>${g}</option>`).join('')}</select>
+      <button type="button" class="chip-toggle" data-search-mine aria-pressed="${sq.mine}">${svg('user')}${t('createdByMe')}</button>
+    </div>
+    ${
+      ui.state === 'offline'
+        ? `<div class="notice notice-warn">${svg('cloudOff')}<span>${t('searchOffline')}</span></div>`
+        : !anything
+          ? `<p class="muted">${t('searchHint')}</p>`
+          : `
+    <p class="result-count" role="status">${t('results', results.length)}</p>
+    ${
+      results.length
+        ? `<ol class="results">${results
+            .map(
+              ({ id, p }) => `
+      <li>
+        <div class="r-title"><a href="#${id}" data-open="${id}">${markText(title(id), terms)}</a>${p.archived ? `<span class="badge">${svg('archive')}${t('archivedBadge')}</span>` : ''}</div>
+        <div class="r-meta">${where(id)} · ${t('changed', ago(...p.ago))}</div>
+        <p class="r-passage">${markText(p.text, terms)}</p>
+      </li>`,
+            )
+            .join('')}</ol>`
+        : `<p class="muted">${esc(t('noResults', sq.q))}</p>`
+    }`
+    }
+  </div>`
+  }
+
+  // Sharing a document
+  const sh = {
+    custom: false,
+    readAll: false,
+    read: ['Platform team', 'Grace Example', 'Ada Example'],
+    edit: ['Grace Example'],
+    link: true,
+    confirmRevoke: false,
+    adding: null,
+    active: 0,
+    query: '',
+  }
+  const directory = [
+    ['Platform team', 'group'],
+    ['Editors', 'group'],
+    ['Support', 'group'],
+    ['Ada Example', ''],
+    ['Grace Example', ''],
+    ['Carla Example', ''],
+    ['Dan Example', ''],
+  ]
+  const parentEditors = ['Editors', 'Grace Example', 'Ada Example']
+  const chip = (name, list) =>
+    `<li>${svg(directory.find((d) => d[0] === name)?.[1] ? 'users' : 'user')}${esc(name)}${name === 'Ada Example' ? ` (${t('you')})` : ''}<button type="button" class="x" data-unchip="${list}:${esc(name)}" aria-label="${esc(t('remove', name))}">${svg('x')}</button></li>`
+  const suggestions = (list) =>
+    directory
+      .filter(([n]) => fold(n).includes(fold(sh.query)) && !sh[list].includes(n))
+      .map(([n, g]) => ({
+        n,
+        g,
+        blocked:
+          list === 'edit' && !parentEditors.includes(n) && !g.length
+            ? true
+            : list === 'edit' && g && !parentEditors.includes(n),
+      }))
+  const adder = (list) => {
+    const open = sh.adding === list
+    const items = open ? suggestions(list) : []
+    return `<div class="adder"><input id="add-${list}" role="combobox" aria-expanded="${open && items.length > 0}" aria-controls="sug-${list}" aria-autocomplete="list" ${open && items[sh.active] ? `aria-activedescendant="sug-${list}-${sh.active}"` : ''} aria-label="${t('addPeople')}: ${t(list === 'read' ? 'readers' : 'editors')}" placeholder="${t('addPeople')}" value="${open ? esc(sh.query) : ''}" autocomplete="off" />
+    ${open && items.length ? `<ul class="suggest" id="sug-${list}" role="listbox" aria-label="${t('addPeople')}">${items.map((s, i) => `<li role="option" id="sug-${list}-${i}" data-add="${list}:${esc(s.n)}" aria-selected="${i === sh.active}" ${s.blocked ? 'aria-disabled="true"' : ''}>${svg(s.g ? 'users' : 'user')}<span>${esc(s.n)}</span><small>${s.blocked ? esc(t('notInParent', 'Team handbook')) : s.g ? t('group') : ''}</small></li>`).join('')}</ul>` : ''}</div>`
+  }
+  const shareDialog = () => {
+    const ed = editable()
+    const parent = 'Team handbook'
+    return `
+  <form class="dlg share" method="dialog">
+    <div class="share-head"><h2 id="share-title">${esc(t('shareTitle', title(ui.current)))}</h2><button type="button" class="icon-btn" data-share="close" aria-label="${t('close')}">${svg('x')}</button></div>
+    <section aria-labelledby="sh-who">
+      <h3 id="sh-who">${t('whoCan')}</h3>
+      ${ed ? `<button type="button" class="switch" role="switch" aria-checked="${sh.custom}" data-share="custom"><span class="track" aria-hidden="true"></span>${t('ownPerms')}</button>` : ''}
+      ${
+        !sh.custom
+          ? `<p>${t('inherited', parent)}</p>`
+          : `
+        <div class="perm"><span class="lbl" id="lbl-read">${t('readers')}</span>
+          <div class="radio-row" role="radiogroup" aria-labelledby="lbl-read">
+            <label><input type="radio" name="read-mode" value="all" ${sh.readAll ? 'checked' : ''} ${ed ? '' : 'disabled'} />${t('sameAsParent', parent)}</label>
+            <label><input type="radio" name="read-mode" value="some" ${sh.readAll ? '' : 'checked'} ${ed ? '' : 'disabled'} />${t('onlyThese')}</label>
+          </div>
+          ${sh.readAll ? '' : `<ul class="chips">${sh.read.map((n) => (ed ? chip(n, 'read') : `<li class="static">${esc(n)}</li>`)).join('')}</ul>${ed ? adder('read') : ''}`}
+        </div>
+        <div class="perm"><span class="lbl">${t('editors')}</span>
+          <ul class="chips">${sh.edit.map((n) => (ed ? chip(n, 'edit') : `<li class="static">${esc(n)}</li>`)).join('')}</ul>${ed ? adder('edit') : ''}
+        </div>
+        <p class="muted">${t('narrowNote', parent)}</p>`
+      }
+      ${ed ? '' : `<p class="muted">${t('readerPerms')}</p>`}
+    </section>
+    <section aria-labelledby="sh-link">
+      <h3 id="sh-link">${t('publicLink')}</h3>
+      <p class="muted">${t('linkExplain')}</p>
+      ${
+        !ed
+          ? ''
+          : !sh.link
+            ? `<div><button type="button" class="btn btn-secondary" data-share="create-link">${svg('globe')}${t('createLink')}</button></div>`
+            : `
+        <div class="link-row"><input readonly id="link-url" aria-label="${t('linkLabel')}" value="https://kb.example.test/s/q3V9x7LmT2cR8wYf0PzA" /><button type="button" class="btn btn-secondary" data-share="copy">${svg('link')}${t('copy')}</button></div>
+        <p class="muted">${t('linkMeta')}</p>
+        ${
+          sh.confirmRevoke
+            ? `<div class="notice notice-error" role="alert">${svg('alert')}<div><span>${t('revokeConfirm')}</span><div class="row" style="margin-top:6px"><button type="button" class="btn btn-secondary" data-share="cancel-revoke">${t('cancel')}</button><button type="button" class="btn btn-danger" data-share="do-revoke">${svg('trash')}${t('revoke')}</button></div></div></div>`
+            : `<div><button type="button" class="btn btn-danger" data-share="revoke">${svg('trash')}${t('revoke')}</button></div>`
+        }`
+      }
+    </section>
+    <section><div class="row" style="justify-content:end"><button type="button" class="btn btn-primary" data-share="close">${t('done')}</button></div></section>
+  </form>`
+  }
+
+  // Sharing a personal collection (FR-A-19)
+  const inv = {
+    people: [
+      ['Grace Example', 'edit', 'waiting'],
+      ['Platform team', 'read', 'group'],
+      ['Carla Example', 'read', 'accepted'],
+    ],
+    query: '',
+    role: 'read',
+    active: 0,
+    open: false,
+  }
+  const inviteDialog = (c) => {
+    const items = inv.open
+      ? directory.filter(
+          ([n]) =>
+            n !== 'Ada Example' &&
+            fold(n).includes(fold(inv.query)) &&
+            !inv.people.some((p) => p[0] === n),
+        )
+      : []
+    return `
+  <form class="dlg share" method="dialog" data-invite>
+    <div class="share-head"><h2 id="share-title">${esc(t('inviteTitle', c.name[ui.lang]))}</h2><button type="button" class="icon-btn" data-share="close" aria-label="${t('close')}">${svg('x')}</button></div>
+    <section>
+      <p class="private">${svg('lock')}<span>${t('privateNote')}</span></p>
+      <div class="adder invite">
+        <input id="inv-q" role="combobox" aria-expanded="${items.length > 0}" aria-controls="sug-inv" aria-autocomplete="list" ${items[inv.active] ? `aria-activedescendant="sug-inv-${inv.active}"` : ''} aria-label="${t('addPeople')}" placeholder="${t('addPeople')}" value="${esc(inv.query)}" autocomplete="off" />
+        <select id="inv-role" aria-label="${t('editors')}"><option value="read" ${inv.role === 'read' ? 'selected' : ''}>${t('canRead')}</option><option value="edit" ${inv.role === 'edit' ? 'selected' : ''}>${t('canEdit')}</option></select>
+        <button type="submit" class="btn btn-primary">${svg('mail')}${t('invite')}</button>
+        ${items.length ? `<ul class="suggest" id="sug-inv" role="listbox" aria-label="${t('addPeople')}">${items.map(([n, g], i) => `<li role="option" id="sug-inv-${i}" data-invite-pick="${esc(n)}" aria-selected="${i === inv.active}">${svg(g ? 'users' : 'user')}<span>${esc(n)}</span><small>${g ? t('group') : ''}</small></li>`).join('')}</ul>` : ''}
+      </div>
+      <p class="muted">${t('inviteNote')}</p>
+    </section>
+    <section aria-labelledby="inv-people">
+      <h3 id="inv-people">${t('peopleAccess')}</h3>
+      <ul class="people">
+        <li><span class="mini" aria-hidden="true">AE</span><span class="p-name">Ada Example (${t('you')})</span><span class="grow"></span><span class="muted">${t('owner')}</span></li>
+        ${inv.people
+          .map(
+            ([
+              n,
+              role,
+              state,
+            ]) => `<li><span class="mini" aria-hidden="true">${state === 'group' ? svg('users') : initials(n)}</span><span class="p-name">${esc(n)}</span><span class="grow"></span>
+          <select aria-label="${esc(n)}" data-inv-role="${esc(n)}"><option value="read" ${role === 'read' ? 'selected' : ''}>${t('canRead')}</option><option value="edit" ${role === 'edit' ? 'selected' : ''}>${t('canEdit')}</option></select>
+          <button type="button" class="btn btn-secondary" data-inv-remove="${esc(n)}">${t(state === 'waiting' ? 'withdraw' : 'removeShort')}</button>
+          <span class="p-state">${t(state === 'waiting' ? 'waiting' : state === 'group' ? 'groupNow' : 'accepted')}</span></li>`,
+          )
+          .join('')}
+      </ul>
+    </section>
+    <section><div class="row" style="justify-content:end"><button type="button" class="btn btn-primary" data-share="close">${t('done')}</button></div></section>
+  </form>`
+  }
+  S.en.removeShort = 'Remove'
+  S.it.removeShort = 'Togli'
+
+  // Links (FR-A-18) and the public page (FR-A-16, FR-A-17)
+  let links = [
+    ['checklist', [-0, 'day'], 3],
+    ['arch', [-12, 'day'], 41],
+  ]
+  const linksScreen = () => `
+  <div class="page">
+    <div><h1 style="font:var(--display-weight) var(--title-size)/1.25 var(--font-display)">${t('yourLinks')}</h1><p class="muted" style="margin-top:6px">${t('linksIntro')}</p></div>
+    ${
+      links.length
+        ? `<div class="links-table" tabindex="0" role="region" aria-label="${t('yourLinks')}"><table>
+      <thead><tr><th scope="col">${t('colDoc')}</th><th scope="col">${t('colCreated')}</th><th scope="col">${t('colViews')}</th><th scope="col"><span class="sr-only">${t('colAction')}</span></th></tr></thead>
+      <tbody>${links.map(([id, when, views]) => `<tr><td>${docLink(id)}<div class="where">${where(id)}</div></td><td>${ago(...when)}</td><td class="num">${views}</td><td><button type="button" class="btn btn-danger" data-link-revoke="${id}" aria-label="${esc(t('revoke') + ': ' + title(id))}">${svg('trash')}${t('revoke')}</button></td></tr>`).join('')}</tbody>
+    </table></div>`
+        : `<p class="muted">${t('noLinks')}</p>`
+    }
+  </div>`
+  const publicScreen = () => `
+  <article class="public" aria-labelledby="pub-title">
+    <div class="public-bar"><strong>homelab</strong><span>${svg('globe')} ${t('sharedReadOnly')}</span></div>
+    <h1 id="pub-title">${esc(title('checklist'))}</h1>
+    <div class="doc-body">${body()
+      .replace(/<span class="caret"[\s\S]*?<\/span><\/span>/g, '')
+      .replace(/<span class="anchor"[^>]*>([^<]*)<\/span>/g, '$1')
+      .replace(/<span class="selection-other"[^>]*>([^<]*)<\/span>/g, '$1')
+      .replace(/ checked/g, ' checked disabled')
+      .replace(/type="checkbox" \/>/g, 'type="checkbox" disabled />')}</div>
+    <footer>${t('fromHomelab')}</footer>
+  </article>`
+  const goneScreen = () =>
+    `<div class="gone">${svg('unlink').replace('<svg ', '<svg style="width:32px;height:32px;color:var(--ink-muted)" ')}<h1>${t('goneTitle')}</h1><p>${t('goneText')}</p></div>`
+
+  Object.assign(window.screens, {
+    search: searchScreen,
+    links: linksScreen,
+    public: publicScreen,
+    gone: goneScreen,
+  })
+
+  // Collection screen: share (owner) or leave (a member it was given to), and the invitation on the home.
+  const garden = {
+    id: 'garden',
+    kind: 'personal',
+    owner: 'Grace',
+    name: { en: 'Garden plans', it: 'Garden plans' },
+    docs: [{ id: 'beds', t: { en: 'Raised beds', it: 'Aiuole rialzate' } }],
+  }
+  const beforeSharing = window.afterRender
+  window.afterRender = () => {
+    beforeSharing?.()
+    document.body.classList.toggle('is-public', ui.screen === 'public' || ui.screen === 'gone')
+    // A new screen starts at its top.
+    if (window.__lastScreen !== ui.screen + ui.current)
+      document.getElementById('content').scrollTop = 0
+    window.__lastScreen = ui.screen + ui.current
+    document
+      .querySelectorAll('#mock-screen [data-t], #mock-state [data-t]')
+      .forEach((o) => (o.textContent = t(o.dataset.t)))
+    if (['search', 'links'].includes(ui.screen))
+      document.querySelector('.crumbs').innerHTML =
+        `<span aria-current="page">${t(ui.screen === 'search' ? 'search' : 'yourLinks')}</span>`
+    if (ui.screen === 'collection' && ui.current) {
+      const c = index.get(ui.current).coll
+      const title = document.querySelector('.page-title')
+      if (c.kind === 'personal' && title) {
+        const primary = title.querySelector('.btn-primary')
+        primary.outerHTML = `<div class="page-actions">${c.owner ? `<button type="button" class="btn btn-secondary" data-leave="${c.id}">${svg('logout')}${t('leave')}</button>` : `<button type="button" class="btn btn-secondary" data-share-collection="${c.id}">${svg('share')}${t('share')}</button>`}${primary.outerHTML}</div>`
+        if (c.owner)
+          document
+            .querySelector('.page-meta')
+            .insertAdjacentHTML(
+              'beforeend',
+              `<span class="given">${svg('users')}${t('givenBy', c.owner)}</span>`,
+            )
+      }
+    }
+    if (ui.screen === 'home' && ui.state === 'invited') {
+      document
+        .querySelector('.content .page')
+        .insertAdjacentHTML(
+          'afterbegin',
+          `<div class="notice" role="status">${svg('mail')}<div><span>${t('invitedYou')}</span><div class="row" style="margin-top:6px"><button type="button" class="btn btn-primary" data-invitation="accept">${t('accept')}</button><button type="button" class="btn btn-secondary" data-invitation="decline">${t('decline')}</button></div></div></div>`,
+        )
+    }
+    const acct = document.querySelector('#account .account-body')
+    if (acct && !acct.querySelector('[data-goto-links]'))
+      acct.insertAdjacentHTML(
+        'beforeend',
+        `<button type="button" class="btn btn-secondary" data-goto-links style="justify-content:center">${svg('globe')}${t('yourLinks')}</button>`,
+      )
+  }
+
+  const openShare = () => {
+    sh.adding = null
+    sh.confirmRevoke = false
+    const d = document.getElementById('share')
+    d.innerHTML = shareDialog()
+    if (!d.open) d.showModal()
+  }
+  window.openShare = openShare
+  const redrawShare = (focusSel) => {
+    const d = document.getElementById('share')
+    d.innerHTML =
+      d.dataset.kind === 'invite' ? inviteDialog(index.get(ui.current).coll) : shareDialog()
+    if (focusSel) d.querySelector(focusSel)?.focus()
+  }
+  const openInvite = () => {
+    const d = document.getElementById('share')
+    d.dataset.kind = 'invite'
+    inv.open = false
+    inv.query = ''
+    d.innerHTML = inviteDialog(index.get(ui.current).coll)
+    d.showModal()
+  }
+
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest(
+      '[data-share],[data-unchip],[data-add],[data-search-mine],[data-share-collection],[data-leave],[data-invitation],[data-inv-remove],[data-invite-pick],[data-link-revoke],[data-goto-links]',
+    )
+    if (!el) return
+    const d = document.getElementById('share')
+    if (el.dataset.shareCollection) return openInvite()
+    if (el.hasAttribute('data-goto-links')) {
+      document.getElementById('account').hidePopover()
+      ui.screen = 'links'
+      ui.current = null
+      return render()
+    }
+    if (el.dataset.linkRevoke) {
+      links = links.filter(([id]) => id !== el.dataset.linkRevoke)
+      render()
+      live(t('revoked'))
+      return document.querySelector('.content h1')?.focus()
+    }
+    if (el.dataset.leave) {
+      if (!el.dataset.sure) {
+        el.dataset.sure = '1'
+        el.classList.replace('btn-secondary', 'btn-danger')
+        el.lastChild.textContent = t('leave')
+        el.setAttribute('aria-describedby', 'leave-why')
+        el.insertAdjacentHTML(
+          'afterend',
+          `<span id="leave-why" class="muted" role="alert" style="flex-basis:100%;font-size:13px">${t('leaveConfirm')}</span>`,
+        )
+        return
+      }
+      const i = collections.findIndex((c) => c.id === el.dataset.leave)
+      collections.splice(i, 1)
+      reindex()
+      ui.screen = 'home'
+      ui.current = null
+      return render()
+    }
+    if (el.dataset.invitation) {
+      ui.state = 'normal'
+      if (el.dataset.invitation === 'accept') {
+        if (!collections.includes(garden)) collections.push(garden)
+        reindex()
+        return open('garden')
+      }
+      return render()
+    }
+    if (el.hasAttribute('data-search-mine')) {
+      sq.mine = !sq.mine
+      render()
+      return document.querySelector('[data-search-mine]').focus()
+    }
+    if (el.dataset.unchip) {
+      const [list, n] = el.dataset.unchip.split(':')
+      sh[list] = sh[list].filter((x) => x !== n)
+      return redrawShare(`#add-${list}`)
+    }
+    if (el.dataset.add) {
+      if (el.getAttribute('aria-disabled') === 'true') return
+      const [list, n] = el.dataset.add.split(':')
+      sh[list].push(n)
+      sh.adding = null
+      sh.query = ''
+      return redrawShare(`#add-${list}`)
+    }
+    if (el.dataset.invRemove) {
+      inv.people = inv.people.filter((p) => p[0] !== el.dataset.invRemove)
+      return redrawShare('#inv-q')
+    }
+    if (el.dataset.invitePick) {
+      inv.query = el.dataset.invitePick
+      inv.open = false
+      return redrawShare('#inv-role')
+    }
+    const a = el.dataset.share
+    if (a === 'close') {
+      d.close()
+      delete d.dataset.kind
+    }
+    if (a === 'custom') {
+      sh.custom = !sh.custom
+      redrawShare('[data-share="custom"]')
+    }
+    if (a === 'create-link') {
+      sh.link = true
+      redrawShare('#link-url')
+    }
+    if (a === 'copy') live(t('copied'))
+    if (a === 'revoke') {
+      sh.confirmRevoke = true
+      redrawShare('[data-share="cancel-revoke"]')
+    }
+    if (a === 'cancel-revoke') {
+      sh.confirmRevoke = false
+      redrawShare('[data-share="revoke"]')
+    }
+    if (a === 'do-revoke') {
+      sh.link = false
+      sh.confirmRevoke = false
+      redrawShare('[data-share="create-link"]')
+      live(t('revoked'))
+    }
+  })
+  document.getElementById('share').addEventListener('close', (e) => delete e.target.dataset.kind)
+
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'search-q') {
+      sq.q = e.target.value
+      const pos = e.target.selectionStart
+      render()
+      const q = document.getElementById('search-q')
+      q.focus()
+      q.setSelectionRange(pos, pos)
+    }
+    if (e.target.id === 'add-read' || e.target.id === 'add-edit') {
+      sh.adding = e.target.id.slice(4)
+      sh.query = e.target.value
+      sh.active = 0
+      const pos = e.target.selectionStart
+      redrawShare('#' + e.target.id)
+      document.getElementById(e.target.id).setSelectionRange(pos, pos)
+    }
+    if (e.target.id === 'inv-q') {
+      inv.query = e.target.value
+      inv.open = !!inv.query
+      inv.active = 0
+      const pos = e.target.selectionStart
+      redrawShare('#inv-q')
+      document.getElementById('inv-q').setSelectionRange(pos, pos)
+    }
+  })
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'search-coll') {
+      sq.coll = e.target.value
+      render()
+      document.getElementById('search-coll').focus()
+    }
+    if (e.target.id === 'search-tag') {
+      sq.tag = e.target.value
+      render()
+      document.getElementById('search-tag').focus()
+    }
+    if (e.target.name === 'read-mode') {
+      sh.readAll = e.target.value === 'all'
+      redrawShare(`input[name="read-mode"][value="${e.target.value}"]`)
+    }
+    if (e.target.id === 'inv-role') inv.role = e.target.value
+    if (e.target.dataset.invRole)
+      inv.people.find((p) => p[0] === e.target.dataset.invRole)[1] = e.target.value
+    if (e.target.id === 'mock-screen' && ['public', 'gone'].includes(e.target.value)) {
+      ui.current = 'checklist'
+      render()
+    }
+  })
+  document.addEventListener('submit', (e) => {
+    if (e.target.matches('[data-search]')) e.preventDefault()
+    if (e.target.matches('[data-invite]')) {
+      e.preventDefault()
+      const n = directory.find(([x]) => x === inv.query.trim())
+      if (!n) return document.getElementById('inv-q').focus()
+      inv.people.push([n[0], inv.role, n[1] ? 'group' : 'waiting'])
+      inv.query = ''
+      inv.open = false
+      redrawShare('#inv-q')
+    }
+  })
+  document.addEventListener('keydown', (e) => {
+    const comboId = e.target.id
+    if (['add-read', 'add-edit', 'inv-q'].includes(comboId)) {
+      const isInv = comboId === 'inv-q'
+      const opts = [
+        ...document.querySelectorAll(
+          `#${isInv ? 'sug-inv' : 'sug-' + comboId.slice(4)} [role="option"]`,
+        ),
+      ]
+      if (!opts.length) return
+      const st = isInv ? inv : sh
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault()
+        st.active = (st.active + (e.key === 'ArrowDown' ? 1 : opts.length - 1)) % opts.length
+        redrawShare('#' + comboId)
+        return
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        opts[st.active]?.click()
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        if (isInv) inv.open = false
+        else sh.adding = null
+        redrawShare('#' + comboId)
+      }
+    }
+  })
+
+  // The palette offers a full search for what was typed.
+  const searchFromPalette = (q) => {
+    sq.q = q
+    ui.screen = 'search'
+    ui.current = null
+    render()
+    document.getElementById('search-q')?.focus()
+  }
+  window.openSearch = searchFromPalette
+
+  // Hook for the accessibility check
+  const shareState = (fn) => () => {
+    document.getElementById('share').close()
+    fn()
+  }
+  Object.assign(window.__mock.states, {
+    'search results': shareState(() => {
+      Object.assign(sq, { q: 'release', coll: '', tag: '', mine: false })
+      ui.screen = 'search'
+      ui.state = 'normal'
+      ui.current = null
+      render()
+    }),
+    'search filtered': shareState(() => {
+      Object.assign(sq, { q: '', coll: 'handbook', tag: '', mine: true })
+      ui.screen = 'search'
+      ui.state = 'normal'
+      render()
+    }),
+    'search none': shareState(() => {
+      Object.assign(sq, { q: 'kubernetes', coll: '', tag: '', mine: false })
+      ui.screen = 'search'
+      ui.state = 'normal'
+      render()
+    }),
+    'search empty': shareState(() => {
+      Object.assign(sq, { q: '', coll: '', tag: '', mine: false })
+      ui.screen = 'search'
+      ui.state = 'normal'
+      render()
+    }),
+    'search offline': shareState(() => {
+      ui.screen = 'search'
+      ui.state = 'offline'
+      render()
+    }),
+    'share inherited': shareState(() => {
+      window.__mock.states['doc editor']()
+      Object.assign(sh, { custom: false, link: false })
+      openShare()
+    }),
+    'share custom': shareState(() => {
+      window.__mock.states['doc editor']()
+      Object.assign(sh, { custom: true, readAll: false, link: true })
+      openShare()
+    }),
+    'share adding': shareState(() => {
+      window.__mock.states['doc editor']()
+      Object.assign(sh, { custom: true, link: true })
+      openShare()
+      sh.adding = 'edit'
+      sh.query = ''
+      redrawShare('#add-edit')
+    }),
+    'share revoke': shareState(() => {
+      window.__mock.states['doc editor']()
+      Object.assign(sh, { custom: false, link: true })
+      openShare()
+      sh.confirmRevoke = true
+      redrawShare()
+    }),
+    'share reader': shareState(() => {
+      window.__mock.states['doc reader']()
+      Object.assign(sh, { custom: true })
+      openShare()
+    }),
+    'invite dialog': shareState(() => {
+      ui.screen = 'collection'
+      ui.state = 'normal'
+      ui.current = 'mine'
+      render()
+      openInvite()
+      inv.query = 'p'
+      inv.open = true
+      redrawShare('#inv-q')
+    }),
+    'invitation received': shareState(() => {
+      ui.screen = 'home'
+      ui.state = 'invited'
+      ui.current = null
+      render()
+    }),
+    'given collection': shareState(() => {
+      if (!collections.includes(garden)) collections.push(garden)
+      reindex()
+      ui.screen = 'collection'
+      ui.state = 'normal'
+      ui.current = 'garden'
+      render()
+    }),
+    'links page': shareState(() => {
+      ui.screen = 'links'
+      ui.state = 'normal'
+      ui.current = null
+      render()
+    }),
+    'public page': shareState(() => {
+      ui.screen = 'public'
+      ui.state = 'normal'
+      ui.current = 'checklist'
+      render()
+    }),
+    'revoked link': shareState(() => {
+      ui.screen = 'gone'
+      ui.state = 'normal'
+      ui.current = 'checklist'
+      render()
+    }),
+  })
   render()
 </script>
