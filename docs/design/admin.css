@@ -387,3 +387,46 @@
   border-radius: 50%;
   background: var(--danger);
 }
+
+/* On a phone, administration tables become one card per row; the column names stay for screen readers. */
+@media (max-width: 599px) {
+  .admin .table-wrap {
+    overflow: visible;
+  }
+  .admin table,
+  .admin tbody,
+  .admin tr,
+  .admin td {
+    display: block;
+  }
+  .admin thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .admin tr {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .admin tr:last-child {
+    border-bottom: 0;
+  }
+  .admin td {
+    border: 0;
+    padding: 3px 0;
+    white-space: normal;
+  }
+  .admin .actions {
+    justify-content: start;
+    flex-wrap: wrap;
+    padding-top: 6px;
+  }
+  .admin tr:has(+ .err-row) {
+    border-bottom: 0;
+  }
+  .err-row td {
+    padding: 0 0 4px;
+  }
+}

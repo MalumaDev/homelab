@@ -64,6 +64,10 @@
   const S = {
     en: {
       mock: 'Mockup',
+      breadcrumb: 'Breadcrumb',
+      footnote: (n) => `Footnote ${n}`,
+      footnotes: 'Footnotes',
+      codeBlock: (l) => `Code, ${l}`,
       screen: 'Screen',
       home: 'Home',
       collection: 'Collection',
@@ -172,6 +176,10 @@
     },
     it: {
       mock: 'Mockup',
+      breadcrumb: 'Percorso',
+      footnote: (n) => `Nota ${n}`,
+      footnotes: 'Note a piè di pagina',
+      codeBlock: (l) => `Codice, ${l}`,
       screen: 'Schermata',
       home: 'Home',
       collection: 'Collezione',
@@ -499,7 +507,7 @@
   }
   const topbar = () => `
   <button type="button" class="icon-btn menu-btn" data-action="open-nav" aria-label="${t('openNav')}" aria-expanded="false" aria-controls="sidebar">${svg('menu')}</button>
-  <nav class="crumbs" aria-label="Breadcrumb">${crumbs()}</nav>
+  <nav class="crumbs" aria-label="${t('breadcrumb')}">${crumbs()}</nav>
   <button type="button" class="jump" data-action="palette" aria-label="${t('jump')}" aria-keyshortcuts="Control+K">${svg('search')}<span class="jump-text">${t('jump')}</span><kbd>Ctrl K</kbd></button>
   <button type="button" class="icon-btn bell" popovertarget="notifications" aria-label="${t('unreadN', unread())}">${svg('bell')}${unread() ? `<span class="count" aria-hidden="true">${unread()}</span>` : ''}</button>
   <button type="button" class="avatar" popovertarget="account" aria-label="${t('account')}: Ada Example">AE</button>`
@@ -1624,7 +1632,7 @@
   const caret = (c, label, agent) =>
     `<span class="caret" style="--c:var(${c})" aria-hidden="true"><span class="caret-label">${agent ? svg('bot') : ''}${label}</span></span>`
   const body = () => `
-  <p>Before each release, go through this list with the person on call. Anything that cannot be ticked goes into the <a href="#release-notes">release notes</a>.<sup><a href="#fn1" id="fnref1" aria-label="Footnote 1">1</a></sup></p>
+  <p>Before each release, go through this list with the person on call. Anything that cannot be ticked goes into the <a href="#release-notes">release notes</a>.<sup><a href="#fn1" id="fnref1" aria-label="${t('footnote', 1)}">1</a></sup></p>
   <h2 id="d-before">Before tagging</h2>
   <ul class="tasks">
     <li><label><input type="checkbox" checked ${editable() ? '' : 'disabled'} /> Tests and checks pass on <code>main</code></label></li>
@@ -1639,7 +1647,7 @@
     <li>Watch the <span class="selection-other" style="--c:var(--presence-2)">health check for ten minutes</span>${caret('--presence-2', 'Release bot', true)} after the deploy.</li>
   </ol>
   <h3 id="d-rollback">If something goes wrong</h3>
-  <pre tabindex="0" aria-label="Code, sh"><span class="lang">sh</span><code><span class="tok-c"># undo the last release commit, then check again</span>
+  <pre tabindex="0" aria-label="${t('codeBlock', 'sh')}"><span class="lang">sh</span><code><span class="tok-c"># undo the last release commit, then check again</span>
 <span class="tok-k">git</span> revert --no-edit HEAD
 <span class="tok-k">make</span> verify <span class="tok-s">"--tier=fast"</span></code></pre>
   <div class="table-wrap"><table>
@@ -1651,7 +1659,7 @@
     <figcaption>The release pipeline.</figcaption>
   </figure>
   <p class="attachment">${svg('attach')}<span>release-runbook.pdf</span><span class="size">${t('fileSize')}</span><a href="#download">${svg('download')}${t('attachment')}</a></p>
-  <section class="footnotes" aria-label="Footnotes"><ol><li id="fn1">The release notes live in the repository's <code>CHANGELOG.md</code>. <a href="#fnref1">Back to the text</a></li></ol></section>`
+  <section class="footnotes" aria-label="${t('footnotes')}"><ol><li id="fn1">The release notes live in the repository's <code>CHANGELOG.md</code>. <a href="#fnref1">Back to the text</a></li></ol></section>`
 
   const tagsRow = () => `
   <ul class="tags" aria-label="${t('tagsLabel')}">
@@ -2393,7 +2401,7 @@
     anyTag: 'Any tag',
     createdByMe: 'Created by me',
     results: (n) => `${n} ${n === 1 ? 'result' : 'results'}`,
-    changed: (w) => `changed ${w}`,
+    changedAgo: (w) => `changed ${w}`,
     archivedBadge: 'Archived',
     searchHint:
       'Type words to search the titles, text and tags of every document you may read. Filters alone list documents.',
@@ -2471,7 +2479,7 @@
     anyTag: 'Qualsiasi etichetta',
     createdByMe: 'Creati da me',
     results: (n) => `${n} ${n === 1 ? 'risultato' : 'risultati'}`,
-    changed: (w) => `modificato ${w}`,
+    changedAgo: (w) => `modificato ${w}`,
     archivedBadge: 'Archiviato',
     searchHint:
       'Scrivi delle parole per cercare nei titoli, nel testo e nelle etichette di tutti i documenti che puoi leggere. I soli filtri elencano i documenti.',
@@ -2670,7 +2678,7 @@
               ({ id, p }) => `
       <li>
         <div class="r-title"><a href="#${id}" data-open="${id}">${markText(title(id), terms)}</a>${p.archived ? `<span class="badge">${svg('archive')}${t('archivedBadge')}</span>` : ''}</div>
-        <div class="r-meta">${where(id)} · ${t('changed', ago(...p.ago))}</div>
+        <div class="r-meta">${where(id)} · ${t('changedAgo', ago(...p.ago))}</div>
         <p class="r-passage">${markText(p.text, terms)}</p>
       </li>`,
             )
@@ -4545,7 +4553,7 @@
     firstAdmins: 'First collection admin',
     everyoneReads: 'Every member reads it',
     create: 'Create collection',
-    created: (n) => `Collection “${n}” created.`,
+    collCreated: (n) => `Collection “${n}” created.`,
     nameRequired: 'Write a name: every collection needs one.',
     remoteRequired: 'Write the repository address.',
     bindings: 'Bindings',
@@ -4577,7 +4585,7 @@
     colHost: 'Host',
     colFp: 'Fingerprint (SHA-256)',
     colApproved: 'Approved',
-    remove: 'Remove',
+    removeHost: 'Remove',
     hostToScan: 'Host to scan',
     scan: 'Scan',
     scanned: (h) => `Fingerprint offered by ${h}`,
@@ -4650,7 +4658,7 @@
     firstAdmins: 'Primo admin della collezione',
     everyoneReads: 'Tutti i membri la leggono',
     create: 'Crea collezione',
-    created: (n) => `Collezione “${n}” creata.`,
+    collCreated: (n) => `Collezione “${n}” creata.`,
     nameRequired: 'Scrivi un nome: ogni collezione ne ha bisogno.',
     remoteRequired: 'Scrivi l’indirizzo del repository.',
     bindings: 'Collegamenti',
@@ -4682,7 +4690,7 @@
     colHost: 'Host',
     colFp: 'Impronta (SHA-256)',
     colApproved: 'Approvato',
-    remove: 'Togli',
+    removeHost: 'Togli',
     hostToScan: 'Host da scansionare',
     scan: 'Scansiona',
     scanned: (h) => `Impronta offerta da ${h}`,
@@ -4861,7 +4869,7 @@
   <header><div><h2>${t('hosts')}</h2><p class="muted">${t('hostsIntro')}</p></div></header>
   <div class="table-wrap" tabindex="0" role="region" aria-label="${t('hosts')}"><table>
     <thead><tr><th scope="col">${t('colHost')}</th><th scope="col">${t('colFp')}</th><th scope="col">${t('colApproved')}</th><th scope="col"><span class="sr-only">${t('colAction')}</span></th></tr></thead>
-    <tbody>${hosts.map(([h, fp, by]) => `<tr><td><code>${esc(h)}</code></td><td class="fingerprint">${esc(fp)}</td><td>${esc(by)}</td><td><div class="actions"><button type="button" class="btn btn-danger" data-host-remove="${esc(h)}" aria-label="${esc(t('remove') + ' ' + h)}">${t('remove')}</button></div></td></tr>`).join('')}</tbody>
+    <tbody>${hosts.map(([h, fp, by]) => `<tr><td><code>${esc(h)}</code></td><td class="fingerprint">${esc(fp)}</td><td>${esc(by)}</td><td><div class="actions"><button type="button" class="btn btn-danger" data-host-remove="${esc(h)}" aria-label="${esc(t('removeHost') + ' ' + h)}">${t('removeHost')}</button></div></td></tr>`).join('')}</tbody>
   </table></div>
   <form class="search-line" data-scan><label for="scan-host" class="sr-only">${t('hostToScan')}</label><input id="scan-host" placeholder="${t('hostToScan')}" value="${esc(adm.host)}" autocomplete="off" /><button type="submit" class="btn btn-secondary">${svg('key')}${t('scan')}</button></form>
   ${adm.scanned ? `<div class="notice notice-warn" role="alert">${svg('alert')}<div style="display:grid;gap:6px"><strong>${esc(t('scanned', adm.scanned))}</strong><span class="fingerprint">SHA256:Qp8vX2mJ5nT9wR3eY7uI1oL4kH6gF0dS2aZ8xC5vB1n</span><span>${t('verifyFp')}</span><div class="row"><button type="button" class="btn btn-secondary" data-scan-reject>${t('reject')}</button><button type="button" class="btn btn-primary" data-scan-approve>${t('approve')}</button></div></div></div>` : ''}`
@@ -5158,7 +5166,7 @@
       reindex()
       document.getElementById('new-coll').close()
       if (ui.screen !== 'admin') return open(id)
-      adm.msg = t('created', name)
+      adm.msg = t('collCreated', name)
       render()
       document.querySelector('.admin-panel [role="status"]').tabIndex = -1
       document.querySelector('.admin-panel [role="status"]').focus()
@@ -5308,7 +5316,7 @@
       'Tokens and SSH keys you added. Only you can use one until you share it; no one sees its value again, you included.',
     addCredential: 'Add a credential',
     credName: 'Name',
-    credKind: 'Kind',
+    credKindLbl: 'Kind',
     credHost: 'Host',
     colShared: 'Shared with',
     colUsedBy: 'Used by',
@@ -5358,7 +5366,7 @@
       'I token e le chiavi SSH che hai aggiunto. Solo tu puoi usarne una finché non la condividi; nessuno ne rivede il valore, tu compreso.',
     addCredential: 'Aggiungi una credenziale',
     credName: 'Nome',
-    credKind: 'Tipo',
+    credKindLbl: 'Tipo',
     credHost: 'Host',
     colShared: 'Condivisa con',
     colUsedBy: 'Usata da',
@@ -5652,7 +5660,7 @@
       ${cr.err ? `<p class="error" role="alert">${t('credRequired')}</p>` : ''}
       <div class="two" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:12px">
         <div class="field"><label for="cr-name">${t('credName')}</label><input class="input" id="cr-name" autocomplete="off" /></div>
-        <div class="field"><label for="cr-kind">${t('credKind')}</label><select class="select" id="cr-kind"><option value="token" ${cr.kind === 'token' ? 'selected' : ''}>${t('httpsToken')}</option><option value="ssh" ${cr.kind === 'ssh' ? 'selected' : ''}>${t('sshKey')}</option></select></div>
+        <div class="field"><label for="cr-kind">${t('credKindLbl')}</label><select class="select" id="cr-kind"><option value="token" ${cr.kind === 'token' ? 'selected' : ''}>${t('httpsToken')}</option><option value="ssh" ${cr.kind === 'ssh' ? 'selected' : ''}>${t('sshKey')}</option></select></div>
       </div>
       ${
         cr.kind === 'token'
