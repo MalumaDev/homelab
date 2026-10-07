@@ -3257,3 +3257,340 @@
   })
   render()
 </script>
+<!-- roles -->
+<script>
+  // Roles in a shared collection (FR-A-07: reader, writer, collection administrator) and git-bound
+  // subtrees inside a database collection (FR-G-01: "Projects" holding two repositories).
+  Object.assign(S.en, {
+    membersRoles: 'Members and roles',
+    rolesTitle: (x) => `Members and roles of “${x}”`,
+    reader: 'Reader',
+    writer: 'Writer',
+    collAdmin: 'Collection admin',
+    roleHelp:
+      'Readers read and comment. Writers also create, edit, move and archive documents. Collection admins also assign roles, rename the collection and manage its public links.',
+    everyMember: 'Every member',
+    add: 'Add',
+    lastAdmin:
+      'Keep at least one collection admin; without one, only the system’s administrators manage this collection.',
+    sysOnly:
+      'Creating, deleting and binding a collection to git are for the system’s administrators.',
+    yourRole: (r) => `Your role: ${r}`,
+    gitBound: (repo, br) => `Synced with ${repo} · ${br}`,
+    gitSynced: 'last change pulled 2 minutes ago',
+    gitBadge: 'git',
+  })
+  Object.assign(S.it, {
+    membersRoles: 'Membri e ruoli',
+    rolesTitle: (x) => `Membri e ruoli di “${x}”`,
+    reader: 'Lettore',
+    writer: 'Autore',
+    collAdmin: 'Admin della collezione',
+    roleHelp:
+      'I lettori leggono e commentano. Gli autori creano, modificano, spostano e archiviano documenti. Gli admin della collezione assegnano anche i ruoli, rinominano la collezione e gestiscono i suoi link pubblici.',
+    everyMember: 'Tutti i membri',
+    add: 'Aggiungi',
+    lastAdmin:
+      'Tieni almeno un admin della collezione; senza, la gestiscono solo gli amministratori del sistema.',
+    sysOnly:
+      'Creare, eliminare e collegare a git una collezione spetta agli amministratori del sistema.',
+    yourRole: (r) => `Il tuo ruolo: ${r}`,
+    gitBound: (repo, br) => `Sincronizzato con ${repo} · ${br}`,
+    gitSynced: 'ultima modifica scaricata 2 minuti fa',
+    gitBadge: 'git',
+  })
+  Object.assign(icons, {
+    git: '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="9" r="2.5"/><path d="M6 8.5v7M18 11.5c0 3-4 3.5-10 5"/>',
+  })
+
+  const projects = {
+    id: 'projects',
+    kind: 'shared',
+    name: { en: 'Projects', it: 'Projects' },
+    docs: [
+      {
+        id: 'p-homelab',
+        git: ['git.example.test/team/homelab', 'main · docs/'],
+        t: { en: 'homelab', it: 'homelab' },
+        children: [
+          { id: 'p-readme', t: { en: 'README', it: 'README' } },
+          { id: 'p-adr', t: { en: 'Architecture decisions', it: 'Decisioni di architettura' } },
+        ],
+      },
+      {
+        id: 'p-site',
+        git: ['git.example.test/team/website', 'main'],
+        t: { en: 'website', it: 'website' },
+        children: [{ id: 'p-deploy', t: { en: 'Deploying the site', it: 'Pubblicare il sito' } }],
+      },
+      { id: 'p-notes', t: { en: 'Project notes', it: 'Note di progetto' } },
+    ],
+  }
+  if (!collections.includes(projects)) collections.splice(2, 0, projects)
+  reindex()
+
+  const roles = {
+    handbook: [
+      ['Every member', 'reader', 'all'],
+      ['Editors', 'writer', 'group'],
+      ['Grace Example', 'writer', ''],
+      ['Ada Example', 'admin', ''],
+    ],
+    projects: [
+      ['Every member', 'reader', 'all'],
+      ['Platform team', 'writer', 'group'],
+      ['Ada Example', 'admin', ''],
+      ['Grace Example', 'admin', ''],
+    ],
+    engineering: [
+      ['Platform team', 'reader', 'group'],
+      ['Grace Example', 'admin', ''],
+    ],
+  }
+  const rs = { coll: null, query: '', role: 'reader', open: false, active: 0, error: '' }
+  const roleName = (r) => t(r === 'admin' ? 'collAdmin' : r)
+  const myRole = (c) =>
+    roles[c]?.find(([n]) => n === 'Ada Example')?.[1] ??
+    (roles[c]?.some(([n]) => n === 'Every member') ? 'reader' : 'reader')
+  const rolesDialog = () => {
+    const c = index.get(rs.coll).coll
+    const list = roles[rs.coll]
+    const items = rs.open
+      ? [['Every member', 'all'], ...directory].filter(
+          ([n]) => fold(n).includes(fold(rs.query)) && !list.some((p) => p[0] === n),
+        )
+      : []
+    return `
+  <form class="dlg share" method="dialog" data-roles>
+    <div class="share-head"><h2 id="roles-title">${esc(t('rolesTitle', c.name[ui.lang]))}</h2><button type="button" class="icon-btn" data-roles-close aria-label="${t('close')}">${svg('x')}</button></div>
+    <section>
+      <p class="muted">${t('roleHelp')}</p>
+      <div class="adder">
+        <input id="role-q" role="combobox" aria-expanded="${items.length > 0}" aria-controls="sug-role" aria-autocomplete="list" ${items[rs.active] ? `aria-activedescendant="sug-role-${rs.active}"` : ''} aria-label="${t('addPeople')}" placeholder="${t('addPeople')}" value="${esc(rs.query)}" autocomplete="off" />
+        <select id="role-new" aria-label="${t('membersRoles')}">${['reader', 'writer', 'admin'].map((r) => `<option value="${r}" ${rs.role === r ? 'selected' : ''}>${roleName(r)}</option>`).join('')}</select>
+        <button type="submit" class="btn btn-primary">${svg('plus')}${t('add')}</button>
+        ${items.length ? `<ul class="suggest" id="sug-role" role="listbox" aria-label="${t('addPeople')}">${items.map(([n, g], i) => `<li role="option" id="sug-role-${i}" data-role-pick="${esc(n)}" aria-selected="${i === rs.active}">${svg(g ? 'users' : 'user')}<span>${esc(n === 'Every member' ? t('everyMember') : n)}</span><small>${g === 'group' ? t('group') : ''}</small></li>`).join('')}</ul>` : ''}
+      </div>
+    </section>
+    <section aria-labelledby="roles-people">
+      <h3 id="roles-people">${t('peopleAccess')}</h3>
+      ${rs.error ? `<div class="notice notice-error" role="alert">${svg('alert')}<span>${rs.error}</span></div>` : ''}
+      <ul class="people">
+        ${list
+          .map(
+            ([
+              n,
+              r,
+              kind,
+            ]) => `<li><span class="mini" aria-hidden="true">${kind ? svg('users') : initials(n)}</span><span class="p-name">${esc(n === 'Every member' ? t('everyMember') : n)}${n === 'Ada Example' ? ` (${t('you')})` : ''}</span><span class="grow"></span>
+          <select aria-label="${esc(n === 'Every member' ? t('everyMember') : n)}" data-role-of="${esc(n)}">${[
+            'reader',
+            'writer',
+            'admin',
+          ]
+            .filter((x) => kind !== 'all' || x !== 'admin')
+            .map((x) => `<option value="${x}" ${r === x ? 'selected' : ''}>${roleName(x)}</option>`)
+            .join('')}</select>
+          <button type="button" class="btn btn-secondary" data-role-remove="${esc(n)}">${t('removeShort')}</button></li>`,
+          )
+          .join('')}
+      </ul>
+      <p class="muted">${t('sysOnly')}</p>
+    </section>
+    <section><div class="row" style="justify-content:end"><button type="button" class="btn btn-primary" data-roles-close>${t('done')}</button></div></section>
+  </form>`
+  }
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    '<dialog id="roles" aria-labelledby="roles-title"></dialog>',
+  )
+  const drawRoles = (focusSel) => {
+    const d = document.getElementById('roles')
+    d.innerHTML = rolesDialog()
+    if (focusSel) d.querySelector(focusSel)?.focus()
+  }
+  const openRoles = (id) => {
+    Object.assign(rs, { coll: id, query: '', open: false, error: '', active: 0 })
+    drawRoles()
+    document.getElementById('roles').showModal()
+  }
+  const admins = (id) => roles[id].filter(([, r]) => r === 'admin').length
+
+  const beforeRoles = window.afterRender
+  window.afterRender = () => {
+    beforeRoles?.()
+    // Git-bound subtrees carry a badge in the tree and their sync line on the document (FR-G-01).
+    for (const d of projects.docs.filter((x) => x.git)) {
+      const row = document.querySelector(`#ti-${d.id} > .ti-row`)
+      if (row && !row.querySelector('.badge'))
+        row
+          .querySelector('.tree-label')
+          .insertAdjacentHTML(
+            'afterend',
+            `<span class="badge" style="font-size:10px;padding:0 5px">${svg('git')}${t('gitBadge')}</span>`,
+          )
+    }
+    if (ui.screen === 'document' && ui.current) {
+      const bound = path(ui.current)
+        .map((id) => index.get(id).node)
+        .find((n) => n.git)
+      const meta = document.querySelector('.doc-meta')
+      if (bound && meta && !meta.querySelector('.git-line'))
+        meta.insertAdjacentHTML(
+          'beforeend',
+          `<span class="git-line given">${svg('git')}${t('gitBound', bound.git[0], bound.git[1])}, ${t('gitSynced')}</span>`,
+        )
+    }
+    if (ui.screen === 'collection' && ui.current) {
+      const c = index.get(ui.current).coll
+      if (c.kind === 'shared' && roles[c.id]) {
+        const r = myRole(c.id)
+        document
+          .querySelector('.page-meta')
+          ?.insertAdjacentHTML(
+            'beforeend',
+            `<span class="given">${svg('user')}${t('yourRole', roleName(r))}</span>`,
+          )
+        const primary = document.querySelector('.page-title .btn-primary')
+        if (r === 'admin' && primary && !document.querySelector('[data-roles-open]'))
+          primary.outerHTML = `<div class="page-actions"><button type="button" class="btn btn-secondary" data-roles-open="${c.id}">${svg('users')}${t('membersRoles')}</button>${primary.outerHTML}</div>`
+        if (r === 'reader' && primary) primary.remove()
+      }
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest(
+      '[data-roles-open],[data-roles-close],[data-role-remove],[data-role-pick]',
+    )
+    if (!el) return
+    if (el.dataset.rolesOpen) return openRoles(el.dataset.rolesOpen)
+    if (el.hasAttribute('data-roles-close')) return document.getElementById('roles').close()
+    if (el.dataset.rolePick) {
+      rs.query = el.dataset.rolePick
+      rs.open = false
+      return drawRoles('#role-new')
+    }
+    if (el.dataset.roleRemove) {
+      const n = el.dataset.roleRemove,
+        list = roles[rs.coll]
+      if (list.find((p) => p[0] === n)[1] === 'admin' && admins(rs.coll) === 1) {
+        rs.error = t('lastAdmin')
+        return drawRoles(`[data-role-remove="${n}"]`)
+      }
+      roles[rs.coll] = list.filter((p) => p[0] !== n)
+      rs.error = ''
+      drawRoles('#role-q')
+    }
+  })
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'role-new') rs.role = e.target.value
+    if (e.target.dataset.roleOf) {
+      const n = e.target.dataset.roleOf,
+        entry = roles[rs.coll].find((p) => p[0] === n)
+      if (entry[1] === 'admin' && e.target.value !== 'admin' && admins(rs.coll) === 1) {
+        rs.error = t('lastAdmin')
+        return drawRoles(`[data-role-of="${n}"]`)
+      }
+      entry[1] = e.target.value
+      rs.error = ''
+      drawRoles(`[data-role-of="${n}"]`)
+    }
+  })
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'role-q') {
+      rs.query = e.target.value
+      rs.open = !!rs.query
+      rs.active = 0
+      const pos = e.target.selectionStart
+      drawRoles('#role-q')
+      document.getElementById('role-q').setSelectionRange(pos, pos)
+    }
+  })
+  document.addEventListener('submit', (e) => {
+    if (!e.target.matches('[data-roles]')) return
+    e.preventDefault()
+    const n = [['Every member', 'all'], ...directory].find(
+      ([x]) =>
+        x === rs.query.trim() || (x === 'Every member' && rs.query.trim() === t('everyMember')),
+    )
+    if (!n) return document.getElementById('role-q').focus()
+    roles[rs.coll].push([n[0], n[1] === 'all' && rs.role === 'admin' ? 'writer' : rs.role, n[1]])
+    rs.query = ''
+    rs.open = false
+    rs.error = ''
+    drawRoles('#role-q')
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.target.id !== 'role-q') return
+    const opts = [...document.querySelectorAll('#sug-role [role="option"]')]
+    if (!opts.length) return
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      rs.active = (rs.active + (e.key === 'ArrowDown' ? 1 : opts.length - 1)) % opts.length
+      drawRoles('#role-q')
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      opts[rs.active]?.click()
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      rs.open = false
+      drawRoles('#role-q')
+    }
+  })
+
+  Object.assign(window.__mock.states, {
+    'roles dialog': () => {
+      document.getElementById('roles').close()
+      ui.screen = 'collection'
+      ui.state = 'normal'
+      ui.current = 'handbook'
+      render()
+      openRoles('handbook')
+    },
+    'roles last admin': () => {
+      document.getElementById('roles').close()
+      roles.engineering = [
+        ['Platform team', 'reader', 'group'],
+        ['Ada Example', 'admin', ''],
+      ]
+      ui.screen = 'collection'
+      ui.state = 'normal'
+      ui.current = 'engineering'
+      render()
+      openRoles('engineering')
+      document.querySelector('[data-role-remove="Ada Example"]').click()
+    },
+    'reader of collection': () => {
+      document.getElementById('roles').close()
+      roles.engineering = [
+        ['Platform team', 'reader', 'group'],
+        ['Grace Example', 'admin', ''],
+      ]
+      ui.screen = 'collection'
+      ui.state = 'normal'
+      ui.current = 'engineering'
+      render()
+    },
+    'projects with git': () => {
+      document.getElementById('roles').close()
+      ui.screen = 'collection'
+      ui.state = 'normal'
+      ui.current = 'projects'
+      ui.expanded.add('projects')
+      ui.expanded.add('p-homelab')
+      render()
+    },
+    'git document': () => {
+      document.getElementById('roles').close()
+      ui.screen = 'document'
+      ui.state = 'normal'
+      ui.current = 'p-adr'
+      doc.as = 'editor'
+      render()
+    },
+  })
+  render()
+</script>

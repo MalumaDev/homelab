@@ -44,6 +44,13 @@ exports, or opens one of its documents by its address, then they receive none of
 a member outside that group opens a document that sets no permissions, then they can read it and
 cannot edit it.
 
+**AC-A-07-2 (FR-A-07)** Given a writer of a shared collection, when they assign a role or rename the
+collection, then it is refused; when a collection administrator does, then it is done and recorded in the
+audit.
+
+**AC-A-07-3 (FR-A-07)** Given a shared collection whose only collection administrator is removed, when a
+writer tries to assign a role, then it is refused, and a system administrator can.
+
 **AC-A-08-1 (FR-A-08)** Given a document that sets no permissions inside a folder that lets only
 group G read, when a member outside G opens it, then it is refused.
 
@@ -93,6 +100,9 @@ opens it, then they are told the share no longer exists, and see nothing of the 
 **AC-A-18-1 (FR-A-18)** Given share links created by two members, when one lists theirs, then they
 see only their own, with document, date and views; when an administrator lists them, then they see
 both.
+
+**AC-A-18-2 (FR-A-18)** Given share links to documents of two collections, when a collection administrator
+of one lists the links, then they see and may revoke those of their collection only.
 
 **AC-A-19-1 (FR-A-19)** Given an invitation to read a personal collection, when the invited member has
 not accepted it, then they cannot see the collection; once they accept, they read and cannot edit;
