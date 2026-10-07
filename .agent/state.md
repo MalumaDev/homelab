@@ -33,7 +33,7 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is do
    Next: S2 split in two (S2a permissions and tree, S2b sharing and organising; templates and
    descriptions to S3, access requests to S5); the S2a plan `docs/plans/s2a-permissions-tree.md` approved
    2026-10-07 (task-60, subtasks task-60.1 to task-60.11); step 1, the component catalogue decision, is next.
-4. Decision 18 (stemmer package) waits for S6.
+4. Decision 19 (stemmer package) waits for S6.
 
 ## How the owner works with agents
 

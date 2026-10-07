@@ -1,9 +1,10 @@
 ---
 id: TASK-60.1
 title: 'S2a step 1: Component catalogue decision'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-07 14:51'
+updated_date: '2026-10-07 14:54'
 labels: []
 dependencies: []
 parent_task_id: TASK-60
