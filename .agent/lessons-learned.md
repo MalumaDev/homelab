@@ -97,3 +97,13 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   back inline.
 - **Rule:** AGENTS.md §12.1 point 2 holds for documentation commits too: `make verify-fast && git commit`,
   never a filtered run followed by `;`.
+
+## L-012 Names shared across blocks collide silently (2026-10-07)
+
+- **What happened:** the design prototype grew in blocks that share one page: three CSS class names and four
+  translation keys were defined twice, and the later definition silently changed earlier screens (the home
+  heading read "Collection “undefined” created."). Each was found by eye, one at a time, until a script
+  listed every key defined twice.
+- **Rule:** a check finds these, not a review. In the product, Lingui's catalogue and `lingui check` fail on
+  a missing message, and Tailwind utilities avoid global class names; in a mockup that grows by blocks, run
+  the key audit before showing it.
