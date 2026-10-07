@@ -33,7 +33,9 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is do
    (`docs/design/`); FR-F-11, FR-F-12, FR-G-16 added, OQ-033 resolved. Step 2 done 2026-10-07: the shell, home and tree (`docs/design/shell.html`), look A kept; FR-B-18
    (titles up to 100 characters; code in S2, task-58); `doclint` duplicate-ID fix merged (task-57).
    Step 3 done 2026-10-07: the document and the editor in the same prototype; palette A kept after three
-   proposals; FR-E-14 (the home's greeting). Next: step 4, search and sharing.
+   proposals; FR-E-14 (the home's greeting). Step 4 done 2026-10-07: search, sharing, roles per shared collection,
+   git inside collections, descriptions, icons, person cards (FR-A-07 changed; FR-B-19, FR-B-20, FR-E-15, FR-G-17;
+   OQ-034 open). Next: step 5, administration, then the plan's closure.
 4. Decision 18 (stemmer package) waits for S6.
 
 ## How the owner works with agents

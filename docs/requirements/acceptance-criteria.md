@@ -223,7 +223,8 @@ offered.
 
 **AC-B-20-2 (FR-B-20)** Given emoji turned off, when an editor opens the icon picker, then only the
 product's icons are offered, and searching "razzo" in Italian finds the rocket; given emoji turned on by an
-administrator, then an emoji tab is offered too.
+administrator, then an emoji tab is offered too, and a chosen emoji is drawn
+the same on Windows, Android and Apple devices.
 
 ## C. Writing
 
