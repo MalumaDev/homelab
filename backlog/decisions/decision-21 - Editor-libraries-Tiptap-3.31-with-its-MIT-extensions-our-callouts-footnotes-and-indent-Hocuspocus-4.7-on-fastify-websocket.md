@@ -62,31 +62,129 @@ Tiptap's documentation calls `@tiptap/markdown` "a early release" that "can be s
 Markdown). Its tests in step 2 are the guard: a change in a later release that breaks a round trip fails
 `make verify` before the release is taken.
 
+### The deeper check (owner, 2026-10-08)
+
+The owner asked for a deeper check. Three strands, at primary sources; the markdown one also ran a round trip
+of 3.31.4 headless in Node.
+
+**Markdown (`@tiptap/markdown` 3.31.4).** First released in 3.7.0 (2025-10-14); its changelog fixes round-trip
+losses in nearly every minor release (blank lines lost on every cycle until 3.29.0, backslash escapes dropped
+until 3.25.0); 40 markdown issues open, 17 of them round-trip losses (among them #8341 unsafe code fences,
+#8432 mention labels with quotes cut, #8316 tokenizers registered on marked's global instance, so documents
+parsed on one server can affect each other); the documentation still says "early release"
+([CHANGELOG](https://github.com/ueberdosis/tiptap/blob/main/packages/markdown/CHANGELOG.md),
+[issues](https://github.com/ueberdosis/tiptap/issues), [docs](https://tiptap.dev/docs/editor/markdown)). The
+round trip found:
+
+- identical: headings, paragraphs, bold, italic, underline (`++u++`), strike-through, hard breaks, escaping,
+  nested task lists, mentions, a code block's language;
+- **dropped without a word**: text colour, superscript, subscript and alignment have no markdown form at all;
+  highlight keeps no colour and fails on text holding `=`; an unknown node becomes an empty string
+  (`MarkdownManager.ts`);
+- **tables**: GFM only; several blocks in a cell are joined with `<br>`, colspan and rowspan dropped, a header
+  column lost (`extension-table/src/table/utilities/markdown.ts`);
+- **HTML inside markdown** is parsed only where `window.DOMParser` exists: on the server it stays literal text,
+  so the server and the browser would read the same file differently. `@tiptap/html` makes the server parse
+  it with `happy-dom`, whose advisories include two remote code executions (GHSA-37j7-fg3j-429f, fixed in
+  20.0.0; GHSA-96g7-g7g9-jxw8) and three more since (OSV, 2026-10-08): not a parser to run on what members
+  write;
+- code blocks holding three backticks and links with `(` or quotes do not come back.
+
+Alternatives: `tiptap-markdown` 0.9.0 asks users to "prefer using the official extension" and is no longer
+maintained ([README](https://github.com/aguingand/tiptap-markdown)); `prosemirror-markdown` 1.13.8 (2026-09-21)
+is mature but CommonMark only, every other element written by hand outside Tiptap's extension model.
+
+**Real time (Hocuspocus 4.7.0).** 4.0.0 on 2026-04-23, then about a release a month
+([releases](https://github.com/ueberdosis/hocuspocus/releases)); 24 issues open. Read in the 4.7.0 source:
+
+- read-only is set in `onAuthenticate` through `connectionConfig.readOnly` (the hooks page still shows the old
+  `connection.readOnly`); a read-only connection's updates are refused (`MessageReceiver.ts`);
+- `beforeHandleMessage` runs before every message (`Connection.ts`): it can check the member's current right
+  and make the connection read-only, so an edit right taken away stops the next change (FR-C-12); `onChange`
+  runs after the change and cannot refuse it;
+- **the client is not told**: a refused update answers only `SyncStatus(false)`, and a close reaches the
+  provider with code 1000; we tell it ourselves with a stateless message, and the editor turns read-only and
+  drops what was refused;
+- awareness is not gated by read-only, so presence can be spoofed: `beforeHandleAwareness` (4.1.0) sets the
+  name and the agent mark from the session;
+- persistence: `store` receives the whole state, debounced 2 s, at most 10 s; when the last client leaves a
+  pending store runs; `beforeUnloadDocument` still has the document, `afterUnloadDocument` does not;
+- **open bug #1169** (verified on 4.7.0): a late unload can drop a newer copy of the same document, and two
+  copies then overwrite each other's stores; reduced by keeping `onDisconnect` and the unload hooks
+  synchronous (better-sqlite3 is), and a test that reproduces it;
+- #1171: the idle timeout closes clients that send nothing; awareness, renewed every 15 s, keeps them open;
+- writers on the server (`openDirectConnection`) bypass `beforeHandleMessage`: our code checks first (S8);
+- advisories fixed before 4.7.0: GHSA-8v8m-xjrm-95h6 (read-only bypass, before 4.1.1), GHSA-xwhh-v746-pj9m
+  (pre-authentication queue, before 4.3.0); none on yjs, y-protocols, lib0, crossws;
+- no Fastify example (Express, Koa, Hono, Bun, Deno); `@fastify/websocket` asks message handlers to be attached
+  synchronously, or messages are lost;
+- alternatives without permission hooks (the y-websocket server) or less active (y-sweet, last pushed
+  2025-12-04): decision-2 stands.
+
+**Extensions and licences.** Tiptap moved several former Pro extensions to MIT on 2025-06-06 (Details, Emoji,
+DragHandle, UniqueID, TableOfContents…)
+([blog](https://tiptap.dev/blog/release-notes/were-open-sourcing-more-of-tiptap)); the pricing page sells cloud
+features only ([pricing](https://tiptap.dev/pricing)). None of FR-C-01 needs Pro; none of callouts, footnotes or
+indent exists in MIT. StarterKit 3 already holds Link and Underline, and its UndoRedo must be off with
+Collaboration ([StarterKit](https://tiptap.dev/docs/editor/extensions/functionality/starterkit),
+[Collaboration](https://tiptap.dev/docs/editor/extensions/functionality/collaboration)); text colour is in
+`@tiptap/extension-text-style`; task items nest with `nested: true`. **The mention suggestion has no
+accessibility code**: its list is ours, as a combobox and listbox. `lowlight` has not been released since
+2024-12-14 and holds highlight.js at 11.11; it works and has no advisory. `tiptap-footnotes` 3.0.1 has one
+maintainer and says nothing of markdown. Open upstream: #7543 (React 19 and node views remounted), #8407 (the
+editor's `role="textbox"` lost after `setOptions`).
+
+### What this changes
+
+Markdown can stay the stored form (FR-C-02, FR-B-02) only if we write the form of every element it lacks, and
+read it back without a DOM. Three ways, for the owner:
+
+| Way | What it is | Cost | Requirements |
+|---|---|---|---|
+| **A** (proposed) | Markdown stays the stored form. What it lacks is written as a few HTML tags (`<u>`, `<sup>`, `<sub>`, `<mark data-color>`, `<span data-color>`, `<p data-align data-indent>`), and a table GFM cannot hold as an HTML `<table>`; all read back by tokenizers of ours, never by a DOM, so the server and the browser read the same file the same way | About a day more in step 2: forms and tokenizers for six marks and attributes and for HTML tables, overrides for code fences and links; the round-trip test of every element gates every update | Unchanged |
+| B | The Yjs state (or ProseMirror JSON) is the stored form; markdown made from it for exports, share links, search and git | Least code in S3a | FR-C-02 and FR-B-02 change: a git collection's files lose what markdown lacks, and a change made outside can no longer be trusted to hold it |
+| C | FR-C-01 loses what markdown lacks: text colour, highlight colours, superscript, subscript, alignment, indent, tables beyond GFM | Least code overall | FR-C-01 and AC-C-01-1 change |
+
 ## Decision
 
-Proposed:
+Proposed, corrected after the deeper check (way A, unless the owner chooses B or C):
 
-1. **Tiptap 3.31.4**: `@tiptap/core`, `@tiptap/pm`, `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/markdown`,
-   and the extensions `text-style`, `highlight`, `superscript`, `subscript`, `text-align`, `list`, `table`,
-   `code-block-lowlight`, `mention` with `@tiptap/suggestion`, `collaboration` and `collaboration-caret`;
-   `@tiptap/y-tiptap` 3.0.9; `lowlight` 3.3.0. All at exact versions (decision-9).
-2. **Our own extensions** in `packages/editor-schema`: callouts (GitHub alerts in markdown), footnotes
-   (`[^1]`), indent, and the Twemoji decoration (FR-C-15). Each with its markdown form and its round-trip test.
-3. **One extension set** in `packages/editor-schema`, imported by the client and, headless, by the server
-   (decision-6 point 2), so the server reads and writes the same markdown the browser does.
-4. **Yjs 13.6.33** and **Hocuspocus 4.7.0** (`@hocuspocus/server` on the server, `@hocuspocus/provider` in the
-   browser), attached to Fastify through **`@fastify/websocket` 11.3.1** with the adapter of decision-10;
-   11.3.3 is taken once it is 7 days old (2026-10-10), for its fix to socket errors during upgrade hooks.
-5. Taking a new Tiptap release is a dependency update like any other: every package of the set moves
-   together, and step 2's round-trip tests must pass.
+1. **Tiptap 3.31.4**: `@tiptap/core`, `@tiptap/pm`, `@tiptap/react`, `@tiptap/starter-kit` (with Link and
+   Underline; its UndoRedo off, Collaboration's undo instead), `@tiptap/markdown`, `@tiptap/suggestion`, and the
+   extensions `text-style`, `highlight` (several colours), `superscript`, `subscript`, `text-align`, `list` (task
+   items nested), `table`, `code-block-lowlight`, `mention`, `collaboration`, `collaboration-caret`;
+   `@tiptap/y-tiptap` 3.0.9; `lowlight` 3.3.0 with its common grammars. All at exact versions, all moved together.
+2. **Markdown, way A**: markdown is the stored form; every mark, attribute and node markdown lacks gets a written
+   form of ours (the HTML tags above, an HTML table where GFM cannot hold one) and a tokenizer of ours that reads
+   it back without a DOM; the code-fence, link and mention-label losses get overrides; `@tiptap/markdown` runs
+   on its own `marked` instance (#8316). No `happy-dom` and no `@tiptap/html` on the server.
+3. **Our own extensions** in `packages/editor-schema`: callouts (GitHub alerts, `> [!NOTE]`), footnotes (`[^1]`,
+   GitHub-flavoured), indent (Tab and Shift-Tab outside lists), the Twemoji decoration (FR-C-15), and the
+   mention list as an accessible combobox. Each with its markdown form and round-trip test.
+4. **One extension set** in `packages/editor-schema`, for the client and, headless, the server; markdown turned
+   into the Yjs state with `@tiptap/y-tiptap`'s own functions, so one Yjs binding is used, not also
+   `y-prosemirror` through `@hocuspocus/transformer`.
+5. **Yjs 13.6.33 and Hocuspocus 4.7.0** (`@hocuspocus/server`, `@hocuspocus/provider`), on Fastify through
+   **`@fastify/websocket` 11.3.1** (11.3.3 once 7 days old, 2026-10-10), message handlers attached
+   synchronously; `ws` at 8.22.0 or later (every advisory fixed by 8.21.0). The hooks relied on:
+   `onAuthenticate` (`connectionConfig.readOnly` for readers), `beforeHandleMessage` (the current right on every
+   message; read-only and a stateless message to the client when it is gone), `beforeHandleAwareness` (name and
+   agent mark from the session), the database extension's `fetch` and `store` (Yjs state and markdown),
+   `onStoreDocument` and `beforeUnloadDocument` (versions, FR-D-02). Not `onChange` for permissions, not
+   `afterUnloadDocument` for versions.
+6. **Tests that go first**, in step 3: an edit right taken away mid-session stops the next change and the
+   client is told; the unload race of #1169 does not leave two copies.
 
 ## Consequences
 
+- Way A keeps every requirement: the stored markdown holds every element, readable as plain text (with a few
+  HTML tags where markdown has no syntax, as GitHub and GitLab render them); about a day more in step 2.
 - Every FR-C-01 element has an MIT extension or one of ours; no Tiptap Pro extension is used (decision-6).
-- Markdown stays the stored form; elements markdown lacks are written as inline HTML that the files of a git
-  collection keep readable (S3b). Callouts and footnotes use syntax GitHub renders.
-- Four small extensions of ours to write and keep (callouts, footnotes, indent, Twemoji decoration), each
-  with its tests.
-- `@tiptap/markdown` may change between releases; the round-trip tests catch it.
-- The editor's packages are a chunk loaded with a document's page, not with the shell (the plan's risk on the
-  client's size budget, task-61).
+- Callouts and footnotes use syntax GitHub renders, so a git collection's files read well outside (S3b).
+- Extensions of ours to write and keep (callouts, footnotes, indent, the Twemoji decoration, the mention list,
+  and the markdown forms of way A), each with its tests.
+- The client's notice of a lost edit right and presence taken from the session are ours to build and test
+  (steps 3 and 4).
+- #1169 is open upstream: our test pins it, and its fix is taken when released.
+- `@tiptap/markdown` may change between releases; the round-trip tests catch it before a release is taken.
+- The editor's packages are a chunk loaded with a document's page, not with the shell (task-61).
