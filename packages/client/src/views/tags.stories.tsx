@@ -20,20 +20,41 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
+export const ShownToAnEditor: Story = {
+  name: 'An editor sees the tags and one small pencil; nothing is removed by a stray click',
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('incident')).toBeVisible()
+    await expect(canvas.getAllByRole('button')).toHaveLength(1)
+    await expect(canvas.getByRole('button', { name: 'Edit tags' })).toBeVisible()
+  },
+}
+
 export const Editable: Story = {
   play: async ({ args, canvas }) => {
     const list = canvas.getByRole('list', { name: 'Tags' })
     await expect(within(list).getAllByRole('listitem')).toHaveLength(2)
+    await userEvent.click(canvas.getByRole('button', { name: 'Edit tags' }))
     await userEvent.type(canvas.getByRole('combobox', { name: 'Add a tag' }), 'Onboarding{Enter}')
     await expect(args.onChange).toHaveBeenCalledWith(['incident', 'runbook', 'Onboarding'])
     await userEvent.click(canvas.getByRole('button', { name: 'Remove the tag runbook' }))
     await expect(args.onChange).toHaveBeenLastCalledWith(['incident'])
+    await userEvent.click(canvas.getByRole('button', { name: 'Done' }))
+    await expect(canvas.queryByRole('combobox')).toBeNull()
+  },
+}
+
+export const NoTagsYet: Story = {
+  args: { tags: [] },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Add tags' }))
+    await expect(canvas.getByRole('combobox', { name: 'Add a tag' })).toBeVisible()
   },
 }
 
 export const Colouring: Story = {
   name: 'AC-B-10-2 an editor colours a tag green, and the choice shows',
   play: async ({ args, canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Edit tags' }))
     await userEvent.click(canvas.getByRole('button', { name: 'Colour of the tag incident' }))
     const group = await screen.findByRole('group', { name: 'Colour of the tag incident' })
     await expect(within(group).getByRole('button', { name: 'Red' })).toHaveAttribute(
@@ -64,6 +85,7 @@ export const NoTagsForAReader: Story = {
 export const InItalian: Story = {
   globals: { language: 'it' },
   play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Modifica le etichette' }))
     await expect(canvas.getByRole('combobox', { name: 'Aggiungi un’etichetta' })).toBeVisible()
   },
 }

@@ -159,11 +159,16 @@ A warm, low-chroma paper palette with a single saturated blue doing all the poin
   a shared document (FR-C-04).
 
 ### Hues of Tags and Icons
-Eight hues, from the prototype's OKLCH: gray, red, orange, yellow, green, teal, blue, purple. Each has a tint
-(`--hue-<name>-tint`: 92% lightness, 33% in dark) and a text colour on it (`--hue-<name>-ink`: 40%, 88% in
-dark); every pair is at least 6.8:1, measured by `packages/client/src/ui/tokens.test.ts`. A tag is a full-round
-chip in its tint with its text; the picker shows eight round swatches (tint with a dot of the text colour,
-control-edge ring), the chosen one ringed in ink. A new tag's hue comes from its name.
+Eight warm hues (owner, 2026-10-08): stone gray, brick red, clay orange, ochre yellow, sage green, a warm teal,
+blue and plum. Each has a tint (`--hue-<name>-tint`: OKLCH 92.5% lightness, 31% in dark), a text colour on it
+(`--hue-<name>-ink`: 40%, 87% in dark) and a swatch tone (`--hue-<name>-swatch`: 70%, the same in both themes);
+every tint and text pair is at least 7:1, measured by `packages/client/src/ui/tokens.test.ts`. A tag is a
+full-round chip in its tint with its text. The colour picker shows eight plain round swatches, the chosen one
+ringed in ink with a gap. A new tag's hue comes from its name.
+
+**The Edit On Purpose Rule.** Tags are shown, never changed, until the editor presses a small pencil (or "Add
+tags" when there are none); only then do the remove buttons, the colour picker and the field appear, and "Done"
+puts them away.
 
 ### Named Rules
 **The One Pen Rule.** Cobalt marks only what can be acted on or what is selected. Nothing decorative is

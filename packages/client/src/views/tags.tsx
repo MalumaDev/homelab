@@ -1,11 +1,13 @@
 // A document's tags, each in its colour; an editor adds and removes them, and colours a tag for everyone
-// (FR-B-10), as in the agreed prototype. A view: it receives the tags and reports what the member does.
+// (FR-B-10), as in the agreed prototype, but only after choosing to edit them, so a stray click removes
+// nothing (owner, 2026-10-08). A view: it receives the tags and reports what the member does.
 import type { Hue, Tag } from '@homelab/contract/tags'
 import { Trans, useLingui } from '@lingui/react/macro'
-import { X } from 'lucide-react'
+import { Check, Pencil, Tag as TagIcon, X } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Button, Dialog, DialogTrigger, Popover } from 'react-aria-components'
-import { dotStyle, hueOrder, hueStyle, swatchStyle } from './tags-data.ts'
+import { quiet } from '../ui/styles.ts'
+import { hueOrder, hueStyle, swatchStyle } from './tags-data.ts'
 
 interface DocumentTagsProps {
   readonly tags: readonly Readonly<Tag>[]
@@ -58,11 +60,9 @@ const ColourPicker = ({
                   onPress={() => {
                     onColour(hue)
                   }}
-                  className="grid size-7 place-items-center rounded-full border border-control outline-none aria-pressed:ring-2 aria-pressed:ring-ink focus-visible:ring-2 focus-visible:ring-accent"
+                  className="size-7 rounded-full outline-none ring-offset-2 ring-offset-raised aria-pressed:ring-2 aria-pressed:ring-ink focus-visible:ring-2 focus-visible:ring-accent"
                   style={swatchStyle(hue)}
-                >
-                  <span className="size-2.5 rounded-full" style={dotStyle(hue)} />
-                </Button>
+                />
               ))}
             </div>
           </fieldset>
@@ -82,6 +82,7 @@ export const DocumentTags = ({
   const { t } = useLingui()
   const listId = useId()
   const [typed, setTyped] = useState('')
+  const [editing, setEditing] = useState(false)
   if (!editable && tags.length === 0) return null
   const names = tags.map((each) => each.name)
   const add = () => {
@@ -90,43 +91,46 @@ export const DocumentTags = ({
     onChange([...names, name])
     setTyped('')
   }
+  const changing = editable && editing
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <ul aria-label={t`Tags`} className="flex flex-wrap items-center gap-1.5">
-        {tags.map((tag) => {
-          const name = tag.name
-          return (
-            <li
-              key={tag.name}
-              className="inline-flex items-center rounded-full text-[12px]"
-              style={hueStyle(tag.hue)}
-            >
-              {editable ? (
-                <>
-                  <ColourPicker
-                    tag={tag}
-                    onColour={(hue) => {
-                      onColour(tag.name, hue)
-                    }}
-                  />
-                  <Button
-                    aria-label={t`Remove the tag ${name}`}
-                    onPress={() => {
-                      onChange(names.filter((each) => each !== tag.name))
-                    }}
-                    className="grid size-6 place-items-center rounded-full outline-none hover:bg-ink/10 focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    <X size={12} aria-hidden />
-                  </Button>
-                </>
-              ) : (
-                <span className="px-2 py-0.5">{tag.name}</span>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-      {editable ? (
+      {tags.length === 0 ? null : (
+        <ul aria-label={t`Tags`} className="flex flex-wrap items-center gap-1.5">
+          {tags.map((tag) => {
+            const name = tag.name
+            return (
+              <li
+                key={tag.name}
+                className="inline-flex items-center rounded-full text-[12px]"
+                style={hueStyle(tag.hue)}
+              >
+                {changing ? (
+                  <>
+                    <ColourPicker
+                      tag={tag}
+                      onColour={(hue) => {
+                        onColour(tag.name, hue)
+                      }}
+                    />
+                    <Button
+                      aria-label={t`Remove the tag ${name}`}
+                      onPress={() => {
+                        onChange(names.filter((each) => each !== tag.name))
+                      }}
+                      className="grid size-6 place-items-center rounded-full outline-none hover:bg-ink/10 focus-visible:ring-2 focus-visible:ring-accent"
+                    >
+                      <X size={12} aria-hidden />
+                    </Button>
+                  </>
+                ) : (
+                  <span className="px-2 py-0.5">{tag.name}</span>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {!editable ? null : changing ? (
         <>
           <input
             aria-label={t`Add a tag`}
@@ -156,8 +160,38 @@ export const DocumentTags = ({
           <span className="sr-only">
             <Trans>Press Enter to add it.</Trans>
           </span>
+          <Button
+            onPress={() => {
+              setEditing(false)
+              setTyped('')
+            }}
+            className={quiet}
+          >
+            <Check size={14} aria-hidden />
+            <Trans>Done</Trans>
+          </Button>
         </>
-      ) : null}
+      ) : tags.length === 0 ? (
+        <Button
+          onPress={() => {
+            setEditing(true)
+          }}
+          className={quiet}
+        >
+          <TagIcon size={14} aria-hidden />
+          <Trans>Add tags</Trans>
+        </Button>
+      ) : (
+        <Button
+          aria-label={t`Edit tags`}
+          onPress={() => {
+            setEditing(true)
+          }}
+          className={`${quiet} size-6 justify-center px-0`}
+        >
+          <Pencil size={13} aria-hidden />
+        </Button>
+      )}
     </div>
   )
 }

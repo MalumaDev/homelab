@@ -201,6 +201,7 @@ test('AC-B-10-2 an editor tags a document and colours the tag; it stays so after
   await page.getByRole('button', { name: 'Create document' }).click()
   await expect(page.getByRole('heading', { name: 'Runbook' })).toBeVisible()
 
+  await page.getByRole('button', { name: 'Add tags' }).click()
   await page.getByRole('combobox', { name: 'Add a tag' }).fill(tag)
   await page.getByRole('combobox', { name: 'Add a tag' }).press('Enter')
   const chip = page.getByRole('button', { name: `Colour of the tag ${tag}` })
@@ -213,6 +214,7 @@ test('AC-B-10-2 an editor tags a document and colours the tag; it stays so after
   await page.keyboard.press('Escape')
   await accessible(page)
   await page.reload()
+  await page.getByRole('button', { name: 'Edit tags' }).click()
   await page.getByRole('button', { name: `Colour of the tag ${tag}` }).click()
   await expect(
     page

@@ -21,6 +21,5 @@ export const hueStyle = (hue: Hue): CSSProperties => ({
   color: `var(--hue-${hue}-ink)`,
 })
 
-// A swatch: the hue's tint, with a dot of its text colour.
-export const swatchStyle = (hue: Hue): CSSProperties => ({ background: `var(--hue-${hue}-tint)` })
-export const dotStyle = (hue: Hue): CSSProperties => ({ background: `var(--hue-${hue}-ink)` })
+// A swatch: the hue's middle tone, plain.
+export const swatchStyle = (hue: Hue): CSSProperties => ({ background: `var(--hue-${hue}-swatch)` })

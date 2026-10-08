@@ -72,6 +72,10 @@ msgstr "Add people or groups"
 msgid "Add someone to each list you narrow, or keep it as the level above."
 msgstr "Add someone to each list you narrow, or keep it as the level above."
 
+#: src/views/tags.tsx
+msgid "Add tags"
+msgstr "Add tags"
+
 #: src/views/sharing.tsx
 msgid "Anyone with the link reads this document, without signing in: not its children, comments or history."
 msgstr "Anyone with the link reads this document, without signing in: not its children, comments or history."
@@ -189,6 +193,7 @@ msgid "Documents in the trash are hidden everywhere until they are restored."
 msgstr "Documents in the trash are hidden everywhere until they are restored."
 
 #: src/views/access/access-dialogs.tsx
+#: src/views/tags.tsx
 msgid "Done"
 msgstr "Done"
 
@@ -196,6 +201,10 @@ msgstr "Done"
 #: src/shell/sidebar-tree.tsx
 msgid "Drag {0}"
 msgstr "Drag {0}"
+
+#: src/views/tags.tsx
+msgid "Edit tags"
+msgstr "Edit tags"
 
 #: src/shell/account-menu.tsx
 msgid "English"
