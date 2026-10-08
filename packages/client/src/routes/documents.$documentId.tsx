@@ -8,6 +8,7 @@ import {
   DocumentStatusNotice,
   DocumentTagsBar,
 } from '../shell/document-actions.tsx'
+import { useEmojiOn, useIconChoice } from '../shell/icon-choice.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { DocumentPage } from '../views/documents.tsx'
 
@@ -18,6 +19,8 @@ const DocumentRoute = () => {
     queryKey: ['document', documentId],
     queryFn: async () => api.document(documentId),
   })
+  const emoji = useEmojiOn()
+  const icon = useIconChoice(async (chosen) => api.setDocumentIcon(documentId, chosen))
   if (document.isPending) return <Loading />
   if (document.isError) return <ErrorNotice error={document.error} />
   const collectionName = collections.data?.collections.find(
@@ -29,7 +32,16 @@ const DocumentRoute = () => {
       <DocumentPage
         document={document.data}
         {...(collectionName === undefined ? {} : { collectionName })}
+        {...(document.data.editable
+          ? {
+              emoji,
+              onIcon: (chosen) => {
+                icon.mutate(chosen)
+              },
+            }
+          : {})}
       />
+      {icon.isError ? <ErrorNotice error={icon.error} /> : null}
       <DocumentTagsBar document={document.data} />
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <DocumentAccess document={document.data} />

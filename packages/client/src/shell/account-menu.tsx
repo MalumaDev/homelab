@@ -1,5 +1,6 @@
-// The member's own menu: who they are, their language, theme and long titles, their public links, and
-// signing out (FR-G-13, FR-F-11, FR-F-12, FR-A-18, FR-A-05).
+// The member's own menu: who they are, their language, theme and long titles, their public links, the
+// About page, and signing out (FR-G-13, FR-F-11, FR-F-12, FR-A-18, FR-A-05); for administrators, the
+// workspace's emoji icons (FR-B-20), until administration has a page of its own (S9).
 // A view: it receives the member and reports choices; the shell route talks to the server.
 import {
   theme as themes,
@@ -22,8 +23,8 @@ import {
   ToggleButton,
   ToggleButtonGroup,
 } from 'react-aria-components'
-import { Globe } from 'lucide-react'
-import { useId } from 'react'
+import { Globe, Info } from 'lucide-react'
+import { useId, type ReactNode } from 'react'
 
 interface AccountMenuProps {
   readonly me: Me
@@ -31,7 +32,29 @@ interface AccountMenuProps {
   readonly onTheme: (theme: Theme) => void
   readonly onTitles: (titles: Titles) => void
   readonly onSignOut: () => void
+  // Whether emoji icons are on, and turning them on or off: administrators only.
+  readonly emoji?: boolean
+  readonly onEmoji?: (on: boolean) => void
 }
+
+const Toggle = ({
+  isSelected,
+  onChange,
+  children,
+}: {
+  readonly isSelected: boolean
+  readonly onChange: (on: boolean) => void
+  readonly children: ReactNode
+}) => (
+  <SwitchField isSelected={isSelected} onChange={onChange}>
+    <SwitchButton className="group flex items-center gap-2 text-[13px] font-semibold text-ink">
+      <span className="flex h-5 w-9 shrink-0 items-center rounded-full border border-control bg-sunken p-0.5 group-data-selected:bg-accent group-data-focus-visible:ring-2 group-data-focus-visible:ring-accent">
+        <span className="size-3.5 rounded-full bg-ink transition-transform group-data-selected:translate-x-4 group-data-selected:bg-on-accent motion-reduce:transition-none" />
+      </span>
+      {children}
+    </SwitchButton>
+  </SwitchField>
+)
 
 const initials = (name: string): string =>
   name
@@ -41,7 +64,15 @@ const initials = (name: string): string =>
     .slice(0, 2)
     .toUpperCase()
 
-export const AccountMenu = ({ me, onLanguage, onTheme, onTitles, onSignOut }: AccountMenuProps) => {
+export const AccountMenu = ({
+  me,
+  onLanguage,
+  onTheme,
+  onTitles,
+  onSignOut,
+  emoji = false,
+  onEmoji,
+}: AccountMenuProps) => {
   const { t } = useLingui()
   const themeLabelId = useId()
   const themeLabel: Readonly<Record<Theme, string>> = {
@@ -109,19 +140,19 @@ export const AccountMenu = ({ me, onLanguage, onTheme, onTitles, onSignOut }: Ac
                 ))}
               </ToggleButtonGroup>
             </div>
-            <SwitchField
+            <Toggle
               isSelected={me.titles === 'wrap'}
               onChange={(wrap) => {
                 onTitles(wrap ? titleChoices.enum.wrap : titleChoices.enum.cut)
               }}
             >
-              <SwitchButton className="group flex items-center gap-2 text-[13px] font-semibold text-ink">
-                <span className="flex h-5 w-9 shrink-0 items-center rounded-full border border-control bg-sunken p-0.5 group-data-selected:bg-accent group-data-focus-visible:ring-2 group-data-focus-visible:ring-accent">
-                  <span className="size-3.5 rounded-full bg-ink transition-transform group-data-selected:translate-x-4 group-data-selected:bg-on-accent motion-reduce:transition-none" />
-                </span>
-                <Trans>Wrap long titles in the tree</Trans>
-              </SwitchButton>
-            </SwitchField>
+              <Trans>Wrap long titles in the tree</Trans>
+            </Toggle>
+            {me.isAdmin && onEmoji !== undefined ? (
+              <Toggle isSelected={emoji} onChange={onEmoji}>
+                <Trans>Emoji icons for everyone</Trans>
+              </Toggle>
+            ) : null}
           </div>
           <div className="grid gap-2 border-t border-line px-3 py-2">
             <Link
@@ -130,6 +161,13 @@ export const AccountMenu = ({ me, onLanguage, onTheme, onTitles, onSignOut }: Ac
             >
               <Globe size={16} aria-hidden />
               <Trans>Your public links</Trans>
+            </Link>
+            <Link
+              href="/about"
+              className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <Info size={16} aria-hidden />
+              <Trans>About</Trans>
             </Link>
             <Button
               onPress={onSignOut}

@@ -1,6 +1,6 @@
 # State
 
-Updated 2026-10-07.
+Updated 2026-10-08.
 
 ## Phase
 
@@ -35,6 +35,7 @@ S2a (permissions and tree, `docs/plans/s2a-permissions-tree.md`, task-60) are do
    2026-10-07 (task-60, subtasks task-60.1 to task-60.11). S2a closed 2026-10-08 on `feature/s2a-11-closure`, awaiting merge. Open from it, as tasks: task-61 (the client size budget), task-63 (the screen-reader walkthrough of NFR-020), task-64 (renaming a collection from its page), task-65 (the sidebar as a drawer at phone width).
    Next: the S2b plan `docs/plans/s2b-sharing-organising.md` (task-70), approved 2026-10-08, subtasks task-70.1 to task-70.12 (sharing and organising: public links, archive and trash, tags, export and import,
    icons; task-65 as step 1).
+   Steps 1 to 11 done; step 11 (the icon picker, task-70.10) on `feature/s2b-11-icon-picker`, awaiting merge. Next: step 12, export and import (task-70.11). Open from step 11: task-70.14 (Lucide's keywords, a decision first).
 4. Decision 21 (stemmer package, listed as 19 until 2026-10-08) waits for S6. Decision-19 (export archive) accepted 2026-10-08. Decision-20 (emoji, Twemoji everywhere) accepted 2026-10-08.
 5. PRODUCT.md at the root (task-66, 2026-10-08): the product record design work reads, written with impeccable's init; it links the requirements and never replaces them. DESIGN.md beside it (task-68): the visual system described from the client's tokens; decision-17 and `tokens.css` win over it.
 

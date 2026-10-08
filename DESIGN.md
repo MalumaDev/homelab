@@ -267,7 +267,12 @@ Restrained and precise: thin edges, flat fills, state shown by a change of tone 
 ### Icons and Emoji
 - **Icons:** a document's or a collection's icon is a Lucide outline at the row's 16 px, or 26 px beside a
   page title; in a hue it sits on that hue's tint, a 5 px rounded tile, in the hue's text colour; without a
-  hue it is faded ink, like the defaults (a page, a folder for what holds documents).
+  hue it is faded ink, like the defaults (a page, a folder for what holds documents). An emoji icon is its
+  Twemoji drawing at the same size, with no tile and no hue, so it sits beside product icons at their size.
+- **Icon picker:** whoever may change an icon presses it beside the title; a popover holds a search field, a
+  grid of 36 px choices (the first 60 found, the chosen one on the selection fill), the eight swatches and
+  "No colour" under it, and an outlined "Remove icon". With emoji on, two tabs, Icons and Emoji, on a
+  segmented control like the theme's; the emoji tab ends with Twemoji's credit in small faded text.
 - **Emoji in text:** every emoji in a title, a name or a tag is a Twemoji image, as Twemoji's own library
   and Mastodon draw them: 1 em square, 0.1 em before and 0.05 em after, 0.1 em below the baseline, its `alt`
   the character itself, so copying gives the emoji back and a screen reader names it; a drawing that does not

@@ -13,7 +13,14 @@ export const icon = z.discriminatedUnion('kind', [
       .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
     hue: hue.nullable(),
   }),
-  z.object({ kind: z.literal('emoji'), emoji: z.string().min(1).max(64) }),
+  // One emoji of Unicode's recommended set, as text (decision-20 point 4).
+  z.object({
+    kind: z.literal('emoji'),
+    emoji: z
+      .string()
+      .max(64)
+      .regex(/^\p{RGI_Emoji}$/v),
+  }),
 ])
 
 export const iconChoice = z.object({ icon: icon.nullable() })

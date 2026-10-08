@@ -13,13 +13,35 @@ import { ErrorNotice } from '../ui/feedback.tsx'
 import { ItemIcon } from '../ui/item-icon.tsx'
 import { TitleField } from '../ui/title-field.tsx'
 import { EmojiText } from '../ui/emoji-text.tsx'
+import { ChooseIcon } from './icon-picker.tsx'
 
 interface DocumentsProps {
   readonly name: string
   readonly icon?: Icon | null
   readonly yourRole?: Collection['role']
   readonly documents: readonly DocumentSummary[]
+  // Given to whoever may change the icon, with whether emoji are on (FR-B-20).
+  readonly onIcon?: (icon: Icon | null) => void
+  readonly emoji?: boolean
 }
+
+// The icon beside a title: a button to change it when that is allowed.
+const TitleIcon = ({
+  icon,
+  folder,
+  onIcon,
+  emoji = false,
+}: {
+  readonly icon: Icon | null
+  readonly folder: boolean
+  readonly onIcon?: ((icon: Icon | null) => void) | undefined
+  readonly emoji?: boolean | undefined
+}) =>
+  onIcon === undefined ? (
+    <ItemIcon icon={icon} folder={folder} size={26} />
+  ) : (
+    <ChooseIcon icon={icon} folder={folder} size={26} emoji={emoji} onChoose={onIcon} />
+  )
 
 const Role = ({ of: role }: { readonly of: Collection['role'] }) => {
   const { t } = useLingui()
@@ -37,12 +59,22 @@ const Role = ({ of: role }: { readonly of: Collection['role'] }) => {
   )
 }
 
-export const Documents = ({ name, icon = null, yourRole, documents }: DocumentsProps) => (
+export const Documents = ({
+  name,
+  icon = null,
+  yourRole,
+  documents,
+  onIcon,
+  emoji,
+}: DocumentsProps) => (
   <section>
-    <h1 className="flex items-center gap-2">
-      <ItemIcon icon={icon} folder size={26} />
-      <EmojiText text={name} />
-    </h1>
+    {/* Beside the heading, not in it: the heading is the title alone. */}
+    <div className="mb-3 flex items-center gap-2">
+      <TitleIcon icon={icon} folder onIcon={onIcon} emoji={emoji} />
+      <h1 className="mb-0">
+        <EmojiText text={name} />
+      </h1>
+    </div>
     {yourRole === undefined ? null : <Role of={yourRole} />}
     {documents.length === 0 ? (
       <p>
@@ -88,6 +120,8 @@ export const NewDocument = ({ onCreate, error }: NewDocumentProps) => (
 interface DocumentPageProps {
   readonly document: DocumentView
   readonly collectionName?: string
+  readonly onIcon?: (icon: Icon | null) => void
+  readonly emoji?: boolean
 }
 
 // Where the document is, top first: its collection, then every document above it (FR-F-07).
@@ -130,16 +164,18 @@ const Breadcrumbs = ({ document, collectionName = '' }: DocumentPageProps) => {
 }
 
 // The body is empty until the editor arrives (S3).
-export const DocumentPage = ({ document, collectionName }: DocumentPageProps) => (
+export const DocumentPage = ({ document, collectionName, onIcon, emoji }: DocumentPageProps) => (
   <article>
     <Breadcrumbs
       document={document}
       {...(collectionName === undefined ? {} : { collectionName })}
     />
-    <h1 className="flex items-center gap-2">
-      <ItemIcon icon={document.icon} folder={false} size={26} />
-      <EmojiText text={document.title} />
-    </h1>
+    <div className="mb-3 flex items-center gap-2">
+      <TitleIcon icon={document.icon} folder={false} onIcon={onIcon} emoji={emoji} />
+      <h1 className="mb-0">
+        <EmojiText text={document.title} />
+      </h1>
+    </div>
     {document.body === '' ? (
       <p>
         <Trans>This document is empty.</Trans>

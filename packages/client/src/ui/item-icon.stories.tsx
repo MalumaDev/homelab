@@ -64,3 +64,11 @@ export const UnknownName: Story = {
     )
   },
 }
+
+export const EmojiIcon: Story = {
+  name: 'An emoji icon is its Twemoji drawing, named by the emoji itself',
+  args: { icon: { kind: 'emoji', emoji: '🚀' } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('img', { name: '🚀' })).toHaveAttribute('src', '/emoji/1f680.svg')
+  },
+}

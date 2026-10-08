@@ -27,6 +27,7 @@ import { registerContent } from './content/content.ts'
 import { registerLifecycle } from './content/lifecycle.ts'
 import { registerTags } from './content/tags.ts'
 import { registerIcons } from './content/icons.ts'
+import { registerSettings } from './admin/settings.ts'
 import { registerTree } from './content/tree.ts'
 import { authenticator, memberOf, registerIdentity } from './identity/identity.ts'
 
@@ -259,6 +260,7 @@ export const buildApp = async ({
   registerLifecycle(app, db, authenticator(db, config, now), now)
   registerTags(app, db, authenticator(db, config, now), now)
   registerIcons(app, db, authenticator(db, config, now), now)
+  registerSettings(app, db, authenticator(db, config, now), now)
   registerRoles(app, db, authenticator(db, config, now), now)
   registerDocumentPermissions(app, db, authenticator(db, config, now), now)
   registerInvitations(app, db, authenticator(db, config, now), now)

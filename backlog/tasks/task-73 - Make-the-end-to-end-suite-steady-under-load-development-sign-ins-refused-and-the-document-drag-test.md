@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-08 17:35'
+updated_date: '2026-10-08 18:09'
 labels:
   - bug
 dependencies: []
@@ -23,3 +24,9 @@ In S2b step 10, the full Playwright run failed 2 times in 4 on AC-B-23-1 (e2e/s2
 - [ ] #1 The full end-to-end run passes 5 times in 5
 - [ ] #2 The cause of the refused development sign-ins is known and recorded
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-10-08, S2b step 11: the full end-to-end run failed once on s1.spec.ts at firefox-360px (the 'Your collections' heading rendered after the 5 s timeout under load); alone it passed 20 of 20, and the next full run passed (68 passed, 4 skipped).
+<!-- SECTION:NOTES:END -->

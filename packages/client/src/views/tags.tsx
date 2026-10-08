@@ -19,15 +19,10 @@ interface DocumentTagsProps {
   readonly onColour: (name: string, hue: Hue) => void
 }
 
-const ColourPicker = ({
-  tag,
-  onColour,
-}: {
-  readonly tag: Readonly<Tag>
-  readonly onColour: (hue: Hue) => void
-}) => {
+// The eight hues by name, for tags and icons (FR-B-10, FR-B-20).
+export const useHueNames = (): Readonly<Record<Hue, string>> => {
   const { t } = useLingui()
-  const names: Readonly<Record<Hue, string>> = {
+  return {
     gray: t`Gray`,
     red: t`Red`,
     orange: t`Orange`,
@@ -37,6 +32,17 @@ const ColourPicker = ({
     blue: t`Blue`,
     purple: t`Purple`,
   }
+}
+
+const ColourPicker = ({
+  tag,
+  onColour,
+}: {
+  readonly tag: Readonly<Tag>
+  readonly onColour: (hue: Hue) => void
+}) => {
+  const { t } = useLingui()
+  const names = useHueNames()
   const name = tag.name
   const label = t`Colour of the tag ${name}`
   return (

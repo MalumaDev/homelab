@@ -222,3 +222,32 @@ test('AC-B-10-2 an editor tags a document and colours the tag; it stays so after
       .getByRole('button', { name: 'Green' }),
   ).toHaveAttribute('aria-pressed', 'true')
 })
+
+test('AC-B-20-2 an editor finds the rocket among every Lucide icon, colours it, and it stays after a reload', async ({
+  page,
+}, testInfo) => {
+  const name = `Iconed ${testInfo.project.name} ${Date.now()} ${testInfo.repeatEachIndex}`
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Bruno Example' }).click()
+  await page.getByLabel('Name').fill(name)
+  await page.getByRole('button', { name: 'Create collection' }).click()
+  await page.getByRole('link', { name }).click()
+  await page.getByLabel('Title').fill('Launch')
+  await page.getByRole('button', { name: 'Create document' }).click()
+  await expect(page.getByRole('heading', { name: 'Launch', exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Icon', exact: true }).click()
+  await page.getByRole('searchbox', { name: 'Search icons' }).fill('rocket')
+  await page.getByRole('group', { name: 'Icons' }).getByRole('button', { name: 'rocket' }).click()
+  await page
+    .getByRole('group', { name: 'Icon colour' })
+    .getByRole('button', { name: 'Blue' })
+    .click()
+  await expect(page.getByRole('tab')).toHaveCount(0)
+  await accessible(page)
+  await page.keyboard.press('Escape')
+  await page.reload()
+  const shown = page.getByRole('button', { name: 'Icon', exact: true })
+  await expect(shown.locator('svg.lucide-rocket')).toBeVisible()
+  await expect(shown.locator('span[style*="--hue-blue-tint"]')).toBeVisible()
+})

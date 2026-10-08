@@ -33,7 +33,7 @@ as an OpenAPI document generated from the Zod contracts; no client is generated 
 | `history` | Versions, difference, restore | history |
 | `comments` | List, add, reply, react, delete | together |
 | `notifications`, `subscriptions`, `pins`, `home` | Per member | together |
-| `icons` | A document's icon, set by an editor (`PUT /api/documents/{id}/icon`), and a collection's, by its administrators or a personal collection's owner (`PUT /api/collections/{id}/icon`): a Lucide icon's name with a hue or none, or none for the default; emoji arrive with the administrator's setting; every list, collection and document gives its icon; Twemoji's drawings at `/emoji/{code points}.svg`, without a session | content |
+| `icons` | A document's icon, set by an editor (`PUT /api/documents/{id}/icon`), and a collection's, by its administrators or a personal collection's owner (`PUT /api/collections/{id}/icon`): a Lucide icon's name with a hue or none, one emoji (`\p{RGI_Emoji}`) while the administrator's setting allows them, or none for the default; every list, collection and document gives its icon; Twemoji's drawings at `/emoji/{code points}.svg`, without a session | content |
 | `search`, `tags` | Search with filters; a document's tags, replaced as a whole by an editor (`PUT /api/documents/{id}/tags`, at most 20, each 1 to 40 characters, trimmed and in lower case); the tags in use on the documents a member may read, with how many carry each (`GET /api/tags`); a tag's colour, one of eight hues, changed by an editor of a document carrying it (`PUT /api/tags/{name}`) | search, content |
 | `templates` | List, create, change, delete | content |
 | `export`, `import` | Archive of a collection | content |
@@ -41,7 +41,7 @@ as an OpenAPI document generated from the Zod contracts; no client is generated 
 | `tokens` | Create, list, revoke MCP tokens | agents |
 | `audit` | View, filter, export (administrators) | audit |
 | `members`, `groups` | Views (administrators) | admin |
-| `settings` | Workspace settings (administrators) | admin |
+| `settings` | Workspace settings: every member reads them (`GET /api/settings`, whether emoji icons are on), administrators change them (`PUT /api/settings`), audited | admin |
 
 ## MCP tools
 
