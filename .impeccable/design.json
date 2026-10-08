@@ -1,0 +1,480 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-08T08:55:53+00:00",
+  "title": "Design System: homelab",
+  "extensions": {
+    "colorMeta": {
+      "accent-cobalt": {
+        "role": "primary",
+        "displayName": "Cobalt Pen",
+        "cssVar": "--accent",
+        "canonical": "#2450d8",
+        "dark": "#7ea0ff",
+        "tonalRamp": [
+          "#050049",
+          "#03126b",
+          "#18358d",
+          "#3356b1",
+          "#547bd9",
+          "#76a1ff",
+          "#9bc7ff",
+          "#bdecff"
+        ]
+      },
+      "accent-cobalt-strong": {
+        "role": "primary",
+        "displayName": "Pressed Cobalt",
+        "cssVar": "--accent-strong",
+        "canonical": "#1c3fb0",
+        "dark": "#a3bcff",
+        "tonalRamp": [
+          "#050049",
+          "#04116b",
+          "#18358d",
+          "#3456b1",
+          "#547bd9",
+          "#77a0ff",
+          "#9bc7ff",
+          "#beecff"
+        ]
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "On Cobalt",
+        "cssVar": "--on-accent",
+        "canonical": "#ffffff",
+        "dark": "#10162a",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "selection-wash": {
+        "role": "primary",
+        "displayName": "Cobalt Wash",
+        "cssVar": "--selection",
+        "canonical": "#e6ecfc",
+        "dark": "#232c48",
+        "tonalRamp": [
+          "#070b15",
+          "#20242f",
+          "#3b3f4c",
+          "#585d6b",
+          "#7b808e",
+          "#9fa4b3",
+          "#c4cada",
+          "#e8eefe"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "cssVar": "--bg",
+        "canonical": "#faf9f7",
+        "dark": "#171613",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#252422",
+          "#40403e",
+          "#5e5d5c",
+          "#81807e",
+          "#a5a4a2",
+          "#cbcac8",
+          "#efeeec"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "White Sheet",
+        "cssVar": "--raised",
+        "canonical": "#ffffff",
+        "dark": "#201e1a",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "desk": {
+        "role": "neutral",
+        "displayName": "Desk",
+        "cssVar": "--sunken",
+        "canonical": "#f1efeb",
+        "dark": "#131210",
+        "tonalRamp": [
+          "#0c0b08",
+          "#252421",
+          "#413f3c",
+          "#5f5d5a",
+          "#82807c",
+          "#a6a4a1",
+          "#cccac6",
+          "#f0eeea"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "cssVar": "--ink",
+        "canonical": "#1c1b18",
+        "dark": "#ece9e3",
+        "tonalRamp": [
+          "#0c0b08",
+          "#252421",
+          "#41403c",
+          "#5f5d5a",
+          "#81807c",
+          "#a6a4a0",
+          "#cccac6",
+          "#f0eeea"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Faded Ink",
+        "cssVar": "--ink-muted",
+        "canonical": "#6b675e",
+        "dark": "#a39e93",
+        "tonalRamp": [
+          "#0e0b05",
+          "#27241c",
+          "#433f37",
+          "#615d54",
+          "#848076",
+          "#a8a49a",
+          "#cfcac0",
+          "#f3eee4"
+        ]
+      },
+      "rule-line": {
+        "role": "neutral",
+        "displayName": "Ruled Line",
+        "cssVar": "--line",
+        "canonical": "#e4e1da",
+        "dark": "#35322c",
+        "tonalRamp": [
+          "#0d0b07",
+          "#26241f",
+          "#423f3a",
+          "#605d57",
+          "#83807a",
+          "#a7a49e",
+          "#cdcac3",
+          "#f1eee7"
+        ]
+      },
+      "control-edge": {
+        "role": "neutral",
+        "displayName": "Control Edge",
+        "cssVar": "--control",
+        "canonical": "#8a8478",
+        "dark": "#7d776d",
+        "tonalRamp": [
+          "#0f0a03",
+          "#282319",
+          "#443f34",
+          "#635d52",
+          "#858074",
+          "#aaa497",
+          "#d0cabd",
+          "#f4eee0"
+        ]
+      },
+      "danger-red": {
+        "role": "status",
+        "displayName": "Danger Red",
+        "cssVar": "--danger",
+        "canonical": "#b3261e",
+        "dark": "#ff8a7f",
+        "tonalRamp": [
+          "#340000",
+          "#580000",
+          "#7c0203",
+          "#a13027",
+          "#ca564a",
+          "#f47c6d",
+          "#ffa292",
+          "#ffc6b4"
+        ]
+      },
+      "on-danger": {
+        "role": "status",
+        "displayName": "On Danger",
+        "cssVar": "--on-danger",
+        "canonical": "#ffffff",
+        "dark": "#2a0b08",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "success-green": {
+        "role": "status",
+        "displayName": "Success Green",
+        "cssVar": "--success",
+        "canonical": "#146c43",
+        "dark": "#6fd39a",
+        "tonalRamp": [
+          "#001500",
+          "#00310c",
+          "#004f28",
+          "#186f45",
+          "#439367",
+          "#69b88b",
+          "#8fdfb0",
+          "#b3ffd3"
+        ]
+      },
+      "warning-wash": {
+        "role": "status",
+        "displayName": "Warning Wash",
+        "cssVar": "--warning-bg",
+        "canonical": "#fbeecb",
+        "dark": "#463a1d",
+        "tonalRamp": [
+          "#130900",
+          "#2d2304",
+          "#493f21",
+          "#685d3e",
+          "#8b7f60",
+          "#b0a483",
+          "#d6caa8",
+          "#fbeecb"
+        ]
+      },
+      "presence-violet": {
+        "role": "status",
+        "displayName": "Presence Violet",
+        "cssVar": "--presence-1",
+        "canonical": "#6d3fc0",
+        "dark": "#c3a6ff",
+        "tonalRamp": [
+          "#170041",
+          "#2e0062",
+          "#482585",
+          "#6546a8",
+          "#886bcf",
+          "#ac90f8",
+          "#d2b6ff",
+          "#f5daff"
+        ]
+      },
+      "presence-amber": {
+        "role": "status",
+        "displayName": "Presence Amber",
+        "cssVar": "--presence-2",
+        "canonical": "#9a4f00",
+        "dark": "#f2b06b",
+        "tonalRamp": [
+          "#2b0000",
+          "#4c0200",
+          "#6e2600",
+          "#914600",
+          "#b76a2b",
+          "#e08f52",
+          "#ffb578",
+          "#ffd99b"
+        ]
+      },
+      "on-presence": {
+        "role": "status",
+        "displayName": "On Presence",
+        "cssVar": "--on-presence",
+        "canonical": "#ffffff",
+        "dark": "#1b1208",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page, document and collection titles; the app name in the header."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Interface text; document text is 16px at about 72 characters."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Button labels."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase sidebar section labels."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Code."
+      }
+    },
+    "shadows": [
+      {
+        "name": "raise",
+        "value": "0 2px 8px rgb(28 27 24 / 0.08)",
+        "purpose": "Menus and popovers."
+      },
+      {
+        "name": "dialog",
+        "value": "0 12px 32px rgb(28 27 24 / 0.18)",
+        "purpose": "Modal dialogs."
+      }
+    ],
+    "motion": [
+      {
+        "name": "tree-title-scroll",
+        "value": "ease-in-out, 0.4s delay, alternate",
+        "purpose": "A long tree title scrolls to its end while pointed at or focused; none under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px",
+        "purpose": "Sidebar beside the content from here up (decision-17 asks for 900px; task-65)."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action of a view.",
+      "html": "<button class=\"ds-btn-primary\">Create</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 6px 12px; font: 600 14px/1.4 system-ui, sans-serif; cursor: pointer; background: var(--accent, #2450d8); color: var(--on-accent, #fff); border: 0; } .ds-btn-primary:hover { background: var(--accent-strong, #1c3fb0); } .ds-btn-primary:disabled { opacity: .6; } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #2450d8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Every other action: outlined, never filled.",
+      "html": "<button class=\"ds-btn-secondary\">Cancel</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 6px 12px; font: 600 14px/1.4 system-ui, sans-serif; cursor: pointer; background: transparent; color: var(--ink, #1c1b18); border: 1px solid var(--control, #8a8478); } .ds-btn-secondary:hover { background: var(--sunken, #f1efeb); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--accent, #2450d8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Action Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "An outlined action led by a Lucide icon.",
+      "html": "<button class=\"ds-btn-action\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>New document</button>",
+      "css": ".ds-btn-action { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 6px 12px; font: 600 14px/1.4 system-ui, sans-serif; cursor: pointer; background: transparent; color: var(--ink, #1c1b18); border: 1px solid var(--control, #8a8478); } .ds-btn-action:hover { background: var(--sunken, #f1efeb); } .ds-btn-action:focus-visible { outline: 2px solid var(--accent, #2450d8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "A destructive action, its trigger and its confirmation.",
+      "html": "<button class=\"ds-btn-danger\">Delete</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 6px 12px; font: 600 14px/1.4 system-ui, sans-serif; cursor: pointer; background: var(--danger, #b3261e); color: var(--on-danger, #fff); border: 0; } .ds-btn-danger:focus-visible { outline: 2px solid var(--accent, #2450d8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Any field the member types into.",
+      "html": "<input class=\"ds-input\" placeholder=\"Title\" aria-label=\"Title\">",
+      "css": ".ds-input { min-height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--control, #8a8478); background: var(--raised, #fff); color: var(--ink, #1c1b18); font: 14px system-ui, sans-serif; } .ds-input:focus-visible { outline: 2px solid var(--accent, #2450d8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Sidebar Section",
+      "kind": "nav",
+      "refersTo": "menu-item-focused",
+      "description": "An uppercase section label over tree rows; the focused row sits on desk.",
+      "html": "<nav class=\"ds-nav\"><div class=\"ds-nav-label\">Collections</div><a class=\"ds-nav-row\" href=\"#\">Runbooks</a><a class=\"ds-nav-row ds-is-focused\" href=\"#\">Decisions</a></nav>",
+      "css": ".ds-nav { width: 16rem; padding: 0 8px 12px; background: var(--bg, #faf9f7); font: 14px system-ui, sans-serif; } .ds-nav-label { padding: 12px 8px 4px; font-size: 12px; font-weight: 600; letter-spacing: .025em; text-transform: uppercase; color: var(--ink-muted, #6b675e); } .ds-nav-row { display: block; padding: 6px 8px; border-radius: 8px; color: var(--ink, #1c1b18); text-decoration: none; } .ds-nav-row:hover, .ds-is-focused { background: var(--sunken, #f1efeb); } .ds-nav-row:focus-visible { outline: 2px solid var(--accent, #2450d8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Menu",
+      "kind": "custom",
+      "refersTo": "menu-panel",
+      "description": "A floating menu on the raise shadow.",
+      "html": "<div class=\"ds-menu\" role=\"menu\"><div class=\"ds-menu-item ds-is-focused\" role=\"menuitem\">Rename</div><div class=\"ds-menu-item\" role=\"menuitem\">Move</div></div>",
+      "css": ".ds-menu { min-width: 11rem; padding: 4px; border-radius: 12px; border: 1px solid var(--line, #e4e1da); background: var(--raised, #fff); color: var(--ink, #1c1b18); box-shadow: 0 2px 8px rgb(28 27 24 / .08); font: 14px system-ui, sans-serif; } .ds-menu-item { padding: 6px 8px; border-radius: 8px; cursor: pointer; } .ds-menu-item:hover, .ds-is-focused { background: var(--sunken, #f1efeb); }"
+    },
+    {
+      "name": "Dialog",
+      "kind": "card",
+      "refersTo": "dialog",
+      "description": "A modal: serif title, one primary action.",
+      "html": "<div class=\"ds-dialog\" role=\"dialog\" aria-label=\"Rename\"><h2 class=\"ds-dialog-title\">Rename</h2><p class=\"ds-dialog-body\">Titles are 1 to 100 characters.</p></div>",
+      "css": ".ds-dialog { max-width: 28rem; padding: 20px; border-radius: 12px; border: 1px solid var(--line, #e4e1da); background: var(--raised, #fff); color: var(--ink, #1c1b18); box-shadow: 0 12px 32px rgb(28 27 24 / .18); } .ds-dialog-title { margin: 0 0 8px; font: 600 1.25rem/1.25 \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } .ds-dialog-body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: var(--ink-muted, #6b675e); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Team Notebook",
+    "overview": "A notebook the whole team writes in every day: warm paper, dark ink, and one cobalt pen used only where\nsomething can be done. It is a working surface, not a showcase. The documents are the content; the\ninterface around them is quiet, exact and out of the way, so a runbook read at 3 a.m. and a decision\ndrafted together at noon both feel at home.\n\nDensity is moderate, with a compact layout a member can choose. Titles are set in a book serif, everything\nelse in the system sans, so the page reads like a document and the controls read like tools. Depth is\nmostly tonal: paper, a white sheet on it, a slightly darker desk for hover and sunken areas; shadows only\nlift what floats.",
+    "keyCharacteristics": [
+      "Warm paper neutrals, ink text, one cobalt accent; red only for destruction.",
+      "Serif titles over a system sans; system font stacks only, nothing to download.",
+      "Restrained and precise components: thin borders, one filled button per view.",
+      "Light, dark or the device's setting, chosen by each member; the accent is an administrator's setting.",
+      "Every control visibly focusable; every target at least 24 by 24 px."
+    ],
+    "rules": [
+      {
+        "name": "The One Pen Rule",
+        "body": "Cobalt marks only what can be acted on or what is selected. Nothing decorative is ever cobalt.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Means Gone Rule",
+        "body": "Red is reserved for destruction, the button that starts it and the one that confirms it. Errors that destroy nothing use text and an icon, not a red fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The Serif Names Things Rule",
+        "body": "The serif is for titles only: pages, documents, collections. Controls, labels and body never use it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two Shadows Rule",
+        "body": "No third shadow, no glow, no coloured shadow. A surface that does not float has none.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do take every colour, font, radius and shadow from `tokens.css`; never a literal value in a view.",
+      "Do keep one primary action per view; everything else is outlined.",
+      "Do give every interactive element the 2 px cobalt focus ring and a target of at least 24 by 24 px.",
+      "Do check every text fits in both English and Italian.",
+      "Do keep document text at 16px and about 72 characters a line."
+    ],
+    "donts": [
+      "Don't fill a secondary action; outlined, never filled.",
+      "Don't use red for anything but destruction.",
+      "Don't add a third shadow level, gradients or glows.",
+      "Don't use emoji anywhere in the interface.",
+      "Don't use the serif outside titles, or bundle a font file."
+    ]
+  }
+}
