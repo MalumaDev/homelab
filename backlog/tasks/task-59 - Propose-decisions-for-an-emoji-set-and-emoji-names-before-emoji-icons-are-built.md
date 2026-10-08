@@ -3,10 +3,10 @@ id: TASK-59
 title: >-
   Propose decisions for an emoji set and emoji names before emoji icons are
   built
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-07 14:37'
-updated_date: '2026-10-07 14:47'
+updated_date: '2026-10-08 12:38'
 labels: []
 dependencies: []
 ordinal: 77000

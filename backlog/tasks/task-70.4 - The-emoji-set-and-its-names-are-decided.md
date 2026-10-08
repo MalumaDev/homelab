@@ -1,9 +1,10 @@
 ---
 id: TASK-70.4
 title: The emoji set and its names are decided
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-08 11:01'
+updated_date: '2026-10-08 12:38'
 labels: []
 dependencies: []
 parent_task_id: TASK-70
