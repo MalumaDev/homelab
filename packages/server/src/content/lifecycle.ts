@@ -11,7 +11,8 @@ import { errorResponse } from '@homelab/contract/errors'
 import type { FastifyRequest } from 'fastify'
 import { sql, type Kysely } from 'kysely'
 import { z } from 'zod'
-import { documentAt } from '../access/places.ts'
+import { documentAt, placesOf } from '../access/places.ts'
+import { rightsAt } from '../access/rights.ts'
 import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Member } from '../identity/identity.ts'
@@ -116,12 +117,17 @@ export const registerLifecycle = (
         .where('status', '=', request.query.status)
         .orderBy('status_changed_at', 'desc')
         .execute()
-      // ponytail: the rule asked once per archived or trashed document; one query for all of them when
-      // they run to hundreds.
-      const readable = await Promise.all(rows.map(async (row) => documentAt(db, member, row.id)))
+      // The rule for all of them at once: two queries, whatever their number (placesOf).
+      const places = await placesOf(
+        db,
+        rows.map((row) => row.id),
+      )
       return {
         documents: rows
-          .filter((_row, index) => readable[index] !== undefined)
+          .filter((row) => {
+            const place = places.get(row.id)
+            return place !== undefined && rightsAt(member, place).read
+          })
           .map((row) => ({
             id: row.id,
             title: row.title,
