@@ -92,6 +92,16 @@ export interface Sessions {
   token_hash: string;
 }
 
+export interface Shares {
+  created_at: string;
+  created_by: string;
+  document_id: string;
+  id: string;
+  revoked_at: string | null;
+  token: string;
+  views: Generated<number>;
+}
+
 export interface SignIns {
   code_verifier: string;
   created_at: string;
@@ -110,5 +120,6 @@ export interface DB {
   members: Members;
   permissions: Permissions;
   sessions: Sessions;
+  shares: Shares;
   sign_ins: SignIns;
 }

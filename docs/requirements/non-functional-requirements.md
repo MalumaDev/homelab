@@ -25,7 +25,7 @@ MCP server, on 10,000 documents, on one server of the size the operator document
 |---|---|---|
 | NFR-010 | In production every connection uses HTTPS, and the session cookie is secure, HTTP-only and same-site. | LD-003, `legacy:server/session.ts:24-27` |
 | NFR-011 | Every request that changes state is protected against cross-site request forgery. | `legacy:BUILD_PLAN.md`, "Ongoing — security" |
-| NFR-012 | Sign-in, access requests, comments, uploads and the MCP server are rate limited per member and per address; going over the limit is refused with the time to wait. | LD-014 |
+| NFR-012 | Sign-in, access requests, comments, uploads, share links opened without a session and the MCP server are rate limited per member and per address; going over the limit is refused with the time to wait. | LD-014; share links, S2b plan step 5 (owner, 2026-10-08) |
 | NFR-013 | Content written by members and agents cannot run code in another member's browser: anything rendered from markdown, comments, names or attachments is made safe first. | FR-C-10, KP-006 |
 | NFR-014 | Secrets (git credentials, keys) are encrypted at rest; MCP tokens and share tokens are random with at least 160 bits; no secret, token or document content is written to the logs. | LD-012, LD-015, LD-016, AGENTS.md §9 |
 | NFR-015 | Every endpoint and MCP tool is covered by an authorisation test for each role: no session, reader, editor, administrator, agent with a read-only token, agent with a read-and-write token. | FR-A-11, AGENTS.md §12.1 |

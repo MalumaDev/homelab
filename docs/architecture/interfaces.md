@@ -28,7 +28,7 @@ as an OpenAPI document generated from the Zod contracts; no client is generated 
 | `invitations` | Invite to a personal collection, list its invitations (whoever reads it), withdraw (its owner); the member's pending ones, accept, decline; leave a collection one was given | access |
 | `permissions` | A document's own read and edit lists, none meaning inherited: listed by whoever reads it, replaced by whoever edits it; a list giving more than the parent is refused (400) | access |
 | `access-requests` | Ask, list (administrators) | access |
-| `shares` | Create, revoke, list own / all | access |
+| `shares` | A document's live link, made the first time an editor asks (`POST /api/documents/{id}/share`); revoke (`DELETE /api/shares/{id}`); the links a member may see (`GET /api/shares`); what a link shows without a session (`GET /api/public/shares/{token}`: title and content; `share_gone` when revoked or unknown; rate limited per address, `HOMELAB_SHARE_LIMIT` a minute, 60 by default); tokens hidden in the logs | access |
 | `attachments` | Upload, set cover | writing |
 | `history` | Versions, difference, restore | history |
 | `comments` | List, add, reply, react, delete | together |
