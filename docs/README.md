@@ -46,6 +46,10 @@ requirements and their order.
 [../PRODUCT.md](../PRODUCT.md): the summary of users, purpose, positioning and principles that design work
 reads first; it links the requirements above and never replaces them.
 
+[../DESIGN.md](../DESIGN.md): the visual system as the client implements it, described for design work;
+decision-17 and the client's `tokens.css` win where it disagrees with them. Its sidecar
+`.impeccable/design.json` adds dark values, tonal ramps and component snippets.
+
 ## Engineering
 
 [engineering/README.md](engineering/README.md): guides, added when a phase needs them.
