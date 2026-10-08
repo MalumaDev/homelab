@@ -13,8 +13,20 @@ export const collectionNode = (collection: Collection): TreeNode => ({
   href: `/collections/${encodeURIComponent(collection.id)}`,
   // ponytail: a collection always shows its arrow; opening an empty one shows nothing.
   hasChildren: true,
-  may: { add: collection.role !== 'reader', rename: false, move: false },
+  // Every member orders their own collections, readers too (FR-B-22).
+  may: { add: collection.role !== 'reader', rename: false, move: true },
 })
+
+// The ids with one moved a place up (-1) or down (1); at either end it stays (FR-B-22).
+export const movedIn = (ids: readonly string[], id: string, by: -1 | 1): string[] => {
+  const from = ids.indexOf(id)
+  const to = from + by
+  if (from < 0 || to < 0 || to >= ids.length) return [...ids]
+  const order = [...ids]
+  order.splice(from, 1)
+  order.splice(to, 0, id)
+  return order
+}
 
 export const documentNode = (document: DocumentSummary): TreeNode => ({
   id: document.id,

@@ -96,6 +96,16 @@ export const collectionName = z.object({ name: title })
 
 export const collections = z.object({ collections: z.array(collection) })
 
+// A member's own order of the collections in their sidebar, first to last (FR-B-22).
+export const collectionOrder = z.object({
+  ids: z
+    .array(z.uuid())
+    .min(1)
+    .max(500)
+    .refine((ids) => new Set(ids).size === ids.length, 'each collection once')
+    .readonly(),
+})
+
 // A document in a list: whether it holds documents the member may read, and whether they may edit it
 // (FR-A-13, FR-F-06).
 export const documentSummary = z.object({

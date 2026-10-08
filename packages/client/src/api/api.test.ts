@@ -44,6 +44,7 @@ describe('the api module', () => {
       'invite',
       'leave',
       'me',
+      'orderCollections',
       'permissions',
       'placeDocument',
       'renameDocument',

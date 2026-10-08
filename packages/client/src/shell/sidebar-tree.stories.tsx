@@ -42,7 +42,7 @@ const Harness = ({
     kind: 'collection',
     href: '/collections/team',
     hasChildren: true,
-    may: { add: may.add, rename: may.rename, move: false },
+    may: { add: may.add, rename: may.rename, move: true },
   }
   return (
     <RouterProvider navigate={onNavigate}>
@@ -137,7 +137,25 @@ export const ReadOnly: Story = {
     await userEvent.keyboard('{ArrowRight}{ArrowDown}')
     await userEvent.keyboard('{Shift>}{F10}{/Shift}')
     await expect(screen.queryByRole('menu')).toBeNull()
-    await expect(canvas.queryByRole('button', { name: /Actions for/ })).toBeNull()
+    await expect(canvas.queryByRole('button', { name: 'Actions for Guide' })).toBeNull()
+  },
+}
+
+export const ReaderOrdersCollections: Story = {
+  name: 'AC-B-22-1 a reader may still order their own collections, and nothing more',
+  args: { may: reader },
+  play: async ({ args }) => {
+    await userEvent.tab()
+    await userEvent.keyboard('{Shift>}{F10}{/Shift}')
+    const menu = await screen.findByRole('menu')
+    await expect(
+      [...menu.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent),
+    ).toEqual(['Move up', 'Move down'])
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Move down' }))
+    await expect(args.onAction).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'team' }),
+      'down',
+    )
   },
 }
 

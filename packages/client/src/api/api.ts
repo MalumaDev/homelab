@@ -94,6 +94,8 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
     setTheme: async (theme: Theme) => request<undefined>('PUT', '/api/me/theme', { theme }),
     setTitles: async (titles: Titles) => request<undefined>('PUT', '/api/me/titles', { titles }),
     collections: async () => request<Collections>('GET', '/api/collections'),
+    orderCollections: async (ids: readonly string[]) =>
+      request<undefined>('PUT', '/api/me/collection-order', { ids }),
     createCollection: async (body: NewCollection) =>
       request<Collection>('POST', '/api/collections', body),
     documents: async (collectionId: string) =>

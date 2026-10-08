@@ -171,11 +171,17 @@ export const collectionOf = async (
 }
 
 // The collections a member may open, in one query: their personal ones and those they were invited
-// to, and the shared ones that give them a role, or all shared ones for an administrator (FR-A-06, FR-A-07, FR-A-11).
+// to, and the shared ones that give them a role, or all shared ones for an administrator (FR-A-06, FR-A-07, FR-A-11);
+// in the member's own order, then by name (FR-B-22).
 export const readableCollections = async (db: Kysely<DB>, who: Who) =>
   db
     .selectFrom('collections')
-    .select(['id', 'name', 'kind'])
+    .leftJoin('collection_order', (join) =>
+      join
+        .onRef('collection_order.collection_id', '=', 'collections.id')
+        .on('collection_order.member_id', '=', who.id),
+    )
+    .select(['collections.id', 'collections.name', 'collections.kind'])
     .where((w) =>
       w.or([
         w.and([w('kind', '=', 'personal'), w('owner_id', '=', who.id)]),
@@ -248,7 +254,9 @@ export const readableCollections = async (db: Kysely<DB>, who: Who) =>
         ]),
       ]),
     )
-    .orderBy('name')
+    .orderBy(sql`collection_order.position is null`)
+    .orderBy('collection_order.position')
+    .orderBy('collections.name')
     .execute()
 
 // The children of a document, or the top level when the parent is none, that a member may read, with what

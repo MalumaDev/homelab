@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import {
   collection,
   collectionName,
+  collectionOrder,
   collections,
   document,
   documents,
@@ -70,6 +71,32 @@ export const registerContent = (
               ]
         }),
       }
+    },
+  )
+
+  // The member's own order of their collections, first to last; it changes no other member's (FR-B-22). A
+  // preference, like the theme, so not audited.
+  app.put(
+    '/api/me/collection-order',
+    { schema: { body: collectionOrder, response: { 204: z.null(), default: errorResponse } } },
+    async (request, reply) => {
+      const member = await authenticate(request)
+      const { ids } = request.body
+      for (const id of ids) await readable(member, id)
+      await db.transaction().execute(async (trx) => {
+        await trx
+          .deleteFrom('collection_order')
+          .where('member_id', '=', member.id)
+          .where('collection_id', 'in', ids)
+          .execute()
+        await trx
+          .insertInto('collection_order')
+          .values(
+            ids.map((id, position) => ({ member_id: member.id, collection_id: id, position })),
+          )
+          .execute()
+      })
+      return reply.code(204).send(null)
     },
   )
 

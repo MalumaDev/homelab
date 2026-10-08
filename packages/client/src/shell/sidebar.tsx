@@ -10,7 +10,14 @@ import type { Key } from 'react-aria-components'
 import { api } from '../api/client.ts'
 import { SidebarTree, type TreeAction, type TreeNode } from './sidebar-tree.tsx'
 import { TitleDialog } from './title-dialog.tsx'
-import { collectionNode, documentKey, documentNode, kinds, listKeyOf } from './tree-data.ts'
+import {
+  collectionNode,
+  documentKey,
+  documentNode,
+  kinds,
+  listKeyOf,
+  movedIn,
+} from './tree-data.ts'
 
 // Where a document sits, for moving it up or down among its siblings.
 interface Spot {
@@ -87,13 +94,28 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
     onSuccess: async (_none, { spot }) => refresh(spot.listKey),
   })
 
+  // The member's own order of their collections, one tree at a time (FR-B-22).
+  const order = useMutation({
+    mutationFn: async (ids: readonly string[]) => api.orderCollections(ids),
+    onSuccess: async () => queryClient.invalidateQueries({ queryKey: ['collections'] }),
+  })
+
   const onAction = (node: TreeNode, action: TreeAction) => {
     if (action === 'add' || action === 'rename') {
       setAsking({ node, action })
       return
     }
+    const by = action === 'up' ? -1 : 1
+    if (node.kind === 'collection') {
+      const kind = collections.data?.collections.find((each) => each.id === node.id)?.kind
+      const ids = (collections.data?.collections ?? [])
+        .filter((each) => each.kind === kind)
+        .map((each) => each.id)
+      order.mutate(movedIn(ids, node.id, by))
+      return
+    }
     const spot = spots.get(node.id)
-    if (spot !== undefined) move.mutate({ id: node.id, spot, by: action === 'up' ? -1 : 1 })
+    if (spot !== undefined) move.mutate({ id: node.id, spot, by })
   }
 
   const tree = (kind: Collection['kind'], label: string) => (

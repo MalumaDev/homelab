@@ -1,9 +1,10 @@
 ---
 id: TASK-70.2
 title: Each member orders their collections without changing anyone else's
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-08 11:01'
+updated_date: '2026-10-08 11:20'
 labels: []
 dependencies: []
 parent_task_id: TASK-70
