@@ -165,6 +165,11 @@ then it is refused.
 **AC-B-05-2 (FR-B-05)** Given a destination the editor may only read, when they move a document
 there, then it is refused.
 
+**AC-B-05-3 (FR-B-05)** Given an editor of two shared collections, when they move a document with a child from one
+to the other, then both are in the other collection, and a member who reads only the first no longer reads them;
+given a personal collection as the source or the destination, or a destination the member may only read, then the
+move is refused.
+
 **AC-B-06-1 (FR-B-06)** Given three children ordered C, A, B by an editor, when another member opens
 the folder, then they see C, A, B.
 
@@ -244,6 +249,9 @@ and its children are under it.
 **AC-B-23-2 (FR-B-23)** Given an editor who drags a document by its handle between two of its siblings,
 then it takes that place for every member, without a confirmation; given a member who may only read the
 destination, then the drop is refused.
+
+**AC-B-23-3 (FR-B-23)** Given an editor who drags a document into another shared collection, when the confirmation
+shows, then it names the destination and warns that the people who may read it can change.
 
 **AC-B-18-1 (FR-B-18)** Given a member creating or renaming a document, when the title has 101 characters,
 then it is refused with the limit of 100 stated, in the interface and in the API; when it has 100, it
