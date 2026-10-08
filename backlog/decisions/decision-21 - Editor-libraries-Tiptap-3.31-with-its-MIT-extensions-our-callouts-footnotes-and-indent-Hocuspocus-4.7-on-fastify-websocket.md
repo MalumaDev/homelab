@@ -4,7 +4,7 @@ title: >-
   Editor libraries: Tiptap 3.31 with its MIT extensions, our callouts, footnotes
   and indent, Hocuspocus 4.7 on @fastify/websocket
 date: '2026-10-08 20:25'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -164,7 +164,9 @@ FR-B-19, scope C1, UC-010 and AC-C-02-3 changed first (AGENTS.md §8).
 
 ## Decision
 
-Proposed, corrected after the deeper check and the owner's choice of way E (2026-10-08):
+Accepted by the owner on 2026-10-08, with way E, after the deeper check; MDX as the files' form was weighed
+and left aside (not plain markdown: `<` and `{` must be escaped, HTML refused, JavaScript expressions, no
+Tiptap support, [mdxjs.com](https://mdxjs.com/docs/what-is-mdx/)).
 
 1. **Tiptap 3.31.4**: `@tiptap/core`, `@tiptap/pm`, `@tiptap/react`, `@tiptap/starter-kit` (with Link and
    Underline; its UndoRedo off, Collaboration's undo instead), `@tiptap/markdown`, `@tiptap/suggestion`, and the

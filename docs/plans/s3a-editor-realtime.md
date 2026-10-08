@@ -101,3 +101,4 @@ step besides `make verify`.
 
 | # | RED | GREEN |
 |---|---|---|
+| 1 | — (a decision): decision-21 proposed with its sources (npm registry, OSV, the release notes of `@fastify/websocket`); the owner asked for a deeper check: three strands at primary sources and a headless round trip of `@tiptap/markdown` found colours, superscript, subscript, alignment and rich tables lost, and HTML read only with a DOM; ways A, B, C, then E weighed, MDX left aside | Accepted by the owner on 2026-10-08 with way E: FR-C-01, FR-C-02, FR-B-19, AC-C-02-3, scope C1 and UC-010 changed first; L-017 |

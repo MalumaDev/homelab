@@ -4,7 +4,7 @@ title: The editor's libraries are decided
 status: In Progress
 assignee: []
 created_date: '2026-10-08 20:23'
-updated_date: '2026-10-08 20:25'
+updated_date: '2026-10-08 21:14'
 labels: []
 dependencies: []
 parent_task_id: TASK-74
@@ -19,5 +19,5 @@ Step 1 of the S3a plan (docs/plans/s3a-editor-realtime.md): see its row for what
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A decision is proposed with its sources and accepted or rejected by the owner
+- [x] #1 A decision is proposed with its sources and accepted or rejected by the owner
 <!-- AC:END -->
