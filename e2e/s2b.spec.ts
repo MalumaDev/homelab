@@ -21,6 +21,12 @@ const personalTree = async (page: Page): Promise<Locator> => {
 const above = async (first: Locator, second: Locator): Promise<boolean> =>
   ((await first.boundingBox())?.y ?? 0) < ((await second.boundingBox())?.y ?? 0)
 
+// A point in the middle of a row, where a drop means onto it.
+const middle = async (row: Locator) => ({
+  x: 60,
+  y: ((await row.boundingBox())?.height ?? 28) / 2,
+})
+
 // A point low on a row, where a drop means after it.
 const bottom = async (row: Locator) => ({
   x: 40,
@@ -138,4 +144,45 @@ test('a document moved to the trash says so, and is restored where it was', asyn
   await page.getByRole('button', { name: 'Restore' }).click()
   await expect(page.getByText(/This document is in the trash/)).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Public link' })).toBeVisible()
+})
+
+test('AC-B-23-1 a document dragged onto another asks first, naming it; cancelled nothing moves, confirmed it goes under it', async ({
+  page,
+}, testInfo) => {
+  // Playwright's WebKit drop position, as for collections (task-71).
+  test.fixme(testInfo.project.name.startsWith('webkit'), 'WebKit drop position, task-71')
+  const stamp = `${testInfo.project.name} ${Date.now()}`
+  const name = `Folders ${stamp}`
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Dora Example' }).click()
+  await page.getByLabel('Name').fill(name)
+  await page.getByRole('button', { name: 'Create collection' }).click()
+  await page.getByRole('link', { name }).click()
+  for (const title of [`Guide ${stamp}`, `Notes ${stamp}`]) {
+    await page.goto('/')
+    await page.getByRole('link', { name }).click()
+    await page.getByLabel('Title').fill(title)
+    await page.getByRole('button', { name: 'Create document' }).click()
+    await expect(page.getByRole('heading', { name: title })).toBeVisible()
+  }
+  const tree = await personalTree(page)
+  const collection = tree.getByRole('row', { name })
+  if ((await collection.getAttribute('aria-expanded')) !== 'true')
+    await collection.getByRole('button', { name: /Expand/ }).click()
+  const guide = tree.getByRole('row', { name: `Guide ${stamp}` })
+  const notes = tree.getByRole('row', { name: `Notes ${stamp}` })
+
+  await notes.hover()
+  await notes.locator('[data-drag-handle]').dragTo(guide, { targetPosition: await middle(guide) })
+  const asked = page.getByRole('alertdialog', { name: `Move Notes ${stamp} into Guide ${stamp}?` })
+  await expect(asked).toBeVisible()
+  await accessible(page)
+  await asked.getByRole('button', { name: 'Cancel' }).click()
+  await expect(asked).toBeHidden()
+  await expect(notes).toHaveAttribute('aria-level', '2')
+
+  await notes.hover()
+  await notes.locator('[data-drag-handle]').dragTo(guide, { targetPosition: await middle(guide) })
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Move' }).click()
+  await expect(guide).toHaveAttribute('data-has-child-items', 'true')
 })

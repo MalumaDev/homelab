@@ -10,6 +10,7 @@ import { Link, type Key } from 'react-aria-components'
 import { Archive, Trash2 } from 'lucide-react'
 import { api } from '../api/client.ts'
 import { SidebarTree, type TreeAction, type TreeNode } from './sidebar-tree.tsx'
+import { MoveConfirm } from '../views/move-confirm.tsx'
 import { TitleDialog } from './title-dialog.tsx'
 import {
   collectionNode,
@@ -20,6 +21,9 @@ import {
   statuses,
   listKeyOf,
   neighbour,
+  placement,
+  type DropPosition,
+  type Layout,
 } from './tree-data.ts'
 
 // Where a document sits, for moving it up or down among its siblings.
@@ -31,12 +35,22 @@ interface Spot {
 
 type Asking = { readonly node: TreeNode; readonly action: 'add' | 'rename' } | null
 
+// A dragged document waiting for the member to confirm where it goes (FR-B-23).
+type Moving = {
+  readonly id: string
+  readonly title: string
+  readonly parentId: string | null
+  readonly index: number
+  readonly destination: string
+} | null
+
 export const Sidebar = ({ current }: { readonly current?: string }) => {
   const { t } = useLingui()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [expanded, setExpanded] = useState<ReadonlySet<Key>>(new Set())
   const [asking, setAsking] = useState<Asking>(null)
+  const [moving, setMoving] = useState<Moving>(null)
   const collections = useQuery({ queryKey: ['collections'], queryFn: api.collections })
   const collectionIds = new Set(collections.data?.collections.map((each) => each.id))
   const open = [...expanded].map(String)
@@ -106,6 +120,24 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
     },
   })
 
+  // A dragged document placed, among its siblings or elsewhere once confirmed (FR-B-23).
+  const placeAt = useMutation({
+    mutationFn: async ({
+      id,
+      parentId,
+      index,
+    }: {
+      readonly id: string
+      readonly parentId: string | null
+      readonly index: number
+    }) => api.placeDocument(id, parentId, index),
+    onSettled: async () => {
+      setMoving(null)
+      await queryClient.invalidateQueries({ queryKey: ['documents'] })
+      await queryClient.invalidateQueries({ queryKey: ['children'] })
+    },
+  })
+
   // The member's own order of their collections, one tree at a time (FR-B-22).
   const order = useMutation({
     mutationFn: async (change: CollectionOrder) => api.orderCollections(change),
@@ -135,6 +167,59 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
     if (spot !== undefined) move.mutate({ id: node.id, spot, by })
   }
 
+  // Where everything loaded is, for dropping a dragged row (FR-B-22, FR-B-23).
+  const nodeOf = new Map([...children.values()].flat().map((node) => [node.id, node] as const))
+  const collectionOfDocument = (id: string): string | undefined => {
+    const spot = spots.get(id)
+    if (spot === undefined) return undefined
+    return spot.parentId === null ? spot.listKey[1] : collectionOfDocument(spot.parentId)
+  }
+  const layout: Layout = {
+    collections: new Map(
+      (collections.data?.collections ?? []).map((each) => [
+        each.id,
+        { title: each.name, canHold: collectionNode(each).may.add },
+      ]),
+    ),
+    documents: new Map(
+      [...spots].flatMap(([id, spot]) => {
+        const node = nodeOf.get(id)
+        const collection = collectionOfDocument(id)
+        return node === undefined || collection === undefined
+          ? []
+          : [
+              [
+                id,
+                {
+                  title: node.title,
+                  collection,
+                  parent: spot.parentId,
+                  index: spot.index,
+                  canHold: node.may.add,
+                },
+              ] as const,
+            ]
+      }),
+    ),
+  }
+  const kindOf = (id: string) => collections.data?.collections.find((each) => each.id === id)?.kind
+  // A collection lands only before or after another of its tree; a document where placement says.
+  const canDrop = (moved: string, target: string, position: DropPosition): boolean => {
+    const kind = kindOf(moved)
+    if (kind !== undefined) return position !== 'on' && kindOf(target) === kind
+    return placement(layout, moved, target, position) !== undefined
+  }
+  const onDrop = (moved: string, target: string, position: DropPosition): void => {
+    if (kindOf(moved) !== undefined) {
+      if (position !== 'on') order.mutate({ ids: [moved], target, position })
+      return
+    }
+    const place = placement(layout, moved, target, position)
+    if (place === undefined) return
+    if (place.asks) setMoving({ id: moved, title: nodeOf.get(moved)?.title ?? '', ...place })
+    else placeAt.mutate({ id: moved, parentId: place.parentId, index: place.index })
+  }
+
   const tree = (kind: Collection['kind'], label: string) => (
     <SidebarTree
       label={label}
@@ -146,9 +231,8 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
       onExpandedChange={setExpanded}
       {...(current === undefined ? {} : { current })}
       onAction={onAction}
-      onReorder={(moved, target, position) => {
-        order.mutate({ ids: moved, target, position })
-      }}
+      canDrop={canDrop}
+      onDrop={onDrop}
     />
   )
   const shared = t`Shared`
@@ -185,6 +269,18 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
           </Link>
         </li>
       </ul>
+      <MoveConfirm
+        isOpen={moving !== null}
+        title={moving?.title ?? ''}
+        destination={moving?.destination ?? ''}
+        onCancel={() => {
+          setMoving(null)
+        }}
+        onMove={() => {
+          if (moving !== null)
+            placeAt.mutate({ id: moving.id, parentId: moving.parentId, index: moving.index })
+        }}
+      />
       <TitleDialog
         isOpen={asking !== null}
         heading={

@@ -107,6 +107,7 @@ msgstr "Can read"
 #: src/shell/title-dialog.tsx
 #: src/views/access/access-dialogs.tsx
 #: src/views/lifecycle.tsx
+#: src/views/move-confirm.tsx
 #: src/views/sharing.tsx
 msgid "Cancel"
 msgstr "Cancel"
@@ -265,6 +266,14 @@ msgstr "Loading…"
 #: src/shell/document-actions.tsx
 msgid "More actions"
 msgstr "More actions"
+
+#: src/views/move-confirm.tsx
+msgid "Move"
+msgstr "Move"
+
+#: src/views/move-confirm.tsx
+msgid "Move {title} into {destination}?"
+msgstr "Move {title} into {destination}?"
 
 #: src/shell/sidebar-tree.tsx
 msgid "Move down"
@@ -446,6 +455,10 @@ msgstr "Sign out"
 #: src/ui/feedback.tsx
 msgid "Something went wrong."
 msgstr "Something went wrong."
+
+#: src/views/move-confirm.tsx
+msgid "The documents under it go with it, and it takes the permissions of where it goes."
+msgstr "The documents under it go with it, and it takes the permissions of where it goes."
 
 #: src/views/sharing.tsx
 msgid "The public links you may see. Revoking one stops it at once."

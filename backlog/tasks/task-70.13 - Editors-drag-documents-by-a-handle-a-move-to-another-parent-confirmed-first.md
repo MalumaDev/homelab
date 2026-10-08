@@ -1,9 +1,10 @@
 ---
 id: TASK-70.13
 title: 'Editors drag documents by a handle, a move to another parent confirmed first'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-08 11:35'
+updated_date: '2026-10-08 14:45'
 labels: []
 dependencies: []
 parent_task_id: TASK-70

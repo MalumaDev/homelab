@@ -82,6 +82,17 @@ describe('the tree (FR-B-03 to FR-B-06, FR-B-15, FR-B-18)', () => {
     expect(await titlesUnder('sub-reader', target)).toEqual(['C', 'A', 'B'])
   })
 
+  test('AC-B-23-2 a document dropped between its siblings keeps that place for everyone; onto a place one may only read, refused', async () => {
+    const { call, writer, open, locked, target, titlesUnder, place } = await setUp()
+    const made = []
+    for (const title of ['A', 'B']) {
+      made.push(idOf(await call(writer, 'POST', `/api/documents/${target}/documents`, { title })))
+    }
+    expect((await place('sub-writer', made[1] ?? '', target, 0)).statusCode).toBe(204)
+    expect(await titlesUnder('sub-reader', target)).toEqual(['B', 'A'])
+    expect((await place('sub-writer', open, locked, 0)).statusCode).toBe(403)
+  })
+
   test('FR-B-06 two members ordering at once leave every child exactly once', async () => {
     const { db, call, writer, target, titlesUnder, place } = await setUp()
     const made = []
