@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-08T08:55:53+00:00",
+  "generatedAt": "2026-10-08T09:02:38+00:00",
   "title": "Design System: homelab",
   "extensions": {
     "colorMeta": {
@@ -425,9 +425,9 @@
       "name": "Dialog",
       "kind": "card",
       "refersTo": "dialog",
-      "description": "A modal: serif title, one primary action.",
+      "description": "A modal: sans title, one primary action.",
       "html": "<div class=\"ds-dialog\" role=\"dialog\" aria-label=\"Rename\"><h2 class=\"ds-dialog-title\">Rename</h2><p class=\"ds-dialog-body\">Titles are 1 to 100 characters.</p></div>",
-      "css": ".ds-dialog { max-width: 28rem; padding: 20px; border-radius: 12px; border: 1px solid var(--line, #e4e1da); background: var(--raised, #fff); color: var(--ink, #1c1b18); box-shadow: 0 12px 32px rgb(28 27 24 / .18); } .ds-dialog-title { margin: 0 0 8px; font: 600 1.25rem/1.25 \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } .ds-dialog-body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: var(--ink-muted, #6b675e); }"
+      "css": ".ds-dialog { max-width: 28rem; padding: 20px; border-radius: 12px; border: 1px solid var(--line, #e4e1da); background: var(--raised, #fff); color: var(--ink, #1c1b18); box-shadow: 0 12px 32px rgb(28 27 24 / .18); } .ds-dialog-title { margin: 0 0 8px; font: 600 1.125rem/1.3 system-ui, sans-serif; } .ds-dialog-body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: var(--ink-muted, #6b675e); }"
     }
   ],
   "narrative": {

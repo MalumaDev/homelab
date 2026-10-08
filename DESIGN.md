@@ -23,7 +23,7 @@ colors:
 typography:
   display:
     fontFamily: "'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, 'Liberation Serif', 'DejaVu Serif', serif"
-    fontSize: "1.75rem"
+    fontSize: "1.875rem"
     fontWeight: 600
     lineHeight: 1.25
   headline:
@@ -176,7 +176,7 @@ stack)
 bundled, licensed or cached offline.
 
 ### Hierarchy
-- **Display** (600, 1.75rem, 1.25): page and document titles (`h1`); the app name in the header at 1.25rem.
+- **Display** (600, 1.875rem, 1.25): page and document titles (`h1`); the app name in the header at 1.25rem.
 - **Headline** (600, 1.125rem): section headings (`h2`).
 - **Body** (400, 15px, 1.5): interface text. Document text is 16px at about 72 characters a line
   (decision-17).
@@ -240,7 +240,7 @@ Restrained and precise: thin edges, flat fills, state shown by a change of tone 
 ### Menus and Dialogs
 - **Menus:** white sheet, rule-line edge, 12 px radius, 4 px inset, raise shadow; items 8 px radius,
   desk when focused.
-- **Dialogs:** white sheet, 12 px radius, 20 px padding, at most 28rem (36rem for the permission
+- **Dialogs:** white sheet, 12 px radius, 20 px padding, dialog shadow, a sans 1.125rem title, at most 28rem (36rem for the permission
   lists).
 
 ## Do's and Don'ts
