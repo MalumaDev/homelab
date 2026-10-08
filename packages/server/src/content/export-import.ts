@@ -1,0 +1,526 @@
+// Exporting a collection as one archive and importing one (components.md `content`; FR-B-13, FR-B-14,
+// NFR-017, decision-19): a zip of markdown files with front matter, in the tree's folders. An export holds
+// what the member reads and nothing from the trash; an import is checked whole before anything is written,
+// and each file it cannot place is skipped and reported. Audited (FR-D-09).
+import { randomUUID } from 'node:crypto'
+import { createWriteStream } from 'node:fs'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { join } from 'node:path'
+import { Transform } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
+import { importResult, type ImportResult } from '@homelab/contract/archive'
+import { errorResponse } from '@homelab/contract/errors'
+import { icon as iconSchema, type Icon } from '@homelab/contract/icons'
+import { documentTitleLimit } from '@homelab/contract/limits'
+import { tagName } from '@homelab/contract/tags'
+import type { FastifyRequest } from 'fastify'
+import type { Kysely, Transaction } from 'kysely'
+import YAML from 'yaml'
+import yauzl from 'yauzl'
+import yazl from 'yazl'
+import { z } from 'zod'
+import { collectionOf, placesOf } from '../access/places.ts'
+import { collectionRights, rightsAt } from '../access/rights.ts'
+import { emojiOn } from '../admin/settings.ts'
+import { httpError, type App } from '../app.ts'
+import { withAudit } from '../audit/audit.ts'
+import type { Config } from '../config/config.ts'
+import type { Member } from '../identity/identity.ts'
+import type { DB } from '../storage/database-types.ts'
+import { iconOf } from './icons.ts'
+import { hueOf } from './tags.ts'
+
+const byId = z.object({ id: z.string() })
+
+// Decision-19 point 8.
+const most = { entries: 10_000, fileBytes: 20_000_000, expansion: 100, frontMatter: 64_000 }
+
+// Front matter as decision-19 point 3 lists it; any other key is ignored.
+const frontMatter = z.object({
+  id: z.uuid().optional(),
+  title: z.string().trim().min(1).max(documentTitleLimit),
+  order: z.number().int().min(0).optional(),
+  status: z.enum(['active', 'archived']).default('active'),
+  tags: z.array(tagName).max(20).readonly().default([]),
+  icon: iconSchema.nullable().default(null),
+})
+
+// The documents of a collection a member may read, trashed ones and their children left out (FR-B-13).
+const readableDocuments = async (db: Kysely<DB>, member: Member, collectionId: string) => {
+  // ponytail: every body of the collection in memory at once; read them a few at a time if collections grow past that.
+  const rows = await db
+    .selectFrom('documents')
+    .select(['id', 'parent_id', 'title', 'body', 'status', 'icon', 'position', 'created_at'])
+    .where('collection_id', '=', collectionId)
+    .orderBy('position')
+    .orderBy('created_at')
+    .execute()
+  const places = await placesOf(
+    db,
+    rows.map((row) => row.id),
+  )
+  return rows.filter((row) => {
+    const place = places.get(row.id)
+    return place !== undefined && place.status !== 'trashed' && rightsAt(member, place).read
+  })
+}
+
+// A title as a file name every system takes: no separator or reserved character, no trailing dot or space.
+const fileName = (title: string): string =>
+  title
+    .replaceAll(/[<>:"/\\|?*\p{Cc}]/gu, '_')
+    .replace(/[. ]+$/, '')
+    .slice(0, 120) || '_'
+
+// The same name for two siblings gets a number, as the import compares names without case.
+const uniqueNames = (titles: readonly string[]): string[] => {
+  const taken = new Set<string>()
+  return titles.map((title) => {
+    const base = fileName(title)
+    let name = base
+    for (let n = 2; taken.has(name.normalize('NFC').toLowerCase()); n++) name = `${base} (${n})`
+    taken.add(name.normalize('NFC').toLowerCase())
+    return name
+  })
+}
+
+const markdown = (fields: Readonly<Record<string, unknown>>, body: string): string =>
+  `---\n${YAML.stringify(fields)}---\n\n${body}`
+
+// The front matter and the body of a file, or why it cannot be read.
+const parseFile = (
+  text: string,
+  fallbackTitle: string,
+): { fields: z.infer<typeof frontMatter>; body: string } | undefined => {
+  const match = /^---\r?\n([\s\S]*?)\r?\n?---\r?\n(?:\r?\n)?/.exec(text)
+  const head = match?.[1] ?? ''
+  if (head.length > most.frontMatter) return undefined
+  try {
+    const parsed: unknown =
+      match === null
+        ? {}
+        : YAML.parse(head, { schema: 'core', uniqueKeys: true, merge: false, maxAliasCount: 100 })
+    const fields = frontMatter.safeParse({
+      title: fallbackTitle,
+      ...(typeof parsed === 'object' && parsed !== null ? parsed : {}),
+    })
+    return fields.success
+      ? { fields: fields.data, body: match === null ? text : text.slice(match[0].length) }
+      : undefined
+  } catch {
+    // Any failure, a stack overflow included, skips the file (decision-19 point 10).
+    return undefined
+  }
+}
+
+const refused = (path: string, code: string) =>
+  httpError(400, `archive refused: ${code}`, 'archive_refused', [{ path, code }])
+
+const openZip = async (file: string) =>
+  new Promise<yauzl.ZipFile>((resolve, reject) => {
+    yauzl.open(
+      file,
+      { lazyEntries: true, autoClose: false, strictFileNames: true, validateEntrySizes: true },
+      (error, zip) => {
+        if (error === null) resolve(zip)
+        else reject(refused('archive', 'not_a_zip'))
+      },
+    )
+  })
+
+// Every entry, read from the central directory only; a name yauzl finds unsafe refuses the archive.
+const entriesOf = async (zip: yauzl.ZipFile) =>
+  new Promise<yauzl.Entry[]>((resolve, reject) => {
+    const entries: yauzl.Entry[] = []
+    zip.on('entry', (entry: yauzl.Entry) => {
+      entries.push(entry)
+      if (entries.length > most.entries) reject(refused('archive', 'too_many_files'))
+      else zip.readEntry()
+    })
+    zip.on('end', () => {
+      resolve(entries)
+    })
+    zip.on('error', () => {
+      reject(refused('archive', 'unsafe_name'))
+    })
+    zip.readEntry()
+  })
+
+const symbolicLink = 0o120000
+const unsafeCharacters = /[\p{Cc}:]/u
+const bytes = (text: string) => Buffer.byteLength(text, 'utf8')
+
+// Decision-19 point 8: the whole archive checked before anything is written.
+const check = (entries: readonly yauzl.Entry[], limit: number): void => {
+  const names = new Set<string>()
+  let total = 0
+  const spans: [number, number][] = []
+  for (const entry of entries) {
+    const name = entry.fileName.replace(/\/$/, '')
+    if (entry.isEncrypted()) throw refused(entry.fileName, 'encrypted')
+    if (entry.compressionMethod !== 0 && entry.compressionMethod !== 8)
+      throw refused(entry.fileName, 'compression')
+    if (((entry.externalFileAttributes >>> 16) & 0o170000) === symbolicLink)
+      throw refused(entry.fileName, 'symbolic_link')
+    const segments = name.split('/')
+    if (
+      bytes(name) > 1024 ||
+      segments.some((segment) => segment === '' || bytes(segment) > 255) ||
+      unsafeCharacters.test(name)
+    )
+      throw refused(entry.fileName, 'unsafe_name')
+    if (!entry.fileName.endsWith('/') && !name.endsWith('.md'))
+      throw refused(entry.fileName, 'not_markdown')
+    const folded = name.normalize('NFC').toLowerCase()
+    if (names.has(folded)) throw refused(entry.fileName, 'duplicate_name')
+    names.add(folded)
+    if (entry.uncompressedSize > most.fileBytes) throw refused(entry.fileName, 'file_too_large')
+    if (entry.uncompressedSize > Math.max(entry.compressedSize, 1) * most.expansion)
+      throw refused(entry.fileName, 'expands_too_much')
+    total += entry.uncompressedSize
+    // The local header is at least 30 bytes and the name; its extra field may add more.
+    spans.push([
+      entry.relativeOffsetOfLocalHeader,
+      entry.relativeOffsetOfLocalHeader + 30 + entry.fileNameLength + entry.compressedSize,
+    ])
+  }
+  if (total > limit) throw refused('archive', 'too_large')
+  spans.sort((a, b) => a[0] - b[0])
+  for (const [index, [start]] of spans.entries()) {
+    const before = spans[index - 1]
+    if (before !== undefined && start < before[1]) throw refused('archive', 'overlapping_entries')
+  }
+}
+
+const readText = async (zip: yauzl.ZipFile, entry: yauzl.Entry) =>
+  new Promise<string>((resolve, reject) => {
+    zip.openReadStream(entry, (error, stream) => {
+      if (error !== null) {
+        reject(refused(entry.fileName, 'unreadable'))
+        return
+      }
+      const parts: Buffer[] = []
+      stream.on('data', (part: Buffer) => {
+        parts.push(part)
+      })
+      stream.on('error', () => {
+        reject(refused(entry.fileName, 'unreadable'))
+      })
+      stream.on('end', () => {
+        resolve(Buffer.concat(parts).toString('utf8'))
+      })
+    })
+  })
+
+type Skipped = ImportResult['skipped'][number]
+
+// Where a folder of the archive lands: a document of the collection, or its top; and whether the member
+// may write there.
+interface Target {
+  readonly parentId: string | null
+  readonly editable: boolean
+}
+
+const writeDocument = async (
+  trx: Transaction<DB>,
+  member: Member,
+  at: string,
+  collectionId: string,
+  parentId: string | null,
+  position: number,
+  { fields, body }: Readonly<NonNullable<ReturnType<typeof parseFile>>>,
+  emoji: boolean,
+): Promise<string> => {
+  const free =
+    fields.id !== undefined &&
+    (await trx
+      .selectFrom('documents')
+      .select('id')
+      .where('id', '=', fields.id)
+      .executeTakeFirst()) === undefined
+  const id = free && fields.id !== undefined ? fields.id : randomUUID()
+  const icon: Icon | null = fields.icon?.kind === 'emoji' && !emoji ? null : fields.icon
+  await trx
+    .insertInto('documents')
+    .values({
+      id,
+      collection_id: collectionId,
+      parent_id: parentId,
+      title: fields.title,
+      body,
+      status: fields.status,
+      icon: icon === null ? null : JSON.stringify(icon),
+      created_by: member.id,
+      created_at: at,
+      updated_at: at,
+      position,
+    })
+    .execute()
+  for (const name of new Set(fields.tags)) {
+    await trx
+      .insertInto('tags')
+      .values({ name, hue: hueOf(name) })
+      .onConflict((conflict) => conflict.column('name').doNothing())
+      .execute()
+    await trx.insertInto('document_tags').values({ document_id: id, tag: name }).execute()
+  }
+  return id
+}
+
+export const registerExportImport = (
+  app: App,
+  db: Kysely<DB>,
+  authenticate: (request: FastifyRequest) => Promise<Member>,
+  config: Pick<Config, 'dataDir' | 'importLimit' | 'importRate'>,
+  now: () => Date,
+): void => {
+  // An archive is read as it arrives, never parsed into memory (decision-19 point 6).
+  app.addContentTypeParser('application/zip', (_request, payload, done) => {
+    done(null, payload)
+  })
+
+  const readableCollection = async (member: Member, id: string) => {
+    const place = await collectionOf(db, id)
+    const rights = place === undefined ? undefined : collectionRights(member, place)
+    if (place === undefined || rights === undefined || !rights.read)
+      throw httpError(404, 'no such collection')
+    return { place, rights }
+  }
+
+  app.get(
+    '/api/collections/:id/export',
+    {
+      schema: {
+        params: byId,
+        response: { 200: z.unknown().describe('A zip archive'), default: errorResponse },
+      },
+    },
+    async (request, reply) => {
+      const member = await authenticate(request)
+      await readableCollection(member, request.params.id)
+      const collection = await db
+        .selectFrom('collections')
+        .select('name')
+        .where('id', '=', request.params.id)
+        .executeTakeFirstOrThrow()
+      const documents = await readableDocuments(db, member, request.params.id)
+      const tags = await db
+        .selectFrom('document_tags')
+        .select(['document_id', 'tag'])
+        .where(
+          'document_id',
+          'in',
+          documents.length === 0 ? [''] : documents.map((each) => each.id),
+        )
+        .orderBy('tag')
+        .execute()
+      const zip = new yazl.ZipFile()
+      const add = (parentId: string | null, folder: string) => {
+        const siblings = documents.filter((each) => each.parent_id === parentId)
+        const names = uniqueNames(siblings.map((each) => each.title))
+        for (const [order, document] of siblings.entries()) {
+          const name = `${folder}${names[order] ?? '_'}`
+          const icon = iconOf(document.icon)
+          const own = tags.filter((each) => each.document_id === document.id)
+          zip.addBuffer(
+            Buffer.from(
+              markdown(
+                {
+                  id: document.id,
+                  title: document.title,
+                  order,
+                  status: document.status === 'archived' ? 'archived' : 'active',
+                  ...(own.length === 0 ? {} : { tags: own.map((each) => each.tag) }),
+                  ...(icon === null ? {} : { icon }),
+                },
+                document.body,
+              ),
+            ),
+            `${name}.md`,
+          )
+          add(document.id, `${name}/`)
+        }
+      }
+      add(null, '')
+      zip.end()
+      const file = `${fileName(collection.name)} ${now().toISOString().slice(0, 10)}.zip`
+      return reply
+        .header('content-type', 'application/zip')
+        .header(
+          'content-disposition',
+          `attachment; filename="export.zip"; filename*=UTF-8''${encodeURIComponent(file)}`,
+        )
+        .header('x-accel-buffering', 'no')
+        .send(zip.outputStream)
+    },
+  )
+
+  app.post(
+    '/api/collections/:id/import',
+    {
+      schema: {
+        params: byId,
+        response: {
+          200: importResult,
+          default: errorResponse,
+        },
+      },
+      config: { rateLimit: { max: config.importRate, timeWindow: 60_000 } },
+    },
+    async (request, _reply) => {
+      const member = await authenticate(request)
+      const { place, rights } = await readableCollection(member, request.params.id)
+      if (!rights.edit) throw httpError(403, 'only who edits a collection imports into it')
+      const tooLarge = () =>
+        httpError(413, 'archive too large', 'import_too_large', [
+          { path: 'archive', code: 'too_large', limit: config.importLimit },
+        ])
+      if (Number(request.headers['content-length'] ?? 0) > config.importLimit) throw tooLarge()
+      const dir = await mkdtemp(join(config.dataDir, 'import-'))
+      try {
+        const file = join(dir, 'archive.zip')
+        let received = 0
+        const counted = new Transform({
+          transform(chunk: Buffer, _encoding, next) {
+            received += chunk.length
+            next(received > config.importLimit ? tooLarge() : null, chunk)
+          },
+        })
+        await pipeline(request.raw, counted, createWriteStream(file))
+        const zip = await openZip(file)
+        try {
+          const entries = await entriesOf(zip)
+          check(entries, config.importLimit)
+          return await importEntries(zip, entries, member, request.params.id, place)
+        } finally {
+          zip.close()
+        }
+      } finally {
+        await rm(dir, { recursive: true, force: true })
+      }
+    },
+  )
+
+  // The files, parents before children, placed in one change with its audit entry (FR-B-14).
+  const importEntries = async (
+    zip: yauzl.ZipFile,
+    entries: readonly yauzl.Entry[],
+    member: Member,
+    collectionId: string,
+    place: NonNullable<Awaited<ReturnType<typeof collectionOf>>>,
+  ) => {
+    const files = entries
+      .filter((entry) => !entry.fileName.endsWith('/'))
+      .toSorted(
+        (a, b) =>
+          a.fileName.split('/').length - b.fileName.split('/').length ||
+          a.fileName.localeCompare(b.fileName),
+      )
+    const existing = await db
+      .selectFrom('documents')
+      .select(['id', 'parent_id', 'title'])
+      .where('collection_id', '=', collectionId)
+      .execute()
+    const places = await placesOf(
+      db,
+      existing.map((each) => each.id),
+    )
+    const emoji = await emojiOn(db)
+    const at = now().toISOString()
+    const skipped: Skipped[] = []
+    let imported = 0
+    await withAudit(
+      db,
+      async (trx) => {
+        const targets = new Map<string, Target>([
+          ['', { parentId: null, editable: collectionRights(member, place).edit }],
+        ])
+        const children = new Map<string | null, { id: string; title: string }[]>()
+        for (const each of existing) {
+          const list = children.get(each.parent_id) ?? []
+          list.push(each)
+          children.set(each.parent_id, list)
+        }
+        const editableExisting = (id: string) => {
+          const located = places.get(id)
+          return located !== undefined && rightsAt(member, located).edit
+        }
+        // A folder with no file of its own lands on the document of its name, if there is one.
+        const targetOf = (folder: string): Target | undefined => {
+          const known = targets.get(folder)
+          if (known !== undefined) return known
+          const cut = folder.lastIndexOf('/')
+          const above = targetOf(cut === -1 ? '' : folder.slice(0, cut))
+          if (above === undefined) return undefined
+          const name = folder.slice(cut + 1)
+          const found = children
+            .get(above.parentId)
+            ?.find((each) => fileName(each.title).toLowerCase() === name.toLowerCase())
+          return found === undefined
+            ? undefined
+            : { parentId: found.id, editable: above.editable && editableExisting(found.id) }
+        }
+        const nextPosition = new Map<string | null, number>()
+        for (const entry of files) {
+          const path = entry.fileName
+          const cut = path.lastIndexOf('/')
+          const folder = cut === -1 ? '' : path.slice(0, cut)
+          const stem = path.slice(cut + 1, -'.md'.length)
+          const own = `${folder === '' ? '' : `${folder}/`}${stem}`
+          const target = targetOf(folder)
+          if (target === undefined) {
+            skipped.push({ path, reason: 'no_parent' })
+            continue
+          }
+          if (!target.editable) {
+            skipped.push({ path, reason: 'not_editable' })
+            targets.set(own, { parentId: null, editable: false })
+            continue
+          }
+          const parsed = parseFile(await readText(zip, entry), stem)
+          if (parsed === undefined) {
+            skipped.push({ path, reason: 'front_matter' })
+            continue
+          }
+          const siblings = children.get(target.parentId) ?? []
+          const taken = siblings.find(
+            (each) => each.title.toLowerCase() === parsed.fields.title.toLowerCase(),
+          )
+          if (taken !== undefined) {
+            skipped.push({ path, reason: 'name_taken' })
+            targets.set(own, {
+              parentId: taken.id,
+              editable: editableExisting(taken.id),
+            })
+            continue
+          }
+          // After the documents already there, in the archive's order.
+          const base = nextPosition.get(target.parentId) ?? siblings.length
+          nextPosition.set(target.parentId, base)
+          const id = await writeDocument(
+            trx,
+            member,
+            at,
+            collectionId,
+            target.parentId,
+            base + (parsed.fields.order ?? 0),
+            parsed,
+            emoji,
+          )
+          siblings.push({ id, title: parsed.fields.title })
+          children.set(target.parentId, siblings)
+          targets.set(own, { parentId: id, editable: true })
+          imported += 1
+        }
+      },
+      () => ({
+        actor: { member: member.id },
+        action: 'collection.import',
+        target: { kind: 'collection', id: collectionId },
+        outcome: 'done',
+      }),
+      now,
+    )
+    return { imported, skipped: skipped.toSorted((a, b) => a.path.localeCompare(b.path)) }
+  }
+}

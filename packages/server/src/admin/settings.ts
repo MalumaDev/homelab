@@ -1,7 +1,7 @@
 // The workspace's settings (interfaces.md `settings`; FR-B-20): every member reads them, so the client
 // knows whether to offer emoji; administrators change them. Audited (FR-D-09).
 import { errorResponse } from '@homelab/contract/errors'
-import { settings } from '@homelab/contract/settings'
+import { settings, settingsView } from '@homelab/contract/settings'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
 import { z } from 'zod'
@@ -19,14 +19,15 @@ export const registerSettings = (
   app: App,
   db: Kysely<DB>,
   authenticate: (request: FastifyRequest) => Promise<Member>,
+  importLimit: number,
   now: () => Date,
 ): void => {
   app.get(
     '/api/settings',
-    { schema: { response: { 200: settings, default: errorResponse } } },
+    { schema: { response: { 200: settingsView, default: errorResponse } } },
     async (request, _reply) => {
       await authenticate(request)
-      return { emoji: await emojiOn(db) }
+      return { emoji: await emojiOn(db), importLimit }
     },
   )
 

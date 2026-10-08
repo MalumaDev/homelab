@@ -28,6 +28,7 @@ import { registerLifecycle } from './content/lifecycle.ts'
 import { registerTags } from './content/tags.ts'
 import { registerIcons } from './content/icons.ts'
 import { registerSettings } from './admin/settings.ts'
+import { registerExportImport } from './content/export-import.ts'
 import { registerTree } from './content/tree.ts'
 import { authenticator, memberOf, registerIdentity } from './identity/identity.ts'
 
@@ -54,14 +55,32 @@ const codes: Readonly<Record<number, string>> = {
 
 // An error the handler answers with its status and the one error shape; the message stays in the logs.
 // A refusal; `publicCode` replaces the status's own code where the client must tell cases apart.
+class Refusal extends Error {
+  readonly statusCode: number
+  readonly publicCode: string | undefined
+  readonly violations: readonly Violation[] | undefined
+
+  constructor(
+    message: string,
+    statusCode: number,
+    publicCode?: string,
+    violations?: readonly Violation[],
+  ) {
+    super(message)
+    this.statusCode = statusCode
+    this.publicCode = publicCode
+    this.violations = violations
+  }
+}
+
 export const httpError = (
   statusCode: number,
   message: string,
   publicCode?: string,
-): Error & { statusCode: number; publicCode?: string } =>
-  Object.assign(new Error(message), { statusCode }, publicCode === undefined ? {} : { publicCode })
+  violations?: readonly Violation[],
+): Refusal => new Refusal(message, statusCode, publicCode, violations)
 
-interface Violation {
+export interface Violation {
   readonly path: string
   readonly code: string
   readonly limit?: number
@@ -212,7 +231,9 @@ export const buildApp = async ({
       request,
       reply,
       status,
-      violationsOf(error),
+      error instanceof Refusal && error.violations !== undefined
+        ? error.violations
+        : violationsOf(error),
       typeof publicCode === 'string' ? publicCode : undefined,
     )
   })
@@ -260,7 +281,8 @@ export const buildApp = async ({
   registerLifecycle(app, db, authenticator(db, config, now), now)
   registerTags(app, db, authenticator(db, config, now), now)
   registerIcons(app, db, authenticator(db, config, now), now)
-  registerSettings(app, db, authenticator(db, config, now), now)
+  registerSettings(app, db, authenticator(db, config, now), config.importLimit, now)
+  registerExportImport(app, db, authenticator(db, config, now), config, now)
   registerRoles(app, db, authenticator(db, config, now), now)
   registerDocumentPermissions(app, db, authenticator(db, config, now), now)
   registerInvitations(app, db, authenticator(db, config, now), now)

@@ -23,7 +23,7 @@ flowchart LR
 | Topic | How | Rests on |
 |---|---|---|
 | Ways to install | Container image (official Node LTS slim, git and SSH, non-root; `Dockerfile`), with a reference Compose file (`deploy/compose.yaml`, Caddy optional); or a Proxmox VE script that creates an unprivileged Debian LXC and installs a systemd service from the release archive | NFR-043, decision-8 |
-| HTTPS | A reverse proxy in front: the team's own, or Caddy bundled as an option. The proxy forwards `Host`, `X-Forwarded-For`, `X-Forwarded-Proto`, passes WebSockets, does not buffer MCP events, accepts 10 MB bodies; its own sign-in is off for this service | NFR-010, decision-8 |
+| HTTPS | A reverse proxy in front: the team's own, or Caddy bundled as an option. The proxy forwards `Host`, `X-Forwarded-For`, `X-Forwarded-Proto`, passes WebSockets, does not buffer MCP events or exports, accepts 10 MB bodies and on the import address as large as the import size (`HOMELAB_IMPORT_LIMIT`, 500 MB by default), without timing out while one arrives (the bundled Caddy does both); its own sign-in is off for this service | NFR-010, decision-8, decision-19 |
 | Settings | Environment variables (`_FILE` for secrets), checked at start: public URL, trusted proxies, OIDC issuer and client, groups claim, administrator group, limits, offline set, intervals, backup schedule and retention | NFR-040 |
 | Health and logs | Liveness and readiness addresses; JSON log lines with the request ID on standard output | NFR-041, NFR-042 |
 | Backups | Scheduled (daily by default, can be off) and on demand: SQLite online backup, `git bundle --all` per repository, attachments, a manifest with checksums; a documented restore command | NFR-031 |

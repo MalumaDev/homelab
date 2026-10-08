@@ -26,7 +26,8 @@ import type { DocumentShare, ShareLink, ShareList, SharedDocument } from '@homel
 import type { Directory, Language, Me, Theme, Titles } from '@homelab/contract/identity'
 import type { Hue, TagList } from '@homelab/contract/tags'
 import type { Icon } from '@homelab/contract/icons'
-import type { Settings } from '@homelab/contract/settings'
+import type { Settings, SettingsView } from '@homelab/contract/settings'
+import type { ImportResult } from '@homelab/contract/archive'
 
 type Fetcher = (path: string, init: RequestInit) => Promise<Response>
 
@@ -48,10 +49,14 @@ export class ApiError extends Error {
     this.status = status
     this.code = text(field(body, 'code'))
     this.violations = Array.isArray(violations)
-      ? violations.map((item: unknown) => ({
-          path: text(field(item, 'path')),
-          code: text(field(item, 'code')),
-        }))
+      ? violations.map((item: unknown) => {
+          const limit = field(item, 'limit')
+          return {
+            path: text(field(item, 'path')),
+            code: text(field(item, 'code')),
+            ...(typeof limit === 'number' ? { limit } : {}),
+          }
+        })
       : []
     this.requestId = text(field(body, 'requestId'))
   }
@@ -76,7 +81,9 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       credentials: 'same-origin',
       ...(body === undefined
         ? {}
-        : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+        : body instanceof Blob
+          ? { headers: { 'content-type': 'application/zip' }, body }
+          : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
     })
     const served = response.headers.get('x-release')
     if (served !== null && served !== release) {
@@ -146,7 +153,11 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<undefined>('PUT', `/api/documents/${id(documentId)}/icon`, { icon }),
     setCollectionIcon: async (collectionId: string, icon: Icon | null) =>
       request<undefined>('PUT', `/api/collections/${id(collectionId)}/icon`, { icon }),
-    settings: async () => request<Settings>('GET', '/api/settings'),
+    // A collection's archive is downloaded by the browser itself, from this address (FR-B-13).
+    exportAddress: (collectionId: string) => `/api/collections/${id(collectionId)}/export`,
+    importArchive: async (collectionId: string, archive: Blob) =>
+      request<ImportResult>('POST', `/api/collections/${id(collectionId)}/import`, archive),
+    settings: async () => request<SettingsView>('GET', '/api/settings'),
     setSettings: async (settings: Settings) => request<undefined>('PUT', '/api/settings', settings),
     colourTag: async (name: string, hue: Hue) =>
       request<undefined>('PUT', `/api/tags/${id(name)}`, { hue }),

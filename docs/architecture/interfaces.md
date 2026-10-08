@@ -36,12 +36,12 @@ as an OpenAPI document generated from the Zod contracts; no client is generated 
 | `icons` | A document's icon, set by an editor (`PUT /api/documents/{id}/icon`), and a collection's, by its administrators or a personal collection's owner (`PUT /api/collections/{id}/icon`): a Lucide icon's name with a hue or none, one emoji (`\p{RGI_Emoji}`) while the administrator's setting allows them, or none for the default; every list, collection and document gives its icon; Twemoji's drawings at `/emoji/{code points}.svg`, without a session | content |
 | `search`, `tags` | Search with filters; a document's tags, replaced as a whole by an editor (`PUT /api/documents/{id}/tags`, at most 20, each 1 to 40 characters, trimmed and in lower case); the tags in use on the documents a member may read, with how many carry each (`GET /api/tags`); a tag's colour, one of eight hues, changed by an editor of a document carrying it (`PUT /api/tags/{name}`) | search, content |
 | `templates` | List, create, change, delete | content |
-| `export`, `import` | Archive of a collection | content |
+| `export`, `import` | A collection's archive (decision-19): `GET /api/collections/{id}/export` streams a zip of markdown files with front matter in the tree's folders, only what the member reads and nothing from the trash; `POST /api/collections/{id}/import` (body `application/zip`, for who edits the collection) answers what was imported and each file skipped with why (`name_taken`, `not_editable`, `no_parent`, `front_matter`); an archive larger than `HOMELAB_IMPORT_LIMIT` is refused with `import_too_large` naming the limit, one that fails a check of decision-19 point 8 with `archive_refused` naming the file and the check, before anything is written; rate limited per address, `HOMELAB_IMPORT_RATE` a minute, 10 by default; audited | content |
 | `bindings`, `ssh-hosts` | Configure sync, approve hosts | git-sync |
 | `tokens` | Create, list, revoke MCP tokens | agents |
 | `audit` | View, filter, export (administrators) | audit |
 | `members`, `groups` | Views (administrators) | admin |
-| `settings` | Workspace settings: every member reads them (`GET /api/settings`, whether emoji icons are on), administrators change them (`PUT /api/settings`), audited | admin |
+| `settings` | Workspace settings: every member reads them (`GET /api/settings`, whether emoji icons are on, and the deployment's import size), administrators change them (`PUT /api/settings`), audited | admin |
 
 ## MCP tools
 

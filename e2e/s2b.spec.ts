@@ -251,3 +251,36 @@ test('AC-B-20-2 an editor finds the rocket among every Lucide icon, colours it, 
   await expect(shown.locator('svg.lucide-rocket')).toBeVisible()
   await expect(shown.locator('span[style*="--hue-blue-tint"]')).toBeVisible()
 })
+
+test('AC-B-14-1 a collection exported from the browser is imported into another, with its documents', async ({
+  page,
+}, testInfo) => {
+  const stamp = `${testInfo.project.name} ${Date.now()} ${testInfo.repeatEachIndex}`
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Bruno Example' }).click()
+  const create = async (name: string) => {
+    await page.goto('/')
+    await page.getByLabel('Name').fill(name)
+    await page.getByRole('button', { name: 'Create collection' }).click()
+    await page.getByRole('link', { name }).click()
+  }
+  await create(`Source ${stamp}`)
+  await page.getByLabel('Title').fill('Handbook')
+  await page.getByRole('button', { name: 'Create document' }).click()
+  await expect(page.getByRole('heading', { name: 'Handbook', exact: true })).toBeVisible()
+  await page
+    .getByRole('link', { name: `Source ${stamp}` })
+    .first()
+    .click()
+  const download = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Export' }).click()
+  const archive = await (await download).path()
+
+  await create(`Target ${stamp}`)
+  const chooser = page.waitForEvent('filechooser')
+  await page.getByRole('button', { name: 'Import an archive' }).click()
+  await (await chooser).setFiles(archive)
+  await expect(page.getByText('Documents imported: 1.')).toBeVisible()
+  await expect(page.getByRole('main').getByRole('link', { name: 'Handbook' })).toBeVisible()
+  await accessible(page)
+})

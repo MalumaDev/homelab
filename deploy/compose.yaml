@@ -16,6 +16,8 @@ services:
     image: caddy:2.11.4-alpine@sha256:6aeddd44c3078b0f9a35206472a11420648a79c184603ef95957d0a20044cb2b
     environment:
       HOMELAB_DOMAIN: ${HOMELAB_DOMAIN:?set the public domain name}
+      # The same import size as the server's, set beside HOMELAB_DOMAIN (decision-19 point 7).
+      HOMELAB_IMPORT_LIMIT: ${HOMELAB_IMPORT_LIMIT:-500000000}
     ports:
       - '80:80'
       - '443:443'

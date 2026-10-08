@@ -86,5 +86,17 @@ export const team = async (settings: Readonly<Record<string, string>> = {}) => {
     if (claims !== undefined) idp.accounts.set(account, { ...claims, groups: [...groups] })
     sessions.set(account, (await signIn(server, idp, account)).session?.value ?? '')
   }
-  return { as, call, db, logs, memberId, signInAgain, team: collection, open, secret }
+  return {
+    as,
+    call,
+    db,
+    logs,
+    server,
+    grant,
+    memberId,
+    signInAgain,
+    team: collection,
+    open,
+    secret,
+  }
 }
