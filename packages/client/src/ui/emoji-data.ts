@@ -13,12 +13,6 @@ export const emojiFile = (emoji: string): string => {
   return `/emoji/${points.join('-')}.svg`
 }
 
-// The drawing behind an emoji whose own glyph is made transparent, so it still selects, copies and is read
-// aloud as itself.
-export const emojiStyle = (emoji: string): Readonly<Record<string, string>> => ({
-  backgroundImage: `url(${emojiFile(emoji)})`,
-})
-
 // Text cut into plain runs and emoji, in order.
 export const emojiRuns = (
   text: string,

@@ -1,22 +1,39 @@
 // What members and agents write, with every emoji drawn by Twemoji so it looks the same on every device
-// (FR-C-15, decision-20). The character stays in the text, transparent over its drawing: it selects, copies
-// and is read aloud as itself.
-import { emojiRuns, emojiStyle } from './emoji-data.ts'
+// (FR-C-15, decision-20), the way Twemoji's own library and Mastodon do it: an image whose text is the
+// emoji itself, so copying gives the character back and a screen reader names it; a drawing that does not
+// load shows the character instead.
+import { useState } from 'react'
+import { emojiFile, emojiRuns } from './emoji-data.ts'
+
+export const EmojiImage = ({
+  emoji,
+  src = emojiFile(emoji),
+}: {
+  readonly emoji: string
+  readonly src?: string
+}) => {
+  const [failed, setFailed] = useState(false)
+  if (failed) return emoji
+  return (
+    <img
+      className="emoji mr-[0.05em] ml-[0.1em] inline h-[1em] w-[1em] align-[-0.1em]"
+      draggable={false}
+      alt={emoji}
+      src={src}
+      onError={() => {
+        setFailed(true)
+      }}
+    />
+  )
+}
 
 export const EmojiText = ({ text }: { readonly text: string }) => (
   <>
     {emojiRuns(text).map((run, index) =>
       run.emoji ? (
-        <span
-          // The same run may repeat; its place in the text keeps it apart.
-          // oxlint-disable-next-line react/no-array-index-key -- runs have no identity of their own
-          key={index}
-          data-emoji=""
-          className="inline-block h-[1.15em] w-[1.15em] bg-contain bg-center bg-no-repeat align-[-0.2em] leading-none text-transparent"
-          style={emojiStyle(run.text)}
-        >
-          {run.text}
-        </span>
+        // The same emoji may come twice; its place in the text tells them apart.
+        // oxlint-disable-next-line react/no-array-index-key -- runs have no identity of their own
+        <EmojiImage key={index} emoji={run.text} />
       ) : (
         run.text
       ),
