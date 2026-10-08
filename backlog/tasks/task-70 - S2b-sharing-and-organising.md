@@ -1,10 +1,10 @@
 ---
 id: TASK-70
 title: 'S2b: sharing and organising'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-08 09:12'
-updated_date: '2026-10-08 09:12'
+updated_date: '2026-10-08 19:59'
 labels: []
 dependencies: []
 ordinal: 99000
@@ -18,6 +18,6 @@ The second half of S2 (docs/plans/implementation-plan.md): public share links, a
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The S2b plan is approved by the owner
-- [ ] #2 Every step of the plan is done and the plan is closed (AGENTS.md §12.2)
+- [x] #1 The S2b plan is approved by the owner
+- [x] #2 Every step of the plan is done and the plan is closed (AGENTS.md §12.2)
 <!-- AC:END -->

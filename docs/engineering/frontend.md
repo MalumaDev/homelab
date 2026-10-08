@@ -21,7 +21,9 @@ How the browser client is written. The technology is named in §8, once each dec
 - **Accessible: WCAG 2.2 AA, verified rather than assumed** (owner, 2026-10-02). Automated checks
   run in component and end-to-end tests, and a keyboard and screen-reader walkthrough is done at
   each milestone. Focus is always visible, targets are at least 24×24 px, and colour is never the
-  only signal.
+  only signal. A control that is replaced when pressed (Add tags, Create public link) moves the focus to
+  what comes next, never leaving it on the page, and a story presses it by keyboard (S2b step 13); a
+  button whose content is swapped in when it loads ignores the pointer on that content (L-016).
 
 ## 2. Structure
 

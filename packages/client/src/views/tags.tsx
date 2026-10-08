@@ -4,7 +4,7 @@
 import type { Hue, Tag } from '@homelab/contract/tags'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { Check, Pencil, Tag as TagIcon, X } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Button, Dialog, DialogTrigger, Popover } from 'react-aria-components'
 import { quiet } from '../ui/styles.ts'
 import { hueOrder, hueStyle, swatchStyle } from './tags-data.ts'
@@ -90,6 +90,20 @@ export const DocumentTags = ({
   const listId = useId()
   const [typed, setTyped] = useState('')
   const [editing, setEditing] = useState(false)
+  const changing = editable && editing
+  // The control pressed is replaced, so the focus goes where the member's next keys belong (NFR-020).
+  const field = useRef<HTMLInputElement>(null)
+  const toggle = useRef<HTMLButtonElement>(null)
+  const opened = useRef(false)
+  useEffect(() => {
+    if (changing) {
+      field.current?.focus()
+      opened.current = true
+    } else if (opened.current) {
+      toggle.current?.focus()
+      opened.current = false
+    }
+  }, [changing])
   if (!editable && tags.length === 0) return null
   const names = tags.map((each) => each.name)
   const add = () => {
@@ -98,7 +112,6 @@ export const DocumentTags = ({
     onChange([...names, name])
     setTyped('')
   }
-  const changing = editable && editing
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {tags.length === 0 ? null : (
@@ -142,6 +155,7 @@ export const DocumentTags = ({
       {!editable ? null : changing ? (
         <>
           <input
+            ref={field}
             aria-label={t`Add a tag`}
             placeholder={t`Add a tag`}
             list={listId}
@@ -182,6 +196,7 @@ export const DocumentTags = ({
         </>
       ) : tags.length === 0 ? (
         <Button
+          ref={toggle}
           onPress={() => {
             setEditing(true)
           }}
@@ -192,6 +207,7 @@ export const DocumentTags = ({
         </Button>
       ) : (
         <Button
+          ref={toggle}
           aria-label={t`Edit tags`}
           onPress={() => {
             setEditing(true)

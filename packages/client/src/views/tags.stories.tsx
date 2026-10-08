@@ -89,3 +89,17 @@ export const InItalian: Story = {
     await expect(canvas.getByRole('combobox', { name: 'Aggiungi un’etichetta' })).toBeVisible()
   },
 }
+
+export const ByKeyboard: Story = {
+  name: 'By keyboard, editing tags puts the focus in the field, and Done gives it back (NFR-020)',
+  play: async ({ args, canvas }) => {
+    canvas.getByRole('button', { name: 'Edit tags' }).focus()
+    await userEvent.keyboard('{Enter}')
+    await expect(canvas.getByRole('combobox', { name: 'Add a tag' })).toHaveFocus()
+    await userEvent.keyboard('backup{Enter}')
+    await expect(args.onChange).toHaveBeenCalledWith(['incident', 'runbook', 'backup'])
+    canvas.getByRole('button', { name: 'Done' }).focus()
+    await userEvent.keyboard('{Enter}')
+    await expect(canvas.getByRole('button', { name: 'Edit tags' })).toHaveFocus()
+  },
+}

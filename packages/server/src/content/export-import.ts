@@ -348,7 +348,8 @@ export const registerExportImport = (
         .header('content-type', 'application/zip')
         .header(
           'content-disposition',
-          `attachment; filename="export.zip"; filename*=UTF-8''${encodeURIComponent(file)}`,
+          // The plain name in ASCII for browsers that read only it, the exact one beside it (RFC 6266).
+          `attachment; filename="${file.replaceAll(/[^\x20-\x7e]|["\\]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(file)}`,
         )
         .header('x-accel-buffering', 'no')
         .send(zip.outputStream)
