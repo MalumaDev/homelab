@@ -55,3 +55,21 @@ export const kinds = { shared: 'shared', personal: 'personal' } as const
 export const dragType = 'text/plain'
 export const moveOnly: DropOperation[] = ['move']
 export const dropOperation = (allowed: boolean): DropOperation => (allowed ? 'move' : 'cancel')
+
+// A share link's page, shown without the shell (FR-A-16).
+export const isPublicPage = (pathname: string): boolean => pathname.startsWith('/s/')
+
+// What an archived, trashed, restored or deleted document changes on the screens: itself, the tree's
+// lists, the archive and the trash (FR-B-07).
+export const lifecycleKeys = (documentId: string): readonly (readonly string[])[] => [
+  ['document', documentId],
+  ['documents'],
+  ['children'],
+  ['status-list'],
+]
+
+// A document's statuses, as the server names them (FR-B-07).
+export const statuses = { active: 'active', archived: 'archived', trashed: 'trashed' } as const
+
+// The cache key of a document's live link (FR-A-15).
+export const shareKey = (documentId: string): readonly string[] => ['share', documentId]

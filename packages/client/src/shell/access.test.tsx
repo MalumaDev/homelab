@@ -16,7 +16,9 @@ describe('a document’s access control', () => {
   test('AC-A-13-1 a member who may only read is offered no permission control', async () => {
     const screen = await show(
       <QueryClientProvider client={new QueryClient()}>
-        <DocumentAccess document={{ ...document, editable: false, status: 'active' }} />
+        <DocumentAccess
+          document={{ ...document, editable: false, status: 'active', ownStatus: 'active' }}
+        />
       </QueryClientProvider>,
     )
     expect(screen.getByRole('button', { name: 'Permissions' }).query()).toBeNull()
@@ -25,7 +27,9 @@ describe('a document’s access control', () => {
   test('a member who may edit is offered the document’s permissions', async () => {
     const screen = await show(
       <QueryClientProvider client={new QueryClient()}>
-        <DocumentAccess document={{ ...document, editable: true, status: 'active' }} />
+        <DocumentAccess
+          document={{ ...document, editable: true, status: 'active', ownStatus: 'active' }}
+        />
       </QueryClientProvider>,
     )
     await expect.element(screen.getByRole('button', { name: 'Permissions' })).toBeVisible()

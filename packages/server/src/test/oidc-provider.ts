@@ -123,7 +123,13 @@ ${[...accounts]
   const callback = provider.callback()
   const server = createServer((request, response) => {
     requests += 1
-    if (request.url?.startsWith('/interaction/') === true) void interact(request, response)
+    // A sign-in the provider refuses (an expired or foreign interaction) answers 400, never stops the server.
+    if (request.url?.startsWith('/interaction/') === true)
+      void interact(request, response).catch((error: unknown) => {
+        console.error('development sign-in refused:', request.method, request.url, String(error))
+        if (!response.headersSent) response.writeHead(400)
+        response.end()
+      })
     else void callback(request, response)
   })
   await new Promise<void>((resolve) => {

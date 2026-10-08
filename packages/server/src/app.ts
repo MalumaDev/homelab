@@ -180,9 +180,10 @@ export const buildApp = async ({
     return undefined
   })
 
-  // A page asked with no session leads to sign-in (AC-A-01-1); the API answers 401 instead.
+  // A page asked with no session leads to sign-in (AC-A-01-1); the API answers 401 instead. A share link's
+  // page opens without one (FR-A-16).
   app.addHook('onRequest', async (request, reply) => {
-    const free = ['/api/', '/auth/', '/health/', '/assets/'].some((prefix) =>
+    const free = ['/api/', '/auth/', '/health/', '/assets/', '/s/'].some((prefix) =>
       request.url.startsWith(prefix),
     )
     if (request.method !== 'GET' || free) return undefined

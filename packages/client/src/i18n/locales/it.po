@@ -19,6 +19,10 @@ msgstr "{from} ti invita a leggere {name}"
 msgid "{left, plural, one {# character left} other {# characters left}}"
 msgstr "{left, plural, one {# carattere rimasto} other {# caratteri rimasti}}"
 
+#: src/views/sharing.tsx
+msgid "{views, plural, one {# view} other {# views}}"
+msgstr "{views, plural, one {# visita} other {# visite}}"
+
 #: src/views/access/access-dialogs.tsx
 msgid "A document never gives more than the level above it."
 msgstr "Un documento non dà mai più del livello sopra di lui."
@@ -64,6 +68,21 @@ msgstr "Aggiungi persone o gruppi"
 msgid "Add someone to each list you narrow, or keep it as the level above."
 msgstr "Aggiungi qualcuno a ogni elenco che restringi, oppure lascialo come il livello sopra."
 
+#: src/views/sharing.tsx
+msgid "Anyone with the link reads this document, without signing in: not its children, comments or history."
+msgstr "Chiunque abbia il link legge questo documento, senza accedere: non i suoi figli, i commenti o la storia."
+
+#: src/shell/document-actions.tsx
+#: src/shell/sidebar-tree.tsx
+#: src/shell/sidebar.tsx
+#: src/views/lifecycle.tsx
+msgid "Archive"
+msgstr "Archivio"
+
+#: src/views/lifecycle.tsx
+msgid "Archived documents are hidden from the tree; they can be unarchived."
+msgstr "I documenti archiviati non compaiono nell’albero; si possono togliere dall’archivio."
+
 #: src/views/access/access-dialogs.tsx
 msgid "As the level above"
 msgstr "Come il livello sopra"
@@ -87,6 +106,8 @@ msgstr "Può leggere"
 #: src/shell/access.tsx
 #: src/shell/title-dialog.tsx
 #: src/views/access/access-dialogs.tsx
+#: src/views/lifecycle.tsx
+#: src/views/sharing.tsx
 msgid "Cancel"
 msgstr "Annulla"
 
@@ -108,6 +129,10 @@ msgstr "Amministratore della collezione"
 msgid "Collections"
 msgstr "Collezioni"
 
+#: src/views/sharing.tsx
+msgid "Copy"
+msgstr "Copia"
+
 #: src/views/new-collection.tsx
 msgid "Create collection"
 msgstr "Crea collezione"
@@ -117,6 +142,15 @@ msgstr "Crea collezione"
 msgid "Create document"
 msgstr "Crea documento"
 
+#: src/views/sharing.tsx
+msgid "Create public link"
+msgstr "Crea il link pubblico"
+
+#. placeholder {0}: // A document's public link, the links a member may see, and what a link shows without a session, as in the // agreed prototype (FR-A-15 to FR-A-18). Views: each receives what is there and reports what the member does. import { plural } from '@lingui/core/macro' import type { ShareLink, ShareList } from '@homelab/contract/shares' import { Trans, useLingui } from '@lingui/react/macro' import { Copy, Globe, Trash2, Unlink } from 'lucide-react' import { useState } from 'react' import { Button, Input, Label, Link, TextField } from 'react-aria-components' import { ErrorNotice } from '../ui/feedback.tsx' import { action, danger, secondary } from '../ui/styles.ts' import { documentHref, linkAddress, shortDate } from './sharing-data.ts' // Asked before a link stops working: in red, trigger and confirmation alike (decision-17). const RevokeConfirm = ({ onCancel, onRevoke, }: { readonly onCancel: () => void readonly onRevoke: () => void }) => ( <div role="alert" className="grid gap-2 rounded-control border border-danger bg-raised p-3 text-[14px]" > <p> <Trans> Revoke the link? It stops working at once, and whoever opens it is told the share no longer exists. </Trans> </p> <div className="flex flex-wrap justify-end gap-2"> <Button onPress={onCancel} className={secondary}> <Trans>Cancel</Trans> </Button> <Button onPress={onRevoke} className={danger}> <Trans>Revoke link</Trans> </Button> </div> </div> ) interface PublicLinkPanelProps { readonly link?: ShareLink readonly origin: string readonly onCreate: () => void readonly onCopy: (url: string) => void readonly onRevoke: () => void readonly error?: unknown } export const PublicLinkPanel = ({ link, origin, onCreate, onCopy, onRevoke, error, }: PublicLinkPanelProps) => { const { i18n } = useLingui() const [asking, setAsking] = useState(false) const url = link === undefined ? '' : linkAddress(origin, link.token) const created = link === undefined ? '' : shortDate(link.createdAt, i18n.locale) const views = link?.views ?? 0 return ( <section className="grid gap-3"> <p className="text-[14px] text-muted"> <Trans> Anyone with the link reads this document, without signing in: not its children, comments or history. </Trans> </p> {link === undefined ? ( <div> <Button onPress={onCreate} className={action}> <Globe size={16} aria-hidden /> <Trans>Create public link</Trans> </Button> </div> ) : ( <> <div className="flex flex-wrap items-end gap-2"> <TextField value={url} isReadOnly className="grid min-w-0 flex-1 gap-1"> <Label className="text-[13px] font-semibold"> <Trans>Public link address</Trans> </Label> <Input className="min-h-8 rounded-control border border-control bg-sunken px-2 font-mono text-[13px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent" /> </TextField> <Button onPress={() => { onCopy(url) }} className={action} > <Copy size={16} aria-hidden /> <Trans>Copy</Trans> </Button> </div> <p className="text-[13px] text-muted"> <Trans> Created {created} · {plural(views, { one: '# view', other: '# views' })} </Trans> </p> {asking ? ( <RevokeConfirm onCancel={() => { setAsking(false) }} onRevoke={() => { setAsking(false) onRevoke() }} /> ) : ( <div> <Button onPress={() => { setAsking(true) }} className={`inline-flex items-center gap-1.5 ${danger}`} > <Trash2 size={16} aria-hidden /> <Trans>Revoke link</Trans> </Button> </div> )} </> )} {error === undefined ? null : <ErrorNotice error={error} />} </section> ) } interface LinksPageProps { readonly links: readonly Readonly<ShareList['shares'][number]>[] readonly onRevoke: (id: string) => void } // The links a member may see (FR-A-18), each with its document, date and views. export const LinksPage = ({ links, onRevoke }: LinksPageProps) => { const { t, i18n } = useLingui() const [asking, setAsking] = useState<string | null>(null) return ( <section className="grid gap-4"> <div> <h1> <Trans>Your public links</Trans> </h1> <p className="text-[14px] text-muted"> <Trans>The public links you may see. Revoking one stops it at once.</Trans> </p> </div> {links.length === 0 ? ( <p className="text-muted"> <Trans>You have not created any public link.</Trans> </p> ) : ( <ul aria-label={t`Your public links`} className="grid divide-y divide-line rounded-panel border border-line" > {links.map((link) => { const title = link.documentTitle const created = shortDate(link.createdAt, i18n.locale) const views = link.views return ( <li key={link.id} className="grid gap-2 px-3 py-2"> <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"> <Link href={documentHref(link.documentId)} className="font-semibold hover:underline" > {title} </Link> <span className="text-[13px] text-muted tabular-nums"> <Trans> Created {created} · {plural(views, { one: '# view', other: '# views' })} </Trans> </span> </div> {asking === link.id ? ( <RevokeConfirm onCancel={() => { setAsking(null) }} onRevoke={() => { setAsking(null) onRevoke(link.id) }} /> ) : ( <div> <Button aria-label={t`Revoke the link to ${title}`} onPress={() => { setAsking(link.id) }} className={danger} > <Trans>Revoke</Trans> </Button> </div> )} </li> ) })} </ul> )} </section> ) } // What anyone with the link reads, without signing in: the title and the content, nothing else (FR-A-16). export const PublicDocument = ({ title, body, }: { readonly title: string readonly body: string }) => ( <article className="mx-auto grid max-w-[72ch] gap-4 p-6"> <p className="flex items-center gap-2 border-b border-line pb-3 text-[13px] text-muted"> <Globe size={16} aria-hidden /> <Trans>Shared with you to read, without signing in</Trans> </p> <h1>{title}</h1> {body === '' ? ( <p className="text-muted"> <Trans>This document is empty.</Trans> </p> ) : ( <div className="text-[16px] leading-relaxed whitespace-pre-wrap">{body}</div> )} <footer className="border-t border-line pt-3 text-[13px] text-muted"> <Trans>Only this document is shared.</Trans> </footer> </article> ) // A revoked or unknown link (FR-A-17). export const ShareGone = () => ( <section className="mx-auto grid max-w-md justify-items-center gap-2 p-10 text-center"> <Unlink size={32} aria-hidden className="text-muted" /> <h1> <Trans>This link no longer works</Trans> </h1> <p className="text-muted"> <Trans>The share was revoked, or the document was deleted.</Trans> </p> </section> ) 
+#: src/views/sharing.tsx
+msgid "Created {created} · {0}"
+msgstr "Creato il {created} · {0}"
+
 #: src/shell/account-menu.tsx
 msgid "Dark"
 msgstr "Scuro"
@@ -125,9 +159,21 @@ msgstr "Scuro"
 msgid "Decline"
 msgstr "Rifiuta"
 
+#: src/views/lifecycle.tsx
+msgid "Delete permanently"
+msgstr "Elimina definitivamente"
+
+#: src/views/lifecycle.tsx
+msgid "Delete this document and every document under it for good? This cannot be undone."
+msgstr "Eliminare per sempre questo documento e tutti quelli sotto? Non si può annullare."
+
 #: src/shell/account-menu.tsx
 msgid "Device"
 msgstr "Dispositivo"
+
+#: src/views/lifecycle.tsx
+msgid "Documents in the trash are hidden everywhere until they are restored."
+msgstr "I documenti nel cestino non compaiono da nessuna parte finché non vengono ripristinati."
 
 #: src/views/access/access-dialogs.tsx
 msgid "Done"
@@ -207,14 +253,27 @@ msgstr "Esci da questa collezione"
 msgid "Light"
 msgstr "Chiaro"
 
+#: src/shell/document-actions.tsx
+msgid "Link copied."
+msgstr "Link copiato."
+
 #: src/shell/sidebar-tree.tsx
 #: src/ui/feedback.tsx
 msgid "Loading…"
 msgstr "Caricamento…"
 
+#: src/shell/document-actions.tsx
+msgid "More actions"
+msgstr "Altre azioni"
+
 #: src/shell/sidebar-tree.tsx
 msgid "Move down"
 msgstr "Sposta giù"
+
+#: src/shell/document-actions.tsx
+#: src/shell/sidebar-tree.tsx
+msgid "Move to trash"
+msgstr "Sposta nel cestino"
 
 #: src/shell/sidebar-tree.tsx
 msgid "Move up"
@@ -257,9 +316,17 @@ msgstr "Non trovato: non esiste, oppure non puoi aprirlo."
 msgid "Nothing here yet."
 msgstr "Ancora niente qui."
 
+#: src/views/lifecycle.tsx
+msgid "Nothing is archived."
+msgstr "Non c’è niente in archivio."
+
 #: src/views/access/access-dialogs.tsx
 msgid "Only these people and groups"
 msgstr "Solo queste persone e gruppi"
+
+#: src/views/sharing.tsx
+msgid "Only this document is shared."
+msgstr "È condiviso solo questo documento."
 
 #: src/views/new-collection.tsx
 msgid "Only you can see a personal collection, and those you invite. It is private within the system, not from whoever runs the server."
@@ -295,6 +362,18 @@ msgstr "Permessi"
 msgid "Personal"
 msgstr "Personale"
 
+#: src/shell/document-actions.tsx
+msgid "Public link"
+msgstr "Link pubblico"
+
+#: src/views/sharing.tsx
+msgid "Public link address"
+msgstr "Indirizzo del link pubblico"
+
+#: src/shell/document-actions.tsx
+msgid "Public link of {title}"
+msgstr "Link pubblico di {title}"
+
 #: src/views/access/access-dialogs.tsx
 #: src/views/documents.tsx
 #: src/views/new-collection.tsx
@@ -326,6 +405,26 @@ msgstr "Rinomina"
 msgid "Rename {askedTitle}"
 msgstr "Rinomina {askedTitle}"
 
+#: src/views/lifecycle.tsx
+msgid "Restore"
+msgstr "Ripristina"
+
+#: src/views/sharing.tsx
+msgid "Revoke"
+msgstr "Revoca"
+
+#: src/views/sharing.tsx
+msgid "Revoke link"
+msgstr "Revoca il link"
+
+#: src/views/sharing.tsx
+msgid "Revoke the link to {title}"
+msgstr "Revoca il link a {title}"
+
+#: src/views/sharing.tsx
+msgid "Revoke the link? It stops working at once, and whoever opens it is told the share no longer exists."
+msgstr "Revocare il link? Smette subito di funzionare, e a chi lo apre viene detto che la condivisione non esiste più."
+
 #: src/views/access/access-dialogs.tsx
 msgid "Save"
 msgstr "Salva"
@@ -336,6 +435,10 @@ msgstr "Salva"
 msgid "Shared"
 msgstr "Condivisa"
 
+#: src/views/sharing.tsx
+msgid "Shared with you to read, without signing in"
+msgstr "Condiviso con te da leggere, senza accedere"
+
 #: src/shell/account-menu.tsx
 msgid "Sign out"
 msgstr "Esci"
@@ -343,6 +446,18 @@ msgstr "Esci"
 #: src/ui/feedback.tsx
 msgid "Something went wrong."
 msgstr "Qualcosa è andato storto."
+
+#: src/views/sharing.tsx
+msgid "The public links you may see. Revoking one stops it at once."
+msgstr "I link pubblici che puoi vedere. Revocarne uno lo ferma subito."
+
+#: src/views/sharing.tsx
+msgid "The share was revoked, or the document was deleted."
+msgstr "La condivisione è stata revocata, o il documento è stato eliminato."
+
+#: src/views/lifecycle.tsx
+msgid "The trash is empty."
+msgstr "Il cestino è vuoto."
 
 #: src/shell/account-menu.tsx
 msgid "Theme"
@@ -352,9 +467,30 @@ msgstr "Tema"
 msgid "This collection has no documents yet."
 msgstr "Questa collezione non ha ancora documenti."
 
+#: src/views/lifecycle.tsx
+msgid "This document is archived with a document above it."
+msgstr "Questo documento è archiviato insieme a un documento sopra di lui."
+
+#: src/views/lifecycle.tsx
+msgid "This document is archived: it is hidden from the tree, and search marks it as archived."
+msgstr "Questo documento è archiviato: non compare nell’albero, e la ricerca lo segna come archiviato."
+
 #: src/views/documents.tsx
+#: src/views/sharing.tsx
 msgid "This document is empty."
 msgstr "Questo documento è vuoto."
+
+#: src/views/lifecycle.tsx
+msgid "This document is in the trash with a document above it: restoring that one brings it back."
+msgstr "Questo documento è nel cestino insieme a un documento sopra di lui: ripristinando quello torna anche lui."
+
+#: src/views/lifecycle.tsx
+msgid "This document is in the trash: it is hidden everywhere until it is restored."
+msgstr "Questo documento è nel cestino: non compare da nessuna parte finché non viene ripristinato."
+
+#: src/views/sharing.tsx
+msgid "This link no longer works"
+msgstr "Questo link non funziona più"
 
 #: src/views/access/access-dialogs.tsx
 msgid "This would give someone more than the level above gives them."
@@ -363,6 +499,15 @@ msgstr "Così qualcuno avrebbe più di quanto gli dà il livello sopra."
 #: src/ui/title-field.tsx
 msgid "Title"
 msgstr "Titolo"
+
+#: src/shell/sidebar.tsx
+#: src/views/lifecycle.tsx
+msgid "Trash"
+msgstr "Cestino"
+
+#: src/views/lifecycle.tsx
+msgid "Unarchive"
+msgstr "Togli dall’archivio"
 
 #: src/shell/access.tsx
 msgid "Waiting for an answer"
@@ -398,6 +543,10 @@ msgstr "Scrittore"
 msgid "You have no collections yet."
 msgstr "Non hai ancora collezioni."
 
+#: src/views/sharing.tsx
+msgid "You have not created any public link."
+msgstr "Non hai creato nessun link pubblico."
+
 #: src/shell/access.tsx
 msgid "You will no longer see it. Its owner can invite you again."
 msgstr "Non la vedrai più. Il proprietario può invitarti di nuovo."
@@ -405,6 +554,11 @@ msgstr "Non la vedrai più. Il proprietario può invitarti di nuovo."
 #: src/routes/index.tsx
 msgid "Your collections"
 msgstr "Le tue collezioni"
+
+#: src/shell/account-menu.tsx
+#: src/views/sharing.tsx
+msgid "Your public links"
+msgstr "I tuoi link pubblici"
 
 #: src/views/documents.tsx
 msgid "Your role: {roleName}"

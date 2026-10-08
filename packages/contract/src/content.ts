@@ -136,6 +136,8 @@ export const documentView = document.extend({
   ancestors: z.array(z.object({ id: z.string(), title: z.string() })).readonly(),
   editable: z.boolean(),
   status: documentStatus,
+  // Its own: active when only a document above it was moved (FR-B-09).
+  ownStatus: documentStatus,
 })
 
 // An editor archives, trashes or restores a document, its children with it (FR-B-07, FR-B-09).

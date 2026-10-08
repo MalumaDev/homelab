@@ -10,12 +10,31 @@
 
 import { Route as rootRouteImport } from './routes/__root.tsx'
 import { Route as IndexRouteImport } from './routes/index.tsx'
+import { Route as ArchiveRouteImport } from './routes/archive.tsx'
+import { Route as LinksRouteImport } from './routes/links.tsx'
+import { Route as TrashRouteImport } from './routes/trash.tsx'
 import { Route as CollectionsCollectionIdRouteImport } from './routes/collections.$collectionId.tsx'
 import { Route as DocumentsDocumentIdRouteImport } from './routes/documents.$documentId.tsx'
+import { Route as STokenRouteImport } from './routes/s.$token.tsx'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArchiveRoute = ArchiveRouteImport.update({
+  id: '/archive',
+  path: '/archive',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LinksRoute = LinksRouteImport.update({
+  id: '/links',
+  path: '/links',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrashRoute = TrashRouteImport.update({
+  id: '/trash',
+  path: '/trash',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CollectionsCollectionIdRoute = CollectionsCollectionIdRouteImport.update({
@@ -28,35 +47,78 @@ const DocumentsDocumentIdRoute = DocumentsDocumentIdRouteImport.update({
   path: '/documents/$documentId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const STokenRoute = STokenRouteImport.update({
+  id: '/s/$token',
+  path: '/s/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/archive': typeof ArchiveRoute
+  '/links': typeof LinksRoute
+  '/trash': typeof TrashRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/documents/$documentId': typeof DocumentsDocumentIdRoute
+  '/s/$token': typeof STokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/archive': typeof ArchiveRoute
+  '/links': typeof LinksRoute
+  '/trash': typeof TrashRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/documents/$documentId': typeof DocumentsDocumentIdRoute
+  '/s/$token': typeof STokenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/archive': typeof ArchiveRoute
+  '/links': typeof LinksRoute
+  '/trash': typeof TrashRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/documents/$documentId': typeof DocumentsDocumentIdRoute
+  '/s/$token': typeof STokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/collections/$collectionId' | '/documents/$documentId'
+  fullPaths:
+    | '/'
+    | '/archive'
+    | '/links'
+    | '/trash'
+    | '/collections/$collectionId'
+    | '/documents/$documentId'
+    | '/s/$token'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/collections/$collectionId' | '/documents/$documentId'
-  id: '__root__' | '/' | '/collections/$collectionId' | '/documents/$documentId'
+  to:
+    | '/'
+    | '/archive'
+    | '/links'
+    | '/trash'
+    | '/collections/$collectionId'
+    | '/documents/$documentId'
+    | '/s/$token'
+  id:
+    | '__root__'
+    | '/'
+    | '/archive'
+    | '/links'
+    | '/trash'
+    | '/collections/$collectionId'
+    | '/documents/$documentId'
+    | '/s/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ArchiveRoute: typeof ArchiveRoute
+  LinksRoute: typeof LinksRoute
+  TrashRoute: typeof TrashRoute
   CollectionsCollectionIdRoute: typeof CollectionsCollectionIdRoute
   DocumentsDocumentIdRoute: typeof DocumentsDocumentIdRoute
+  STokenRoute: typeof STokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -66,6 +128,27 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/archive': {
+      id: '/archive'
+      path: '/archive'
+      fullPath: '/archive'
+      preLoaderRoute: typeof ArchiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/links': {
+      id: '/links'
+      path: '/links'
+      fullPath: '/links'
+      preLoaderRoute: typeof LinksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trash': {
+      id: '/trash'
+      path: '/trash'
+      fullPath: '/trash'
+      preLoaderRoute: typeof TrashRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/collections/$collectionId': {
@@ -82,13 +165,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocumentsDocumentIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/s/$token': {
+      id: '/s/$token'
+      path: '/s/$token'
+      fullPath: '/s/$token'
+      preLoaderRoute: typeof STokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ArchiveRoute: ArchiveRoute,
+  LinksRoute: LinksRoute,
+  TrashRoute: TrashRoute,
   CollectionsCollectionIdRoute: CollectionsCollectionIdRoute,
   DocumentsDocumentIdRoute: DocumentsDocumentIdRoute,
+  STokenRoute: STokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

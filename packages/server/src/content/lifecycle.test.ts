@@ -56,6 +56,8 @@ describe('archive, trash and delete', () => {
     await status('sub-writer', guide, 'trashed')
     const shown = await call(as('sub-reader'), 'GET', `/api/documents/${setup}`)
     expect(field(shown.json(), 'status')).toBe('trashed')
+    // Moved there with the document above it, not on its own (the screen offers restoring that one).
+    expect(field(shown.json(), 'ownStatus')).toBe('active')
     await status('sub-writer', guide, 'active')
     expect(await children()).toEqual(['Setup'])
     expect(

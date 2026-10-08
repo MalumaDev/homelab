@@ -82,6 +82,7 @@ describe('the documents of a collection', () => {
           ancestors: [],
           editable: false,
           status: 'active',
+          ownStatus: 'active',
         }}
       />,
     )
@@ -106,6 +107,7 @@ describe('the documents of a collection', () => {
           ],
           editable: false,
           status: 'active',
+          ownStatus: 'active',
         }}
       />,
     )

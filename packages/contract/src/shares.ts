@@ -9,6 +9,9 @@ export const shareLink = z.object({
   views: z.number().int().min(0),
 })
 
+// A document's live link, or none, for an editor (FR-A-15).
+export const documentShare = z.object({ link: shareLink.nullable() })
+
 // The links a member may see: theirs, their collections' if they administer them, all for an
 // administrator (FR-A-18).
 export const shareList = z.object({
@@ -30,4 +33,5 @@ export const sharedDocument = z.object({ title: z.string(), body: z.string() })
 
 export type ShareLink = z.infer<typeof shareLink>
 export type ShareList = z.infer<typeof shareList>
+export type DocumentShare = z.infer<typeof documentShare>
 export type SharedDocument = z.infer<typeof sharedDocument>

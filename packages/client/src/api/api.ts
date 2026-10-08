@@ -4,6 +4,7 @@
 import type {
   Collection,
   CollectionOrder,
+  DocumentStatus,
   Collections,
   Document,
   Documents,
@@ -18,8 +19,10 @@ import type {
   NewInvitation,
   Role,
   RoleViews,
+  StatusList,
 } from '@homelab/contract/content'
 import type { ErrorResponse } from '@homelab/contract/errors'
+import type { DocumentShare, ShareLink, ShareList, SharedDocument } from '@homelab/contract/shares'
 import type { Directory, Language, Me, Theme, Titles } from '@homelab/contract/identity'
 
 type Fetcher = (path: string, init: RequestInit) => Promise<Response>
@@ -113,6 +116,21 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<undefined>('PUT', `/api/documents/${id(documentId)}/title`, { title }),
     placeDocument: async (documentId: string, parentId: string | null, index: number) =>
       request<undefined>('PUT', `/api/documents/${id(documentId)}/place`, { parentId, index }),
+    setStatus: async (documentId: string, status: DocumentStatus) =>
+      request<undefined>('PUT', `/api/documents/${id(documentId)}/status`, { status }),
+    deleteDocument: async (documentId: string) =>
+      request<undefined>('DELETE', `/api/documents/${id(documentId)}`),
+    statusList: async (status: 'archived' | 'trashed') =>
+      request<StatusList>('GET', `/api/documents?status=${status}`),
+    share: async (documentId: string) =>
+      request<ShareLink>('POST', `/api/documents/${id(documentId)}/share`),
+    documentShare: async (documentId: string) =>
+      request<DocumentShare>('GET', `/api/documents/${id(documentId)}/share`),
+    shares: async () => request<ShareList>('GET', '/api/shares'),
+    revokeShare: async (shareId: string) =>
+      request<undefined>('DELETE', `/api/shares/${id(shareId)}`),
+    publicShare: async (token: string) =>
+      request<SharedDocument>('GET', `/api/public/shares/${id(token)}`),
     invitations: async () => request<PendingInvitations>('GET', '/api/invitations'),
     directory: async (query: string) =>
       request<Directory>('GET', `/api/directory?q=${encodeURIComponent(query)}`),

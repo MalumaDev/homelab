@@ -273,6 +273,7 @@ export const registerContent = (
         })),
         editable: found.rights.edit,
         status: found.located.status,
+        ownStatus: found.located.ownStatus,
       }
     },
   )

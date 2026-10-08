@@ -8,12 +8,12 @@ import { Outlet, createRootRoute, useRouter, useRouterState } from '@tanstack/re
 import { useEffect, useState } from 'react'
 import { I18nProvider, RouterProvider } from 'react-aria-components'
 import { api, useStaleRelease } from '../api/client.ts'
-import { activate } from '../i18n/i18n.ts'
+import { activate, browserLanguage } from '../i18n/i18n.ts'
 import { AccountMenu } from '../shell/account-menu.tsx'
 import { MenuButton, NavDrawer } from '../shell/nav-drawer.tsx'
 import { useNarrow } from '../shell/narrow.ts'
 import { Sidebar } from '../shell/sidebar.tsx'
-import { currentItem } from '../shell/tree-data.ts'
+import { currentItem, isPublicPage } from '../shell/tree-data.ts'
 import { applyTheme, applyTitles } from '../shell/theme.ts'
 import { ReloadPrompt } from '../ui/reload-prompt.tsx'
 
@@ -122,4 +122,24 @@ const Shell = () => {
   )
 }
 
-export const Route = createRootRoute({ component: Shell })
+// A share link's page stands alone: no session, no top bar, no sidebar (FR-A-16).
+const Public = () => {
+  const { i18n } = useLingui()
+  useEffect(() => {
+    void activate(browserLanguage())
+  }, [])
+  return (
+    <I18nProvider locale={i18n.locale}>
+      <main className="min-h-screen bg-bg">
+        <Outlet />
+      </main>
+    </I18nProvider>
+  )
+}
+
+const Root = () => {
+  const page = useRouterState({ select: (state) => state.location.pathname })
+  return isPublicPage(page) ? <Public /> : <Shell />
+}
+
+export const Route = createRootRoute({ component: Root })

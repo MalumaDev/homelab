@@ -166,6 +166,25 @@ describe('share links', () => {
     expect((await visit(token)).statusCode).toBe(429)
   })
 
+  test('an editor reads a document’s live link without making one; a reader may not', async () => {
+    const { as, call, open: openDoc, share } = await setUp()
+    const live = async (account: string) =>
+      call(account === '' ? '' : as(account), 'GET', `/api/documents/${openDoc}/share`)
+    expect((await live('sub-writer')).json()).toEqual({ link: null })
+    const made = await share('sub-admin', openDoc)
+    expect(field((await live('sub-writer')).json(), 'link')).toEqual(made.json())
+    expect((await live('sub-reader')).statusCode).toBe(403)
+    expect((await live('sub-outsider')).statusCode).toBe(404)
+    expect((await live('')).statusCode).toBe(401)
+  })
+
+  test('the page of a link opens without a session, never sent to sign in', async () => {
+    const { call } = await setUp()
+    const page = await call('', 'GET', '/s/some-token')
+    expect(page.statusCode).not.toBe(302)
+    expect(page.headers.location).toBeUndefined()
+  })
+
   test('a link to a document the member may not read cannot be made', async () => {
     const { secret, share } = await setUp()
     expect((await share('sub-reader', secret)).statusCode).toBe(404)

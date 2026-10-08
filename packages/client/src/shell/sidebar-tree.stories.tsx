@@ -119,6 +119,8 @@ export const Menu: Story = {
       'Rename',
       'Move up',
       'Move down',
+      'Archive',
+      'Move to trash',
     ])
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Move down' }))
     await expect(args.onAction).toHaveBeenCalledWith(
