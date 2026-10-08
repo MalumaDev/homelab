@@ -4,7 +4,7 @@ title: >-
   Export archive: a zip of markdown files with YAML front matter, yazl and
   yauzl, yaml
 date: '2026-10-08 12:00'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -123,6 +123,8 @@ nesting, raised as a `RangeError`) is fixed since 2.8.3. `js-yaml` had about sev
 in 2026.
 
 ## Decision
+
+Accepted by the owner on 2026-10-08, after the deeper check above. NFR-017 and AC-B-14-3 hold points 6 to 8.
 
 1. **The archive is a zip**, one per collection export, named after the collection and the date.
 2. **Each document is a `.md` file**: front matter between `---` lines, then the body in markdown. A
