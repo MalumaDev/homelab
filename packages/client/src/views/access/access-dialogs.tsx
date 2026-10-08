@@ -43,7 +43,7 @@ export const AccessDialog = ({
       isDismissable
       className="fixed inset-0 z-10 grid place-items-center bg-ink/30 p-4"
     >
-      <Modal className="max-h-[90vh] w-full max-w-xl overflow-auto rounded-panel border border-line bg-raised p-5 text-ink shadow-raise">
+      <Modal className="max-h-[90vh] w-full max-w-xl overflow-auto rounded-panel border border-line bg-raised p-5 text-ink shadow-dialog">
         <Dialog className="grid gap-4 outline-none">
           <div className="flex items-start gap-2">
             <Heading slot="title" className="flex-1 text-lg font-semibold">

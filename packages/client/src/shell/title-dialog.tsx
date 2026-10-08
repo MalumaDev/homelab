@@ -31,7 +31,7 @@ export const TitleDialog = ({
     isDismissable
     className="fixed inset-0 z-10 grid place-items-center bg-ink/30 p-4"
   >
-    <Modal className="w-full max-w-md rounded-panel border border-line bg-raised p-5 text-ink shadow-raise">
+    <Modal className="w-full max-w-md rounded-panel border border-line bg-raised p-5 text-ink shadow-dialog">
       <Dialog className="outline-none">
         <Heading slot="title" className="mb-3 text-lg font-semibold">
           {heading}
