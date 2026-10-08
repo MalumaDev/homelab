@@ -1,10 +1,10 @@
 ---
 id: TASK-66
 title: 'PRODUCT.md: the product record design work reads'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-08 08:36'
-updated_date: '2026-10-08 08:36'
+updated_date: '2026-10-08 08:41'
 labels: []
 dependencies: []
 ordinal: 95000
