@@ -1,10 +1,10 @@
 ---
 id: TASK-69
 title: 'Dialogs float on the dialog shadow, page titles use the agreed title size'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-08 09:01'
-updated_date: '2026-10-08 09:02'
+updated_date: '2026-10-08 09:06'
 labels:
   - bug
 dependencies: []
