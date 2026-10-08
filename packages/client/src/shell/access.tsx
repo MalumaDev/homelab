@@ -36,6 +36,7 @@ export const useDirectory = (withEveryone: boolean) => {
       typed.length === 0
         ? []
         : peopleFound(found.data, {
+            typed,
             withEveryone,
             everyoneMatches: fold(t`Every member`).includes(fold(typed)),
           }),

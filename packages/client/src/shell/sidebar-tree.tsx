@@ -3,7 +3,7 @@
 // member may do with it, nothing more (FR-A-13, FR-F-06). Long titles: FR-F-11.
 import { Trans, useLingui } from '@lingui/react/macro'
 import { ChevronRight, Ellipsis, FileText, Folder } from 'lucide-react'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactElement } from 'react'
 import {
   Button,
   Collection,
@@ -129,6 +129,31 @@ const ItemMenu = ({
   )
 }
 
+// A row's children; until they are loaded, one row that says so, since React Aria opens a row only when it
+// holds rows (S2a step 11: a collection could not be opened by keyboard before its documents arrived).
+const Children = ({
+  id,
+  loaded,
+  item,
+}: {
+  readonly id: string
+  readonly loaded: readonly TreeNode[] | undefined
+  readonly item: (node: TreeNode) => ReactElement
+}) => {
+  const { t } = useLingui()
+  return loaded === undefined ? (
+    <TreeItem id={`${id}/loading`} textValue={t`Loading…`} isDisabled>
+      <TreeItemContent>
+        <p className="py-1 pl-12 text-[13px] text-muted">
+          <Trans>Loading…</Trans>
+        </p>
+      </TreeItemContent>
+    </TreeItem>
+  ) : (
+    <Collection items={loaded}>{item}</Collection>
+  )
+}
+
 export const SidebarTree = ({
   label,
   nodes,
@@ -196,7 +221,7 @@ export const SidebarTree = ({
           </div>
         )}
       </TreeItemContent>
-      {node.hasChildren ? <Collection items={childrenOf(node.id) ?? []}>{item}</Collection> : null}
+      {node.hasChildren ? <Children id={node.id} loaded={childrenOf(node.id)} item={item} /> : null}
     </TreeItem>
   )
   return (

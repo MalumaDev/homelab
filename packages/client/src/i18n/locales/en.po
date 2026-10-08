@@ -198,6 +198,7 @@ msgstr "Leave this collection"
 msgid "Light"
 msgstr "Light"
 
+#: src/shell/sidebar-tree.tsx
 #: src/ui/feedback.tsx
 msgid "Loading…"
 msgstr "Loading…"
@@ -232,8 +233,16 @@ msgid "New document inside"
 msgstr "New document inside"
 
 #: src/views/access/access-editor.tsx
+msgid "No one found."
+msgstr "No one found."
+
+#: src/views/access/access-editor.tsx
 msgid "Nobody yet."
 msgstr "Nobody yet."
+
+#: src/ui/feedback.tsx
+msgid "Not found: it does not exist, or you may not open it."
+msgstr "Not found: it does not exist, or you may not open it."
 
 #: src/shell/sidebar-tree.tsx
 msgid "Nothing here yet."

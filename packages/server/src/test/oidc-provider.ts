@@ -16,6 +16,9 @@ export const developmentAccounts: ReadonlyMap<string, Account> = new Map([
   ['ada', { name: 'Ada Example', email: 'ada@example.test', groups: ['staff'] }],
   ['grace', { name: 'Grace Example', email: 'grace@example.test', groups: ['kb-admins'] }],
   ['carla', { name: 'Carla Example', email: 'carla@example.test', groups: ['staff'] }],
+  // A writer and a collection administrator for the permission tests (S2a).
+  ['dora', { name: 'Dora Example', email: 'dora@example.test', groups: ['staff', 'editors'] }],
+  ['bruno', { name: 'Bruno Example', email: 'bruno@example.test', groups: [] }],
 ])
 
 export const clientId = 'homelab'

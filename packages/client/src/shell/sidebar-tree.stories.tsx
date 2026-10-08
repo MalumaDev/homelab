@@ -169,3 +169,45 @@ export const WrappedTitles: Story = {
     await expect(getComputedStyle(title).whiteSpace).toBe('normal')
   },
 }
+
+const Lazy = ({ onNavigate }: { readonly onNavigate: (to: string) => void }) => {
+  const [expanded, setExpanded] = useState<ReadonlySet<Key>>(new Set())
+  const loaded = new Set([...expanded].map(String))
+  const team: TreeNode = {
+    id: 'team',
+    title: 'Team',
+    kind: 'collection',
+    href: '/collections/team',
+    hasChildren: true,
+    may: reader,
+  }
+  return (
+    <RouterProvider navigate={onNavigate}>
+      <nav className="w-64">
+        <SidebarTree
+          label="Shared"
+          nodes={[team]}
+          // Children arrive only once their parent is opened, as the server sends them.
+          childrenOf={(id) => (loaded.has(id) ? children[id] : undefined)}
+          expanded={expanded}
+          onExpandedChange={setExpanded}
+          onAction={() => undefined}
+        />
+      </nav>
+    </RouterProvider>
+  )
+}
+
+export const LoadedWhenOpened: StoryObj<typeof Lazy> = {
+  name: 'a collection whose documents load when it is opened opens by keyboard',
+  render: (args) => <Lazy {...args} />,
+  args: { onNavigate: fn<(to: string) => void>() },
+  play: async ({ canvas }) => {
+    await userEvent.tab()
+    const team = canvas.getByRole('row', { name: /Team/ })
+    await expect(team).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.keyboard('{ArrowRight}')
+    await expect(team).toHaveAttribute('aria-expanded', 'true')
+    await expect(await canvas.findByRole('row', { name: /Guide/ })).toBeVisible()
+  },
+}

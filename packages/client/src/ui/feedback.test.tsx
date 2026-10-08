@@ -22,4 +22,16 @@ describe('feedback', () => {
     await expect.element(screen.getByText(/req-7/)).toBeVisible()
     expect(await accessibilityViolations()).toEqual([])
   })
+
+  test('AC-A-11-2 what the server says does not exist, or may not be read, is said plainly', async () => {
+    const screen = await show(
+      <ErrorNotice
+        error={new ApiError(404, { code: 'not_found', violations: [], requestId: 'req-8' })}
+      />,
+    )
+    await expect
+      .element(screen.getByText('Not found: it does not exist, or you may not open it.'))
+      .toBeVisible()
+    expect(await accessibilityViolations()).toEqual([])
+  })
 })

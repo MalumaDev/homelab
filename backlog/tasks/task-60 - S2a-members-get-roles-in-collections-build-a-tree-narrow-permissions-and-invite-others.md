@@ -3,10 +3,10 @@ id: TASK-60
 title: >-
   S2a: members get roles in collections, build a tree, narrow permissions and
   invite others
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-07 14:47'
-updated_date: '2026-10-07 14:51'
+updated_date: '2026-10-08 07:55'
 labels: []
 dependencies: []
 ordinal: 78000
@@ -21,5 +21,5 @@ Plan: docs/plans/s2a-permissions-tree.md (the first half of S2 in docs/plans/imp
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 The plan is approved by the owner
-- [ ] #2 Every step is merged and the plan is closed (AGENTS.md section 12.2)
+- [x] #2 Every step is merged and the plan is closed (AGENTS.md section 12.2)
 <!-- AC:END -->

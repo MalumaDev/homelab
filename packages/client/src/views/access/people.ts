@@ -25,16 +25,22 @@ export const subjectOf = (person: Person): Role['subject'] =>
 
 export const everyone: Person = { kind: 'everyone' }
 
-// Directory results as people, every member first when asked for and wanted.
+// Directory results as people, every member first when asked for and wanted. The directory knows only
+// the groups members signed in with, and the provider's groups cannot be listed, so what was typed is
+// offered as a group too.
 export const peopleFound = (
   found: Directory | undefined,
   {
+    typed,
     withEveryone,
     everyoneMatches,
-  }: { readonly withEveryone: boolean; readonly everyoneMatches: boolean },
+  }: { readonly typed: string; readonly withEveryone: boolean; readonly everyoneMatches: boolean },
 ): readonly Person[] => [
   ...(withEveryone && everyoneMatches ? [everyone] : []),
   ...(found?.groups.map((name): Person => ({ kind: 'group', name })) ?? []),
+  ...(found === undefined || found.groups.includes(typed)
+    ? []
+    : [{ kind: 'group' as const, name: typed }]),
   ...(found?.members.map((member): Person => ({
     kind: 'member',
     id: member.id,

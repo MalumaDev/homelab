@@ -11,6 +11,14 @@ export const Loading = () => (
 
 export const ErrorNotice = ({ error }: { readonly error: unknown }) => {
   const requestId = error instanceof ApiError ? error.requestId : ''
+  // What a member may not read answers as if it did not exist (FR-A-11).
+  if (error instanceof ApiError && error.status === 404) {
+    return (
+      <div role="alert">
+        <Trans>Not found: it does not exist, or you may not open it.</Trans>
+      </div>
+    )
+  }
   return (
     <div role="alert">
       <Trans>Something went wrong.</Trans>{' '}

@@ -198,6 +198,7 @@ msgstr "Esci da questa collezione"
 msgid "Light"
 msgstr "Chiaro"
 
+#: src/shell/sidebar-tree.tsx
 #: src/ui/feedback.tsx
 msgid "Loading…"
 msgstr "Caricamento…"
@@ -232,8 +233,16 @@ msgid "New document inside"
 msgstr "Nuovo documento dentro"
 
 #: src/views/access/access-editor.tsx
+msgid "No one found."
+msgstr "Nessuno trovato."
+
+#: src/views/access/access-editor.tsx
 msgid "Nobody yet."
 msgstr "Ancora nessuno."
+
+#: src/ui/feedback.tsx
+msgid "Not found: it does not exist, or you may not open it."
+msgstr "Non trovato: non esiste, oppure non puoi aprirlo."
 
 #: src/shell/sidebar-tree.tsx
 msgid "Nothing here yet."

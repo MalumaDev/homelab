@@ -79,6 +79,9 @@ export const AccessEditor = <L extends string>({
             className="grid min-w-48 flex-1 gap-1"
             inputValue={query}
             onInputChange={onQueryChange}
+            // Opens as the member types, before the directory has answered, and fills when it does;
+            // closes once the field is emptied by an addition.
+            allowsEmptyCollection={query.trim() !== ''}
             value={null}
             onChange={(key) => {
               const chosen = suggestions.find((person) => personKey(person) === key)
@@ -97,6 +100,11 @@ export const AccessEditor = <L extends string>({
               <ListBox<Suggestion>
                 items={suggestions.map((person) => ({ id: personKey(person), person }))}
                 className="max-h-64 overflow-auto outline-none"
+                renderEmptyState={() => (
+                  <p className="px-2 py-1.5 text-[14px] text-muted">
+                    <Trans>No one found.</Trans>
+                  </p>
+                )}
               >
                 {(item) => (
                   <ListBoxItem

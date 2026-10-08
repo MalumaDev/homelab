@@ -5,11 +5,22 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { ApiError } from './api/api.ts'
 import { activate } from './i18n/i18n.ts'
 import './ui/app.css'
 import { routeTree } from './routeTree.gen.ts'
 
 const router = createRouter({ routeTree })
+
+// A refusal does not change by asking again; only a failure of the server or the network is retried.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: (failures, error) =>
+        !(error instanceof ApiError && error.status < 500) && failures < 3,
+    },
+  },
+})
 
 declare module '@tanstack/react-router' {
   interface Register {
@@ -24,7 +35,7 @@ if (root !== null) {
   createRoot(root).render(
     <StrictMode>
       <I18nProvider i18n={i18n}>
-        <QueryClientProvider client={new QueryClient()}>
+        <QueryClientProvider client={queryClient}>
           <RouterProvider router={router} />
         </QueryClientProvider>
       </I18nProvider>

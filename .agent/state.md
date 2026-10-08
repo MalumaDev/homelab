@@ -4,8 +4,8 @@ Updated 2026-10-07.
 
 ## Phase
 
-G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is done
-(`docs/plans/s1-walking-skeleton.md`, task-48) and the design iteration (D) are done; S2 comes next.
+G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1, the design iteration (D) and
+S2a (permissions and tree, `docs/plans/s2a-permissions-tree.md`, task-60) are done; S2b comes next.
 
 ## Where work stands
 
@@ -32,8 +32,9 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is do
    `implementation-plan.md`. Open: task-59 (emoji decisions), OQ-034 (in part), OQ-035.
    Next: S2 split in two (S2a permissions and tree, S2b sharing and organising; templates and
    descriptions to S3, access requests to S5); the S2a plan `docs/plans/s2a-permissions-tree.md` approved
-   2026-10-07 (task-60, subtasks task-60.1 to task-60.11). Steps 1 to 9 merged; step 10 (the permission screens) on
-   `feature/s2a-10-permission-screens`, awaiting merge; task-61 (size budget) open.
+   2026-10-07 (task-60, subtasks task-60.1 to task-60.11). S2a closed 2026-10-08 on `feature/s2a-11-closure`, awaiting merge. Open from it, as tasks: task-61 (the client size budget), task-63 (the screen-reader walkthrough of NFR-020), task-64 (renaming a collection from its page), task-65 (the sidebar as a drawer at phone width).
+   Next: the S2b plan (sharing and organising: public links, archive and trash, tags, export and import,
+   icons), to be written and approved.
 4. Decision 19 (stemmer package) waits for S6.
 
 ## How the owner works with agents
