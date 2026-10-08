@@ -1,6 +1,6 @@
 # Decisions pending
 
-Updated 2026-10-06. Decisions awaiting the owner, with links (AGENTS.md §11). The decisions
+Updated 2026-10-08. Decisions awaiting the owner, with links (AGENTS.md §11). The decisions
 themselves are in `backlog/decisions/` (AGENTS.md §11.2).
 
 ## G3: architecture decisions, in the order they depend on each other
@@ -37,7 +37,8 @@ Each one is a `decision-<n>`, checked at primary sources (L-002).
 | 18 | Component catalogue (`frontend.md` §7 point 1) | S2a | decision-18 (Storybook 10, stories as the component tests, dev-only), accepted 2026-10-07 |
 | 19 | Export archive: format and libraries (FR-B-13, FR-B-14, FR-B-02) | S2b | decision-19 (zip of markdown with YAML front matter; yazl, yauzl, yaml), accepted 2026-10-08 (owner), after a deeper check on large exports and imports; NFR-017, AC-B-14-3 |
 | 20 | Emoji set and its names (FR-B-20, task-59) | S2b | decision-20 (Twemoji SVGs from our own origin, everywhere; names from emojibase-data), accepted 2026-10-08 (owner); FR-C-15, AC-C-15-1 |
-| 21 | Stemmer package (`@orama/stemmers` or Snowball's own JavaScript); listed as 19 until 2026-10-08, when the export archive took that number | S6 | to write |
+| 21 | Editor libraries and the stored form: Tiptap 3.31 and its MIT extensions, our callouts, footnotes, indent and Twemoji decoration, Hocuspocus 4.7 on `@fastify/websocket`; the editor's state stored, markdown made from it, git collections offering what markdown writes (FR-C-01 to FR-C-05, FR-C-15) | S3a | decision-21, accepted 2026-10-08 (owner), after a deeper check, with way E: the editor's state stored, markdown made from it; FR-C-01, FR-C-02, FR-B-19, AC-C-02-3 changed first |
+| — | Stemmer package (`@orama/stemmers` or Snowball's own JavaScript); listed as 19, then 21, until 2026-10-08, when the export archive and the editor took those numbers; numbered when it is written | S6 | to write |
 
 ## Process
 
