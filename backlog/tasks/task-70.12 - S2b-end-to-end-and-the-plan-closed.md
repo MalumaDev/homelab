@@ -1,10 +1,10 @@
 ---
 id: TASK-70.12
 title: 'S2b end to end, and the plan closed'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-08 11:01'
-updated_date: '2026-10-08 11:36'
+updated_date: '2026-10-08 20:13'
 labels: []
 dependencies: []
 parent_task_id: TASK-70
@@ -19,5 +19,5 @@ Step 13 of the S2b plan (docs/plans/s2b-sharing-organising.md): see its row for 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The end-to-end tests pass on every browser and at 360 px; the plan closed (AGENTS.md §12.2)
+- [x] #1 The end-to-end tests pass on every browser and at 360 px; the plan closed (AGENTS.md §12.2)
 <!-- AC:END -->

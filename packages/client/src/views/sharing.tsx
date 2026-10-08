@@ -4,7 +4,7 @@ import { plural } from '@lingui/core/macro'
 import type { ShareLink, ShareList } from '@homelab/contract/shares'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { Copy, Globe, Trash2, Unlink } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button, Input, Label, Link, TextField } from 'react-aria-components'
 import { ErrorNotice } from '../ui/feedback.tsx'
 import { action, danger, secondary } from '../ui/styles.ts'
@@ -62,6 +62,17 @@ export const PublicLinkPanel = ({
   const url = link === undefined ? '' : linkAddress(origin, link.token)
   const created = link === undefined ? '' : shortDate(link.createdAt, i18n.locale)
   const views = link?.views ?? 0
+  // The button pressed is replaced when the link is made or revoked, so the focus goes to what comes next
+  // (NFR-020); not when the panel first shows.
+  const copy = useRef<HTMLButtonElement>(null)
+  const create = useRef<HTMLButtonElement>(null)
+  const had = useRef(link !== undefined)
+  useEffect(() => {
+    const has = link !== undefined
+    if (has === had.current) return
+    had.current = has
+    ;(has ? copy : create).current?.focus()
+  }, [link])
   return (
     <section className="grid gap-3">
       <p className="text-[14px] text-muted">
@@ -72,7 +83,7 @@ export const PublicLinkPanel = ({
       </p>
       {link === undefined ? (
         <div>
-          <Button onPress={onCreate} className={action}>
+          <Button ref={create} onPress={onCreate} className={action}>
             <Globe size={16} aria-hidden />
             <Trans>Create public link</Trans>
           </Button>
@@ -87,6 +98,7 @@ export const PublicLinkPanel = ({
               <Input className="min-h-8 rounded-control border border-control bg-sunken px-2 font-mono text-[13px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent" />
             </TextField>
             <Button
+              ref={copy}
               onPress={() => {
                 onCopy(url)
               }}

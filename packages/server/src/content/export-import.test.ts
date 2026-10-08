@@ -105,6 +105,10 @@ describe('export and import', () => {
     await call(as('sub-writer'), 'PUT', `/api/documents/${binned}/status`, { status: 'trashed' })
     const { response, files } = await exported('sub-reader', collection)
     expect(response.headers['content-type']).toBe('application/zip')
+    // Named after the collection and the day, for browsers that read only the plain name too.
+    expect(response.headers['content-disposition']).toMatch(
+      /^attachment; filename="Team \d{4}-\d{2}-\d{2}\.zip"; filename\*=UTF-8''Team%20/,
+    )
     expect([...files.keys()].toSorted()).toEqual(['Open.md', 'Open/Below.md'])
     expect(files.get('Open/Below.md')).toContain(`id: ${below}`)
     expect(files.get('Open/Below.md')).toContain('title: Below')

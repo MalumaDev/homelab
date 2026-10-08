@@ -2,6 +2,7 @@
 // the states of the agreed prototype; each story is also a test, with axe (decision-18).
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, screen, userEvent, within } from 'storybook/test'
+import { useState } from 'react'
 import { LinksPage, PublicDocument, PublicLinkPanel, ShareGone } from './sharing.tsx'
 
 const link = {
@@ -28,6 +29,39 @@ export const NoLink: Story = {
     await expect(canvas.getByText(/Anyone with the link reads this document/)).toBeVisible()
     await userEvent.click(canvas.getByRole('button', { name: 'Create public link' }))
     await expect(args.onCreate).toHaveBeenCalled()
+  },
+}
+
+// The panel as the dialog holds it: the link made or revoked when asked.
+const Live = (props: Parameters<typeof PublicLinkPanel>[0]) => {
+  const [live, setLive] = useState<typeof link>()
+  return (
+    <PublicLinkPanel
+      {...props}
+      {...(live === undefined ? {} : { link: live })}
+      onCreate={() => {
+        setLive(link)
+      }}
+      onRevoke={() => {
+        setLive(undefined)
+      }}
+    />
+  )
+}
+
+export const ByKeyboard: Story = {
+  name: 'By keyboard, a link made puts the focus on Copy, and one revoked on Create (NFR-020)',
+  render: (args) => <Live {...args} />,
+  play: async ({ canvas }) => {
+    canvas.getByRole('button', { name: 'Create public link' }).focus()
+    await userEvent.keyboard('{Enter}')
+    await expect(canvas.getByRole('button', { name: 'Copy' })).toHaveFocus()
+    canvas.getByRole('button', { name: 'Revoke link' }).focus()
+    await userEvent.keyboard('{Enter}')
+    await userEvent.click(
+      within(canvas.getByRole('alert')).getByRole('button', { name: 'Revoke link' }),
+    )
+    await expect(canvas.getByRole('button', { name: 'Create public link' })).toHaveFocus()
   },
 }
 
