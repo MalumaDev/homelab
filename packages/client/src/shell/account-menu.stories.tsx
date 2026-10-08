@@ -1,5 +1,5 @@
 // The account menu in each of its states; each story is also a test, with axe (decision-18).
-import type { Language, Theme } from '@homelab/contract/identity'
+import type { Language, Theme, Titles } from '@homelab/contract/identity'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, screen, userEvent } from 'storybook/test'
 import { AccountMenu } from './account-menu.tsx'
@@ -14,9 +14,11 @@ const meta = {
       isAdmin: false,
       language: 'en',
       theme: 'device',
+      titles: 'cut',
     },
     onLanguage: fn<(language: Language) => void>(),
     onTheme: fn<(theme: Theme) => void>(),
+    onTitles: fn<(titles: Titles) => void>(),
     onSignOut: fn<() => void>(),
   },
 } satisfies Meta<typeof AccountMenu>
@@ -57,5 +59,16 @@ export const OpenInDark: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: /Ada Example/ }))
     await expect(await screen.findByRole('radio', { name: 'Dark' })).toBeChecked()
+  },
+}
+
+export const WrappingTitles: Story = {
+  name: 'AC-F-11-2 the member chooses wrapped titles',
+  play: async ({ args, canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Ada Example/ }))
+    await userEvent.click(
+      await screen.findByRole('switch', { name: 'Wrap long titles in the tree' }),
+    )
+    await expect(args.onTitles).toHaveBeenCalledWith('wrap')
   },
 }

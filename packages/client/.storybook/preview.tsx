@@ -3,6 +3,7 @@
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import type { Preview } from '@storybook/react-vite'
+import { I18nProvider as AriaI18nProvider } from 'react-aria-components'
 import { activate } from '../src/i18n/i18n.ts'
 import { applyTheme } from '../src/shell/theme.ts'
 import '../src/ui/app.css'
@@ -38,7 +39,9 @@ const preview: Preview = {
       applyTheme(globals.theme === 'dark' ? 'dark' : 'light')
       return (
         <I18nProvider i18n={i18n}>
-          <Story />
+          <AriaI18nProvider locale={globals.language === 'it' ? 'it' : 'en'}>
+            <Story />
+          </AriaI18nProvider>
         </I18nProvider>
       )
     },

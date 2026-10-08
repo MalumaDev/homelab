@@ -1,0 +1,221 @@
+// A tree of collections and their documents, as in the agreed prototype (frontend.md §6): arrows move,
+// Right opens and Left closes, Enter opens the item, and "…", Shift+F10 or the menu key show what the
+// member may do with it, nothing more (FR-A-13, FR-F-06). Long titles: FR-F-11.
+import { Trans, useLingui } from '@lingui/react/macro'
+import { ChevronRight, Ellipsis, FileText, Folder } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import {
+  Button,
+  Collection,
+  Menu,
+  MenuItem,
+  MenuTrigger,
+  Popover,
+  Tree,
+  TreeItem,
+  TreeItemContent,
+  type Key,
+} from 'react-aria-components'
+import { useMenuKey } from './tree-keys.ts'
+
+export interface TreeNode {
+  readonly id: string
+  readonly title: string
+  readonly kind: 'collection' | 'document'
+  readonly href: string
+  readonly hasChildren: boolean
+  // What the member may do here; the menu offers nothing else.
+  readonly may: { readonly add: boolean; readonly rename: boolean; readonly move: boolean }
+}
+
+export type TreeAction = 'add' | 'rename' | 'up' | 'down'
+
+interface SidebarTreeProps {
+  readonly label: string
+  readonly nodes: readonly TreeNode[]
+  // A node's children once loaded; undefined while they are not.
+  readonly childrenOf: (id: string) => readonly TreeNode[] | undefined
+  readonly expanded: ReadonlySet<Key>
+  readonly onExpandedChange: (keys: Set<Key>) => void
+  readonly current?: string
+  readonly onAction: (node: TreeNode, action: TreeAction) => void
+}
+
+// A title too long for its row scrolls to its end while pointed at or focused (FR-F-11); with reduced
+// motion asked for, or wrapped titles chosen, the stylesheet shows it whole instead.
+const Title = ({ title, moving }: { readonly title: string; readonly moving: boolean }) => {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [shift, setShift] = useState(0)
+  useLayoutEffect(() => {
+    const span = ref.current
+    setShift(moving && span !== null ? span.scrollWidth - span.clientWidth : 0)
+  }, [moving])
+  return (
+    <span
+      ref={ref}
+      className="tree-title min-w-0 flex-1"
+      data-scrolling={shift > 0 ? '' : undefined}
+      style={
+        shift > 0
+          ? {
+              ['--shift' as string]: `${shift}px`,
+              ['--duration' as string]: `${Math.max(2, shift / 40)}s`,
+            }
+          : undefined
+      }
+    >
+      {title}
+    </span>
+  )
+}
+
+const ItemMenu = ({
+  node,
+  isOpen,
+  onOpenChange,
+  onAction,
+}: {
+  readonly node: TreeNode
+  readonly isOpen: boolean
+  readonly onOpenChange: (open: boolean) => void
+  readonly onAction: (action: TreeAction) => void
+}) => {
+  const { t } = useLingui()
+  const { title } = node
+  const items: { id: TreeAction; label: string }[] = [
+    ...(node.may.add
+      ? [
+          {
+            id: 'add' as const,
+            label: node.kind === 'collection' ? t`New document` : t`New document inside`,
+          },
+        ]
+      : []),
+    ...(node.may.rename ? [{ id: 'rename' as const, label: t`Rename` }] : []),
+    ...(node.may.move
+      ? [
+          { id: 'up' as const, label: t`Move up` },
+          { id: 'down' as const, label: t`Move down` },
+        ]
+      : []),
+  ]
+  if (items.length === 0) return null
+  return (
+    <MenuTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
+      <Button
+        aria-label={t`Actions for ${title}`}
+        excludeFromTabOrder
+        className="tree-more grid size-6 shrink-0 place-items-center rounded-control text-muted outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
+      >
+        <Ellipsis size={16} aria-hidden />
+      </Button>
+      <Popover className="min-w-44 rounded-panel border border-line bg-raised p-1 text-ink shadow-raise">
+        <Menu
+          items={items}
+          className="outline-none"
+          onAction={(key) => {
+            const chosen = items.find((item) => item.id === key)
+            if (chosen !== undefined) onAction(chosen.id)
+          }}
+        >
+          {(item) => (
+            <MenuItem className="cursor-pointer rounded-control px-2 py-1.5 text-[14px] outline-none data-[focused]:bg-sunken">
+              {item.label}
+            </MenuItem>
+          )}
+        </Menu>
+      </Popover>
+    </MenuTrigger>
+  )
+}
+
+export const SidebarTree = ({
+  label,
+  nodes,
+  childrenOf,
+  expanded,
+  onExpandedChange,
+  current,
+  onAction,
+}: SidebarTreeProps) => {
+  const [menuFor, setMenuFor] = useState<string | null>(null)
+  const tree = useMenuKey(setMenuFor)
+  const item = (node: TreeNode) => (
+    <TreeItem
+      id={node.id}
+      textValue={node.title}
+      href={node.href}
+      hasChildItems={node.hasChildren}
+      className="group outline-none"
+      // A right click, the menu key, or Shift+F10 where the browser turns it into a context menu.
+      onContextMenu={(event) => {
+        event.preventDefault()
+        setMenuFor(node.id)
+      }}
+    >
+      <TreeItemContent>
+        {({ isExpanded, isFocused, isFocusVisible, isHovered, level }) => (
+          <div
+            aria-current={current === node.id ? 'page' : undefined}
+            className={`flex min-h-7 cursor-pointer items-center gap-1 rounded-control pr-1 hover:bg-sunken aria-[current=page]:bg-selection aria-[current=page]:font-semibold ${isFocusVisible ? 'outline-2 -outline-offset-2 outline-accent' : ''}`}
+            style={{ paddingLeft: `${4 + (level - 1) * 16}px` }}
+          >
+            <span className="grid size-5 shrink-0 place-items-center text-muted">
+              {node.hasChildren ? (
+                <Button
+                  slot="chevron"
+                  excludeFromTabOrder
+                  aria-hidden
+                  className="grid place-items-center"
+                >
+                  <ChevronRight
+                    size={14}
+                    className={`transition-transform motion-reduce:transition-none ${isExpanded ? 'rotate-90' : ''}`}
+                  />
+                </Button>
+              ) : null}
+            </span>
+            {node.kind === 'collection' || node.hasChildren ? (
+              <Folder size={16} aria-hidden className="shrink-0 text-muted" />
+            ) : (
+              <FileText size={16} aria-hidden className="shrink-0 text-muted" />
+            )}
+            <Title title={node.title} moving={isFocused || isHovered} />
+            <span className="opacity-0 group-hover:opacity-100 group-data-[focused]:opacity-100 has-[[aria-expanded=true]]:opacity-100">
+              <ItemMenu
+                node={node}
+                isOpen={menuFor === node.id}
+                onOpenChange={(open) => {
+                  setMenuFor(open ? node.id : null)
+                }}
+                onAction={(action) => {
+                  onAction(node, action)
+                }}
+              />
+            </span>
+          </div>
+        )}
+      </TreeItemContent>
+      {node.hasChildren ? <Collection items={childrenOf(node.id) ?? []}>{item}</Collection> : null}
+    </TreeItem>
+  )
+  return (
+    <Tree
+      ref={tree}
+      aria-label={label}
+      items={nodes}
+      expandedKeys={expanded}
+      onExpandedChange={onExpandedChange}
+      // Rows are cached by item; these change what a row shows.
+      dependencies={[menuFor, current, childrenOf]}
+      className="outline-none"
+      renderEmptyState={() => (
+        <p className="px-2 text-[13px] text-muted">
+          <Trans>Nothing here yet.</Trans>
+        </p>
+      )}
+    >
+      {item}
+    </Tree>
+  )
+}

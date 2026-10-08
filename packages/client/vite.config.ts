@@ -4,6 +4,7 @@ import { getConfig } from '@lingui/conf'
 import { fileURLToPath } from 'node:url'
 import { lingui, linguiTransformerBabelPreset } from '@lingui/vite-plugin'
 import babel from '@rolldown/plugin-babel'
+import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
@@ -30,6 +31,8 @@ export default defineConfig({
       generatedRouteTree: here('./src/routeTree.gen.ts'),
     }),
     react(),
+    // The utility classes the components use, over the product's tokens (decision-17).
+    tailwindcss(),
     // A build with a missing translation fails (NFR-021).
     lingui({ failOnMissing: true, ...linguiConfig }),
     // The macro plugin is handed its configuration, since it would look for it from the working directory.

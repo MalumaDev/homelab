@@ -7,13 +7,22 @@ import { DocumentPage } from '../views/documents.tsx'
 
 const DocumentRoute = () => {
   const { documentId } = Route.useParams()
+  const collections = useQuery({ queryKey: ['collections'], queryFn: api.collections })
   const document = useQuery({
     queryKey: ['document', documentId],
     queryFn: async () => api.document(documentId),
   })
   if (document.isPending) return <Loading />
   if (document.isError) return <ErrorNotice error={document.error} />
-  return <DocumentPage document={document.data} />
+  const collectionName = collections.data?.collections.find(
+    (each) => each.id === document.data.collectionId,
+  )?.name
+  return (
+    <DocumentPage
+      document={document.data}
+      {...(collectionName === undefined ? {} : { collectionName })}
+    />
+  )
 }
 
 export const Route = createFileRoute('/documents/$documentId')({ component: DocumentRoute })

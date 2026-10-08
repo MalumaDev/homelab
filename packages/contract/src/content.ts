@@ -14,6 +14,9 @@ export const collection = z.object({
   kind: z.enum(['personal', 'shared']),
   // Git storage arrives with S3 (FR-B-02).
   storage: z.literal('database'),
+  // The member's role here: a personal collection's owner, or a collection administrator, writer or
+  // reader (FR-A-07, FR-A-13).
+  role: z.enum(['owner', 'admin', 'writer', 'reader']),
 })
 
 // Who a role or a permission names (FR-A-07, FR-A-08).
@@ -93,7 +96,14 @@ export const collectionName = z.object({ name: title })
 
 export const collections = z.object({ collections: z.array(collection) })
 
-export const documentSummary = z.object({ id: z.string(), title: z.string() })
+// A document in a list: whether it holds documents the member may read, and whether they may edit it
+// (FR-A-13, FR-F-06).
+export const documentSummary = z.object({
+  id: z.string(),
+  title: z.string(),
+  hasChildren: z.boolean(),
+  editable: z.boolean(),
+})
 
 export const documents = z.object({ documents: z.array(documentSummary) })
 
@@ -103,6 +113,13 @@ export const document = z.object({
   title: z.string(),
   body: z.string(),
   createdAt: z.iso.datetime(),
+})
+
+// A document as read: where it is, top-level document first, all of them readable by whoever reads it
+// (FR-A-09, FR-F-07), and whether the member may edit it (FR-A-13).
+export const documentView = document.extend({
+  ancestors: z.array(z.object({ id: z.string(), title: z.string() })).readonly(),
+  editable: z.boolean(),
 })
 
 export const newDocument = z.object({ title: documentTitle })
@@ -126,4 +143,5 @@ export type RoleViews = z.infer<typeof roleViews>
 export type DocumentSummary = z.infer<typeof documentSummary>
 export type Documents = z.infer<typeof documents>
 export type Document = z.infer<typeof document>
+export type DocumentView = z.infer<typeof documentView>
 export type NewDocument = z.input<typeof newDocument>

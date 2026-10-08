@@ -66,6 +66,7 @@ export interface Members {
   last_sign_in_at: string;
   subject: string;
   theme: string | null;
+  titles: string | null;
 }
 
 export interface Permissions {

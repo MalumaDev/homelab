@@ -116,7 +116,9 @@ describe('documents', () => {
     const read = await call(member, 'GET', `/api/documents/${idOf(created)}`)
     expect(read.json()).toMatchObject({ title: 'Plan', body: '', collectionId: notes })
     const list = await call(member, 'GET', `/api/collections/${notes}/documents`)
-    expect(list.json()).toEqual({ documents: [{ id: idOf(created), title: 'Plan' }] })
+    expect(list.json()).toEqual({
+      documents: [{ id: idOf(created), title: 'Plan', hasChildren: false, editable: true }],
+    })
   })
 
   test('AC-B-04-2 a title made only of spaces is refused', async () => {

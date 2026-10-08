@@ -63,7 +63,7 @@ erDiagram
 | `share_links` | Document, token, creator, views | FR-A-15 to FR-A-18 |
 | `access_requests` | Requester, document, note | FR-A-14 |
 | `attachments` | Document, file name in the data directory, type, size | FR-C-10, FR-C-11 |
-| `members` | Subject, name, e-mail, language, theme (light, dark or the device's), layout | FR-A-03, FR-G-11, FR-G-13, FR-F-10, FR-F-12 |
+| `members` | Subject, name, e-mail, language, theme (light, dark or the device's), long titles in the tree (cut or wrapped), layout | FR-A-03, FR-G-11, FR-G-13, FR-F-10, FR-F-12 |
 | `sessions` | SHA-256 of the cookie's random token, member, the groups of that sign-in, expiry | decision-5, FR-A-03, FR-A-04 |
 | `sign_ins` | Sign-ins in progress: state, PKCE verifier, nonce, the address to return to | decision-5, FR-A-01, FR-A-04 |
 | `mcp_tokens` | Member, name, hash, scope, last use, revoked | FR-G-10 |

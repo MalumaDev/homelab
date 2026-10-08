@@ -21,10 +21,10 @@ as an OpenAPI document generated from the Zod contracts; no client is generated 
 
 | Group | Main operations | Module |
 |---|---|---|
-| `me` | Who I am, language, theme, layout | identity |
+| `me` | Who I am, language, theme, long titles (cut or wrapped), layout | identity |
 | `directory` | Members by name or e-mail address and groups by name, for the fields that name who gets a role or a permission | identity |
-| `collections` | List; create, with its roles (administrators); list the roles (whoever reads it); rename and replace the roles at once (collection administrators); unreadable answers 404, not allowed 403 | content, access, admin |
-| `documents` | Tree (a document's readable children; create under it), read, create, rename, place (move with its children and order among the new siblings, in one change; never into itself or another collection), archive, trash, restore, delete | content |
+| `collections` | List, each with the member's role (owner, collection administrator, writer, reader); create, with its roles (administrators); list the roles (whoever reads it); rename and replace the roles at once (collection administrators); unreadable answers 404, not allowed 403 | content, access, admin |
+| `documents` | Tree (a document's readable children, each saying whether it holds readable documents and whether the member may edit it; create under it), read (with its ancestors, top first, and whether the member may edit it), read, create, rename, place (move with its children and order among the new siblings, in one change; never into itself or another collection), archive, trash, restore, delete | content |
 | `invitations` | Invite to a personal collection, list its invitations (whoever reads it), withdraw (its owner); the member's pending ones, accept, decline; leave a collection one was given | access |
 | `permissions` | A document's own read and edit lists, none meaning inherited: listed by whoever reads it, replaced by whoever edits it; a list giving more than the parent is refused (400) | access |
 | `access-requests` | Ask, list (administrators) | access |

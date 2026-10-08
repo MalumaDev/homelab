@@ -9,9 +9,10 @@ import type {
   NewCollection,
   NewDocument,
   PendingInvitations,
+  DocumentView,
 } from '@homelab/contract/content'
 import type { ErrorResponse } from '@homelab/contract/errors'
-import type { Language, Me, Theme } from '@homelab/contract/identity'
+import type { Language, Me, Theme, Titles } from '@homelab/contract/identity'
 
 type Fetcher = (path: string, init: RequestInit) => Promise<Response>
 
@@ -84,6 +85,7 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
     setLanguage: async (language: Language) =>
       request<undefined>('PUT', '/api/me/language', { language }),
     setTheme: async (theme: Theme) => request<undefined>('PUT', '/api/me/theme', { theme }),
+    setTitles: async (titles: Titles) => request<undefined>('PUT', '/api/me/titles', { titles }),
     collections: async () => request<Collections>('GET', '/api/collections'),
     createCollection: async (body: NewCollection) =>
       request<Collection>('POST', '/api/collections', body),
@@ -92,7 +94,15 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
     createDocument: async (collectionId: string, body: NewDocument) =>
       request<Document>('POST', `/api/collections/${id(collectionId)}/documents`, body),
     document: async (documentId: string) =>
-      request<Document>('GET', `/api/documents/${id(documentId)}`),
+      request<DocumentView>('GET', `/api/documents/${id(documentId)}`),
+    children: async (documentId: string) =>
+      request<Documents>('GET', `/api/documents/${id(documentId)}/documents`),
+    createChild: async (documentId: string, body: NewDocument) =>
+      request<Document>('POST', `/api/documents/${id(documentId)}/documents`, body),
+    renameDocument: async (documentId: string, title: string) =>
+      request<undefined>('PUT', `/api/documents/${id(documentId)}/title`, { title }),
+    placeDocument: async (documentId: string, parentId: string | null, index: number) =>
+      request<undefined>('PUT', `/api/documents/${id(documentId)}/place`, { parentId, index }),
     invitations: async () => request<PendingInvitations>('GET', '/api/invitations'),
     answerInvitation: async (invitationId: string, accept: boolean) =>
       request<undefined>(

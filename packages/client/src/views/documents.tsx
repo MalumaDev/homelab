@@ -1,18 +1,42 @@
-// A collection's documents, a new document, a document (FR-B-04): views render what they are given.
-import type { Document, DocumentSummary, NewDocument as Created } from '@homelab/contract/content'
-import { Trans } from '@lingui/react/macro'
+// A collection's documents and the member's role there, a new document, a document with where it is
+// (FR-A-13, FR-B-04, FR-F-07): views render what they are given.
+import type {
+  Collection,
+  DocumentSummary,
+  DocumentView,
+  NewDocument as Created,
+} from '@homelab/contract/content'
+import { Trans, useLingui } from '@lingui/react/macro'
 import { Button, Form, Link } from 'react-aria-components'
 import { ErrorNotice } from '../ui/feedback.tsx'
 import { TitleField } from '../ui/title-field.tsx'
 
 interface DocumentsProps {
   readonly name: string
+  readonly yourRole?: Collection['role']
   readonly documents: readonly DocumentSummary[]
 }
 
-export const Documents = ({ name, documents }: DocumentsProps) => (
+const Role = ({ of: role }: { readonly of: Collection['role'] }) => {
+  const { t } = useLingui()
+  const names: Readonly<Record<Collection['role'], string>> = {
+    owner: t`Owner`,
+    admin: t`Collection administrator`,
+    writer: t`Writer`,
+    reader: t`Reader`,
+  }
+  const roleName = names[role]
+  return (
+    <p className="text-[13px] text-muted">
+      <Trans>Your role: {roleName}</Trans>
+    </p>
+  )
+}
+
+export const Documents = ({ name, yourRole, documents }: DocumentsProps) => (
   <section>
     <h1>{name}</h1>
+    {yourRole === undefined ? null : <Role of={yourRole} />}
     {documents.length === 0 ? (
       <p>
         <Trans>This collection has no documents yet.</Trans>
@@ -51,9 +75,55 @@ export const NewDocument = ({ onCreate, error }: NewDocumentProps) => (
   </Form>
 )
 
+interface DocumentPageProps {
+  readonly document: DocumentView
+  readonly collectionName?: string
+}
+
+// Where the document is, top first: its collection, then every document above it (FR-F-07).
+const Breadcrumbs = ({ document, collectionName = '' }: DocumentPageProps) => {
+  const { t } = useLingui()
+  return (
+    <nav aria-label={t`Breadcrumbs`}>
+      <ol className="flex flex-wrap items-center gap-1 text-[13px] text-muted">
+        {/* Shown once the collection's name is known. */}
+        {collectionName === '' ? null : (
+          <li>
+            <Link
+              href={`/collections/${encodeURIComponent(document.collectionId)}`}
+              className="hover:underline"
+            >
+              {collectionName}
+            </Link>
+          </li>
+        )}
+        {document.ancestors.map((ancestor) => (
+          <li key={ancestor.id} className="flex items-center gap-1">
+            <span aria-hidden>/</span>
+            <Link
+              href={`/documents/${encodeURIComponent(ancestor.id)}`}
+              className="hover:underline"
+            >
+              {ancestor.title}
+            </Link>
+          </li>
+        ))}
+        <li className="flex items-center gap-1">
+          <span aria-hidden>/</span>
+          <span aria-current="page">{document.title}</span>
+        </li>
+      </ol>
+    </nav>
+  )
+}
+
 // The body is empty until the editor arrives (S3).
-export const DocumentPage = ({ document }: { readonly document: Document }) => (
+export const DocumentPage = ({ document, collectionName }: DocumentPageProps) => (
   <article>
+    <Breadcrumbs
+      document={document}
+      {...(collectionName === undefined ? {} : { collectionName })}
+    />
     <h1>{document.title}</h1>
     {document.body === '' ? (
       <p>

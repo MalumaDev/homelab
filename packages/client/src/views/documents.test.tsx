@@ -12,7 +12,12 @@ describe('the documents of a collection', () => {
   })
 
   test('with documents, each a link', async () => {
-    const screen = await show(<Documents name="Notes" documents={[{ id: 'd1', title: 'Plan' }]} />)
+    const screen = await show(
+      <Documents
+        name="Notes"
+        documents={[{ id: 'd1', title: 'Plan', hasChildren: false, editable: true }]}
+      />,
+    )
     await expect
       .element(screen.getByRole('link', { name: 'Plan' }))
       .toHaveAttribute('href', '/documents/d1')
@@ -74,11 +79,47 @@ describe('the documents of a collection', () => {
           title: 'Plan',
           body: '',
           createdAt: '2026-10-07T08:00:00.000Z',
+          ancestors: [],
+          editable: false,
         }}
       />,
     )
     await expect.element(screen.getByRole('heading', { name: 'Plan' })).toBeVisible()
     await expect.element(screen.getByText('This document is empty.')).toBeVisible()
     expect(await accessibilityViolations()).toEqual([])
+  })
+
+  test('FR-F-07 a document says where it is: its collection, then every document above it', async () => {
+    const screen = await show(
+      <DocumentPage
+        collectionName="Team"
+        document={{
+          id: 'd3',
+          collectionId: 'c1',
+          title: 'Setup',
+          body: '',
+          createdAt: '2026-10-07T08:00:00.000Z',
+          ancestors: [
+            { id: 'd1', title: 'Guide' },
+            { id: 'd2', title: 'Accounts' },
+          ],
+          editable: false,
+        }}
+      />,
+    )
+    const crumbs = screen.getByRole('navigation', { name: 'Breadcrumbs' })
+    await expect
+      .element(crumbs.getByRole('link', { name: 'Team' }))
+      .toHaveAttribute('href', '/collections/c1')
+    await expect
+      .element(crumbs.getByRole('link', { name: 'Accounts' }))
+      .toHaveAttribute('href', '/documents/d2')
+    await expect.element(crumbs.getByText('Setup')).toHaveAttribute('aria-current', 'page')
+    expect(await accessibilityViolations()).toEqual([])
+  })
+
+  test('the collection page says the member’s role', async () => {
+    const screen = await show(<Documents name="Team" yourRole="reader" documents={[]} />)
+    await expect.element(screen.getByText('Your role: Reader')).toBeVisible()
   })
 })

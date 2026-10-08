@@ -82,6 +82,17 @@ export const narrow = (who: Who, above: Rights, grants: readonly Grant[]): Right
   return { read, edit: above.edit && editsHere && read, administer: false }
 }
 
+// The member's role in a collection, as the screens name it (FR-A-07, FR-A-13).
+export const roleOf = (
+  who: Who,
+  collection: Place['collection'],
+): 'owner' | 'admin' | 'writer' | 'reader' => {
+  if (collection.kind === 'personal' && collection.ownerId === who.id) return 'owner'
+  const rights = collectionRights(who, collection)
+  if (rights.administer) return 'admin'
+  return rights.edit ? 'writer' : 'reader'
+}
+
 export const rightsAt = (who: Who, place: Place): Rights =>
   place.documents.reduce(
     (above, { grants }) => narrow(who, above, grants),

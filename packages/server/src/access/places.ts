@@ -285,10 +285,53 @@ export const readableChildren = async (
     }
     children.set(row.id, child)
   }
-  return [...children].flatMap(([id, child]) => {
+  const visible = [...children].flatMap(([id, child]) => {
     const rights = narrow(who, above, grants(child.rows))
     return rights.read ? [{ id, title: child.title, rights }] : []
   })
+  // Whether each holds a document the member may read: one more query for all of them.
+  const below =
+    visible.length === 0
+      ? []
+      : await db
+          .selectFrom('documents')
+          .leftJoin('permissions', 'permissions.document_id', 'documents.id')
+          .select([
+            'documents.id',
+            'documents.parent_id',
+            'permissions.right',
+            'permissions.subject_kind',
+            'permissions.subject',
+          ])
+          .where(
+            'documents.parent_id',
+            'in',
+            visible.map((child) => child.id),
+          )
+          .execute()
+  const grandchildren = new Map<string, { parent: string; rows: GrantRow[] }>()
+  for (const row of below) {
+    if (row.parent_id === null) continue
+    const grandchild = grandchildren.get(row.id) ?? { parent: row.parent_id, rows: [] }
+    if (row.right !== null && row.subject_kind !== null) {
+      grandchild.rows.push({
+        right: row.right,
+        subject_kind: row.subject_kind,
+        subject: row.subject,
+      })
+    }
+    grandchildren.set(row.id, grandchild)
+  }
+  const rightsOf = new Map(visible.map((child) => [child.id, child.rights]))
+  const withChildren = new Set(
+    [...grandchildren.values()].flatMap(({ parent, rows: theirs }) => {
+      const parentRights = rightsOf.get(parent)
+      return parentRights !== undefined && narrow(who, parentRights, grants(theirs)).read
+        ? [parent]
+        : []
+    }),
+  )
+  return visible.map((child) => ({ ...child, hasChildren: withChildren.has(child.id) }))
 }
 
 // A document the member may read, where it is and what they may do there; undefined otherwise, which

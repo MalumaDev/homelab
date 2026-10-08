@@ -7,6 +7,9 @@ export const language = z.enum(['en', 'it'])
 // A light or dark interface, or the setting of the member's device, the default (FR-F-12).
 export const theme = z.enum(['light', 'dark', 'device'])
 
+// Long titles in the tree: cut and scrolled when pointed at, the default, or wrapped (FR-F-11).
+export const titles = z.enum(['cut', 'wrap'])
+
 export const me = z.object({
   id: z.string(),
   name: z.string(),
@@ -14,10 +17,13 @@ export const me = z.object({
   isAdmin: z.boolean(),
   language,
   theme,
+  titles,
 })
 
 export const languageChoice = z.object({ language })
 export const themeChoice = z.object({ theme })
+
+export const titlesChoice = z.object({ titles })
 
 // Members by name or e-mail address and groups by name, for the fields that name who gets a role or a permission (FR-A-07).
 export const directoryQuery = z.object({ q: z.string().trim().min(1).max(100) })
@@ -30,4 +36,5 @@ export const directory = z.object({
 export type Me = z.infer<typeof me>
 export type Language = z.infer<typeof language>
 export type Theme = z.infer<typeof theme>
+export type Titles = z.infer<typeof titles>
 export type Directory = z.infer<typeof directory>

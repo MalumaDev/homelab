@@ -1,9 +1,10 @@
 ---
 id: TASK-60.9
 title: 'S2a step 9: Tree and collection screens'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-07 14:51'
+updated_date: '2026-10-08 06:42'
 labels: []
 dependencies: []
 parent_task_id: TASK-60
@@ -18,6 +19,6 @@ Step 9 of docs/plans/s2a-permissions-tree.md: see its Steps table for the first 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The step's criteria have passing tests named after them
-- [ ] #2 make verify passes and the step's evidence is in the plan
+- [x] #1 The step's criteria have passing tests named after them
+- [x] #2 make verify passes and the step's evidence is in the plan
 <!-- AC:END -->

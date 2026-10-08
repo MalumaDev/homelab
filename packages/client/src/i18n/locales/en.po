@@ -32,14 +32,35 @@ msgstr "Accept"
 msgid "Account: {0}"
 msgstr "Account: {0}"
 
+#: src/shell/sidebar-tree.tsx
+msgid "Actions for {title}"
+msgstr "Actions for {title}"
+
 #: src/ui/title-field.tsx
 msgid "At most {documentTitleLimit} characters."
 msgstr "At most {documentTitleLimit} characters."
+
+#: src/views/documents.tsx
+msgid "Breadcrumbs"
+msgstr "Breadcrumbs"
+
+#: src/shell/title-dialog.tsx
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/views/documents.tsx
+msgid "Collection administrator"
+msgstr "Collection administrator"
+
+#: src/routes/__root.tsx
+msgid "Collections"
+msgstr "Collections"
 
 #: src/views/new-collection.tsx
 msgid "Create collection"
 msgstr "Create collection"
 
+#: src/shell/sidebar.tsx
 #: src/views/documents.tsx
 msgid "Create document"
 msgstr "Create document"
@@ -92,6 +113,14 @@ msgstr "Light"
 msgid "Loading…"
 msgstr "Loading…"
 
+#: src/shell/sidebar-tree.tsx
+msgid "Move down"
+msgstr "Move down"
+
+#: src/shell/sidebar-tree.tsx
+msgid "Move up"
+msgstr "Move up"
+
 #: src/views/new-collection.tsx
 msgid "Name"
 msgstr "Name"
@@ -101,22 +130,54 @@ msgid "New collection"
 msgstr "New collection"
 
 #: src/routes/collections.$collectionId.tsx
+#: src/shell/sidebar-tree.tsx
 msgid "New document"
 msgstr "New document"
+
+#: src/shell/sidebar.tsx
+msgid "New document in {askedTitle}"
+msgstr "New document in {askedTitle}"
+
+#: src/shell/sidebar-tree.tsx
+msgid "New document inside"
+msgstr "New document inside"
+
+#: src/shell/sidebar-tree.tsx
+msgid "Nothing here yet."
+msgstr "Nothing here yet."
 
 #: src/views/new-collection.tsx
 msgid "Only you can see a personal collection, and those you invite. It is private within the system, not from whoever runs the server."
 msgstr "Only you can see a personal collection, and those you invite. It is private within the system, not from whoever runs the server."
 
+#: src/views/documents.tsx
+msgid "Owner"
+msgstr "Owner"
+
+#: src/shell/sidebar.tsx
 #: src/views/collections.tsx
 #: src/views/new-collection.tsx
 msgid "Personal"
 msgstr "Personal"
 
+#: src/views/documents.tsx
+msgid "Reader"
+msgstr "Reader"
+
 #: src/ui/reload-prompt.tsx
 msgid "Reload"
 msgstr "Reload"
 
+#: src/shell/sidebar-tree.tsx
+#: src/shell/sidebar.tsx
+msgid "Rename"
+msgstr "Rename"
+
+#: src/shell/sidebar.tsx
+msgid "Rename {askedTitle}"
+msgstr "Rename {askedTitle}"
+
+#: src/shell/sidebar.tsx
 #: src/views/collections.tsx
 #: src/views/new-collection.tsx
 msgid "Shared"
@@ -146,6 +207,14 @@ msgstr "This document is empty."
 msgid "Title"
 msgstr "Title"
 
+#: src/shell/account-menu.tsx
+msgid "Wrap long titles in the tree"
+msgstr "Wrap long titles in the tree"
+
+#: src/views/documents.tsx
+msgid "Writer"
+msgstr "Writer"
+
 #: src/views/collections.tsx
 msgid "You have no collections yet."
 msgstr "You have no collections yet."
@@ -153,3 +222,7 @@ msgstr "You have no collections yet."
 #: src/routes/index.tsx
 msgid "Your collections"
 msgstr "Your collections"
+
+#: src/views/documents.tsx
+msgid "Your role: {roleName}"
+msgstr "Your role: {roleName}"

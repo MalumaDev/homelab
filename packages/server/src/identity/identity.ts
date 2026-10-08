@@ -9,9 +9,12 @@ import {
   languageChoice,
   theme as themes,
   themeChoice,
+  titles as titleChoices,
+  titlesChoice,
   me,
   type Language,
   type Theme,
+  type Titles,
 } from '@homelab/contract/identity'
 import type { FastifyRequest } from 'fastify'
 import { sql, type Kysely } from 'kysely'
@@ -36,6 +39,7 @@ export interface Member {
   readonly groups: readonly string[]
   readonly language: Language
   readonly theme: Theme
+  readonly titles: Titles
 }
 
 // The member of the request's session, or undefined.
@@ -56,6 +60,7 @@ export const memberOf = async (
       'members.email',
       'members.language',
       'members.theme',
+      'members.titles',
       'sessions.groups',
     ])
     .where('sessions.token_hash', '=', hash(token))
@@ -74,6 +79,7 @@ export const memberOf = async (
       : [],
     language: languages.safeParse(row.language).data ?? 'en',
     theme: themes.safeParse(row.theme).data ?? 'device',
+    titles: titleChoices.safeParse(row.titles).data ?? 'cut',
   }
 }
 
@@ -296,6 +302,21 @@ export const registerIdentity = (
       await db
         .updateTable('members')
         .set({ theme: request.body.theme })
+        .where('id', '=', member.id)
+        .execute()
+      return reply.code(204).send(null)
+    },
+  )
+
+  // A preference of the member's own, like the theme (FR-F-11).
+  app.put(
+    '/api/me/titles',
+    { schema: { body: titlesChoice, response: { 204: z.null(), default: errorResponse } } },
+    async (request, reply) => {
+      const member = await authenticator(db, config, now)(request)
+      await db
+        .updateTable('members')
+        .set({ titles: request.body.titles })
         .where('id', '=', member.id)
         .execute()
       return reply.code(204).send(null)

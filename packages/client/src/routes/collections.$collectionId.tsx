@@ -22,23 +22,33 @@ const CollectionPage = () => {
       await navigate({ to: '/documents/$documentId', params: { documentId: created.id } })
     },
   })
-  const name = collections.data?.collections.find((each) => each.id === collectionId)?.name ?? ''
+  const collection = collections.data?.collections.find((each) => each.id === collectionId)
+  const name = collection?.name ?? ''
   return (
     <>
       {documents.isPending ? <Loading /> : null}
       {documents.isError ? <ErrorNotice error={documents.error} /> : null}
       {documents.data === undefined ? null : (
-        <Documents name={name} documents={documents.data.documents} />
+        <Documents
+          name={name}
+          {...(collection === undefined ? {} : { yourRole: collection.role })}
+          documents={documents.data.documents}
+        />
       )}
-      <h2>
-        <Trans>New document</Trans>
-      </h2>
-      <NewDocument
-        onCreate={({ title }) => {
-          create.mutate(title)
-        }}
-        {...(create.isError ? { error: create.error } : {})}
-      />
+      {/* Only who may write here is offered to (FR-A-13). */}
+      {collection === undefined || collection.role === 'reader' ? null : (
+        <>
+          <h2>
+            <Trans>New document</Trans>
+          </h2>
+          <NewDocument
+            onCreate={({ title }) => {
+              create.mutate(title)
+            }}
+            {...(create.isError ? { error: create.error } : {})}
+          />
+        </>
+      )}
     </>
   )
 }

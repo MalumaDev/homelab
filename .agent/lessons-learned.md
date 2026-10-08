@@ -123,3 +123,13 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
 - **Rule:** an idempotence guard looks inside the section it writes to, not the whole file; and an
   acceptance criterion such as "the evidence is in the plan" is checked by reading the result before the
   task is set *Done*.
+
+## L-015 A style that is never looked at can be missing for weeks (2026-10-08)
+
+- **What happened:** S2a step 2 added Tailwind's Vite plugin as a dependency but never registered it, so
+  no utility class had any effect. Every test passed: unit, stories with axe and end-to-end all look at
+  roles, text and behaviour, and the tokens' colours still applied. It was found in step 9, when a tree
+  row measured 0 wide.
+- **Rule:** a step that brings in a styling tool leaves one test that fails without it (here the long-title
+  story, whose title only overflows in a 16rem sidebar); and a new screen is looked at once, in a
+  screenshot or the catalogue, before its step closes.

@@ -6,6 +6,7 @@ import {
   collections,
   document,
   documents,
+  documentView,
   newCollection,
   newDocument,
 } from '@homelab/contract/content'
@@ -21,7 +22,7 @@ import {
   readableChildren,
   readableCollections,
 } from '../access/places.ts'
-import { collectionRights } from '../access/rights.ts'
+import { collectionRights, roleOf } from '../access/rights.ts'
 import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Member } from '../identity/identity.ts'
@@ -50,13 +51,24 @@ export const registerContent = (
     async (request, _reply) => {
       const member = await authenticate(request)
       const rows = await readableCollections(db, member)
+      // ponytail: one more query per collection for the member's role; one query for all when a
+      // member's list grows past tens.
+      const places = await Promise.all(rows.map(async (row) => collectionOf(db, row.id)))
       return {
-        collections: rows.map((row) => ({
-          id: row.id,
-          name: row.name,
-          kind: row.kind === 'shared' ? ('shared' as const) : ('personal' as const),
-          storage: 'database' as const,
-        })),
+        collections: rows.flatMap((row, index) => {
+          const place = places[index]
+          return place === undefined
+            ? []
+            : [
+                {
+                  id: row.id,
+                  name: row.name,
+                  kind: place.kind,
+                  storage: 'database' as const,
+                  role: roleOf(member, place),
+                },
+              ]
+        }),
       }
     },
   )
@@ -99,7 +111,13 @@ export const registerContent = (
         }),
         now,
       )
-      return reply.code(201).send({ id, name, kind, storage: 'database' })
+      return reply.code(201).send({
+        id,
+        name,
+        kind,
+        storage: 'database',
+        role: kind === 'personal' ? 'owner' : 'admin',
+      })
     },
   )
 
@@ -143,7 +161,14 @@ export const registerContent = (
       const member = await authenticate(request)
       const rights = await readable(member, request.params.id)
       const children = await readableChildren(db, member, request.params.id, null, rights)
-      return { documents: children.map(({ id, title }) => ({ id, title })) }
+      return {
+        documents: children.map(({ id, title, hasChildren, rights: { edit } }) => ({
+          id,
+          title,
+          hasChildren,
+          editable: edit,
+        })),
+      }
     },
   )
 
@@ -173,9 +198,11 @@ export const registerContent = (
 
   app.get(
     '/api/documents/:id',
-    { schema: { params: byId, response: { 200: document, default: errorResponse } } },
+    { schema: { params: byId, response: { 200: documentView, default: errorResponse } } },
     async (request, _reply) => {
       const member = await authenticate(request)
+      const found = await documentAt(db, member, request.params.id)
+      if (found === undefined) throw httpError(404, 'no such document')
       const row = await db
         .selectFrom('documents')
         .select([
@@ -187,15 +214,28 @@ export const registerContent = (
         ])
         .where('documents.id', '=', request.params.id)
         .executeTakeFirst()
-      if (row === undefined || (await documentAt(db, member, row.id)) === undefined) {
-        throw httpError(404, 'no such document')
-      }
+      if (row === undefined) throw httpError(404, 'no such document')
+      // Whoever reads a document reads every document above it (FR-A-09), so their titles may show.
+      const above = found.located.path.slice(0, -1)
+      const titles =
+        above.length === 0
+          ? []
+          : await db
+              .selectFrom('documents')
+              .select(['id', 'title'])
+              .where('id', 'in', above)
+              .execute()
       return {
         id: row.id,
         collectionId: row.collection_id,
         title: row.title,
         body: row.body,
         createdAt: row.created_at,
+        ancestors: above.map((id) => ({
+          id,
+          title: titles.find((each) => each.id === id)?.title ?? '',
+        })),
+        editable: found.rights.edit,
       }
     },
   )

@@ -118,7 +118,14 @@ export const registerTree = (
         request.params.id,
         rights,
       )
-      return { documents: children.map(({ id, title }) => ({ id, title })) }
+      return {
+        documents: children.map(({ id, title, hasChildren, rights: { edit } }) => ({
+          id,
+          title,
+          hasChildren,
+          editable: edit,
+        })),
+      }
     },
   )
 

@@ -1,6 +1,14 @@
-// The member's own menu: who they are, their language and theme, and signing out (FR-G-13, FR-F-12, FR-A-05).
+// The member's own menu: who they are, their language, theme and long titles, and signing out (FR-G-13,
+// FR-F-11, FR-F-12, FR-A-05).
 // A view: it receives the member and reports choices; the shell route talks to the server.
-import { theme as themes, type Language, type Me, type Theme } from '@homelab/contract/identity'
+import {
+  theme as themes,
+  titles as titleChoices,
+  type Language,
+  type Me,
+  type Theme,
+  type Titles,
+} from '@homelab/contract/identity'
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
   Button,
@@ -8,6 +16,8 @@ import {
   DialogTrigger,
   Heading,
   Popover,
+  SwitchButton,
+  SwitchField,
   ToggleButton,
   ToggleButtonGroup,
 } from 'react-aria-components'
@@ -17,6 +27,7 @@ interface AccountMenuProps {
   readonly me: Me
   readonly onLanguage: (language: Language) => void
   readonly onTheme: (theme: Theme) => void
+  readonly onTitles: (titles: Titles) => void
   readonly onSignOut: () => void
 }
 
@@ -28,7 +39,7 @@ const initials = (name: string): string =>
     .slice(0, 2)
     .toUpperCase()
 
-export const AccountMenu = ({ me, onLanguage, onTheme, onSignOut }: AccountMenuProps) => {
+export const AccountMenu = ({ me, onLanguage, onTheme, onTitles, onSignOut }: AccountMenuProps) => {
   const { t } = useLingui()
   const themeLabelId = useId()
   const themeLabel: Readonly<Record<Theme, string>> = {
@@ -96,6 +107,19 @@ export const AccountMenu = ({ me, onLanguage, onTheme, onSignOut }: AccountMenuP
                 ))}
               </ToggleButtonGroup>
             </div>
+            <SwitchField
+              isSelected={me.titles === 'wrap'}
+              onChange={(wrap) => {
+                onTitles(wrap ? titleChoices.enum.wrap : titleChoices.enum.cut)
+              }}
+            >
+              <SwitchButton className="group flex items-center gap-2 text-[13px] font-semibold text-ink">
+                <span className="flex h-5 w-9 shrink-0 items-center rounded-full border border-control bg-sunken p-0.5 group-selected:bg-accent group-focus-visible:ring-2 group-focus-visible:ring-accent">
+                  <span className="size-3.5 rounded-full bg-ink transition-transform group-selected:translate-x-4 group-selected:bg-on-accent motion-reduce:transition-none" />
+                </span>
+                <Trans>Wrap long titles in the tree</Trans>
+              </SwitchButton>
+            </SwitchField>
           </div>
           <div className="border-t border-line px-3 py-2">
             <Button
