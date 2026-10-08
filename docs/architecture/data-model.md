@@ -74,6 +74,6 @@ erDiagram
 | `mcp_tokens` | Member, name, hash, scope, last use, revoked | FR-G-10 |
 | `bindings`, `git_credentials`, `ssh_hosts` | Bound part, remote, branch, subfolder, mode; encrypted credentials; approved fingerprints | FR-G-01 to FR-G-05 |
 | `audit` | Time, actor, action, target, outcome; append-only by triggers | FR-D-07 to FR-D-10 |
-| `settings` | Workspace settings (offline set, intervals) | FR-C-13, NFR-040 |
+| `settings` | Workspace settings, one row: emoji icons on or off (off by default); later the offline set and intervals | FR-B-20, FR-C-13, NFR-040 |
 | `search_index` | FTS5 table: title, body and tags, stemmed in Italian and English | decision-4 |
 | `schema_migrations` | Applied migrations | decision-8 |

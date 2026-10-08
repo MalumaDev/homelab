@@ -101,6 +101,11 @@ export interface Sessions {
   token_hash: string;
 }
 
+export interface Settings {
+  emoji: Generated<number>;
+  id: Generated<number | null>;
+}
+
 export interface Shares {
   created_at: string;
   created_by: string;
@@ -135,6 +140,7 @@ export interface DB {
   members: Members;
   permissions: Permissions;
   sessions: Sessions;
+  settings: Settings;
   shares: Shares;
   sign_ins: SignIns;
   tags: Tags;

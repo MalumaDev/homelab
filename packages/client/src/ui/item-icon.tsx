@@ -4,6 +4,7 @@ import type { Icon } from '@homelab/contract/icons'
 import { FileText, Folder } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { hueStyle } from '../views/tags-data.ts'
+import { EmojiImage } from './emoji-text.tsx'
 
 const SymbolIcon = lazy(async () => import('./symbol-icon.tsx'))
 
@@ -17,7 +18,13 @@ interface ItemIconProps {
 export const ItemIcon = ({ icon, folder, size = 16 }: ItemIconProps) => {
   const fallback = () =>
     folder ? <Folder size={size} aria-hidden /> : <FileText size={size} aria-hidden />
-  if (icon === null || icon.kind === 'emoji')
+  if (icon?.kind === 'emoji')
+    return (
+      <span className="grid shrink-0 place-items-center" style={{ fontSize: size }}>
+        <EmojiImage emoji={icon.emoji} />
+      </span>
+    )
+  if (icon === null)
     return <span className="grid shrink-0 place-items-center text-muted">{fallback()}</span>
   const glyph = (
     <Suspense fallback={fallback()}>

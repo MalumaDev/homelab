@@ -19,6 +19,10 @@ msgstr "{from} ti invita a leggere {name}"
 msgid "{left, plural, one {# character left} other {# characters left}}"
 msgstr "{left, plural, one {# carattere rimasto} other {# caratteri rimasti}}"
 
+#: src/views/icon-picker.tsx
+msgid "{shown} of {total} shown; type to find the others."
+msgstr "{shown} di {total} mostrate; scrivi per trovare le altre."
+
 #: src/views/sharing.tsx
 msgid "{views, plural, one {# view} other {# views}}"
 msgstr "{views, plural, one {# visita} other {# visite}}"
@@ -27,6 +31,10 @@ msgstr "{views, plural, one {# visita} other {# visite}}"
 msgid "A document never gives more than the level above it."
 msgstr "Un documento non dà mai più del livello sopra di lui."
 
+#: src/views/about.tsx
+msgid "A knowledge base for your team: nested documents, shared by group, with their history."
+msgstr "Una base di conoscenza per il tuo team: documenti annidati, condivisi per gruppo, con la loro storia."
+
 #: src/views/access/access-dialogs.tsx
 msgid "A member you invite gets in once they accept; a group’s members get in at once. A personal collection is never open to every member."
 msgstr "Un membro invitato entra quando accetta; i membri di un gruppo entrano subito. Una collezione personale non si apre mai a tutti i membri."
@@ -34,6 +42,11 @@ msgstr "Un membro invitato entra quando accetta; i membri di un gruppo entrano s
 #: src/ui/reload-prompt.tsx
 msgid "A new version is available. Reload the page to keep working."
 msgstr "È disponibile una nuova versione. Ricarica la pagina per continuare a lavorare."
+
+#: src/shell/account-menu.tsx
+#: src/views/about.tsx
+msgid "About"
+msgstr "Informazioni"
 
 #: src/views/invitations.tsx
 msgid "Accept"
@@ -206,6 +219,22 @@ msgstr "Trascina {0}"
 msgid "Edit tags"
 msgstr "Modifica le etichette"
 
+#: src/views/icon-picker.tsx
+msgid "Emoji"
+msgstr "Emoji"
+
+#: src/views/about.tsx
+msgid "Emoji graphics: <0>Twemoji</0>, by Twitter, Inc. and other contributors, licensed under <1>CC BY 4.0</1>. Unmodified."
+msgstr "Grafica delle emoji: <0>Twemoji</0>, di Twitter, Inc. e altri contributori, con licenza <1>CC BY 4.0</1>. Non modificata."
+
+#: src/shell/account-menu.tsx
+msgid "Emoji icons for everyone"
+msgstr "Icone emoji per tutti"
+
+#: src/views/about.tsx
+msgid "Emoji names: <0>emojibase-data</0> (MIT), from the <1>Unicode CLDR</1> data (Unicode License v3)."
+msgstr "Nomi delle emoji: <0>emojibase-data</0> (MIT), dai dati <1>Unicode CLDR</1> (Unicode License v3)."
+
 #: src/shell/account-menu.tsx
 msgid "English"
 msgstr "Inglese"
@@ -226,6 +255,22 @@ msgstr "Verde"
 #: src/views/access/access-editor.tsx
 msgid "group"
 msgstr "gruppo"
+
+#: src/views/icon-picker.tsx
+msgid "Icon"
+msgstr "Icona"
+
+#: src/views/icon-picker.tsx
+msgid "Icon colour"
+msgstr "Colore dell’icona"
+
+#: src/views/icon-picker.tsx
+msgid "Icons"
+msgstr "Icone"
+
+#: src/views/about.tsx
+msgid "Icons: <0>Lucide</0> (ISC)."
+msgstr "Icone: <0>Lucide</0> (ISC)."
 
 #: src/ui/feedback.tsx
 msgid "If it happens again, give this code to an administrator: {requestId}"
@@ -342,6 +387,14 @@ msgstr "Nuovo documento in {askedTitle}"
 msgid "New document inside"
 msgstr "Nuovo documento dentro"
 
+#: src/views/icon-picker.tsx
+msgid "No colour"
+msgstr "Nessun colore"
+
+#: src/views/icon-picker.tsx
+msgid "No icon matches “{typed}”."
+msgstr "Nessuna icona per “{typed}”."
+
 #: src/views/access/access-editor.tsx
 msgid "No one found."
 msgstr "Nessuno trovato."
@@ -454,6 +507,10 @@ msgstr "Togli"
 msgid "Remove {name}"
 msgstr "Togli {name}"
 
+#: src/views/icon-picker.tsx
+msgid "Remove icon"
+msgstr "Togli l’icona"
+
 #: src/views/tags.tsx
 msgid "Remove the tag {name}"
 msgstr "Togli l’etichetta {name}"
@@ -490,6 +547,14 @@ msgstr "Revocare il link? Smette subito di funzionare, e a chi lo apre viene det
 #: src/views/access/access-dialogs.tsx
 msgid "Save"
 msgstr "Salva"
+
+#: src/views/icon-picker.tsx
+msgid "Search emoji"
+msgstr "Cerca un’emoji"
+
+#: src/views/icon-picker.tsx
+msgid "Search icons"
+msgstr "Cerca un’icona"
 
 #: src/shell/sidebar.tsx
 #: src/views/collections.tsx
@@ -536,6 +601,10 @@ msgstr "Il cestino è vuoto."
 #: src/shell/account-menu.tsx
 msgid "Theme"
 msgstr "Tema"
+
+#: src/views/about.tsx
+msgid "Third-party works"
+msgstr "Opere di terzi"
 
 #: src/views/documents.tsx
 msgid "This collection has no documents yet."

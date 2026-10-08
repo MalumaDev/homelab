@@ -19,6 +19,10 @@ msgstr "{from} invites you to read {name}"
 msgid "{left, plural, one {# character left} other {# characters left}}"
 msgstr "{left, plural, one {# character left} other {# characters left}}"
 
+#: src/views/icon-picker.tsx
+msgid "{shown} of {total} shown; type to find the others."
+msgstr "{shown} of {total} shown; type to find the others."
+
 #: src/views/sharing.tsx
 msgid "{views, plural, one {# view} other {# views}}"
 msgstr "{views, plural, one {# view} other {# views}}"
@@ -27,6 +31,10 @@ msgstr "{views, plural, one {# view} other {# views}}"
 msgid "A document never gives more than the level above it."
 msgstr "A document never gives more than the level above it."
 
+#: src/views/about.tsx
+msgid "A knowledge base for your team: nested documents, shared by group, with their history."
+msgstr "A knowledge base for your team: nested documents, shared by group, with their history."
+
 #: src/views/access/access-dialogs.tsx
 msgid "A member you invite gets in once they accept; a group’s members get in at once. A personal collection is never open to every member."
 msgstr "A member you invite gets in once they accept; a group’s members get in at once. A personal collection is never open to every member."
@@ -34,6 +42,11 @@ msgstr "A member you invite gets in once they accept; a group’s members get in
 #: src/ui/reload-prompt.tsx
 msgid "A new version is available. Reload the page to keep working."
 msgstr "A new version is available. Reload the page to keep working."
+
+#: src/shell/account-menu.tsx
+#: src/views/about.tsx
+msgid "About"
+msgstr "About"
 
 #: src/views/invitations.tsx
 msgid "Accept"
@@ -206,6 +219,22 @@ msgstr "Drag {0}"
 msgid "Edit tags"
 msgstr "Edit tags"
 
+#: src/views/icon-picker.tsx
+msgid "Emoji"
+msgstr "Emoji"
+
+#: src/views/about.tsx
+msgid "Emoji graphics: <0>Twemoji</0>, by Twitter, Inc. and other contributors, licensed under <1>CC BY 4.0</1>. Unmodified."
+msgstr "Emoji graphics: <0>Twemoji</0>, by Twitter, Inc. and other contributors, licensed under <1>CC BY 4.0</1>. Unmodified."
+
+#: src/shell/account-menu.tsx
+msgid "Emoji icons for everyone"
+msgstr "Emoji icons for everyone"
+
+#: src/views/about.tsx
+msgid "Emoji names: <0>emojibase-data</0> (MIT), from the <1>Unicode CLDR</1> data (Unicode License v3)."
+msgstr "Emoji names: <0>emojibase-data</0> (MIT), from the <1>Unicode CLDR</1> data (Unicode License v3)."
+
 #: src/shell/account-menu.tsx
 msgid "English"
 msgstr "English"
@@ -226,6 +255,22 @@ msgstr "Green"
 #: src/views/access/access-editor.tsx
 msgid "group"
 msgstr "group"
+
+#: src/views/icon-picker.tsx
+msgid "Icon"
+msgstr "Icon"
+
+#: src/views/icon-picker.tsx
+msgid "Icon colour"
+msgstr "Icon colour"
+
+#: src/views/icon-picker.tsx
+msgid "Icons"
+msgstr "Icons"
+
+#: src/views/about.tsx
+msgid "Icons: <0>Lucide</0> (ISC)."
+msgstr "Icons: <0>Lucide</0> (ISC)."
 
 #: src/ui/feedback.tsx
 msgid "If it happens again, give this code to an administrator: {requestId}"
@@ -342,6 +387,14 @@ msgstr "New document in {askedTitle}"
 msgid "New document inside"
 msgstr "New document inside"
 
+#: src/views/icon-picker.tsx
+msgid "No colour"
+msgstr "No colour"
+
+#: src/views/icon-picker.tsx
+msgid "No icon matches “{typed}”."
+msgstr "No icon matches “{typed}”."
+
 #: src/views/access/access-editor.tsx
 msgid "No one found."
 msgstr "No one found."
@@ -454,6 +507,10 @@ msgstr "Remove"
 msgid "Remove {name}"
 msgstr "Remove {name}"
 
+#: src/views/icon-picker.tsx
+msgid "Remove icon"
+msgstr "Remove icon"
+
 #: src/views/tags.tsx
 msgid "Remove the tag {name}"
 msgstr "Remove the tag {name}"
@@ -490,6 +547,14 @@ msgstr "Revoke the link? It stops working at once, and whoever opens it is told 
 #: src/views/access/access-dialogs.tsx
 msgid "Save"
 msgstr "Save"
+
+#: src/views/icon-picker.tsx
+msgid "Search emoji"
+msgstr "Search emoji"
+
+#: src/views/icon-picker.tsx
+msgid "Search icons"
+msgstr "Search icons"
 
 #: src/shell/sidebar.tsx
 #: src/views/collections.tsx
@@ -536,6 +601,10 @@ msgstr "The trash is empty."
 #: src/shell/account-menu.tsx
 msgid "Theme"
 msgstr "Theme"
+
+#: src/views/about.tsx
+msgid "Third-party works"
+msgstr "Third-party works"
 
 #: src/views/documents.tsx
 msgid "This collection has no documents yet."

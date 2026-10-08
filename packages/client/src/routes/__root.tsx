@@ -10,6 +10,7 @@ import { I18nProvider, RouterProvider } from 'react-aria-components'
 import { api, useStaleRelease } from '../api/client.ts'
 import { activate, browserLanguage } from '../i18n/i18n.ts'
 import { AccountMenu } from '../shell/account-menu.tsx'
+import { settingsKey, useEmojiOn } from '../shell/icon-choice.ts'
 import { MenuButton, NavDrawer } from '../shell/nav-drawer.tsx'
 import { useNarrow } from '../shell/narrow.ts'
 import { Sidebar } from '../shell/sidebar.tsx'
@@ -66,6 +67,12 @@ const Shell = () => {
     applyTitles(chosen)
     void api.setTitles(chosen).then(async () => queryClient.invalidateQueries({ queryKey: ['me'] }))
   }
+  const emoji = useEmojiOn(me.data !== undefined)
+  const chooseEmoji = (on: boolean) => {
+    void api
+      .setSettings({ emoji: on })
+      .then(async () => queryClient.invalidateQueries({ queryKey: settingsKey }))
+  }
   // React Aria's links navigate through the router, without reloading the page; its own words (such as
   // a tree's "Expand") follow the member's language, not the browser's.
   return (
@@ -95,6 +102,8 @@ const Shell = () => {
               onTheme={chooseTheme}
               onTitles={chooseTitles}
               onSignOut={signOut}
+              emoji={emoji}
+              onEmoji={chooseEmoji}
             />
           )}
         </header>

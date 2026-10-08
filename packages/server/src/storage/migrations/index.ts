@@ -14,6 +14,7 @@ import { shares } from './0011-shares.ts'
 import { documentStatus } from './0012-document-status.ts'
 import { tags } from './0013-tags.ts'
 import { icons } from './0014-icons.ts'
+import { settings } from './0015-settings.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -30,4 +31,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0012-document-status': documentStatus,
   '0013-tags': tags,
   '0014-icons': icons,
+  '0015-settings': settings,
 }

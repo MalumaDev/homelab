@@ -25,6 +25,8 @@ import type { ErrorResponse } from '@homelab/contract/errors'
 import type { DocumentShare, ShareLink, ShareList, SharedDocument } from '@homelab/contract/shares'
 import type { Directory, Language, Me, Theme, Titles } from '@homelab/contract/identity'
 import type { Hue, TagList } from '@homelab/contract/tags'
+import type { Icon } from '@homelab/contract/icons'
+import type { Settings } from '@homelab/contract/settings'
 
 type Fetcher = (path: string, init: RequestInit) => Promise<Response>
 
@@ -140,6 +142,12 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
     setTags: async (documentId: string, tags: readonly string[]) =>
       request<undefined>('PUT', `/api/documents/${id(documentId)}/tags`, { tags }),
     tags: async () => request<TagList>('GET', '/api/tags'),
+    setDocumentIcon: async (documentId: string, icon: Icon | null) =>
+      request<undefined>('PUT', `/api/documents/${id(documentId)}/icon`, { icon }),
+    setCollectionIcon: async (collectionId: string, icon: Icon | null) =>
+      request<undefined>('PUT', `/api/collections/${id(collectionId)}/icon`, { icon }),
+    settings: async () => request<Settings>('GET', '/api/settings'),
+    setSettings: async (settings: Settings) => request<undefined>('PUT', '/api/settings', settings),
     colourTag: async (name: string, hue: Hue) =>
       request<undefined>('PUT', `/api/tags/${id(name)}`, { hue }),
     revokeShare: async (shareId: string) =>

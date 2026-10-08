@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { api } from '../api/client.ts'
 import { CollectionAccess } from '../shell/access.tsx'
+import { useEmojiOn, useIconChoice } from '../shell/icon-choice.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { Documents, NewDocument } from '../views/documents.tsx'
 
@@ -24,7 +25,11 @@ const CollectionPage = () => {
       await navigate({ to: '/documents/$documentId', params: { documentId: created.id } })
     },
   })
+  const emoji = useEmojiOn()
+  const icon = useIconChoice(async (chosen) => api.setCollectionIcon(collectionId, chosen))
   const collection = collections.data?.collections.find((each) => each.id === collectionId)
+  // A collection's administrators, or a personal collection's owner, change its icon (FR-B-20).
+  const administers = collection?.role === 'admin' || collection?.role === 'owner'
   const name = collection?.name ?? ''
   return (
     <>
@@ -33,10 +38,21 @@ const CollectionPage = () => {
       {documents.data === undefined ? null : (
         <Documents
           name={name}
-          {...(collection === undefined ? {} : { yourRole: collection.role })}
+          {...(collection === undefined
+            ? {}
+            : { yourRole: collection.role, icon: collection.icon })}
+          {...(administers
+            ? {
+                emoji,
+                onIcon: (chosen) => {
+                  icon.mutate(chosen)
+                },
+              }
+            : {})}
           documents={documents.data.documents}
         />
       )}
+      {icon.isError ? <ErrorNotice error={icon.error} /> : null}
       {collection === undefined ? null : <CollectionAccess collection={collection} />}
       {/* Only who may write here is offered to (FR-A-13). */}
       {collection === undefined || collection.role === 'reader' ? null : (
