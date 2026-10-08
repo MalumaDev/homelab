@@ -13,8 +13,22 @@ describe('the collections view', () => {
     const screen = await show(
       <Collections
         collections={[
-          { id: 'c1', name: 'Notes', kind: 'personal', storage: 'database', role: 'owner' },
-          { id: 'c2', name: 'Team', kind: 'shared', storage: 'database', role: 'owner' },
+          {
+            id: 'c1',
+            name: 'Notes',
+            kind: 'personal',
+            storage: 'database',
+            role: 'owner',
+            icon: null,
+          },
+          {
+            id: 'c2',
+            name: 'Team',
+            kind: 'shared',
+            storage: 'database',
+            role: 'owner',
+            icon: null,
+          },
         ]}
       />,
     )

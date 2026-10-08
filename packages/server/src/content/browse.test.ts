@@ -24,11 +24,13 @@ describe('browsing the tree', () => {
         'documents',
       )
     expect(await list('sub-reader')).toEqual([
-      { id: open, title: 'Open', hasChildren: true, editable: false },
-      { id: box, title: 'Box', hasChildren: false, editable: false },
+      { id: open, title: 'Open', hasChildren: true, editable: false, icon: null },
+      { id: box, title: 'Box', hasChildren: false, editable: false, icon: null },
     ])
     expect(await list('sub-writer')).toEqual(
-      expect.arrayContaining([{ id: box, title: 'Box', hasChildren: true, editable: true }]),
+      expect.arrayContaining([
+        { id: box, title: 'Box', hasChildren: true, editable: true, icon: null },
+      ]),
     )
   })
 

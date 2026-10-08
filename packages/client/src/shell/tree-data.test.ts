@@ -11,6 +11,7 @@ describe('the order of collections', () => {
       kind: 'shared',
       storage: 'database',
       role: 'reader',
+      icon: null,
     })
     expect(node.may.move).toBe(true)
   })

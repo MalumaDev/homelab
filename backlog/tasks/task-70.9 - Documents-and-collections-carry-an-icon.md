@@ -1,10 +1,10 @@
 ---
 id: TASK-70.9
 title: Documents and collections carry an icon
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-08 11:01'
-updated_date: '2026-10-08 11:36'
+updated_date: '2026-10-08 16:55'
 labels: []
 dependencies: []
 parent_task_id: TASK-70

@@ -6,13 +6,16 @@ import type {
   DocumentView,
   NewDocument as Created,
 } from '@homelab/contract/content'
+import type { Icon } from '@homelab/contract/icons'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { Button, Form, Link } from 'react-aria-components'
 import { ErrorNotice } from '../ui/feedback.tsx'
+import { ItemIcon } from '../ui/item-icon.tsx'
 import { TitleField } from '../ui/title-field.tsx'
 
 interface DocumentsProps {
   readonly name: string
+  readonly icon?: Icon | null
   readonly yourRole?: Collection['role']
   readonly documents: readonly DocumentSummary[]
 }
@@ -33,9 +36,12 @@ const Role = ({ of: role }: { readonly of: Collection['role'] }) => {
   )
 }
 
-export const Documents = ({ name, yourRole, documents }: DocumentsProps) => (
+export const Documents = ({ name, icon = null, yourRole, documents }: DocumentsProps) => (
   <section>
-    <h1>{name}</h1>
+    <h1 className="flex items-center gap-2">
+      <ItemIcon icon={icon} folder size={26} />
+      {name}
+    </h1>
     {yourRole === undefined ? null : <Role of={yourRole} />}
     {documents.length === 0 ? (
       <p>
@@ -44,7 +50,8 @@ export const Documents = ({ name, yourRole, documents }: DocumentsProps) => (
     ) : (
       <ul>
         {documents.map((document) => (
-          <li key={document.id}>
+          <li key={document.id} className="flex items-center gap-2">
+            <ItemIcon icon={document.icon} folder={document.hasChildren} />
             <Link href={`/documents/${encodeURIComponent(document.id)}`}>{document.title}</Link>
           </li>
         ))}
@@ -124,7 +131,10 @@ export const DocumentPage = ({ document, collectionName }: DocumentPageProps) =>
       document={document}
       {...(collectionName === undefined ? {} : { collectionName })}
     />
-    <h1>{document.title}</h1>
+    <h1 className="flex items-center gap-2">
+      <ItemIcon icon={document.icon} folder={false} size={26} />
+      {document.title}
+    </h1>
     {document.body === '' ? (
       <p>
         <Trans>This document is empty.</Trans>

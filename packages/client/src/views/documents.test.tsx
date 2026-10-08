@@ -15,7 +15,7 @@ describe('the documents of a collection', () => {
     const screen = await show(
       <Documents
         name="Notes"
-        documents={[{ id: 'd1', title: 'Plan', hasChildren: false, editable: true }]}
+        documents={[{ id: 'd1', title: 'Plan', hasChildren: false, editable: true, icon: null }]}
       />,
     )
     await expect
@@ -84,6 +84,7 @@ describe('the documents of a collection', () => {
           status: 'active',
           ownStatus: 'active',
           tags: [],
+          icon: null,
         }}
       />,
     )
@@ -110,6 +111,7 @@ describe('the documents of a collection', () => {
           status: 'active',
           ownStatus: 'active',
           tags: [],
+          icon: null,
         }}
       />,
     )

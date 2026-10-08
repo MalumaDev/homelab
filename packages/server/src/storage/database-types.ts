@@ -28,6 +28,7 @@ export interface CollectionOrder {
 
 export interface Collections {
   created_at: string;
+  icon: string | null;
   id: string;
   kind: string;
   name: string;
@@ -40,6 +41,7 @@ export interface Documents {
   collection_id: string;
   created_at: string;
   created_by: string;
+  icon: string | null;
   id: string;
   parent_id: string | null;
   position: Generated<number>;

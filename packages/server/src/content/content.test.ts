@@ -117,7 +117,9 @@ describe('documents', () => {
     expect(read.json()).toMatchObject({ title: 'Plan', body: '', collectionId: notes })
     const list = await call(member, 'GET', `/api/collections/${notes}/documents`)
     expect(list.json()).toEqual({
-      documents: [{ id: idOf(created), title: 'Plan', hasChildren: false, editable: true }],
+      documents: [
+        { id: idOf(created), title: 'Plan', hasChildren: false, editable: true, icon: null },
+      ],
     })
   })
 
