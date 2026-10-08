@@ -19,6 +19,34 @@ msgstr "{from} ti invita a leggere {name}"
 msgid "{left, plural, one {# character left} other {# characters left}}"
 msgstr "{left, plural, one {# carattere rimasto} other {# caratteri rimasti}}"
 
+#: src/views/archive.tsx
+msgid "{path} expands more than 100 times"
+msgstr "{path} si espande più di 100 volte"
+
+#: src/views/archive.tsx
+msgid "{path} has the same name as another file"
+msgstr "{path} ha lo stesso nome di un altro file"
+
+#: src/views/archive.tsx
+msgid "{path} is a symbolic link"
+msgstr "{path} è un collegamento simbolico"
+
+#: src/views/archive.tsx
+msgid "{path} is compressed in a way that is not supported"
+msgstr "{path} è compresso in un modo non supportato"
+
+#: src/views/archive.tsx
+msgid "{path} is encrypted"
+msgstr "{path} è cifrato"
+
+#: src/views/archive.tsx
+msgid "{path} is larger than 20 MB"
+msgstr "{path} supera i 20 MB"
+
+#: src/views/archive.tsx
+msgid "{path} is not a markdown file"
+msgstr "{path} non è un file markdown"
+
 #: src/views/icon-picker.tsx
 msgid "{shown} of {total} shown; type to find the others."
 msgstr "{shown} di {total} mostrate; scrivi per trovare le altre."
@@ -31,6 +59,10 @@ msgstr "{views, plural, one {# visita} other {# visite}}"
 msgid "A document never gives more than the level above it."
 msgstr "Un documento non dà mai più del livello sopra di lui."
 
+#: src/views/archive.tsx
+msgid "a document of that name is already there"
+msgstr "c’è già un documento con quel nome"
+
 #: src/views/about.tsx
 msgid "A knowledge base for your team: nested documents, shared by group, with their history."
 msgstr "Una base di conoscenza per il tuo team: documenti annidati, condivisi per gruppo, con la loro storia."
@@ -38,6 +70,10 @@ msgstr "Una base di conoscenza per il tuo team: documenti annidati, condivisi pe
 #: src/views/access/access-dialogs.tsx
 msgid "A member you invite gets in once they accept; a group’s members get in at once. A personal collection is never open to every member."
 msgstr "Un membro invitato entra quando accetta; i membri di un gruppo entrano subito. Una collezione personale non si apre mai a tutti i membri."
+
+#: src/views/archive.tsx
+msgid "a name in it leaves the collection or cannot be a document’s"
+msgstr "un nome esce dalla collezione o non può essere quello di un documento"
 
 #: src/ui/reload-prompt.tsx
 msgid "A new version is available. Reload the page to keep working."
@@ -201,6 +237,10 @@ msgstr "Eliminare per sempre questo documento e tutti quelli sotto? Non si può 
 msgid "Device"
 msgstr "Dispositivo"
 
+#: src/views/archive.tsx
+msgid "Documents imported: {count}."
+msgstr "Documenti importati: {count}."
+
 #: src/views/lifecycle.tsx
 msgid "Documents in the trash are hidden everywhere until they are restored."
 msgstr "I documenti nel cestino non compaiono da nessuna parte finché non vengono ripristinati."
@@ -244,6 +284,10 @@ msgstr "Inglese"
 msgid "Every member"
 msgstr "Tutti i membri"
 
+#: src/views/archive.tsx
+msgid "Export"
+msgstr "Esporta"
+
 #: src/views/tags.tsx
 msgid "Gray"
 msgstr "Grigio"
@@ -276,6 +320,10 @@ msgstr "Icone: <0>Lucide</0> (ISC)."
 msgid "If it happens again, give this code to an administrator: {requestId}"
 msgstr "Se succede di nuovo, comunica questo codice a un amministratore: {requestId}"
 
+#: src/views/archive.tsx
+msgid "Import an archive"
+msgstr "Importa un archivio"
+
 #: src/shell/access.tsx
 msgid "In at once"
 msgstr "Entra subito"
@@ -300,9 +348,25 @@ msgstr "Invita in {name}"
 msgid "It goes into another collection: the people who may read it can change."
 msgstr "Va in un’altra collezione: le persone che possono leggerlo possono cambiare."
 
+#: src/views/archive.tsx
+msgid "it holds more than 10,000 files"
+msgstr "contiene più di 10.000 file"
+
+#: src/views/archive.tsx
+msgid "it is not an archive that can be read"
+msgstr "non è un archivio leggibile"
+
 #: src/shell/account-menu.tsx
 msgid "Italian"
 msgstr "Italiano"
+
+#: src/views/archive.tsx
+msgid "its files overlap each other"
+msgstr "i suoi file si sovrappongono"
+
+#: src/views/archive.tsx
+msgid "its front matter could not be read"
+msgstr "non è stato possibile leggerne il front matter"
 
 #: src/views/new-collection.tsx
 msgid "Kind"
@@ -406,6 +470,10 @@ msgstr "Ancora nessuno."
 #: src/ui/feedback.tsx
 msgid "Not found: it does not exist, or you may not open it."
 msgstr "Non trovato: non esiste, oppure non puoi aprirlo."
+
+#: src/views/archive.tsx
+msgid "Not imported"
+msgstr "Non importati"
 
 #: src/shell/sidebar-tree.tsx
 msgid "Nothing here yet."
@@ -582,9 +650,17 @@ msgstr "Etichette"
 msgid "Teal"
 msgstr "Verde acqua"
 
+#: src/views/archive.tsx
+msgid "The archive was refused and nothing was imported: {reason}."
+msgstr "L’archivio è stato rifiutato e non è stato importato nulla: {reason}."
+
 #: src/views/move-confirm.tsx
 msgid "The documents under it go with it, and it takes the permissions of where it goes."
 msgstr "I documenti sotto di lui vanno con lui, e prende i permessi del posto in cui va."
+
+#: src/views/archive.tsx
+msgid "the folder it is in matches no document"
+msgstr "la cartella in cui si trova non corrisponde a nessun documento"
 
 #: src/views/sharing.tsx
 msgid "The public links you may see. Revoking one stops it at once."
@@ -605,6 +681,10 @@ msgstr "Tema"
 #: src/views/about.tsx
 msgid "Third-party works"
 msgstr "Opere di terzi"
+
+#: src/views/archive.tsx
+msgid "This archive is {archive} MB; an import may be at most {most} MB. Split it, or ask an administrator to raise the limit."
+msgstr "Questo archivio è di {archive} MB; un’importazione può essere al massimo di {most} MB. Dividilo, o chiedi a un amministratore di alzare il limite."
 
 #: src/views/documents.tsx
 msgid "This collection has no documents yet."
@@ -642,6 +722,10 @@ msgstr "Così qualcuno avrebbe più di quanto gli dà il livello sopra."
 #: src/ui/title-field.tsx
 msgid "Title"
 msgstr "Titolo"
+
+#: src/views/archive.tsx
+msgid "Too many imports from here in the last minute. Try again in a minute."
+msgstr "Troppe importazioni da qui nell’ultimo minuto. Riprova tra un minuto."
 
 #: src/shell/sidebar.tsx
 #: src/views/lifecycle.tsx
@@ -693,6 +777,10 @@ msgstr "Non hai ancora collezioni."
 #: src/views/sharing.tsx
 msgid "You have not created any public link."
 msgstr "Non hai creato nessun link pubblico."
+
+#: src/views/archive.tsx
+msgid "you may not edit where it goes"
+msgstr "non puoi modificare dove andrebbe"
 
 #: src/shell/access.tsx
 msgid "You will no longer see it. Its owner can invite you again."

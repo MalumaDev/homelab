@@ -19,6 +19,34 @@ msgstr "{from} invites you to read {name}"
 msgid "{left, plural, one {# character left} other {# characters left}}"
 msgstr "{left, plural, one {# character left} other {# characters left}}"
 
+#: src/views/archive.tsx
+msgid "{path} expands more than 100 times"
+msgstr "{path} expands more than 100 times"
+
+#: src/views/archive.tsx
+msgid "{path} has the same name as another file"
+msgstr "{path} has the same name as another file"
+
+#: src/views/archive.tsx
+msgid "{path} is a symbolic link"
+msgstr "{path} is a symbolic link"
+
+#: src/views/archive.tsx
+msgid "{path} is compressed in a way that is not supported"
+msgstr "{path} is compressed in a way that is not supported"
+
+#: src/views/archive.tsx
+msgid "{path} is encrypted"
+msgstr "{path} is encrypted"
+
+#: src/views/archive.tsx
+msgid "{path} is larger than 20 MB"
+msgstr "{path} is larger than 20 MB"
+
+#: src/views/archive.tsx
+msgid "{path} is not a markdown file"
+msgstr "{path} is not a markdown file"
+
 #: src/views/icon-picker.tsx
 msgid "{shown} of {total} shown; type to find the others."
 msgstr "{shown} of {total} shown; type to find the others."
@@ -31,6 +59,10 @@ msgstr "{views, plural, one {# view} other {# views}}"
 msgid "A document never gives more than the level above it."
 msgstr "A document never gives more than the level above it."
 
+#: src/views/archive.tsx
+msgid "a document of that name is already there"
+msgstr "a document of that name is already there"
+
 #: src/views/about.tsx
 msgid "A knowledge base for your team: nested documents, shared by group, with their history."
 msgstr "A knowledge base for your team: nested documents, shared by group, with their history."
@@ -38,6 +70,10 @@ msgstr "A knowledge base for your team: nested documents, shared by group, with 
 #: src/views/access/access-dialogs.tsx
 msgid "A member you invite gets in once they accept; a group’s members get in at once. A personal collection is never open to every member."
 msgstr "A member you invite gets in once they accept; a group’s members get in at once. A personal collection is never open to every member."
+
+#: src/views/archive.tsx
+msgid "a name in it leaves the collection or cannot be a document’s"
+msgstr "a name in it leaves the collection or cannot be a document’s"
 
 #: src/ui/reload-prompt.tsx
 msgid "A new version is available. Reload the page to keep working."
@@ -201,6 +237,10 @@ msgstr "Delete this document and every document under it for good? This cannot b
 msgid "Device"
 msgstr "Device"
 
+#: src/views/archive.tsx
+msgid "Documents imported: {count}."
+msgstr "Documents imported: {count}."
+
 #: src/views/lifecycle.tsx
 msgid "Documents in the trash are hidden everywhere until they are restored."
 msgstr "Documents in the trash are hidden everywhere until they are restored."
@@ -244,6 +284,10 @@ msgstr "English"
 msgid "Every member"
 msgstr "Every member"
 
+#: src/views/archive.tsx
+msgid "Export"
+msgstr "Export"
+
 #: src/views/tags.tsx
 msgid "Gray"
 msgstr "Gray"
@@ -276,6 +320,10 @@ msgstr "Icons: <0>Lucide</0> (ISC)."
 msgid "If it happens again, give this code to an administrator: {requestId}"
 msgstr "If it happens again, give this code to an administrator: {requestId}"
 
+#: src/views/archive.tsx
+msgid "Import an archive"
+msgstr "Import an archive"
+
 #: src/shell/access.tsx
 msgid "In at once"
 msgstr "In at once"
@@ -300,9 +348,25 @@ msgstr "Invite to {name}"
 msgid "It goes into another collection: the people who may read it can change."
 msgstr "It goes into another collection: the people who may read it can change."
 
+#: src/views/archive.tsx
+msgid "it holds more than 10,000 files"
+msgstr "it holds more than 10,000 files"
+
+#: src/views/archive.tsx
+msgid "it is not an archive that can be read"
+msgstr "it is not an archive that can be read"
+
 #: src/shell/account-menu.tsx
 msgid "Italian"
 msgstr "Italian"
+
+#: src/views/archive.tsx
+msgid "its files overlap each other"
+msgstr "its files overlap each other"
+
+#: src/views/archive.tsx
+msgid "its front matter could not be read"
+msgstr "its front matter could not be read"
 
 #: src/views/new-collection.tsx
 msgid "Kind"
@@ -406,6 +470,10 @@ msgstr "Nobody yet."
 #: src/ui/feedback.tsx
 msgid "Not found: it does not exist, or you may not open it."
 msgstr "Not found: it does not exist, or you may not open it."
+
+#: src/views/archive.tsx
+msgid "Not imported"
+msgstr "Not imported"
 
 #: src/shell/sidebar-tree.tsx
 msgid "Nothing here yet."
@@ -582,9 +650,17 @@ msgstr "Tags"
 msgid "Teal"
 msgstr "Teal"
 
+#: src/views/archive.tsx
+msgid "The archive was refused and nothing was imported: {reason}."
+msgstr "The archive was refused and nothing was imported: {reason}."
+
 #: src/views/move-confirm.tsx
 msgid "The documents under it go with it, and it takes the permissions of where it goes."
 msgstr "The documents under it go with it, and it takes the permissions of where it goes."
+
+#: src/views/archive.tsx
+msgid "the folder it is in matches no document"
+msgstr "the folder it is in matches no document"
 
 #: src/views/sharing.tsx
 msgid "The public links you may see. Revoking one stops it at once."
@@ -605,6 +681,10 @@ msgstr "Theme"
 #: src/views/about.tsx
 msgid "Third-party works"
 msgstr "Third-party works"
+
+#: src/views/archive.tsx
+msgid "This archive is {archive} MB; an import may be at most {most} MB. Split it, or ask an administrator to raise the limit."
+msgstr "This archive is {archive} MB; an import may be at most {most} MB. Split it, or ask an administrator to raise the limit."
 
 #: src/views/documents.tsx
 msgid "This collection has no documents yet."
@@ -642,6 +722,10 @@ msgstr "This would give someone more than the level above gives them."
 #: src/ui/title-field.tsx
 msgid "Title"
 msgstr "Title"
+
+#: src/views/archive.tsx
+msgid "Too many imports from here in the last minute. Try again in a minute."
+msgstr "Too many imports from here in the last minute. Try again in a minute."
 
 #: src/shell/sidebar.tsx
 #: src/views/lifecycle.tsx
@@ -693,6 +777,10 @@ msgstr "You have no collections yet."
 #: src/views/sharing.tsx
 msgid "You have not created any public link."
 msgstr "You have not created any public link."
+
+#: src/views/archive.tsx
+msgid "you may not edit where it goes"
+msgstr "you may not edit where it goes"
 
 #: src/shell/access.tsx
 msgid "You will no longer see it. Its owner can invite you again."

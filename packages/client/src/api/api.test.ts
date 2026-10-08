@@ -43,6 +43,8 @@ describe('the api module', () => {
       'document',
       'documentShare',
       'documents',
+      'exportAddress',
+      'importArchive',
       'invitations',
       'invite',
       'leave',

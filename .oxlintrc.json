@@ -64,7 +64,22 @@
           },
           {
             "from": "lib",
-            "name": ["URL", "RequestInit", "Response"]
+            "name": ["URL", "RequestInit", "Response", "File"]
+          },
+          {
+            "from": "package",
+            "package": "@types/node",
+            "name": ["Buffer"]
+          },
+          {
+            "from": "package",
+            "package": "yauzl",
+            "name": ["ZipFile", "Entry"]
+          },
+          {
+            "from": "package",
+            "package": "@types/yauzl",
+            "name": ["ZipFile", "Entry"]
           },
           {
             "from": "package",

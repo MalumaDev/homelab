@@ -55,6 +55,10 @@ const schema = z
     HOMELAB_SIGN_IN_LIMIT: z.coerce.number().int().positive().default(20),
     // Opens of share links per address and minute (NFR-012).
     HOMELAB_SHARE_LIMIT: z.coerce.number().int().positive().default(60),
+    // The largest archive a member may import, in bytes (NFR-017, decision-19 point 7): 500 MB.
+    HOMELAB_IMPORT_LIMIT: z.coerce.number().int().positive().default(500_000_000),
+    // Imports per address and minute (NFR-012).
+    HOMELAB_IMPORT_RATE: z.coerce.number().int().positive().default(10),
     HOMELAB_OIDC_ISSUER: issuerUrl,
     HOMELAB_OIDC_CLIENT_ID: required,
     HOMELAB_OIDC_CLIENT_SECRET: required,
@@ -101,6 +105,8 @@ export const loadConfig = (env: Env, readFile: ReadFile) => {
     sessionHours: settings.HOMELAB_SESSION_HOURS,
     signInLimit: settings.HOMELAB_SIGN_IN_LIMIT,
     shareLimit: settings.HOMELAB_SHARE_LIMIT,
+    importLimit: settings.HOMELAB_IMPORT_LIMIT,
+    importRate: settings.HOMELAB_IMPORT_RATE,
     oidc: {
       issuer: settings.HOMELAB_OIDC_ISSUER,
       clientId: settings.HOMELAB_OIDC_CLIENT_ID,

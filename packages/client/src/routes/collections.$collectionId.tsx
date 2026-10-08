@@ -5,8 +5,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { api } from '../api/client.ts'
 import { CollectionAccess } from '../shell/access.tsx'
-import { useEmojiOn, useIconChoice } from '../shell/icon-choice.ts'
+import { settingsKey, useEmojiOn, useIconChoice } from '../shell/icon-choice.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
+import { ArchiveActions } from '../views/archive.tsx'
 import { Documents, NewDocument } from '../views/documents.tsx'
 
 const CollectionPage = () => {
@@ -26,6 +27,11 @@ const CollectionPage = () => {
     },
   })
   const emoji = useEmojiOn()
+  const settings = useQuery({ queryKey: settingsKey, queryFn: api.settings })
+  const importing = useMutation({
+    mutationFn: async (archive: File) => api.importArchive(collectionId, archive),
+    onSuccess: async () => queryClient.invalidateQueries(),
+  })
   const icon = useIconChoice(async (chosen) => api.setCollectionIcon(collectionId, chosen))
   const collection = collections.data?.collections.find((each) => each.id === collectionId)
   // A collection's administrators, or a personal collection's owner, change its icon (FR-B-20).
@@ -53,6 +59,19 @@ const CollectionPage = () => {
         />
       )}
       {icon.isError ? <ErrorNotice error={icon.error} /> : null}
+      {collection === undefined ? null : (
+        <ArchiveActions
+          exportAddress={api.exportAddress(collectionId)}
+          canImport={collection.role !== 'reader'}
+          importLimit={settings.data?.importLimit ?? Number.POSITIVE_INFINITY}
+          importing={importing.isPending}
+          onImport={(archive) => {
+            importing.mutate(archive)
+          }}
+          {...(importing.data === undefined ? {} : { result: importing.data })}
+          {...(importing.isError ? { error: importing.error } : {})}
+        />
+      )}
       {collection === undefined ? null : <CollectionAccess collection={collection} />}
       {/* Only who may write here is offered to (FR-A-13). */}
       {collection === undefined || collection.role === 'reader' ? null : (

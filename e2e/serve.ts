@@ -35,6 +35,7 @@ const config = loadConfig(
     HOMELAB_OIDC_ADMIN_GROUP: 'kb-admins',
     // Every browser of every project signs in from this one address.
     HOMELAB_SIGN_IN_LIMIT: '1000',
+    HOMELAB_IMPORT_RATE: '1000',
   },
   (path) => readFileSync(path, 'utf8'),
 )

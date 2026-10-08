@@ -278,6 +278,13 @@ Restrained and precise: thin edges, flat fills, state shown by a change of tone 
   the character itself, so copying gives the emoji back and a screen reader names it; a drawing that does not
   load shows the character (FR-C-15).
 
+### Export and Import
+- **On a collection's page:** an outlined "Export" link (a download icon) for every reader and an outlined
+  "Import an archive" button (an upload icon) for who may edit, side by side under the documents. What an
+  import did follows as plain text, "Documents imported: N.", and the files skipped as a faded bulleted list,
+  each its path and why. A refusal is an alert in text, never a red fill: what was wrong, and that nothing was
+  imported.
+
 ### Menus and Dialogs
 - **Menus:** white sheet, rule-line edge, 12 px radius, 4 px inset, raise shadow; items 8 px radius,
   desk when focused.

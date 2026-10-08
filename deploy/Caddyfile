@@ -1,8 +1,18 @@
 # The bundled reverse proxy: HTTPS with automatic certificates, forwarded headers, WebSockets
 # (decision-8 point 2).
 {$HOMELAB_DOMAIN} {
-	request_body {
-		max_size 10MB
+	# An import may be as large as the server's import size (decision-19 point 7); every other request 10 MB.
+	@import path_regexp ^/api/collections/[^/]+/import$
+	handle @import {
+		request_body {
+			max_size {$HOMELAB_IMPORT_LIMIT:500000000}
+		}
+		reverse_proxy homelab:8080
 	}
-	reverse_proxy homelab:8080
+	handle {
+		request_body {
+			max_size 10MB
+		}
+		reverse_proxy homelab:8080
+	}
 }

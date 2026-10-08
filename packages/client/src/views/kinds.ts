@@ -6,3 +6,6 @@ export type Kind = NewCollection['kind']
 export const defaultKind: Kind = 'personal'
 
 export const kindOf = (value: unknown): Kind => (value === 'shared' ? 'shared' : 'personal')
+
+// What the import button offers to pick (decision-19 point 1).
+export const archiveTypes: readonly string[] = ['application/zip', '.zip']
