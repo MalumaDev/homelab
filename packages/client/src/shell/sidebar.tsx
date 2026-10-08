@@ -40,7 +40,9 @@ type Moving = {
   readonly id: string
   readonly title: string
   readonly parentId: string | null
+  readonly collectionId: string
   readonly index: number
+  readonly warns: boolean
   readonly destination: string
 } | null
 
@@ -126,11 +128,13 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
       id,
       parentId,
       index,
+      collectionId,
     }: {
       readonly id: string
       readonly parentId: string | null
       readonly index: number
-    }) => api.placeDocument(id, parentId, index),
+      readonly collectionId: string
+    }) => api.placeDocument(id, parentId, index, collectionId),
     onSettled: async () => {
       setMoving(null)
       await queryClient.invalidateQueries({ queryKey: ['documents'] })
@@ -178,7 +182,11 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
     collections: new Map(
       (collections.data?.collections ?? []).map((each) => [
         each.id,
-        { title: each.name, canHold: collectionNode(each).may.add },
+        {
+          title: each.name,
+          canHold: collectionNode(each).may.add,
+          shared: each.kind === kinds.shared,
+        },
       ]),
     ),
     documents: new Map(
@@ -217,7 +225,7 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
     const place = placement(layout, moved, target, position)
     if (place === undefined) return
     if (place.asks) setMoving({ id: moved, title: nodeOf.get(moved)?.title ?? '', ...place })
-    else placeAt.mutate({ id: moved, parentId: place.parentId, index: place.index })
+    else placeAt.mutate({ id: moved, ...place })
   }
 
   const tree = (kind: Collection['kind'], label: string) => (
@@ -273,12 +281,18 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
         isOpen={moving !== null}
         title={moving?.title ?? ''}
         destination={moving?.destination ?? ''}
+        warns={moving?.warns ?? false}
         onCancel={() => {
           setMoving(null)
         }}
         onMove={() => {
           if (moving !== null)
-            placeAt.mutate({ id: moving.id, parentId: moving.parentId, index: moving.index })
+            placeAt.mutate({
+              id: moving.id,
+              parentId: moving.parentId,
+              index: moving.index,
+              collectionId: moving.collectionId,
+            })
         }}
       />
       <TitleDialog

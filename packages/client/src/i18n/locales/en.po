@@ -222,6 +222,10 @@ msgstr "Invite"
 msgid "Invite to {name}"
 msgstr "Invite to {name}"
 
+#: src/views/move-confirm.tsx
+msgid "It goes into another collection: the people who may read it can change."
+msgstr "It goes into another collection: the people who may read it can change."
+
 #: src/shell/account-menu.tsx
 msgid "Italian"
 msgstr "Italian"

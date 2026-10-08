@@ -29,11 +29,14 @@ describe('the order of collections', () => {
   })
 })
 
-// Team holds Guide (with Setup and Teardown under it) and Notes; Archive is a collection one may only read.
+// Team holds Guide (with Setup and Teardown under it) and Notes; Archive is a collection one may only read;
+// Other is another shared collection, holding Plan; Mine is a personal one, holding Diary.
 const layout: Layout = {
   collections: new Map([
-    ['team', { title: 'Team', canHold: true }],
-    ['archive', { title: 'Archive', canHold: false }],
+    ['team', { title: 'Team', canHold: true, shared: true }],
+    ['archive', { title: 'Archive', canHold: false, shared: true }],
+    ['other', { title: 'Other', canHold: true, shared: true }],
+    ['mine', { title: 'Mine', canHold: true, shared: false }],
   ]),
   documents: new Map([
     ['guide', { title: 'Guide', collection: 'team', parent: null, index: 0, canHold: true }],
@@ -44,6 +47,8 @@ const layout: Layout = {
       { title: 'Teardown', collection: 'team', parent: 'guide', index: 1, canHold: false },
     ],
     ['old', { title: 'Old', collection: 'archive', parent: null, index: 0, canHold: false }],
+    ['plan', { title: 'Plan', collection: 'other', parent: null, index: 0, canHold: true }],
+    ['diary', { title: 'Diary', collection: 'mine', parent: null, index: 0, canHold: true }],
   ]),
 }
 
@@ -52,8 +57,10 @@ describe('dropping a document', () => {
   test('between its siblings it takes that place, without asking', () => {
     expect(placement(layout, 'teardown', 'setup', 'before')).toEqual({
       parentId: 'guide',
+      collectionId: 'team',
       index: 0,
       asks: false,
+      warns: false,
       destination: 'Guide',
     })
     expect(placement(layout, 'guide', 'notes', 'after')).toMatchObject({
@@ -78,11 +85,28 @@ describe('dropping a document', () => {
     expect(placement(layout, 'setup', 'team', 'on')).toMatchObject({ parentId: null, asks: true })
   })
 
-  test('never into itself or its children, another collection, among collections, or where one may only read', () => {
+  test('into another shared collection, onto its row or a document of it, asking and warning first', () => {
+    expect(placement(layout, 'notes', 'other', 'on')).toMatchObject({
+      parentId: null,
+      collectionId: 'other',
+      asks: true,
+      warns: true,
+      destination: 'Other',
+    })
+    expect(placement(layout, 'guide', 'plan', 'on')).toMatchObject({
+      parentId: 'plan',
+      collectionId: 'other',
+      warns: true,
+    })
+  })
+
+  test('never into itself or its children, a personal collection or out of one, among collections, or where one may only read', () => {
     expect(placement(layout, 'guide', 'setup', 'on')).toBeUndefined()
     expect(placement(layout, 'guide', 'guide', 'on')).toBeUndefined()
     expect(placement(layout, 'guide', 'setup', 'before')).toBeUndefined()
     expect(placement(layout, 'notes', 'old', 'after')).toBeUndefined()
+    expect(placement(layout, 'notes', 'mine', 'on')).toBeUndefined()
+    expect(placement(layout, 'diary', 'team', 'on')).toBeUndefined()
     expect(placement(layout, 'notes', 'archive', 'on')).toBeUndefined()
     expect(placement(layout, 'notes', 'team', 'before')).toBeUndefined()
     expect(placement(layout, 'notes', 'teardown', 'on')).toBeUndefined()

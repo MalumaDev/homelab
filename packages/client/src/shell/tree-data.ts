@@ -79,7 +79,10 @@ export type DropPosition = 'before' | 'after' | 'on'
 // What the sidebar knows of where things are: each loaded document's place, and whether the member may put
 // documents under each document and at each collection's top (FR-B-04).
 export interface Layout {
-  readonly collections: ReadonlyMap<string, { readonly title: string; readonly canHold: boolean }>
+  readonly collections: ReadonlyMap<
+    string,
+    { readonly title: string; readonly canHold: boolean; readonly shared: boolean }
+  >
   readonly documents: ReadonlyMap<
     string,
     {
@@ -104,26 +107,37 @@ export const placement = (
 ):
   | {
       readonly parentId: string | null
+      readonly collectionId: string
       readonly index: number
       readonly asks: boolean
+      // Into another collection: the people who may read it can change (FR-B-23).
+      readonly warns: boolean
       readonly destination: string
     }
   | undefined => {
   const from = layout.documents.get(moved)
   if (from === undefined) return undefined
+  // Into another collection only from a shared one to a shared one (FR-B-05).
+  const reachable = (collection: string): boolean =>
+    collection === from.collection ||
+    (layout.collections.get(from.collection)?.shared === true &&
+      layout.collections.get(collection)?.shared === true)
   const collection = layout.collections.get(target)
   if (collection !== undefined) {
     // A collection's own row takes a document at its top level, last; never beside it.
-    if (position !== 'on' || target !== from.collection || !collection.canHold) return undefined
+    if (position !== 'on' || !reachable(target) || !collection.canHold) return undefined
+    const warns = target !== from.collection
     return {
       parentId: null,
+      collectionId: target,
       index: last,
-      asks: from.parent !== null,
+      asks: from.parent !== null || warns,
+      warns,
       destination: collection.title,
     }
   }
   const to = layout.documents.get(target)
-  if (to === undefined || to.collection !== from.collection) return undefined
+  if (to === undefined || !reachable(to.collection)) return undefined
   const parentId = position === 'on' ? target : to.parent
   // Never into itself or anything under it.
   for (
@@ -134,8 +148,9 @@ export const placement = (
     if (at === moved) return undefined
   }
   const holder =
-    parentId === null ? layout.collections.get(from.collection) : layout.documents.get(parentId)
+    parentId === null ? layout.collections.get(to.collection) : layout.documents.get(parentId)
   if (holder === undefined || !holder.canHold) return undefined
+  const warns = to.collection !== from.collection
   // ponytail: counted among the siblings shown; archived or trashed ones also count on the server, so a drop
   // beside them may land a place off. A move relative to a sibling, as for collections, when it matters.
   const index =
@@ -143,8 +158,15 @@ export const placement = (
       ? last
       : to.index +
         (position === 'after' ? 1 : 0) -
-        (to.parent === from.parent && from.index < to.index ? 1 : 0)
-  return { parentId, index, asks: parentId !== from.parent, destination: holder.title }
+        (to.parent === from.parent && !warns && from.index < to.index ? 1 : 0)
+  return {
+    parentId,
+    collectionId: to.collection,
+    index,
+    asks: parentId !== from.parent || warns,
+    warns,
+    destination: holder.title,
+  }
 }
 
 // Last among the new siblings: the server places an index past the end there.

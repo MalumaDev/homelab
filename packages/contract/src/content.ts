@@ -160,11 +160,14 @@ export const newDocument = z.object({ title: documentTitle })
 
 export const documentRename = z.object({ title: documentTitle })
 
-// Where a document goes: under a parent of the same collection, or its top level, at a position among
+// Where a document goes: under a parent, or a collection's top level, at a position among
 // the parent's children (FR-B-05, FR-B-06).
 export const documentPlace = z.object({
   parentId: z.string().nullable(),
   index: z.number().int().min(0),
+  // The collection whose top level it goes to, when it has no parent there; its own by default. Another
+  // collection only from a shared one to a shared one (FR-B-05).
+  collectionId: z.string().optional(),
 })
 
 export type Collection = z.infer<typeof collection>

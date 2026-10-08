@@ -60,7 +60,7 @@ describe('the tree (FR-B-03 to FR-B-06, FR-B-15, FR-B-18)', () => {
     expect((await place('sub-writer', open, locked, 0)).statusCode).toBe(403)
   })
 
-  test('FR-B-05 a document stays in its collection', async () => {
+  test('FR-B-05 a document does not move into a personal collection', async () => {
     const { as, call, open, place } = await setUp()
     const other = idOf(
       await call(as('sub-writer'), 'POST', '/api/collections', { name: 'Mine', kind: 'personal' }),
@@ -69,6 +69,39 @@ describe('the tree (FR-B-03 to FR-B-06, FR-B-15, FR-B-18)', () => {
       await call(as('sub-writer'), 'POST', `/api/collections/${other}/documents`, { title: 'E' }),
     )
     expect((await place('sub-writer', open, elsewhere, 0)).statusCode).toBe(400)
+  })
+
+  test('AC-B-05-3 a document moves with its children into another shared collection where one edits, and nowhere else', async () => {
+    const { as, call, open, child, place } = await setUp()
+    const shared = async (name: string, roles: readonly object[]) => {
+      const id = idOf(
+        await call(as('sub-admin'), 'POST', '/api/collections', { name, kind: 'shared' }),
+      )
+      await call(as('sub-admin'), 'PUT', `/api/collections/${id}/roles`, { roles })
+      return id
+    }
+    const editorsEdit = { right: 'edit', subject: { kind: 'group', name: 'editors' } }
+    const staffRead = { right: 'read', subject: { kind: 'group', name: 'staff' } }
+    const other = await shared('Other', [editorsEdit])
+    const readOnly = await shared('Read only', [staffRead])
+    const personal = idOf(
+      await call(as('sub-writer'), 'POST', '/api/collections', { name: 'Mine', kind: 'personal' }),
+    )
+    const into = async (collectionId: string) =>
+      call(as('sub-writer'), 'PUT', `/api/documents/${open}/place`, {
+        parentId: null,
+        index: 0,
+        collectionId,
+      })
+    expect((await into(personal)).statusCode).toBe(400)
+    expect((await into(readOnly)).statusCode).toBe(403)
+    expect((await call(as('sub-reader'), 'GET', `/api/documents/${open}`)).statusCode).toBe(200)
+    expect((await into(other)).statusCode).toBe(204)
+    const moved: unknown = (await call(as('sub-writer'), 'GET', `/api/documents/${child}`)).json()
+    expect(field(moved, 'collectionId')).toBe(other)
+    expect((await call(as('sub-reader'), 'GET', `/api/documents/${open}`)).statusCode).toBe(404)
+    expect((await call(as('sub-reader'), 'GET', `/api/documents/${child}`)).statusCode).toBe(404)
+    expect(place).toBeDefined()
   })
 
   test('AC-B-06-1 an order set by an editor is the order every member sees', async () => {

@@ -41,3 +41,12 @@ export const InItalian: Story = {
     await expect(await screen.findByRole('button', { name: 'Sposta' })).toBeVisible()
   },
 }
+
+export const IntoAnotherCollection: Story = {
+  name: 'AC-B-23-3 into another collection, the question warns that who reads it can change',
+  args: { destination: 'Operations', warns: true },
+  play: async () => {
+    const dialog = await screen.findByRole('alertdialog', { name: 'Move Setup into Operations?' })
+    await expect(dialog).toHaveTextContent(/the people who may read it can change/)
+  },
+}
