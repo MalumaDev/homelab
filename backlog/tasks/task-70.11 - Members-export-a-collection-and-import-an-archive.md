@@ -1,10 +1,10 @@
 ---
 id: TASK-70.11
 title: Members export a collection and import an archive
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-08 11:01'
-updated_date: '2026-10-08 19:05'
+updated_date: '2026-10-08 19:48'
 labels: []
 dependencies: []
 parent_task_id: TASK-70
