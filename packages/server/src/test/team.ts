@@ -8,7 +8,7 @@ export const idOf = (response: { readonly json: () => unknown }): string =>
 
 // A shared collection where staff read, editors edit, and one member administers it; "Secret" lets only
 // editors read it (FR-A-07 to FR-A-09).
-export const team = async () => {
+export const team = async (settings: Readonly<Record<string, string>> = {}) => {
   const idp = await identityProvider()
   idp.accounts.set('sub-reader', { name: 'Reader', groups: ['staff'] })
   idp.accounts.set('sub-writer', {
@@ -19,7 +19,7 @@ export const team = async () => {
   idp.accounts.set('sub-coll-admin', { name: 'Collection admin', groups: [] })
   idp.accounts.set('sub-admin', { name: 'Admin', groups: ['kb-admins'] })
   idp.accounts.set('sub-outsider', { name: 'Outsider', groups: ['guests'] })
-  const { server, db } = await start(idp.issuer)
+  const { server, db, logs } = await start(idp.issuer, settings)
   const sessions = new Map<string, string>()
   for (const account of [
     'sub-reader',
@@ -86,5 +86,5 @@ export const team = async () => {
     if (claims !== undefined) idp.accounts.set(account, { ...claims, groups: [...groups] })
     sessions.set(account, (await signIn(server, idp, account)).session?.value ?? '')
   }
-  return { as, call, db, memberId, signInAgain, team: collection, open, secret }
+  return { as, call, db, logs, memberId, signInAgain, team: collection, open, secret }
 }

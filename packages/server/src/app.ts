@@ -21,6 +21,7 @@ import type { Config } from './config/config.ts'
 import { registerHealth } from './health/health.ts'
 import { registerDocumentPermissions } from './access/document-permissions.ts'
 import { registerInvitations } from './access/invitations.ts'
+import { registerShares } from './access/shares.ts'
 import { registerRoles } from './access/roles.ts'
 import { registerContent } from './content/content.ts'
 import { registerTree } from './content/tree.ts'
@@ -48,8 +49,13 @@ const codes: Readonly<Record<number, string>> = {
 }
 
 // An error the handler answers with its status and the one error shape; the message stays in the logs.
-export const httpError = (statusCode: number, message: string): Error & { statusCode: number } =>
-  Object.assign(new Error(message), { statusCode })
+// A refusal; `publicCode` replaces the status's own code where the client must tell cases apart.
+export const httpError = (
+  statusCode: number,
+  message: string,
+  publicCode?: string,
+): Error & { statusCode: number; publicCode?: string } =>
+  Object.assign(new Error(message), { statusCode }, publicCode === undefined ? {} : { publicCode })
 
 interface Violation {
   readonly path: string
@@ -72,10 +78,11 @@ const sendError = (
   reply: FastifyReply,
   status: number,
   violations: readonly Violation[] = [],
+  publicCode?: string,
 ) =>
   reply.code(status).send({
     status,
-    code: codes[status] ?? (status < 500 ? 'request_error' : 'internal_error'),
+    code: publicCode ?? codes[status] ?? (status < 500 ? 'request_error' : 'internal_error'),
     violations,
     requestId: request.id,
   })
@@ -88,6 +95,10 @@ const violationsOf = (error: FastifyError): readonly Violation[] =>
         ...limitOf(issue.params),
       }))
     : []
+
+// The token of a share link's page or API address, hidden in the logs (NFR-014).
+export const withoutTokens = (url: string): string =>
+  url.replace(/^(\/s\/|\/api\/public\/shares\/)[^/?#]+/, '$1…')
 
 export const buildApp = async ({
   config,
@@ -102,6 +113,13 @@ export const buildApp = async ({
       ...(logStream === undefined ? {} : { stream: logStream }),
       // Belt and braces: Fastify's request serializer logs no headers today (NFR-014).
       redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
+      // A share link's token is its secret: its addresses are logged without it (NFR-014).
+      serializers: {
+        req: (request: Readonly<{ method: string; url: string }>) => ({
+          method: request.method,
+          url: withoutTokens(request.url),
+        }),
+      },
     },
     genReqId: () => randomUUID(),
     requestIdHeader: false,
@@ -184,7 +202,14 @@ export const buildApp = async ({
         : 500
     if (status >= 500) request.log.error({ err: error }, 'request failed')
     else request.log.info({ err: error }, 'request refused')
-    return sendError(request, reply, status, violationsOf(error))
+    const publicCode: unknown = Reflect.get(error, 'publicCode')
+    return sendError(
+      request,
+      reply,
+      status,
+      violationsOf(error),
+      typeof publicCode === 'string' ? publicCode : undefined,
+    )
   })
 
   // The client: its built files, and its page for every address that is not the API's (decision-10
@@ -218,6 +243,7 @@ export const buildApp = async ({
   registerRoles(app, db, authenticator(db, config, now), now)
   registerDocumentPermissions(app, db, authenticator(db, config, now), now)
   registerInvitations(app, db, authenticator(db, config, now), now)
+  registerShares(app, db, authenticator(db, config, now), config, now)
   return app
 }
 

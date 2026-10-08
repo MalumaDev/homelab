@@ -1,9 +1,10 @@
 ---
 id: TASK-70.5
 title: Editors share a document by a public link that can be revoked
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-08 11:01'
+updated_date: '2026-10-08 13:04'
 labels: []
 dependencies: []
 parent_task_id: TASK-70

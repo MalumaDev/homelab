@@ -53,6 +53,8 @@ const schema = z
       .default(8),
     // Sign-in attempts per address and minute (NFR-012, decision-5 point 5).
     HOMELAB_SIGN_IN_LIMIT: z.coerce.number().int().positive().default(20),
+    // Opens of share links per address and minute (NFR-012).
+    HOMELAB_SHARE_LIMIT: z.coerce.number().int().positive().default(60),
     HOMELAB_OIDC_ISSUER: issuerUrl,
     HOMELAB_OIDC_CLIENT_ID: required,
     HOMELAB_OIDC_CLIENT_SECRET: required,
@@ -98,6 +100,7 @@ export const loadConfig = (env: Env, readFile: ReadFile) => {
     trustedProxies: Object.freeze(settings.HOMELAB_TRUSTED_PROXIES),
     sessionHours: settings.HOMELAB_SESSION_HOURS,
     signInLimit: settings.HOMELAB_SIGN_IN_LIMIT,
+    shareLimit: settings.HOMELAB_SHARE_LIMIT,
     oidc: {
       issuer: settings.HOMELAB_OIDC_ISSUER,
       clientId: settings.HOMELAB_OIDC_CLIENT_ID,
