@@ -108,7 +108,8 @@ of one lists the links, then they see and may revoke those of their collection o
 then it is not there; when the collection's owner lists them, then it is.
 
 **AC-A-18-4 (FR-A-18, FR-A-20)** Given an administrator in emergency access to a personal collection, when they open
-the emergency section, then they see that collection's links, with document, date and views.
+the emergency section, then they see that collection's links, with document, date and views; when they revoke one,
+then it stops working, the revocation is audited and the owner is notified.
 
 **AC-A-19-1 (FR-A-19)** Given an invitation to read a personal collection, when the invited member has
 not accepted it, then they cannot see the collection; once they accept, they read and cannot edit;
