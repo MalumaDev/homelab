@@ -1,10 +1,10 @@
 ---
 id: TASK-70.9
 title: Documents and collections carry an icon
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-08 11:01'
-updated_date: '2026-10-08 11:36'
+updated_date: '2026-10-08 17:40'
 labels: []
 dependencies: []
 parent_task_id: TASK-70
@@ -19,5 +19,5 @@ Step 10 of the S2b plan (docs/plans/s2b-sharing-organising.md): see its row for 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AC-B-20-1 passes as a test named after it
+- [x] #1 AC-B-20-1 passes as a test named after it
 <!-- AC:END -->

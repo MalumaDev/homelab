@@ -18,6 +18,7 @@ import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
+import { iconOf } from './icons.ts'
 
 const byId = z.object({ id: z.string() })
 
@@ -119,11 +120,12 @@ export const registerTree = (
         rights,
       )
       return {
-        documents: children.map(({ id, title, hasChildren, rights: { edit } }) => ({
+        documents: children.map(({ id, title, icon, hasChildren, rights: { edit } }) => ({
           id,
           title,
           hasChildren,
           editable: edit,
+          icon: iconOf(icon),
         })),
       }
     },

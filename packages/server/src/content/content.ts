@@ -29,6 +29,7 @@ import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
+import { iconOf } from './icons.ts'
 import { tagsOf } from './tags.ts'
 import { createDocument } from './tree.ts'
 
@@ -69,6 +70,7 @@ export const registerContent = (
                   kind: place.kind,
                   storage: 'database' as const,
                   role: roleOf(member, place),
+                  icon: iconOf(row.icon),
                 },
               ]
         }),
@@ -154,6 +156,7 @@ export const registerContent = (
         kind,
         storage: 'database',
         role: kind === 'personal' ? 'owner' : 'admin',
+        icon: null,
       })
     },
   )
@@ -199,11 +202,12 @@ export const registerContent = (
       const rights = await readable(member, request.params.id)
       const children = await readableChildren(db, member, request.params.id, null, rights)
       return {
-        documents: children.map(({ id, title, hasChildren, rights: { edit } }) => ({
+        documents: children.map(({ id, title, icon, hasChildren, rights: { edit } }) => ({
           id,
           title,
           hasChildren,
           editable: edit,
+          icon: iconOf(icon),
         })),
       }
     },
@@ -247,6 +251,7 @@ export const registerContent = (
           'documents.collection_id',
           'documents.title',
           'documents.body',
+          'documents.icon',
           'documents.created_at',
         ])
         .where('documents.id', '=', request.params.id)
@@ -276,6 +281,7 @@ export const registerContent = (
         status: found.located.status,
         ownStatus: found.located.ownStatus,
         tags: await tagsOf(db, row.id),
+        icon: iconOf(row.icon),
       }
     },
   )

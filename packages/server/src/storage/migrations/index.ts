@@ -13,6 +13,7 @@ import { collectionOrder } from './0010-collection-order.ts'
 import { shares } from './0011-shares.ts'
 import { documentStatus } from './0012-document-status.ts'
 import { tags } from './0013-tags.ts'
+import { icons } from './0014-icons.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -28,4 +29,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0011-shares': shares,
   '0012-document-status': documentStatus,
   '0013-tags': tags,
+  '0014-icons': icons,
 }

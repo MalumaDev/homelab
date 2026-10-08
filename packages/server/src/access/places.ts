@@ -229,7 +229,7 @@ export const readableCollections = async (db: Kysely<DB>, who: Who) =>
         .onRef('collection_order.collection_id', '=', 'collections.id')
         .on('collection_order.member_id', '=', who.id),
     )
-    .select(['collections.id', 'collections.name', 'collections.kind'])
+    .select(['collections.id', 'collections.name', 'collections.kind', 'collections.icon'])
     .where((w) =>
       w.or([
         w.and([w('kind', '=', 'personal'), w('owner_id', '=', who.id)]),
@@ -323,6 +323,7 @@ export const readableChildren = async (
     .select([
       'documents.id',
       'documents.title',
+      'documents.icon',
       'documents.created_at',
       'permissions.right',
       'permissions.subject_kind',
@@ -335,9 +336,9 @@ export const readableChildren = async (
     .orderBy('documents.position')
     .orderBy('documents.created_at')
     .execute()
-  const children = new Map<string, { title: string; rows: GrantRow[] }>()
+  const children = new Map<string, { title: string; icon: string | null; rows: GrantRow[] }>()
   for (const row of rows) {
-    const child = children.get(row.id) ?? { title: row.title, rows: [] }
+    const child = children.get(row.id) ?? { title: row.title, icon: row.icon, rows: [] }
     if (row.right !== null && row.subject_kind !== null) {
       child.rows.push({ right: row.right, subject_kind: row.subject_kind, subject: row.subject })
     }
@@ -345,7 +346,7 @@ export const readableChildren = async (
   }
   const visible = [...children].flatMap(([id, child]) => {
     const rights = narrow(who, above, grants(child.rows))
-    return rights.read ? [{ id, title: child.title, rights }] : []
+    return rights.read ? [{ id, title: child.title, icon: child.icon, rights }] : []
   })
   // Whether each holds a document the member may read: one more query for all of them.
   const below =

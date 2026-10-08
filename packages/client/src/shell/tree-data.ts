@@ -15,6 +15,7 @@ export const collectionNode = (collection: Collection): TreeNode => ({
   href: `/collections/${encodeURIComponent(collection.id)}`,
   // ponytail: a collection always shows its arrow; opening an empty one shows nothing.
   hasChildren: true,
+  icon: collection.icon,
   // Every member orders their own collections, readers too (FR-B-22).
   may: { add: collection.role !== 'reader', rename: false, move: true },
 })
@@ -38,6 +39,7 @@ export const documentNode = (document: DocumentSummary): TreeNode => ({
   kind: 'document',
   href: `/documents/${encodeURIComponent(document.id)}`,
   hasChildren: document.hasChildren,
+  icon: document.icon,
   may: { add: document.editable, rename: document.editable, move: document.editable },
 })
 

@@ -16,6 +16,7 @@ const doc = (id: string, title: string, may = writer, hasChildren = false): Tree
   kind: 'document',
   href: `/documents/${id}`,
   hasChildren,
+  icon: null,
   may,
 })
 
@@ -43,6 +44,7 @@ const Harness = ({
     kind: 'collection',
     href: '/collections/team',
     hasChildren: true,
+    icon: null,
     may: { add: may.add, rename: may.rename, move: true },
   }
   return (
@@ -200,6 +202,7 @@ const Lazy = ({ onNavigate }: { readonly onNavigate: (to: string) => void }) => 
     kind: 'collection',
     href: '/collections/team',
     hasChildren: true,
+    icon: null,
     may: reader,
   }
   return (
@@ -240,6 +243,7 @@ const movable = (id: string, title: string): TreeNode => ({
   kind: 'collection',
   href: `/collections/${id}`,
   hasChildren: false,
+  icon: null,
   may: { ...reader, move: true },
 })
 
@@ -300,6 +304,7 @@ const Folders = ({
     kind: 'collection',
     href: '/collections/team',
     hasChildren: true,
+    icon: null,
     may: { ...writer, move: true },
   }
   return (

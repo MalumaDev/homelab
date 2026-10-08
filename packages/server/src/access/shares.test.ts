@@ -193,6 +193,12 @@ describe('share links', () => {
     expect((await live('')).statusCode).toBe(401)
   })
 
+  test('Twemoji drawings are served without a session, by their code points only', async () => {
+    const { call } = await setUp()
+    expect((await call('', 'GET', '/emoji/1f680.svg')).statusCode).not.toBe(302)
+    expect((await call('', 'GET', '/emoji/..%2Fpackage.json')).statusCode).toBe(400)
+  })
+
   test('the page of a link opens without a session, never sent to sign in', async () => {
     const { call } = await setUp()
     const page = await call('', 'GET', '/s/some-token')

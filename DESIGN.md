@@ -264,6 +264,15 @@ Restrained and precise: thin edges, flat fills, state shown by a change of tone 
 - **Lists of links, archived and trashed documents:** a bordered list with rule-line dividers, never a scrolled
   table, so they fit at 320 px; each row's destructive action red, confirmed inline.
 
+### Icons and Emoji
+- **Icons:** a document's or a collection's icon is a Lucide outline at the row's 16 px, or 26 px beside a
+  page title; in a hue it sits on that hue's tint, a 5 px rounded tile, in the hue's text colour; without a
+  hue it is faded ink, like the defaults (a page, a folder for what holds documents).
+- **Emoji in text:** every emoji in a title, a name or a tag is a Twemoji image, as Twemoji's own library
+  and Mastodon draw them: 1 em square, 0.1 em before and 0.05 em after, 0.1 em below the baseline, its `alt`
+  the character itself, so copying gives the emoji back and a screen reader names it; a drawing that does not
+  load shows the character (FR-C-15).
+
 ### Menus and Dialogs
 - **Menus:** white sheet, rule-line edge, 12 px radius, 4 px inset, raise shadow; items 8 px radius,
   desk when focused.

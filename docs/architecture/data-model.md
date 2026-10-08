@@ -65,6 +65,7 @@ erDiagram
 | `access_requests` | Requester, document, note | FR-A-14 |
 | `attachments` | Document, file name in the data directory, type, size | FR-C-10, FR-C-11 |
 | `members` | Subject, name, e-mail, language, theme (light, dark or the device's), long titles in the tree (cut or wrapped), layout | FR-A-03, FR-G-11, FR-G-13, FR-F-10, FR-F-12 |
+| `documents.icon`, `collections.icon` | The icon as its contract's JSON, or none for the default | FR-B-20 |
 | `tags` | Name (trimmed, lower case), hue (one of eight; from the name when made, then an editor's choice) | FR-B-10 |
 | `document_tags` | Document (deleted with it), tag | FR-B-10 |
 | `shares` | Document (deleted with it), token (192 random bits, kept so the same link is given again), creator, date, views, revocation date; one live link per document | FR-A-15 to FR-A-18 |

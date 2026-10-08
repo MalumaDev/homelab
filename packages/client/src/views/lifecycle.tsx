@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { Button, Link } from 'react-aria-components'
 import { action, danger, secondary } from '../ui/styles.ts'
 import { documentHref, shortDate } from './sharing-data.ts'
+import { EmojiText } from '../ui/emoji-text.tsx'
 
 interface StatusNoticeProps {
   readonly status: DocumentStatus
@@ -126,7 +127,7 @@ export const StatusList = ({ status, documents }: StatusListProps) => {
           {documents.map((document) => (
             <li key={document.id} className="flex flex-wrap items-baseline gap-x-3 px-3 py-2">
               <Link href={documentHref(document.id)} className="font-semibold hover:underline">
-                {document.title}
+                <EmojiText text={document.title} />
               </Link>
               {document.changedAt === null ? null : (
                 <span className="text-[13px] text-muted">

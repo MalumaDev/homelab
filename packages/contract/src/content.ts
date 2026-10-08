@@ -1,5 +1,6 @@
 // Collections and documents (FR-B-01, FR-B-04, FR-B-16).
 import { z } from 'zod'
+import { icon } from './icons.ts'
 import { tag } from './tags.ts'
 import { documentTitleLimit } from './limits.ts'
 
@@ -18,6 +19,8 @@ export const collection = z.object({
   // The member's role here: a personal collection's owner, or a collection administrator, writer or
   // reader (FR-A-07, FR-A-13).
   role: z.enum(['owner', 'admin', 'writer', 'reader']),
+  // Its icon, or none for the default (FR-B-20).
+  icon: icon.nullable(),
 })
 
 // Who a role or a permission names (FR-A-07, FR-A-08).
@@ -116,6 +119,7 @@ export const documentSummary = z.object({
   title: z.string(),
   hasChildren: z.boolean(),
   editable: z.boolean(),
+  icon: icon.nullable(),
 })
 
 export const documents = z.object({ documents: z.array(documentSummary) })
@@ -140,6 +144,7 @@ export const documentView = document.extend({
   // Its own: active when only a document above it was moved (FR-B-09).
   ownStatus: documentStatus,
   tags: z.array(tag).readonly(),
+  icon: icon.nullable(),
 })
 
 // An editor archives, trashes or restores a document, its children with it (FR-B-07, FR-B-09).

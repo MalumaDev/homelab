@@ -48,6 +48,7 @@ export default defineConfig({
             '@lingui/react',
             'zod',
             'storybook/test',
+            'lucide-react/dynamic.mjs',
           ],
         },
         test: { name: 'stories', browser: browser() },

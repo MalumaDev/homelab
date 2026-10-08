@@ -4,7 +4,8 @@
 // document is dragged by its handle only, never by the rest of its row, so it is not moved by accident
 // (FR-B-22, FR-B-23).
 import { Trans, useLingui } from '@lingui/react/macro'
-import { ChevronRight, Ellipsis, FileText, Folder, GripVertical } from 'lucide-react'
+import type { Icon } from '@homelab/contract/icons'
+import { ChevronRight, Ellipsis, GripVertical } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type ReactElement } from 'react'
 import {
   Button,
@@ -20,8 +21,10 @@ import {
   useDragAndDrop,
   type Key,
 } from 'react-aria-components'
+import { ItemIcon } from '../ui/item-icon.tsx'
 import { dragType, dropOperation, moveOnly, type DropPosition } from './tree-data.ts'
 import { useMenuKey } from './tree-keys.ts'
+import { EmojiText } from '../ui/emoji-text.tsx'
 
 export interface TreeNode {
   readonly id: string
@@ -31,6 +34,8 @@ export interface TreeNode {
   readonly hasChildren: boolean
   // What the member may do here; the menu offers nothing else.
   readonly may: { readonly add: boolean; readonly rename: boolean; readonly move: boolean }
+  // Its icon, or none for the default (FR-B-20).
+  readonly icon: Icon | null
 }
 
 export type TreeAction = 'add' | 'rename' | 'up' | 'down' | 'archive' | 'trash'
@@ -73,7 +78,7 @@ const Title = ({ title, moving }: { readonly title: string; readonly moving: boo
           : undefined
       }
     >
-      {title}
+      <EmojiText text={title} />
     </span>
   )
 }
@@ -268,11 +273,7 @@ export const SidebarTree = ({
                 </Button>
               ) : null}
             </span>
-            {node.kind === 'collection' || node.hasChildren ? (
-              <Folder size={16} aria-hidden className="shrink-0 text-muted" />
-            ) : (
-              <FileText size={16} aria-hidden className="shrink-0 text-muted" />
-            )}
+            <ItemIcon icon={node.icon} folder={node.kind === 'collection' || node.hasChildren} />
             <Title title={node.title} moving={isFocused || isHovered} />
             <span className="opacity-0 group-hover:opacity-100 group-data-[focused]:opacity-100 has-[[aria-expanded=true]]:opacity-100">
               <ItemMenu

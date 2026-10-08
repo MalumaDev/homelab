@@ -37,6 +37,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.1.1",
     "storybook": "10.6.1",
+    "twemoji": "https://codeload.github.com/jdecked/twemoji/tar.gz/refs/tags/v17.0.3",
     "vite": "8.3.1"
   }
 }
