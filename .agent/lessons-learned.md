@@ -146,3 +146,12 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
 - **Rule:** a button whose content is swapped in after it renders gives that content
   `pointer-events: none` (`*:pointer-events-none`), so the button itself is always what is pressed; a new
   end-to-end test is run under load (`--repeat-each 5`) before its step closes.
+
+## L-017 An estimate written into a decision is checked like its facts (2026-10-08)
+
+- **What happened:** decision-21's first correction put way A at "about a day more"; a second look at the
+  work (an HTML-table reader holding blocks in cells, its hardening) put it at one to two weeks, and the owner
+  chose another way. The libraries' facts had been checked at their sources; the estimate had not.
+- **Rule:** an estimate that weighs between options in a decision names what it counts (the pieces of code and
+  their hardest part), so the owner can check it like a fact; and what comparable products do is looked at
+  before a requirement that departs from it is kept at a high cost.

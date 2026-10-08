@@ -286,6 +286,11 @@ again, then it is identical.
 **AC-C-02-2 (FR-C-02)** Given a document in a git collection, when its file is changed outside the
 system as plain markdown, then the system shows the change.
 
+**AC-C-02-3 (FR-C-02, FR-C-01)** Given a document using every element of FR-C-01, when it is made into
+markdown, then every element markdown writes is there and the text of every other is kept; given a document
+in a git collection, then the editor offers only the elements of FR-C-01 for git collections, and its file,
+read with a text editor, holds all of the document.
+
 **AC-C-03-1 (FR-C-03)** Given two editors typing in the same paragraph at the same time, in a git
 collection and in a database collection, when both stop, then both see the same text, holding both their changes, within one second.
 

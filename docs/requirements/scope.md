@@ -36,7 +36,7 @@ answer that adds to or changes the legacy behaviour. *Origin* is the evidence.
 
 | ID | Capability | Provenance | Origin |
 |---|---|---|---|
-| C1 | A rich-text editor (headings, lists, tasks, tables, code, links, callouts, footnotes) whose content is stored as markdown without loss. | Legacy | `legacy:shared/content-extensions.ts`, `legacy:tests/markdown-roundtrip.test.ts` |
+| C1 | A rich-text editor (headings, lists, tasks, tables, code, links, callouts, footnotes) whose content is stored without loss and made into markdown; a git collection's files are plain markdown (owner, 2026-10-08, decision-21). | Legacy | `legacy:shared/content-extensions.ts`, `legacy:tests/markdown-roundtrip.test.ts` |
 | C2 | Real-time editing by several people and agents at once. | Legacy | LD-007, CON-008 |
 | C3 | Changes made offline or to a git collection's files outside the system are merged automatically; where they overlap someone else's change, the member is told and can review and undo it. In the legacy project this was an explicit save with a manual merge, which real-time editing everywhere and a CRDT replace (OQ-019, decision-2). | Owner | LD-007, OQ-019, decision-2 |
 | C4 | Editing offline; changes are merged when the connection returns, and overlaps with others' changes are reported (decision-2). | Owner | CON-003 |

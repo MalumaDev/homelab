@@ -94,7 +94,7 @@ Actors: two editors and an agent.
 1. Two editors open the same document; each sees the other in it (FR-C-04).
 2. They write at the same time, with headings, a table and a task list (FR-C-01, FR-C-03); an
    agent adds a section through the MCP server, shown as the agent's (FR-C-03, FR-C-04).
-3. Nothing needs saving; the content is kept as markdown and is in the history (FR-C-02, FR-C-05).
+3. Nothing needs saving; the content is kept without loss and is in the history (FR-C-02, FR-C-05).
 4. An administrator removes one editor's edit permission; that editor can no longer change it
    (FR-C-12).
 
