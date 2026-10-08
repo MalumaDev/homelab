@@ -18,8 +18,10 @@ no plan (KP-004).
 4. **One audit writer** (FR-D-07 to FR-D-09, AGENTS.md §12.1). Every change that the history or audit
    records goes through it, in the same transaction; if the audit cannot be written, the change is
    refused.
-5. **One editor schema** (decision-1, decision-6). The `editor-schema` module is shared by the client
-   and the server: markdown conversion, agent writes and indexing all use it.
+5. **One editor schema** (decision-1, decision-6, decision-21). The `editor-schema` module is shared by the
+   client and the server: markdown conversion, agent writes and indexing all use it. It holds two profiles,
+   the full one and a git collection's (FR-C-01), and the stored form: the Yjs state and the editor's JSON
+   made from it, markdown made from that (FR-C-02).
 6. **Transport adapters are thin.** HTTP routes, Hocuspocus hooks and MCP tools only translate
    requests into calls to modules; they hold no rules of their own, so the same rule cannot differ by
    way in.
