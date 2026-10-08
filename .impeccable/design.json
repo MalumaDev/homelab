@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-08T09:02:38+00:00",
+  "generatedAt": "2026-10-08T11:14:33+00:00",
   "title": "Design System: homelab",
   "extensions": {
     "colorMeta": {
@@ -351,6 +351,11 @@
     ],
     "motion": [
       {
+        "name": "drawer-in",
+        "value": "180ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The phone drawer slides in from the left; none under reduced motion."
+      },
+      {
         "name": "tree-title-scroll",
         "value": "ease-in-out, 0.4s delay, alternate",
         "purpose": "A long tree title scrolls to its end while pointed at or focused; none under reduced motion."
@@ -358,9 +363,9 @@
     ],
     "breakpoints": [
       {
-        "name": "md",
-        "value": "768px",
-        "purpose": "Sidebar beside the content from here up (decision-17 asks for 900px; task-65)."
+        "name": "drawer",
+        "value": "900px",
+        "purpose": "Sidebar beside the content from here up; below it, a drawer from the menu button."
       }
     ]
   },

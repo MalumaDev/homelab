@@ -88,3 +88,4 @@ Each step is one subtask of task-70 (task-70.1 to task-70.12, in step order) and
 
 | # | RED | GREEN |
 |---|---|---|
+| 1 | `nav-drawer.stories.tsx` failed to load (`./nav-drawer.tsx` not found); with the shell changed, `s2a.spec.ts` at 360 px timed out focusing the shared tree, now in the closed drawer | 5 stories with axe: beside the page from 900 px; below, a menu button (`aria-expanded`) opens the trees in a React Aria modal from the left, focus kept inside, Escape and the scrim close it and focus returns to the button; Italian. The shell closes the drawer when the page changes. `s2a.spec.ts` opens the drawer below 900 px, with axe on it open, deciding by the viewport's width (checking the button's visibility raced the reload on WebKit). The slide-in is 180 ms and none under reduced motion; `DESIGN.md` and its sidecar updated. Found: the design hook's cache `.impeccable/hook.cache.json` failed the format check, now ignored by git. 188 tests and 36 end-to-end |
