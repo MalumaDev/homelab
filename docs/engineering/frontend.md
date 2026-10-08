@@ -118,7 +118,8 @@ y-indexeddb):
 
 - Storybook 10 as the component catalogue, development only: a story per state of a view is its component
   test, run by Vitest in the browser with axe; the catalogue's static build is the owner's review page
-  (decision-18).
+  (decision-18). Every change to how the interface looks, a token or a style as much as a new screen, updates
+  the stories that show it and republishes the review catalogue in the same step (owner, 2026-10-08).
 
 ### Still open
 

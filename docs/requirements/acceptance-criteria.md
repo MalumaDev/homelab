@@ -220,6 +220,9 @@ owner is its collection administrator, a group invited to read is its reader rol
 accepted an invitation to edit is a writer, the owner is told, and no way is offered to make it
 personal again.
 
+**AC-B-22-1 (FR-B-22)** Given two members who read the same shared collections, when one puts the last
+collection first, then it is first in their sidebar, and the other still sees the collections in their own order.
+
 **AC-B-18-1 (FR-B-18)** Given a member creating or renaming a document, when the title has 101 characters,
 then it is refused with the limit of 100 stated, in the interface and in the API; when it has 100, it
 is kept; when 85 are typed, the form shows that 15 are left.
@@ -234,7 +237,7 @@ tree, then the document shows that icon; when a reader opens the document, then 
 offered.
 
 **AC-B-20-2 (FR-B-20)** Given emoji turned off, when an editor opens the icon picker, then only the
-product's icons are offered, and searching "razzo" in Italian finds the rocket; given emoji turned on by an
+product's icons are offered, and searching "rocket" finds the rocket among every Lucide icon; given emoji turned on by an
 administrator, then an emoji tab is offered too, and a chosen emoji is drawn
 the same on Windows, Android and Apple devices.
 
