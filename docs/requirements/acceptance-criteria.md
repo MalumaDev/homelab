@@ -223,6 +223,17 @@ personal again.
 **AC-B-22-1 (FR-B-22)** Given two members who read the same shared collections, when one puts the last
 collection first, then it is first in their sidebar, and the other still sees the collections in their own order.
 
+**AC-B-22-2 (FR-B-22)** Given a member's sidebar, when they drag a collection by its handle below another,
+then it stays there for them; when they press and drag anywhere else on its row, then nothing moves.
+
+**AC-B-23-1 (FR-B-23)** Given an editor who drags a document by its handle onto another document, when the
+confirmation names that document and they cancel, then nothing moves; when they confirm, then the document
+and its children are under it.
+
+**AC-B-23-2 (FR-B-23)** Given an editor who drags a document by its handle between two of its siblings,
+then it takes that place for every member, without a confirmation; given a member who may only read the
+destination, then the drop is refused.
+
 **AC-B-18-1 (FR-B-18)** Given a member creating or renaming a document, when the title has 101 characters,
 then it is refused with the limit of 100 stated, in the interface and in the API; when it has 100, it
 is kept; when 85 are typed, the form shows that 15 are left.
