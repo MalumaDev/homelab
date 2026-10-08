@@ -80,6 +80,7 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-C-11 | An attachment is shown only to those who may read its document, and to the viewers of the document's share link (FR-A-16). It is never served without that check. | C5 | KP-006, FR-A-11 |
 | FR-C-12 | Permissions are checked when a real-time editing connection opens and for every change it sends: a member whose edit permission is removed can no longer change the document. | C2 | `legacy:server/hocuspocus-server.ts:86-87`, CON-005 |
 | FR-C-14 | A member may mark the device they use as shared, when signing in or in their settings: nothing is then kept on it offline (no offline set, no saved lists). On any device, signing out removes everything the system kept on it for that member, online or offline. | C4 | owner (OQ-031), decision-14 |
+| FR-C-15 | Every emoji the system shows in what members and agents write (titles, names, document text, comments, reactions, tags) is drawn from the same open set as icon emoji (FR-B-20), so it looks the same on every device, whatever the emoji setting; it stays the same character, read aloud and copied as itself. The product's own words still use no emoji (decision-17). | C1 | Owner, 2026-10-08 (decision-20) |
 | FR-C-13 | An administrator chooses which documents are available offline, as any combination of: those each member opened recently, those they pinned, every document they may edit, every document they may only read. The default is the documents opened recently and pinned. | C4 | owner (OQ-020) |
 
 ## D. History and audit
