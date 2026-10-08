@@ -29,6 +29,7 @@ import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
+import { tagsOf } from './tags.ts'
 import { createDocument } from './tree.ts'
 
 const byId = z.object({ id: z.string() })
@@ -274,6 +275,7 @@ export const registerContent = (
         editable: found.rights.edit,
         status: found.located.status,
         ownStatus: found.located.ownStatus,
+        tags: await tagsOf(db, row.id),
       }
     },
   )

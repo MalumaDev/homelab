@@ -34,6 +34,7 @@ describe('the api module', () => {
       'children',
       'collectionInvitations',
       'collections',
+      'colourTag',
       'createChild',
       'createCollection',
       'createDocument',
@@ -57,12 +58,14 @@ describe('the api module', () => {
       'setPermissions',
       'setRoles',
       'setStatus',
+      'setTags',
       'setTheme',
       'setTitles',
       'share',
       'shares',
       'signOut',
       'statusList',
+      'tags',
       'withdrawInvitation',
     ])
   })

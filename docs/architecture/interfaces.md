@@ -33,7 +33,7 @@ as an OpenAPI document generated from the Zod contracts; no client is generated 
 | `history` | Versions, difference, restore | history |
 | `comments` | List, add, reply, react, delete | together |
 | `notifications`, `subscriptions`, `pins`, `home` | Per member | together |
-| `search`, `tags` | Search with filters; tags in use | search, content |
+| `search`, `tags` | Search with filters; a document's tags, replaced as a whole by an editor (`PUT /api/documents/{id}/tags`, at most 20, each 1 to 40 characters, trimmed and in lower case); the tags in use on the documents a member may read, with how many carry each (`GET /api/tags`); a tag's colour, one of eight hues, changed by an editor of a document carrying it (`PUT /api/tags/{name}`) | search, content |
 | `templates` | List, create, change, delete | content |
 | `export`, `import` | Archive of a collection | content |
 | `bindings`, `ssh-hosts` | Configure sync, approve hosts | git-sync |

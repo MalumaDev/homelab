@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-08T15:13:02+00:00",
+  "generatedAt": "2026-10-08T16:21:41+00:00",
   "title": "Design System: homelab",
   "extensions": {
     "colorMeta": {
@@ -446,6 +446,11 @@
       "Every control visibly focusable; every target at least 24 by 24 px."
     ],
     "rules": [
+      {
+        "name": "The Edit On Purpose Rule",
+        "body": "Tags are shown, never changed, until the editor presses a small pencil (or \"Add tags\" when there are none); only then do the remove buttons, the colour picker and the field appear, and \"Done\" puts them away.",
+        "section": "colors"
+      },
       {
         "name": "The One Pen Rule",
         "body": "Cobalt marks only what can be acted on or what is selected. Nothing decorative is ever cobalt.",

@@ -1,10 +1,10 @@
 ---
 id: TASK-70.8
 title: 'Editors tag documents, each tag in one colour everywhere'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-08 11:01'
-updated_date: '2026-10-08 11:36'
+updated_date: '2026-10-08 16:53'
 labels: []
 dependencies: []
 parent_task_id: TASK-70
@@ -19,5 +19,5 @@ Step 9 of the S2b plan (docs/plans/s2b-sharing-organising.md): see its row for w
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AC-B-10-1, AC-B-10-2 pass; eight hue tokens meet AA in light and dark; DESIGN.md and the catalogue updated
+- [x] #1 AC-B-10-1, AC-B-10-2 pass; eight hue tokens meet AA in light and dark; DESIGN.md and the catalogue updated
 <!-- AC:END -->

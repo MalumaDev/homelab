@@ -2,6 +2,7 @@
 // to the trash; and, for everyone, the notice of an archived or trashed document with what may be done
 // (FR-A-15 to FR-A-17, FR-B-07 to FR-B-09). Containers (frontend.md §2).
 import type { DocumentStatus, DocumentView } from '@homelab/contract/content'
+import type { Hue } from '@homelab/contract/tags'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -10,10 +11,11 @@ import { useState } from 'react'
 import { Button, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components'
 import { api } from '../api/client.ts'
 import { action, iconButton } from '../ui/styles.ts'
-import { Loading } from '../ui/feedback.tsx'
+import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { AccessDialog } from '../views/access/access-dialogs.tsx'
 import { StatusNotice } from '../views/lifecycle.tsx'
 import { PublicLinkPanel } from '../views/sharing.tsx'
+import { DocumentTags } from '../views/tags.tsx'
 import { lifecycleKeys, shareKey, statuses } from './tree-data.ts'
 
 const PublicLinkDialog = ({
@@ -175,5 +177,40 @@ export const DocumentStatusNotice = ({ document }: { readonly document: Document
         remove.mutate()
       }}
     />
+  )
+}
+
+// A document's tags: an editor changes them and their colours; everyone sees them (FR-B-10).
+export const DocumentTagsBar = ({ document }: { readonly document: DocumentView }) => {
+  const queryClient = useQueryClient()
+  const inUse = useQuery({ queryKey: ['tags'], queryFn: api.tags, enabled: document.editable })
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: ['document'] })
+    await queryClient.invalidateQueries({ queryKey: ['tags'] })
+  }
+  const change = useMutation({
+    mutationFn: async (tags: readonly string[]) => api.setTags(document.id, tags),
+    onSuccess: refresh,
+  })
+  const colour = useMutation({
+    mutationFn: async ({ name, hue }: { readonly name: string; readonly hue: Hue }) =>
+      api.colourTag(name, hue),
+    onSuccess: refresh,
+  })
+  return (
+    <>
+      <DocumentTags
+        tags={document.tags}
+        editable={document.editable && document.status === statuses.active}
+        suggestions={inUse.data?.tags.map((each) => each.name) ?? []}
+        onChange={(tags) => {
+          change.mutate(tags)
+        }}
+        onColour={(name, hue) => {
+          colour.mutate({ name, hue })
+        }}
+      />
+      {change.isError ? <ErrorNotice error={change.error} /> : null}
+    </>
   )
 }

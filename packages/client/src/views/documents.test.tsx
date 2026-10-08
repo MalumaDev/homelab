@@ -83,6 +83,7 @@ describe('the documents of a collection', () => {
           editable: false,
           status: 'active',
           ownStatus: 'active',
+          tags: [],
         }}
       />,
     )
@@ -108,6 +109,7 @@ describe('the documents of a collection', () => {
           editable: false,
           status: 'active',
           ownStatus: 'active',
+          tags: [],
         }}
       />,
     )

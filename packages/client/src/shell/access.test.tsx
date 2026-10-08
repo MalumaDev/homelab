@@ -17,7 +17,13 @@ describe('a document’s access control', () => {
     const screen = await show(
       <QueryClientProvider client={new QueryClient()}>
         <DocumentAccess
-          document={{ ...document, editable: false, status: 'active', ownStatus: 'active' }}
+          document={{
+            ...document,
+            editable: false,
+            status: 'active',
+            ownStatus: 'active',
+            tags: [],
+          }}
         />
       </QueryClientProvider>,
     )
@@ -28,7 +34,13 @@ describe('a document’s access control', () => {
     const screen = await show(
       <QueryClientProvider client={new QueryClient()}>
         <DocumentAccess
-          document={{ ...document, editable: true, status: 'active', ownStatus: 'active' }}
+          document={{
+            ...document,
+            editable: true,
+            status: 'active',
+            ownStatus: 'active',
+            tags: [],
+          }}
         />
       </QueryClientProvider>,
     )

@@ -60,6 +60,10 @@ msgstr "Account: {0}"
 msgid "Actions for {title}"
 msgstr "Azioni per {title}"
 
+#: src/views/tags.tsx
+msgid "Add a tag"
+msgstr "Aggiungi un’etichetta"
+
 #: src/views/access/access-editor.tsx
 msgid "Add people or groups"
 msgstr "Aggiungi persone o gruppi"
@@ -67,6 +71,10 @@ msgstr "Aggiungi persone o gruppi"
 #: src/views/access/access-dialogs.tsx
 msgid "Add someone to each list you narrow, or keep it as the level above."
 msgstr "Aggiungi qualcuno a ogni elenco che restringi, oppure lascialo come il livello sopra."
+
+#: src/views/tags.tsx
+msgid "Add tags"
+msgstr "Aggiungi etichette"
 
 #: src/views/sharing.tsx
 msgid "Anyone with the link reads this document, without signing in: not its children, comments or history."
@@ -90,6 +98,10 @@ msgstr "Come il livello sopra"
 #: src/ui/title-field.tsx
 msgid "At most {documentTitleLimit} characters."
 msgstr "Al massimo {documentTitleLimit} caratteri."
+
+#: src/views/tags.tsx
+msgid "Blue"
+msgstr "Blu"
 
 #: src/views/documents.tsx
 msgid "Breadcrumbs"
@@ -129,6 +141,10 @@ msgstr "Amministratore della collezione"
 #: src/routes/__root.tsx
 msgid "Collections"
 msgstr "Collezioni"
+
+#: src/views/tags.tsx
+msgid "Colour of the tag {name}"
+msgstr "Colore dell’etichetta {name}"
 
 #: src/views/sharing.tsx
 msgid "Copy"
@@ -177,6 +193,7 @@ msgid "Documents in the trash are hidden everywhere until they are restored."
 msgstr "I documenti nel cestino non compaiono da nessuna parte finché non vengono ripristinati."
 
 #: src/views/access/access-dialogs.tsx
+#: src/views/tags.tsx
 msgid "Done"
 msgstr "Fatto"
 
@@ -184,6 +201,10 @@ msgstr "Fatto"
 #: src/shell/sidebar-tree.tsx
 msgid "Drag {0}"
 msgstr "Trascina {0}"
+
+#: src/views/tags.tsx
+msgid "Edit tags"
+msgstr "Modifica le etichette"
 
 #: src/shell/account-menu.tsx
 msgid "English"
@@ -193,6 +214,14 @@ msgstr "Inglese"
 #: src/views/access/access-editor.tsx
 msgid "Every member"
 msgstr "Tutti i membri"
+
+#: src/views/tags.tsx
+msgid "Gray"
+msgstr "Grigio"
+
+#: src/views/tags.tsx
+msgid "Green"
+msgstr "Verde"
 
 #: src/views/access/access-editor.tsx
 msgid "group"
@@ -349,6 +378,10 @@ msgstr "Una collezione personale la vedi solo tu, insieme a chi inviti. È priva
 msgid "Open navigation"
 msgstr "Apri la navigazione"
 
+#: src/views/tags.tsx
+msgid "Orange"
+msgstr "Arancione"
+
 #: src/views/documents.tsx
 msgid "Owner"
 msgstr "Proprietario"
@@ -375,6 +408,10 @@ msgstr "Permessi"
 msgid "Personal"
 msgstr "Personale"
 
+#: src/views/tags.tsx
+msgid "Press Enter to add it."
+msgstr "Premi Invio per aggiungerla."
+
 #: src/shell/document-actions.tsx
 msgid "Public link"
 msgstr "Link pubblico"
@@ -387,6 +424,10 @@ msgstr "Indirizzo del link pubblico"
 msgid "Public link of {title}"
 msgstr "Link pubblico di {title}"
 
+#: src/views/tags.tsx
+msgid "Purple"
+msgstr "Viola"
+
 #: src/views/access/access-dialogs.tsx
 #: src/views/documents.tsx
 #: src/views/new-collection.tsx
@@ -396,6 +437,10 @@ msgstr "Lettore"
 #: src/views/access/access-dialogs.tsx
 msgid "Readers read and comment; writers also create, edit, move and narrow documents; collection administrators also give these roles. Without a collection administrator, the system’s administrators are."
 msgstr "I lettori leggono e commentano; gli scrittori creano, modificano, spostano e restringono anche i documenti; gli amministratori della collezione assegnano anche questi ruoli. Senza un amministratore della collezione, lo sono gli amministratori del sistema."
+
+#: src/views/tags.tsx
+msgid "Red"
+msgstr "Rosso"
 
 #: src/ui/reload-prompt.tsx
 msgid "Reload"
@@ -408,6 +453,10 @@ msgstr "Togli"
 #: src/views/access/access-editor.tsx
 msgid "Remove {name}"
 msgstr "Togli {name}"
+
+#: src/views/tags.tsx
+msgid "Remove the tag {name}"
+msgstr "Togli l’etichetta {name}"
 
 #: src/shell/sidebar-tree.tsx
 #: src/shell/sidebar.tsx
@@ -459,6 +508,14 @@ msgstr "Esci"
 #: src/ui/feedback.tsx
 msgid "Something went wrong."
 msgstr "Qualcosa è andato storto."
+
+#: src/views/tags.tsx
+msgid "Tags"
+msgstr "Etichette"
+
+#: src/views/tags.tsx
+msgid "Teal"
+msgstr "Verde acqua"
 
 #: src/views/move-confirm.tsx
 msgid "The documents under it go with it, and it takes the permissions of where it goes."
@@ -555,6 +612,10 @@ msgstr "Titoli lunghi a capo nell’albero"
 #: src/views/new-collection.tsx
 msgid "Writer"
 msgstr "Scrittore"
+
+#: src/views/tags.tsx
+msgid "Yellow"
+msgstr "Giallo"
 
 #: src/views/collections.tsx
 msgid "You have no collections yet."
