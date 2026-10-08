@@ -1,6 +1,6 @@
 # S2b: sharing and organising
 
-Status: Proposed, 2026-10-08; awaiting the owner's approval. Task: task-70.
+Status: Approved by the owner, 2026-10-08, with the share links on one page from the member's menu. Task: task-70.
 
 The second half of S2 ([implementation-plan.md](implementation-plan.md)), as split in
 [s2a-permissions-tree.md](s2a-permissions-tree.md): public share links, archive and trash, tags, export and
@@ -39,8 +39,8 @@ route joins it with no session as its only role that reads.
 
 ## Steps
 
-Each step is one subtask of task-70 and one branch (`feature/s2b-<n>-<slug>`), created when the plan is
-approved. "Starts from" is the first failing test; "Verification" is what closes the step besides
+Each step is one subtask of task-70 (task-70.1 to task-70.12, in step order) and one branch
+(`feature/s2b-<n>-<slug>`). "Starts from" is the first failing test; "Verification" is what closes the step besides
 `make verify`.
 
 | # | Step | Starts from | Closes | Verification |
@@ -65,10 +65,9 @@ approved. "Starts from" is the first failing test; "Verification" is what closes
 - **Which product icons** (FR-B-20): every Lucide icon, searched by its English name and keywords (owner,
   2026-10-08, FR-B-20 changed). Italian keywords may come later, as a task of their own; emoji names stay in
   the member's language, as the emoji data carries them.
-- **Where the share links list lives** (FR-A-18): the plan proposes one "Share links" page from the
-  member's menu, showing each member what they may see (their own, those of collections they administer,
-  every link for administrators), rather than one list per role in three places. For the owner to confirm
-  before step 7.
+- **Where the share links list lives** (FR-A-18): one "Share links" page from the member's menu, showing each
+  member what they may see: their own, those of collections they administer, every link for administrators
+  (owner, 2026-10-08, with the plan).
 - **Archived documents in an export**: FR-B-13 excludes the trash only, so archived documents are
   exported with their status in the front matter, and imported as archived.
 - **OQ-035** (deleting a collection) stays open: S2b deletes documents, not collections. If the owner wants
