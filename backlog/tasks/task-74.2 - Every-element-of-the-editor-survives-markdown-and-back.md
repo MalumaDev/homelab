@@ -1,10 +1,10 @@
 ---
 id: TASK-74.2
 title: Every element of the editor survives markdown and back
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-08 20:23'
-updated_date: '2026-10-08 21:28'
+updated_date: '2026-10-08 21:39'
 labels: []
 dependencies: []
 parent_task_id: TASK-74
