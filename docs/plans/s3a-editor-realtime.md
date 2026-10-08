@@ -1,0 +1,104 @@
+# S3a: the editor and real time
+
+Status: Proposed, 2026-10-08, for the owner's approval. Task: task-74.
+
+The first half of S3 ([implementation-plan.md](implementation-plan.md)): writing together in real time with
+the full editor, in database collections, with attachments, versions recorded; and the templates and
+collection descriptions moved here from S2 ([s2a-permissions-tree.md](s2a-permissions-tree.md), the split).
+S3 as planned holds 16 requirements and two hard problems, real time and git; this plan proposes to split it
+(below), as S2 was, and covers the first part. Every step that changes how the interface looks updates its
+stories and republishes the review catalogue (`frontend.md`). The screens follow the agreed prototype
+([`docs/design/shell.html`](../design/shell.html)) and [DESIGN.md](../../DESIGN.md).
+
+**Exit:** two members type in the same paragraph of a document in a database collection and each sees the
+other's change within a second, with nothing lost; each sees who else is there and where; every element of
+the editor (FR-C-01) can be made, changed and removed, and survives saving and loading as markdown; nothing
+needs saving, and closing the page loses nothing; a member whose edit permission is removed while typing can
+no longer change the document and is told so, and a reader is never offered to; versions are recorded at
+most every 5 minutes and when the last person leaves, each with its author; an editor attaches images and
+files, sets a cover, and an attachment is served only to who may read its document and to its share link's
+viewers; a share link's page shows the document formatted; an editor creates a document from a template; a
+collection administrator writes the collection's description. All of it in the agreed design, in Italian and
+English.
+
+How each step is done: [`workflow.md`](../engineering/workflow.md) §2; how code is written:
+[`backend.md`](../engineering/backend.md), [`frontend.md`](../engineering/frontend.md); how tests are
+written: [`testing.md`](../engineering/testing.md).
+
+## The split proposed
+
+| Part | Requirements | Why there |
+|---|---|---|
+| **S3a** (this plan) | FR-B-11, FR-B-12, FR-B-19, FR-C-01 to FR-C-05, FR-C-10 to FR-C-12, FR-C-15 (the editor and the share link's page), FR-D-01, FR-D-02, in database collections | The editor, real time and versions are the base everything after builds on (S4 history, S5 comments, S7 offline, S8 agents) |
+| **S3b** | FR-B-02, FR-C-02 (git files), FR-C-03 and FR-C-05 in git collections, FR-C-06 (changes from outside), FR-D-01 (versions as commits) | Git collections: the same editor and sync over a repository on disk, every version a commit, changes made outside merged in. The archive format of decision-19 is already the file format FR-B-02 asks, so the files and their front matter carry over |
+
+If the owner accepts the split, `implementation-plan.md` gets the two rows in the change that approves this
+plan, as for S2.
+
+## Criteria
+
+Closed in S3a:
+
+- Editor: AC-C-01-1, AC-C-02-1; AC-C-15-1 for the editor and the share link's page.
+- Real time: AC-C-03-1 and AC-C-05-1 in a database collection (git in S3b); AC-C-04-1 for members (agents in
+  S8); AC-C-12-1.
+- Versions: AC-D-02-1; AC-D-01-1 for members (the history is read in S4, agents arrive in S8).
+- Attachments: AC-C-10-1, AC-C-10-2, AC-C-10-3, AC-C-11-1.
+- Templates and descriptions: AC-B-11-1, AC-B-12-1, AC-B-19-1.
+- NFR-003 measured: 10 connections to one document, each change shown to the others within a second.
+
+Left for later, each by its slice: AC-C-03-2, AC-C-04-1 and AC-D-01-1 for agents (S8, the MCP server);
+reading and undoing versions (S4); AC-B-02-1, AC-C-02-2, AC-C-06-1, AC-D-01-2 (S3b); offline (S7).
+
+Every new endpoint joins the authorisation matrix (NFR-015) with the roles of S2a; the WebSocket joins it as
+connect, read and write.
+
+## Steps
+
+Each step is one subtask of task-74 and one branch (`feature/s3a-<n>-<slug>`, a decision on
+`decisions/decision-<n>-<slug>`). "Starts from" is the first failing test; "Verification" is what closes the
+step besides `make verify`.
+
+| # | Step | Starts from | Closes | Verification |
+|---|---|---|---|---|
+| 1 | **Editor decision**: Tiptap 3 and the exact open-source extensions for every FR-C-01 element (callouts, footnotes and mentions where no MIT extension exists are ours), `@tiptap/markdown`, the syntax highlighter, Hocuspocus server and provider, `@fastify/websocket`; versions, licences and maintenance checked at primary sources (L-002) | (a decision, no code) | — | Proposed with its sources; accepted or rejected by the owner |
+| 2 | **The shared schema** (`packages/editor-schema`): the extension set as one module for the browser and, headless, the server; markdown in and out | AC-C-02-1: a document holding every FR-C-01 element, turned to markdown and back, is not identical | AC-C-02-1 | Every element round-trips, one test each; the server parses and renders headless |
+| 3 | **Real time on the server**: Hocuspocus on Fastify's port through `@fastify/websocket`; a connection opened with a short-lived token from a signed-in session, read-only for a reader; every change checked against the member's current right; the Yjs state kept in `yjs_state`, the document's markdown in `documents.body` updated from it, the state rebuilt from the markdown where there is none (every document made before S3a) | Two Yjs clients on one document: the second does not see the first's text | AC-C-12-1 (server), AC-C-05-1 (server) | A reader's change refused; edit taken away mid-session, the next change refused with a reason the client can show; the matrix for connect, read, write; rate limited (NFR-012) |
+| 4 | **The editor on the page**: Tiptap with collaboration on a document's page, a toolbar for every FR-C-01 element by mouse and keyboard, presence (names and cursors), saved or sending shown, read-only with no toolbar for a reader; emoji drawn as Twemoji without changing the text (FR-C-15) | The editor's stories fail to load | AC-C-01-1, AC-C-04-1 (members), AC-C-15-1 (editor) | Stories with axe for each element and state; keyboard as in the prototype; Italian and English |
+| 5 | **Versions**: a version recorded at most every `HOMELAB_VERSION_MINUTES` (5) while a document is edited and when the last participant leaves, with its author and the markdown, in `versions`; S4 reads them | AC-D-02-1: 12 minutes of typing leave more than 3 versions (a clock the test moves) | AC-D-02-1, AC-D-01-1 (members) | The last version holds the final content; a document nobody changed records none |
+| 6 | **Attachments decision**: uploads through `@fastify/multipart` or a raw body as in step 12 of S2b, how the type is found from the bytes rather than the name, and how files are served (inline for images only, `Content-Disposition: attachment` and `nosniff` for the rest, CSP) | (a decision, no code) | — | Proposed with its sources; accepted or rejected by the owner |
+| 7 | **Attachments**: attach images and files up to `HOMELAB_ATTACHMENT_LIMIT` (10 MB) to a document, shown or offered for download, an image set as cover; served only after the document's read check, or to its share link's viewers; deleted with the document | AC-C-11-1: an attachment's address answers a member who may not read its document | AC-C-10-1, AC-C-10-2, AC-C-10-3, AC-C-11-1 | The matrix with no session and through a share link; an HTML file downloaded, never shown; audited |
+| 8 | **The share link's page formatted**: the public page renders the document's markdown through the shared schema, read-only, its images through the link, emoji as Twemoji | The public page's story shows the markdown as plain text | AC-C-15-1 (share link's page) | Nothing but the document reaches the page (FR-A-16): no presence, no comments, no editing |
+| 9 | **Templates**: a collection's templates (title, body, metadata) made, changed and deleted by its editors and administrators; a document created from one copies it | AC-B-12-1: a reader's template is accepted | AC-B-11-1, AC-B-12-1 | The matrix; a template changed later leaves the document as it was |
+| 10 | **Collection descriptions**: written with the editor (FR-C-01 formatting), kept as markdown, shown at the top of the collection's page; changed by its administrators or a personal collection's owner | AC-B-19-1: a reader is shown an empty description | AC-B-19-1 | A writer cannot change it; no empty block when there is none |
+| 11 | **NFR-003 measured**: a script in `packages/server/measure/` with 10 connections to one document, 5 typing and 5 applying changes on the server as agents will, each change seen by the others | (a measurement) | NFR-003 (database) | Times recorded in the plan's evidence; over a second is a defect, not a note |
+| 12 | **End to end and closure**: two members type in the same paragraph in two browsers; one closes the page and reopens it; a collection administrator takes a writer's edit right while they type; a reader opens the same document; desktop and 360 px, by keyboard; the plan closed | The end-to-end test of two members typing in one paragraph | AC-C-03-1 (database), AC-C-05-1, AC-C-12-1 (end to end) | `make verify`; the plan closed (AGENTS.md §12.2) |
+
+## Decisions and questions
+
+- **Steps 1 and 6** propose the two decisions this plan needs, one at a time (AGENTS.md §11.2), each before
+  the step that uses it.
+- **Agents' changes** (decision-2 point 4) are built in S8 with the MCP server; step 11 applies changes on the
+  server the same way only to measure NFR-003.
+- **Versions are recorded, not yet shown**: reading, comparing and restoring them is S4 (FR-D-03 to FR-D-05).
+  Until then, the versions table is checked by the server's tests.
+- **Callouts, footnotes and mentions** (FR-C-01): step 1 checks whether an MIT extension exists for each;
+  where none does, step 2 writes ours in the shared schema, with its markdown form (decision-6 point 2).
+- **What a mention names** (FR-C-01): a member, found as the permission fields find them (FR-A-07); it does
+  not notify anyone until S5 (notifications).
+
+## Risks
+
+| Risk | Effect | What reduces it |
+|---|---|---|
+| Markdown cannot hold an element exactly | AC-C-02-1 missed; text changes on reload | Step 2 tests every element's round trip before any screen uses it; what markdown lacks gets a documented form (HTML inside markdown, as `@tiptap/markdown` allows) |
+| A change slips past the permission check on the socket | A reader or a member whose right was taken writes (FR-C-12) | Checked in Hocuspocus's change hook on every message, against the member's current right, not the one at connection; tested with the right taken away mid-session |
+| `documents.body` and the Yjs state drift apart | Exports, share links and search read old text | One writer: the body is always derived from the Yjs state when it is stored; the state rebuilt from the body only where none exists |
+| Many versions or none | History unreadable (FR-D-02) or changes lost | A test clock in step 5; the version on the last participant leaving tested on its own |
+| An attachment served as a page | Script run in the product's origin | Images only inline, everything else as a download with `nosniff`; type from the bytes (step 6) |
+| The client's size budget | The editor and its extensions make the first load slow (task-61) | The editor is a chunk loaded with a document's page, not with the shell; measured in step 4 |
+
+## Evidence
+
+| # | RED | GREEN |
+|---|---|---|
