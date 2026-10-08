@@ -1,10 +1,10 @@
 ---
 id: TASK-70.2
 title: Each member orders their collections without changing anyone else's
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-08 11:01'
-updated_date: '2026-10-08 11:20'
+updated_date: '2026-10-08 11:57'
 labels: []
 dependencies: []
 parent_task_id: TASK-70
@@ -19,5 +19,5 @@ Step 2 of the S2b plan (docs/plans/s2b-sharing-organising.md): see its row for w
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AC-B-22-1 passes as a test named after it
+- [x] #1 AC-B-22-1 passes as a test named after it
 <!-- AC:END -->
