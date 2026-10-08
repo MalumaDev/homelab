@@ -1,10 +1,10 @@
 ---
 id: TASK-70.10
 title: 'The icon picker offers every Lucide icon and, when turned on, emoji'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-08 11:01'
-updated_date: '2026-10-08 18:09'
+updated_date: '2026-10-08 18:45'
 labels: []
 dependencies: []
 parent_task_id: TASK-70
