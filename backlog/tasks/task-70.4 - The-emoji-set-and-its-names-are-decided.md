@@ -1,9 +1,10 @@
 ---
 id: TASK-70.4
 title: The emoji set and its names are decided
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-08 11:01'
+updated_date: '2026-10-08 12:57'
 labels: []
 dependencies: []
 parent_task_id: TASK-70
@@ -18,5 +19,5 @@ Step 4 of the S2b plan (docs/plans/s2b-sharing-organising.md): see its row for w
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A decision is proposed with its sources (task-59) and accepted or rejected by the owner
+- [x] #1 A decision is proposed with its sources (task-59) and accepted or rejected by the owner
 <!-- AC:END -->

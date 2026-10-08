@@ -256,6 +256,10 @@ product's icons are offered, and searching "rocket" finds the rocket among every
 administrator, then an emoji tab is offered too, and a chosen emoji is drawn
 the same on Windows, Android and Apple devices.
 
+**AC-C-15-1 (FR-C-15)** Given a document titled "Launch 🚀", when members open it on Windows, Android and Apple
+devices, then the rocket in the tree and in the page title is the same drawing on each; when one copies the title,
+then the copy holds the character 🚀; a screen reader reads its name.
+
 ## C. Writing
 
 **AC-C-01-1 (FR-C-01)** Given the editor, when an editor uses each element of FR-C-01, then each
