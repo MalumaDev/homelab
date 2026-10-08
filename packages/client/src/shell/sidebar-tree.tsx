@@ -32,7 +32,7 @@ export interface TreeNode {
   readonly may: { readonly add: boolean; readonly rename: boolean; readonly move: boolean }
 }
 
-export type TreeAction = 'add' | 'rename' | 'up' | 'down'
+export type TreeAction = 'add' | 'rename' | 'up' | 'down' | 'archive' | 'trash'
 
 interface SidebarTreeProps {
   readonly label: string
@@ -108,6 +108,13 @@ const ItemMenu = ({
           { id: 'down' as const, label: t`Move down` },
         ]
       : []),
+    // An editor archives a document or moves it to the trash, its children with it (FR-B-07, FR-B-09).
+    ...(node.kind === 'document' && node.may.rename
+      ? [
+          { id: 'archive' as const, label: t`Archive` },
+          { id: 'trash' as const, label: t`Move to trash` },
+        ]
+      : []),
   ]
   if (items.length === 0) return null
   return (
@@ -129,7 +136,9 @@ const ItemMenu = ({
           }}
         >
           {(item) => (
-            <MenuItem className="cursor-pointer rounded-control px-2 py-1.5 text-[14px] outline-none data-[focused]:bg-sunken">
+            <MenuItem
+              className={`cursor-pointer rounded-control px-2 py-1.5 text-[14px] outline-none data-[focused]:bg-sunken ${item.id === 'trash' ? 'text-danger' : ''}`}
+            >
               {item.label}
             </MenuItem>
           )}

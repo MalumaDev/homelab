@@ -136,6 +136,21 @@ describe('share links', () => {
     expect(refused.statusCode).toBe(404)
   })
 
+  test('AC-A-18-3 an administrator does not list the links of a personal collection; its owner does', async () => {
+    const { as, call, share, list } = await setUp()
+    const notes = idOf(
+      await call(as('sub-writer'), 'POST', '/api/collections', { name: 'Notes', kind: 'personal' }),
+    )
+    const diary = idOf(
+      await call(as('sub-writer'), 'POST', `/api/collections/${notes}/documents`, {
+        title: 'Diary',
+      }),
+    )
+    await share('sub-writer', diary)
+    expect(await list('sub-writer')).toContain('Diary')
+    expect(await list('sub-admin')).not.toContain('Diary')
+  })
+
   test('creating and revoking a link are audited, the token never', async () => {
     const { as, call, db, open: openDoc, share, visit, logs } = await setUp()
     const created = await share('sub-writer', openDoc)
@@ -164,6 +179,25 @@ describe('share links', () => {
     expect((await visit(token)).statusCode).toBe(200)
     expect((await visit(token)).statusCode).toBe(200)
     expect((await visit(token)).statusCode).toBe(429)
+  })
+
+  test('an editor reads a document’s live link without making one; a reader may not', async () => {
+    const { as, call, open: openDoc, share } = await setUp()
+    const live = async (account: string) =>
+      call(account === '' ? '' : as(account), 'GET', `/api/documents/${openDoc}/share`)
+    expect((await live('sub-writer')).json()).toEqual({ link: null })
+    const made = await share('sub-admin', openDoc)
+    expect(field((await live('sub-writer')).json(), 'link')).toEqual(made.json())
+    expect((await live('sub-reader')).statusCode).toBe(403)
+    expect((await live('sub-outsider')).statusCode).toBe(404)
+    expect((await live('')).statusCode).toBe(401)
+  })
+
+  test('the page of a link opens without a session, never sent to sign in', async () => {
+    const { call } = await setUp()
+    const page = await call('', 'GET', '/s/some-token')
+    expect(page.statusCode).not.toBe(302)
+    expect(page.headers.location).toBeUndefined()
   })
 
   test('a link to a document the member may not read cannot be made', async () => {

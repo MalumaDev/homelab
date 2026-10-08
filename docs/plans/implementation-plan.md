@@ -33,7 +33,7 @@ failing test each step starts from, the acceptance criteria it closes. Architect
 | S6 | **Finding** | FR-F-01 to FR-F-10; NFR-002 measured | search in Italian and English, filter, navigate the tree, outline and palette | to write | Not started |
 | S7 | **Offline** | FR-C-07 to FR-C-09, FR-C-13, FR-C-14; NFR-030 | keep reading and editing the offline set without a connection | to write | Not started |
 | S8 | **Agents** | FR-G-07 to FR-G-10, FR-G-14; NFR-012 for MCP | connect an AI agent with a personal token and let it read, write and comment | to write | Not started |
-| S9 | **Git sync and administration** | FR-G-01 to FR-G-06, FR-G-11, FR-G-12, FR-G-15 to FR-G-19, FR-A-20, FR-B-17 | bind collections to external repositories; administrators manage members' views and collections, emergency access to personal ones | to write | Not started |
+| S9 | **Git sync and administration** | FR-G-01 to FR-G-06, FR-G-11, FR-G-12, FR-G-15 to FR-G-19, FR-A-20 (with FR-A-18's emergency section, AC-A-18-4), FR-B-17 | bind collections to external repositories; administrators manage members' views and collections, emergency access to personal ones | to write | Not started |
 | S10 | **First release** | NFR-001, NFR-003, NFR-004 measured; NFR-031, NFR-032, NFR-043, NFR-050; AC-NFR-040-2; AC-A-02-1 (release suite) | install with the container or on Proxmox, back up, restore, upgrade, following the deployment guide | to write | Not started |
 
 Every functional requirement is in exactly one slice; non-functional requirements not named above

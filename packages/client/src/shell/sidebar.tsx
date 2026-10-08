@@ -1,12 +1,13 @@
 // The sidebar: shared and personal collections as trees, their documents loaded as they are opened, and
 // what the item menu asks for (FR-B-03 to FR-B-06, FR-F-06). A container: it reads and changes the
 // server and hands the trees their data (frontend.md §2).
-import type { Collection, CollectionOrder } from '@homelab/contract/content'
+import type { Collection, CollectionOrder, DocumentStatus } from '@homelab/contract/content'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import type { Key } from 'react-aria-components'
+import { Link, type Key } from 'react-aria-components'
+import { Archive, Trash2 } from 'lucide-react'
 import { api } from '../api/client.ts'
 import { SidebarTree, type TreeAction, type TreeNode } from './sidebar-tree.tsx'
 import { TitleDialog } from './title-dialog.tsx'
@@ -15,6 +16,8 @@ import {
   documentKey,
   documentNode,
   kinds,
+  lifecycleKeys,
+  statuses,
   listKeyOf,
   neighbour,
 } from './tree-data.ts'
@@ -94,6 +97,15 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
     onSuccess: async (_none, { spot }) => refresh(spot.listKey),
   })
 
+  // Archived or trashed from the tree, with its children (FR-B-07, FR-B-09).
+  const status = useMutation({
+    mutationFn: async ({ id, to }: { readonly id: string; readonly to: DocumentStatus }) =>
+      api.setStatus(id, to),
+    onSuccess: async (_none, { id }) => {
+      for (const queryKey of lifecycleKeys(id)) await queryClient.invalidateQueries({ queryKey })
+    },
+  })
+
   // The member's own order of their collections, one tree at a time (FR-B-22).
   const order = useMutation({
     mutationFn: async (change: CollectionOrder) => api.orderCollections(change),
@@ -103,6 +115,10 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
   const onAction = (node: TreeNode, action: TreeAction) => {
     if (action === 'add' || action === 'rename') {
       setAsking({ node, action })
+      return
+    }
+    if (action === 'archive' || action === 'trash') {
+      status.mutate({ id: node.id, to: action === 'trash' ? statuses.trashed : statuses.archived })
       return
     }
     const by = action === 'up' ? -1 : 1
@@ -149,6 +165,26 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
         <Trans>Personal</Trans>
       </h2>
       {tree(kinds.personal, personal)}
+      <ul className="mt-4 grid gap-0.5 border-t border-line pt-3 text-[14px]">
+        <li>
+          <Link
+            href="/archive"
+            className="flex items-center gap-2 rounded-control px-2 py-1.5 text-muted outline-none hover:bg-sunken hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <Archive size={16} aria-hidden />
+            <Trans>Archive</Trans>
+          </Link>
+        </li>
+        <li>
+          <Link
+            href="/trash"
+            className="flex items-center gap-2 rounded-control px-2 py-1.5 text-muted outline-none hover:bg-sunken hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <Trash2 size={16} aria-hidden />
+            <Trans>Trash</Trans>
+          </Link>
+        </li>
+      </ul>
       <TitleDialog
         isOpen={asking !== null}
         heading={

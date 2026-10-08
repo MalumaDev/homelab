@@ -239,6 +239,16 @@ Restrained and precise: thin edges, flat fills, state shown by a change of tone 
   or focus; the focused row on desk. A collection's row shows a grip at its start on hover or focus, the
   only place it is dragged from; where it would land, a 2 px cobalt line.
 
+### Notices and Pages Outside the Shell
+- **Archived or trashed document:** a notice above the title, 12 px radius, an icon at its start: archived on
+  desk with a rule-line edge; trashed with a danger edge and a red trash icon. Restore or Unarchive outlined;
+  Delete permanently red, its confirmation red too, inline in the notice.
+- **A share link's page:** no top bar, no sidebar; a muted line with a globe ("Shared with you to read, without
+  signing in"), the serif title, the content at about 72 characters, a muted footer; nothing to press.
+- **A link that no longer works:** centred, a muted unlink icon (32 px), the serif title, one muted line.
+- **Lists of links, archived and trashed documents:** a bordered list with rule-line dividers, never a scrolled
+  table, so they fit at 320 px; each row's destructive action red, confirmed inline.
+
 ### Menus and Dialogs
 - **Menus:** white sheet, rule-line edge, 12 px radius, 4 px inset, raise shadow; items 8 px radius,
   desk when focused.

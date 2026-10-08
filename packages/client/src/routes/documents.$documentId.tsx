@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { api } from '../api/client.ts'
 import { DocumentAccess } from '../shell/access.tsx'
+import { DocumentActions, DocumentStatusNotice } from '../shell/document-actions.tsx'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { DocumentPage } from '../views/documents.tsx'
 
@@ -20,11 +21,15 @@ const DocumentRoute = () => {
   )?.name
   return (
     <>
+      <DocumentStatusNotice document={document.data} />
       <DocumentPage
         document={document.data}
         {...(collectionName === undefined ? {} : { collectionName })}
       />
-      <DocumentAccess document={document.data} />
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <DocumentAccess document={document.data} />
+        <DocumentActions document={document.data} />
+      </div>
     </>
   )
 }

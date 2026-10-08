@@ -1,0 +1,179 @@
+// What an editor does to a document besides its permissions: its public link, archiving it and moving it
+// to the trash; and, for everyone, the notice of an archived or trashed document with what may be done
+// (FR-A-15 to FR-A-17, FR-B-07 to FR-B-09). Containers (frontend.md §2).
+import type { DocumentStatus, DocumentView } from '@homelab/contract/content'
+import { Trans, useLingui } from '@lingui/react/macro'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import { Archive, Ellipsis, Globe, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { Button, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components'
+import { api } from '../api/client.ts'
+import { action, iconButton } from '../ui/styles.ts'
+import { Loading } from '../ui/feedback.tsx'
+import { AccessDialog } from '../views/access/access-dialogs.tsx'
+import { StatusNotice } from '../views/lifecycle.tsx'
+import { PublicLinkPanel } from '../views/sharing.tsx'
+import { lifecycleKeys, shareKey, statuses } from './tree-data.ts'
+
+const PublicLinkDialog = ({
+  document,
+  isOpen,
+  onClose,
+}: {
+  readonly document: DocumentView
+  readonly isOpen: boolean
+  readonly onClose: () => void
+}) => {
+  const { t } = useLingui()
+  const queryClient = useQueryClient()
+  const [copied, setCopied] = useState(false)
+  const key = shareKey(document.id)
+  const live = useQuery({
+    queryKey: key,
+    queryFn: async () => api.documentShare(document.id),
+    enabled: isOpen,
+  })
+  const create = useMutation({
+    mutationFn: async () => api.share(document.id),
+    onSuccess: async (link) => {
+      queryClient.setQueryData(key, { link })
+      await queryClient.invalidateQueries({ queryKey: ['shares'] })
+    },
+  })
+  const revoke = useMutation({
+    mutationFn: async (id: string) => api.revokeShare(id),
+    onSuccess: async () => {
+      queryClient.setQueryData(key, { link: null })
+      await queryClient.invalidateQueries({ queryKey: ['shares'] })
+    },
+  })
+  const link = live.data?.link ?? undefined
+  const error = live.error ?? create.error ?? revoke.error
+  const title = document.title
+  return (
+    <AccessDialog heading={t`Public link of ${title}`} isOpen={isOpen} onClose={onClose}>
+      {live.isPending && isOpen ? (
+        <Loading />
+      ) : (
+        <PublicLinkPanel
+          {...(link === undefined ? {} : { link })}
+          origin={window.location.origin}
+          onCreate={() => {
+            create.mutate()
+          }}
+          onCopy={(url) => {
+            void navigator.clipboard.writeText(url).then(() => {
+              setCopied(true)
+            })
+          }}
+          onRevoke={() => {
+            if (link !== undefined) revoke.mutate(link.id)
+          }}
+          {...(error === null ? {} : { error })}
+        />
+      )}
+      <output className="text-[13px] text-muted">
+        {copied ? <Trans>Link copied.</Trans> : null}
+      </output>
+    </AccessDialog>
+  )
+}
+
+// The editor's actions on a document: its public link, and a menu to archive it or move it to the trash.
+export const DocumentActions = ({ document }: { readonly document: DocumentView }) => {
+  const { t } = useLingui()
+  const queryClient = useQueryClient()
+  const [linkOpen, setLinkOpen] = useState(false)
+  const change = useMutation({
+    mutationFn: async (status: DocumentStatus) => api.setStatus(document.id, status),
+    onSuccess: async () => {
+      for (const queryKey of lifecycleKeys(document.id))
+        await queryClient.invalidateQueries({ queryKey })
+    },
+  })
+  if (!document.editable || document.status !== statuses.active) return null
+  return (
+    <>
+      <Button
+        onPress={() => {
+          setLinkOpen(true)
+        }}
+        className={action}
+      >
+        <Globe size={16} aria-hidden />
+        <Trans>Public link</Trans>
+      </Button>
+      <MenuTrigger>
+        <Button aria-label={t`More actions`} className={iconButton}>
+          <Ellipsis size={18} aria-hidden />
+        </Button>
+        <Popover className="min-w-44 rounded-panel border border-line bg-raised p-1 text-ink shadow-raise">
+          <Menu
+            className="outline-none"
+            onAction={(key) => {
+              change.mutate(key === 'trash' ? statuses.trashed : statuses.archived)
+            }}
+          >
+            <MenuItem
+              id="archive"
+              className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[14px] outline-none data-[focused]:bg-sunken"
+            >
+              <Archive size={16} aria-hidden />
+              <Trans>Archive</Trans>
+            </MenuItem>
+            <MenuItem
+              id="trash"
+              className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[14px] text-danger outline-none data-[focused]:bg-sunken"
+            >
+              <Trash2 size={16} aria-hidden />
+              <Trans>Move to trash</Trans>
+            </MenuItem>
+          </Menu>
+        </Popover>
+      </MenuTrigger>
+      <PublicLinkDialog
+        document={document}
+        isOpen={linkOpen}
+        onClose={() => {
+          setLinkOpen(false)
+        }}
+      />
+    </>
+  )
+}
+
+// The notice of an archived or trashed document, with restoring and deleting for whoever may.
+export const DocumentStatusNotice = ({ document }: { readonly document: DocumentView }) => {
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const own = document.ownStatus !== statuses.active
+  const restore = useMutation({
+    mutationFn: async () => api.setStatus(document.id, statuses.active),
+    onSuccess: async () => {
+      for (const queryKey of lifecycleKeys(document.id))
+        await queryClient.invalidateQueries({ queryKey })
+    },
+  })
+  const remove = useMutation({
+    mutationFn: async () => api.deleteDocument(document.id),
+    onSuccess: async () => {
+      for (const queryKey of lifecycleKeys(document.id))
+        await queryClient.invalidateQueries({ queryKey })
+      await navigate({ to: '/trash' })
+    },
+  })
+  return (
+    <StatusNotice
+      status={document.status}
+      own={own}
+      editable={document.editable}
+      onRestore={() => {
+        restore.mutate()
+      }}
+      onDelete={() => {
+        remove.mutate()
+      }}
+    />
+  )
+}

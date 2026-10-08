@@ -27,8 +27,8 @@ const bottom = async (row: Locator) => ({
   y: ((await row.boundingBox())?.height ?? 28) - 3,
 })
 
-// ponytail: every project signs in as the same member in parallel, and each drop sends that member's whole
-// order; the check compares only this test's two collections, right after its own drop.
+// Every project signs in as the same member in parallel; a drop is a move relative to another collection,
+// so the runs do not undo each other, and the check compares only this test's two collections.
 test('AC-B-22-2 a collection moves when dragged by its handle, and not when dragged by its row', async ({
   page,
 }, testInfo) => {
@@ -71,4 +71,71 @@ test('AC-B-22-2 a collection moves when dragged by its handle, and not when drag
       above(again.getByRole('row', { name: second }), again.getByRole('row', { name: first })),
     )
     .toBe(true)
+})
+
+test('AC-A-16-1 a public link shows the document without a session, and nothing else; revoked, it says so', async ({
+  page,
+  browser,
+}, testInfo) => {
+  const name = `Shared ${testInfo.project.name} ${Date.now()}`
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Dora Example' }).click()
+  await page.getByLabel('Name').fill(name)
+  await page.getByRole('button', { name: 'Create collection' }).click()
+  await page.getByRole('link', { name }).click()
+  await page.getByLabel('Title').fill('Handover')
+  await page.getByRole('button', { name: 'Create document' }).click()
+  await expect(page.getByRole('heading', { name: 'Handover' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Public link' }).click()
+  await page.getByRole('button', { name: 'Create public link' }).click()
+  const address = await page.getByRole('textbox', { name: 'Public link address' }).inputValue()
+  expect(address).toMatch(/\/s\/[\w-]{32}$/)
+  await accessible(page)
+
+  // Someone with no session, in a browser of their own.
+  const { viewport } = testInfo.project.use
+  const outside = await browser.newContext(viewport === undefined ? {} : { viewport })
+  const reader = await outside.newPage()
+  await reader.goto(address)
+  await expect(reader.getByRole('heading', { level: 1 })).toHaveText('Handover')
+  await expect(reader.getByText('Shared with you to read, without signing in')).toBeVisible()
+  await expect(reader.getByRole('button')).toHaveCount(0)
+  await expect(reader.getByRole('navigation')).toHaveCount(0)
+  await accessible(reader)
+
+  await page.getByRole('button', { name: 'Revoke link' }).click()
+  await page.getByRole('alert').getByRole('button', { name: 'Revoke link' }).click()
+  await expect(page.getByRole('button', { name: 'Create public link' })).toBeVisible()
+  await reader.reload()
+  await expect(reader.getByRole('heading', { name: 'This link no longer works' })).toBeVisible()
+  await accessible(reader)
+  await outside.close()
+})
+
+test('a document moved to the trash says so, and is restored where it was', async ({
+  page,
+}, testInfo) => {
+  const name = `Lifecycle ${testInfo.project.name} ${Date.now()}`
+  // Unique: every project signs in as the same member, whose trash lists all of them.
+  const title = `Old notes ${testInfo.project.name} ${Date.now()}`
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Bruno Example' }).click()
+  await page.getByLabel('Name').fill(name)
+  await page.getByRole('button', { name: 'Create collection' }).click()
+  await page.getByRole('link', { name }).click()
+  await page.getByLabel('Title').fill(title)
+  await page.getByRole('button', { name: 'Create document' }).click()
+  await expect(page.getByRole('heading', { name: title })).toBeVisible()
+
+  await page.getByRole('button', { name: 'More actions' }).click()
+  await page.getByRole('menuitem', { name: 'Move to trash' }).click()
+  await expect(page.getByText(/This document is in the trash/)).toBeVisible()
+  await accessible(page)
+  await page.goto('/trash')
+  await expect(page.getByRole('link', { name: title })).toBeVisible()
+  await page.getByRole('link', { name: title }).click()
+  await page.getByRole('button', { name: 'Restore' }).click()
+  await expect(page.getByText(/This document is in the trash/)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Public link' })).toBeVisible()
 })

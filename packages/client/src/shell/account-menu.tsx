@@ -1,5 +1,5 @@
-// The member's own menu: who they are, their language, theme and long titles, and signing out (FR-G-13,
-// FR-F-11, FR-F-12, FR-A-05).
+// The member's own menu: who they are, their language, theme and long titles, their public links, and
+// signing out (FR-G-13, FR-F-11, FR-F-12, FR-A-18, FR-A-05).
 // A view: it receives the member and reports choices; the shell route talks to the server.
 import {
   theme as themes,
@@ -15,12 +15,14 @@ import {
   Dialog,
   DialogTrigger,
   Heading,
+  Link,
   Popover,
   SwitchButton,
   SwitchField,
   ToggleButton,
   ToggleButtonGroup,
 } from 'react-aria-components'
+import { Globe } from 'lucide-react'
 import { useId } from 'react'
 
 interface AccountMenuProps {
@@ -121,7 +123,14 @@ export const AccountMenu = ({ me, onLanguage, onTheme, onTitles, onSignOut }: Ac
               </SwitchButton>
             </SwitchField>
           </div>
-          <div className="border-t border-line px-3 py-2">
+          <div className="grid gap-2 border-t border-line px-3 py-2">
+            <Link
+              href="/links"
+              className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <Globe size={16} aria-hidden />
+              <Trans>Your public links</Trans>
+            </Link>
             <Button
               onPress={onSignOut}
               className="min-h-9 w-full rounded-control border border-control bg-transparent text-sm font-medium text-ink hover:bg-sunken"

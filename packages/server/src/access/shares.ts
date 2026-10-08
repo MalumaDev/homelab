@@ -3,7 +3,7 @@
 // or the system's (for shared collections). The token is a secret: never audited or logged (NFR-014).
 import { randomBytes, randomUUID } from 'node:crypto'
 import { errorResponse } from '@homelab/contract/errors'
-import { shareLink, shareList, sharedDocument } from '@homelab/contract/shares'
+import { documentShare, shareLink, shareList, sharedDocument } from '@homelab/contract/shares'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
 import { z } from 'zod'
@@ -78,6 +78,30 @@ export const registerShares = (
       const row = await live()
       if (row === undefined) throw httpError(500, 'the link was not kept')
       return { id: row.id, token: row.token, createdAt: row.created_at, views: row.views }
+    },
+  )
+
+  // The document's live link, or none, without making one (FR-A-15).
+  app.get(
+    '/api/documents/:id/share',
+    { schema: { params: byId, response: { 200: documentShare, default: errorResponse } } },
+    async (request, _reply) => {
+      const member = await authenticate(request)
+      const found = await documentAt(db, member, request.params.id)
+      if (found === undefined) throw httpError(404, 'no such document')
+      if (!found.rights.edit) throw httpError(403, 'only an editor sees a document’s link')
+      const row = await db
+        .selectFrom('shares')
+        .select(['id', 'token', 'created_at', 'views'])
+        .where('document_id', '=', request.params.id)
+        .where('revoked_at', 'is', null)
+        .executeTakeFirst()
+      return {
+        link:
+          row === undefined
+            ? null
+            : { id: row.id, token: row.token, createdAt: row.created_at, views: row.views },
+      }
     },
   )
 

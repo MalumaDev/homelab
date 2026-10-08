@@ -1,9 +1,10 @@
 ---
 id: TASK-70.7
 title: 'The sharing, archive and trash screens'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-08 11:01'
+updated_date: '2026-10-08 14:44'
 labels: []
 dependencies: []
 parent_task_id: TASK-70
@@ -18,5 +19,5 @@ Step 7 of the S2b plan (docs/plans/s2b-sharing-organising.md): see its row for w
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AC-A-16-1 (page) passes in a real browser; axe on every state; stories updated and the catalogue republished
+- [x] #1 AC-A-16-1 (page) passes in a real browser; axe on every state; stories updated and the catalogue republished
 <!-- AC:END -->
