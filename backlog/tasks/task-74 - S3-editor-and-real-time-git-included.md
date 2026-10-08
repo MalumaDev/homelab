@@ -4,7 +4,7 @@ title: 'S3: editor and real time, git included'
 status: To Do
 assignee: []
 created_date: '2026-10-08 20:16'
-updated_date: '2026-10-08 20:18'
+updated_date: '2026-10-08 20:23'
 labels: []
 dependencies: []
 ordinal: 118000
@@ -18,6 +18,6 @@ The first half of S3 in docs/plans/implementation-plan.md: write together in rea
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The S3 plan is approved by the owner
+- [x] #1 The S3 plan is approved by the owner
 - [ ] #2 Every step of the plan is done and the plan is closed (AGENTS.md §12.2)
 <!-- AC:END -->

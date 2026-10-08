@@ -1,6 +1,6 @@
 # S3a: the editor and real time
 
-Status: Proposed, 2026-10-08, for the owner's approval. Task: task-74.
+Status: Approved by the owner, 2026-10-08, with the split into S3a and S3b. Task: task-74.
 
 The first half of S3 ([implementation-plan.md](implementation-plan.md)): writing together in real time with
 the full editor, in database collections, with attachments, versions recorded; and the templates and
@@ -32,8 +32,7 @@ written: [`testing.md`](../engineering/testing.md).
 | **S3a** (this plan) | FR-B-11, FR-B-12, FR-B-19, FR-C-01 to FR-C-05, FR-C-10 to FR-C-12, FR-C-15 (the editor and the share link's page), FR-D-01, FR-D-02, in database collections | The editor, real time and versions are the base everything after builds on (S4 history, S5 comments, S7 offline, S8 agents) |
 | **S3b** | FR-B-02, FR-C-02 (git files), FR-C-03 and FR-C-05 in git collections, FR-C-06 (changes from outside), FR-D-01 (versions as commits) | Git collections: the same editor and sync over a repository on disk, every version a commit, changes made outside merged in. The archive format of decision-19 is already the file format FR-B-02 asks, so the files and their front matter carry over |
 
-If the owner accepts the split, `implementation-plan.md` gets the two rows in the change that approves this
-plan, as for S2.
+Accepted by the owner with the plan (2026-10-08): `implementation-plan.md` holds the two rows.
 
 ## Criteria
 
@@ -55,7 +54,7 @@ connect, read and write.
 
 ## Steps
 
-Each step is one subtask of task-74 and one branch (`feature/s3a-<n>-<slug>`, a decision on
+Each step is one subtask of task-74 (step n is task-74.n) and one branch (`feature/s3a-<n>-<slug>`, a decision on
 `decisions/decision-<n>-<slug>`). "Starts from" is the first failing test; "Verification" is what closes the
 step besides `make verify`.
 
