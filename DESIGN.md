@@ -190,8 +190,9 @@ labels and body never use it.
 ## Layout
 
 A header 52 px tall across the top; under it a sidebar 16rem wide with a right rule, and the content with
-1.75rem padding. Below the `md` breakpoint the sidebar stacks above the content; decision-17 asks for a
-drawer under 900 px, still open as task-65. No horizontal scroll at 320 px. Long tree titles stay on one
+1.75rem padding. Below 900 px the sidebar becomes a drawer: a menu button at the start of the top bar opens
+it from the left (at most 19rem or 85% of the width), over a scrim, on the dialog shadow; it slides in over
+180 ms, and simply appears when reduced motion is asked for. No horizontal scroll at 320 px. Long tree titles stay on one
 line and scroll to their end while pointed at or focused, or wrap by the member's choice (FR-F-11).
 
 Spacing follows Tailwind's 4 px steps. The compact layout (FR-F-10) scales spacing by 0.8 through

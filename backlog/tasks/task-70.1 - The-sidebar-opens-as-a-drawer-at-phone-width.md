@@ -1,10 +1,10 @@
 ---
 id: TASK-70.1
 title: The sidebar opens as a drawer at phone width
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-08 11:01'
-updated_date: '2026-10-08 11:01'
+updated_date: '2026-10-08 11:05'
 labels: []
 dependencies: []
 parent_task_id: TASK-70

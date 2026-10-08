@@ -7,3 +7,4 @@ test-results/
 playwright-report/
 __pycache__/
 .impeccable/config.local.json
+.impeccable/hook.cache.json

@@ -1,9 +1,10 @@
 ---
 id: TASK-65
 title: The sidebar is a drawer at phone width
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-08 07:54'
+updated_date: '2026-10-08 11:16'
 labels: []
 dependencies: []
 ordinal: 94000
@@ -19,3 +20,9 @@ The agreed prototype (docs/design/shell.html) opens the sidebar as a drawer belo
 <!-- AC:BEGIN -->
 - [ ] #1 At 360 px the trees open in a drawer from a menu button, keyboard and screen reader included
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Built in task-70.1 (S2b step 1, docs/plans/s2b-sharing-organising.md).
+<!-- SECTION:NOTES:END -->

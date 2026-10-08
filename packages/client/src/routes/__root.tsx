@@ -5,11 +5,13 @@ import type { Language, Theme, Titles } from '@homelab/contract/identity'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Outlet, createRootRoute, useRouter, useRouterState } from '@tanstack/react-router'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { I18nProvider, RouterProvider } from 'react-aria-components'
 import { api, useStaleRelease } from '../api/client.ts'
 import { activate } from '../i18n/i18n.ts'
 import { AccountMenu } from '../shell/account-menu.tsx'
+import { MenuButton, NavDrawer } from '../shell/nav-drawer.tsx'
+import { useNarrow } from '../shell/narrow.ts'
 import { Sidebar } from '../shell/sidebar.tsx'
 import { currentItem } from '../shell/tree-data.ts'
 import { applyTheme, applyTitles } from '../shell/theme.ts'
@@ -31,7 +33,16 @@ const Shell = () => {
   const theme = me.data?.theme
   const titles = me.data?.titles
   // The open collection or document, marked in the tree.
-  const current = useRouterState({ select: (state) => currentItem(state.location.pathname) })
+  const page = useRouterState({ select: (state) => state.location.pathname })
+  const current = currentItem(page)
+  const narrow = useNarrow()
+  const [navOpen, setNavOpen] = useState(false)
+  // Going to another page closes the drawer.
+  const [navPage, setNavPage] = useState(page)
+  if (navPage !== page) {
+    setNavPage(page)
+    setNavOpen(false)
+  }
   useEffect(() => {
     if (language !== undefined) void activate(language)
   }, [language])
@@ -66,6 +77,14 @@ const Shell = () => {
         useHref={(to) => router.buildLocation({ to }).href}
       >
         <header className="flex min-h-[52px] items-center gap-2 border-b border-line bg-bg px-4 py-2">
+          {narrow ? (
+            <MenuButton
+              open={navOpen}
+              onOpen={() => {
+                setNavOpen(true)
+              }}
+            />
+          ) : null}
           <span className="flex-1 font-display text-xl">
             <Trans>Knowledge base</Trans>
           </span>
@@ -85,13 +104,15 @@ const Shell = () => {
             window.location.reload()
           }}
         />
-        <div className="md:flex">
-          <nav
-            aria-label={t`Collections`}
-            className="border-b border-line bg-bg px-2 pb-3 md:min-h-[calc(100vh-52px)] md:w-64 md:shrink-0 md:border-r md:border-b-0"
+        <div className="flex">
+          <NavDrawer
+            narrow={narrow}
+            open={navOpen}
+            onOpenChange={setNavOpen}
+            label={t`Collections`}
           >
             <Sidebar {...(current === undefined ? {} : { current })} />
-          </nav>
+          </NavDrawer>
           <main className="min-w-0 flex-1 p-7">
             <Outlet />
           </main>

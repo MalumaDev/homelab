@@ -94,6 +94,10 @@ msgstr "Cancel"
 msgid "Close"
 msgstr "Close"
 
+#: src/shell/nav-drawer.tsx
+msgid "Close navigation"
+msgstr "Close navigation"
+
 #: src/views/access/access-dialogs.tsx
 #: src/views/documents.tsx
 #: src/views/new-collection.tsx
@@ -255,6 +259,10 @@ msgstr "Only these people and groups"
 #: src/views/new-collection.tsx
 msgid "Only you can see a personal collection, and those you invite. It is private within the system, not from whoever runs the server."
 msgstr "Only you can see a personal collection, and those you invite. It is private within the system, not from whoever runs the server."
+
+#: src/shell/nav-drawer.tsx
+msgid "Open navigation"
+msgstr "Open navigation"
 
 #: src/views/documents.tsx
 msgid "Owner"

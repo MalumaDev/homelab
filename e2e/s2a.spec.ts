@@ -32,6 +32,15 @@ const it = base.extend<{ readonly member: (account: string) => Promise<Page> }>(
   },
 })
 
+// The shared tree; below 900 px it is in the drawer, opened from the top bar's menu button (task-65).
+const sharedTree = async (page: Page) => {
+  if ((page.viewportSize()?.width ?? 1280) < 900) {
+    await page.getByRole('button', { name: 'Open navigation' }).click()
+    await accessible(page)
+  }
+  return page.getByRole('treegrid', { name: 'Shared' })
+}
+
 const add = async (page: Page, name: string, option: string): Promise<void> => {
   await page.getByRole('combobox', { name: 'Add people or groups' }).first().fill(name)
   await page.getByRole('option', { name: option }).click()
@@ -76,7 +85,7 @@ it('a shared collection through its four roles, and a document a reader may not 
     await dora.getByLabel('Title').fill('Guide')
     await dora.getByRole('button', { name: 'Create document' }).click()
     await expect(dora.getByRole('heading', { name: 'Guide' })).toBeVisible()
-    const shared = dora.getByRole('treegrid', { name: 'Shared' })
+    const shared = await sharedTree(dora)
     await shared.getByRole('row', { name }).focus()
     await dora.keyboard.press('ArrowRight')
     await shared.getByRole('row', { name: 'Guide' }).focus()
@@ -97,7 +106,7 @@ it('a shared collection through its four roles, and a document a reader may not 
   // The reader walks the tree by keyboard, sees no editing control, and never meets the secret.
   await it.step('the reader walks the tree', async () => {
     await ada.reload()
-    const tree = ada.getByRole('treegrid', { name: 'Shared' })
+    const tree = await sharedTree(ada)
     await tree.getByRole('row', { name }).focus()
     await ada.keyboard.press('ArrowRight')
     await expect(tree.getByRole('row', { name: 'Guide' })).toBeVisible()
