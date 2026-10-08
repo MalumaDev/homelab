@@ -4,16 +4,18 @@ Status: Proposed, 2026-10-08; awaiting the owner's approval. Task: task-70.
 
 The second half of S2 ([implementation-plan.md](implementation-plan.md)), as split in
 [s2a-permissions-tree.md](s2a-permissions-tree.md): public share links, archive and trash, tags, export and
-import, icons. It starts with the sidebar drawer at phone width (task-65), left open by S2a, so every new
-screen of this slice is built and tested in the final shell. The screens follow the agreed prototype
+import, icons; and each member's own order of the collections in their sidebar (FR-B-22, owner,
+2026-10-08). It starts with the sidebar drawer at phone width (task-65), left open by S2a, so every new
+screen of this slice is built and tested in the final shell. Every step that changes how the interface
+looks updates its stories and republishes the review catalogue (`frontend.md`, owner, 2026-10-08). The screens follow the agreed prototype
 ([`docs/design/shell.html`](../design/shell.html)) and [DESIGN.md](../../DESIGN.md).
 
-**Exit:** at 360 px the trees open in a drawer; an editor shares a document by a public link, which anyone
+**Exit:** at 360 px the trees open in a drawer; each member puts their collections in their own order; an editor shares a document by a public link, which anyone
 opens without signing in and which is revoked by them, a collection administrator or an administrator; each
 member lists the links they may see; an editor archives a document, trashes it with its children, restores
 it, and deletes it from the trash for good, its link with it; an editor tags documents, each tag in the
 same colour everywhere; an editor gives a document an icon, a collection administrator a collection,
-found by name in Italian or English; a member exports a collection they read and imports the archive into
+found among every Lucide icon by its English name; a member exports a collection they read and imports the archive into
 one where they edit. All of it in the agreed design, in Italian and English.
 
 How each step is done: [`workflow.md`](../engineering/workflow.md) §2; how code is written:
@@ -30,7 +32,7 @@ Closed in S2b:
 - Tags: AC-B-10-1, AC-B-10-2.
 - Export and import: AC-B-13-1, AC-B-14-1, AC-B-14-2; AC-A-11-1 for export.
 - Icons: AC-B-20-1, AC-B-20-2.
-- Interface: task-65's criterion (the drawer at 360 px).
+- Interface: task-65's criterion (the drawer at 360 px); AC-B-22-1 (each member's order of collections).
 
 Every new endpoint joins the authorisation matrix (NFR-015) with the five roles of S2a; the public link's
 route joins it with no session as its only role that reads.
@@ -44,33 +46,33 @@ approved. "Starts from" is the first failing test; "Verification" is what closes
 | # | Step | Starts from | Closes | Verification |
 |---|---|---|---|---|
 | 1 | **The sidebar drawer** (task-65): below 900 px a menu button in the top bar opens the trees in a drawer, as in the prototype; focus stays inside while open, Escape and choosing a document close it, focus returns to the button | A component test at 360 px: the trees are not shown until the menu button is pressed | task-65 | axe on the drawer open and closed; the S1 and S2a end-to-end tests at 360 px go through the drawer |
-| 2 | **Archive decision**: the export archive's format (a zip of markdown files with front matter, as the legacy project, `legacy:server/routes/api.ts:553-570`) and the libraries that write and read the zip and the front matter, checked at primary sources (L-002); the front matter's fields are the ones git collections will use (FR-B-02, S3) | (a decision, no code) | Step 10 unblocked | The decision proposed with its sources; accepted or rejected by the owner |
-| 3 | **Emoji decision** (task-59): the open emoji set and its names in Italian and English (Twemoji and emojibase-data, as compared in the design iteration), checked again at primary sources | (a decision, no code) | task-59; step 9's emoji tab unblocked | The decision proposed with its sources; accepted or rejected by the owner |
-| 4 | **Share links**: create (one per document, the same on asking again), open without a session at `/s/<token>` (title and content only), count views, revoke, list by who may see them; a token of 160 random bits, kept so the same link can be given again | AC-A-15-1: an editor asks twice and gets two links | AC-A-15-1, AC-A-15-2, AC-A-16-1 (server), AC-A-16-2, AC-A-17-1, AC-A-18-1, AC-A-18-2 | The matrix over every route; the public route rate limited per address (NFR-012); creation and revocation audited; `interfaces.md` and `data-model.md` updated |
-| 5 | **Archive, trash, delete**: a status on each document; archive, trash and restore a document with its children; delete for good from the trash only, its link and versions with it; archived and trashed lists by what the member may read | AC-B-09-1: a trashed folder's child is still in the tree | AC-B-07-1, AC-B-07-2, AC-B-08-2, AC-B-09-1, AC-B-08-1 (link) | Every change audited; a trashed document is out of every list, route and link; one query per list |
-| 6 | **Sharing and lifecycle screens**: the share dialog (create, copy, revoke), the public page outside the shell, the share links list; archive and trash in the item menu, the archived and trashed lists with restore, delete for good with its red confirmation | AC-A-16-1 in a real browser: the public page shows an editing control or the sidebar | AC-A-16-1 (page) | axe on every state; only allowed controls shown (AC-A-13-1 kept); Italian and English complete |
-| 7 | **Tags**: add and remove free short tags on a document; the tags in use among what the member may read; a colour per tag, from its name among eight hues until an editor changes it; eight hue tokens added to `tokens.css`, light and dark, each meeting AA as text on its own tint | AC-B-10-1: a member lists a tag that is only on a document they may not read | AC-B-10-1, AC-B-10-2 | The hue pairs measured with the WCAG formula; `DESIGN.md` updated; changes audited |
-| 8 | **Icons**: an icon on a document (editors) and on a collection (its administrators, a personal collection's owner): a product icon with no colour or one of the eight hues, or none (page, or folder with children); shown in the tree, lists and the page title | AC-B-20-1: a reader is offered the control to change an icon | AC-B-20-1 | The matrix over the new routes; the icon kept with the document's other metadata |
-| 9 | **The icon picker**: the product's icons found by name or keyword in Italian or English; the emoji tab when an administrator turns emoji on (off by default), drawn from the set decided in step 3, with its attribution | AC-B-20-2: searching "razzo" finds nothing | AC-B-20-2 | axe on the picker; keyboard as in the prototype; the setting audited |
-| 10 | **Export and import**: a collection exported as the archive decided in step 2, only what the member reads and nothing from the trash; imported where the member edits, each skipped file reported | AC-B-13-1: the export holds a document the member may not read | AC-B-13-1, AC-B-14-1, AC-B-14-2, AC-A-11-1 (export), AC-B-08-1 (export) | An archive with `..` in a name, an absolute path, too many files or too many bytes is refused before anything is written; import rate limited (NFR-012) and audited |
-| 11 | **End to end and closure**: an editor, a reader and someone with no session through the slice in a real browser, desktop and 360 px; the keyboard walkthrough of NFR-020 for S2b | The end-to-end test for a revoked link opened without a session | NFR-020 keyboard walkthrough for S2b | `make verify`; the plan closed (AGENTS.md §12.2) |
+| 2 | **Each member's order of collections** (FR-B-22): the member drags or moves by keyboard a collection in either tree; the order is kept for them alone, collections they have not placed after the others; the order inside a collection stays shared (FR-B-06) | AC-B-22-1: one member's new order shows in another's sidebar | AC-B-22-1 | Keyboard move as in the tree's documents; `data-model.md` and `interfaces.md` updated |
+| 3 | **Archive decision**: the export archive's format (a zip of markdown files with front matter, as the legacy project, `legacy:server/routes/api.ts:553-570`) and the libraries that write and read the zip and the front matter, checked at primary sources (L-002); the front matter's fields are the ones git collections will use (FR-B-02, S3) | (a decision, no code) | Step 11 unblocked | The decision proposed with its sources; accepted or rejected by the owner |
+| 4 | **Emoji decision** (task-59): the open emoji set and its names in Italian and English (Twemoji and emojibase-data, as compared in the design iteration), checked again at primary sources | (a decision, no code) | task-59; step 10's emoji tab unblocked | The decision proposed with its sources; accepted or rejected by the owner |
+| 5 | **Share links**: create (one per document, the same on asking again), open without a session at `/s/<token>` (title and content only), count views, revoke, list by who may see them; a token of 160 random bits, kept so the same link can be given again | AC-A-15-1: an editor asks twice and gets two links | AC-A-15-1, AC-A-15-2, AC-A-16-1 (server), AC-A-16-2, AC-A-17-1, AC-A-18-1, AC-A-18-2 | The matrix over every route; the public route rate limited per address (NFR-012); creation and revocation audited; `interfaces.md` and `data-model.md` updated |
+| 6 | **Archive, trash, delete**: a status on each document; archive, trash and restore a document with its children; delete for good from the trash only, its link and versions with it; archived and trashed lists by what the member may read | AC-B-09-1: a trashed folder's child is still in the tree | AC-B-07-1, AC-B-07-2, AC-B-08-2, AC-B-09-1, AC-B-08-1 (link) | Every change audited; a trashed document is out of every list, route and link; one query per list |
+| 7 | **Sharing and lifecycle screens**: the share dialog (create, copy, revoke), the public page outside the shell, the share links list; archive and trash in the item menu, the archived and trashed lists with restore, delete for good with its red confirmation | AC-A-16-1 in a real browser: the public page shows an editing control or the sidebar | AC-A-16-1 (page) | axe on every state; only allowed controls shown (AC-A-13-1 kept); Italian and English complete |
+| 8 | **Tags**: add and remove free short tags on a document; the tags in use among what the member may read; a colour per tag, from its name among eight hues until an editor changes it; eight hue tokens added to `tokens.css`, light and dark, each meeting AA as text on its own tint | AC-B-10-1: a member lists a tag that is only on a document they may not read | AC-B-10-1, AC-B-10-2 | The hue pairs measured with the WCAG formula; `DESIGN.md` updated; changes audited |
+| 9 | **Icons**: an icon on a document (editors) and on a collection (its administrators, a personal collection's owner): a product icon with no colour or one of the eight hues, or none (page, or folder with children); shown in the tree, lists and the page title | AC-B-20-1: a reader is offered the control to change an icon | AC-B-20-1 | The matrix over the new routes; the icon kept with the document's other metadata |
+| 10 | **The icon picker**: every Lucide icon found by its English name or keywords, loaded only when the picker opens; the emoji tab when an administrator turns emoji on (off by default), drawn from the set decided in step 4, with its attribution | AC-B-20-2: searching "rocket" finds nothing | AC-B-20-2 | axe on the picker; keyboard as in the prototype; the setting audited |
+| 11 | **Export and import**: a collection exported as the archive decided in step 3, only what the member reads and nothing from the trash; imported where the member edits, each skipped file reported | AC-B-13-1: the export holds a document the member may not read | AC-B-13-1, AC-B-14-1, AC-B-14-2, AC-A-11-1 (export), AC-B-08-1 (export) | An archive with `..` in a name, an absolute path, too many files or too many bytes is refused before anything is written; import rate limited (NFR-012) and audited |
+| 12 | **End to end and closure**: an editor, a reader and someone with no session through the slice in a real browser, desktop and 360 px; the keyboard walkthrough of NFR-020 for S2b | The end-to-end test for a revoked link opened without a session | NFR-020 keyboard walkthrough for S2b | `make verify`; the plan closed (AGENTS.md §12.2) |
 
 ## Decisions and questions
 
-- **Steps 2 and 3** propose the two decisions this slice needs, one at a time (AGENTS.md §11.2). Step 2 comes
-  early so the owner can weigh it while steps 4 to 9 are built.
-- **Which product icons** (FR-B-20): the prototype offers 26, each with its keywords in both languages. The
-  plan proposes a curated list of about 60 Lucide icons with keywords in the interface's catalogues, so
-  they are translated and checked like every other text (NFR-021), rather than all of Lucide's 1,600 with
-  English names only. For the owner to confirm before step 9.
+- **Steps 3 and 4** propose the two decisions this slice needs, one at a time (AGENTS.md §11.2). Step 3 comes
+  early so the owner can weigh it while steps 5 to 10 are built.
+- **Which product icons** (FR-B-20): every Lucide icon, searched by its English name and keywords (owner,
+  2026-10-08, FR-B-20 changed). Italian keywords may come later, as a task of their own; emoji names stay in
+  the member's language, as the emoji data carries them.
 - **Where the share links list lives** (FR-A-18): the plan proposes one "Share links" page from the
   member's menu, showing each member what they may see (their own, those of collections they administer,
   every link for administrators), rather than one list per role in three places. For the owner to confirm
-  before step 6.
+  before step 7.
 - **Archived documents in an export**: FR-B-13 excludes the trash only, so archived documents are
   exported with their status in the front matter, and imported as archived.
 - **OQ-035** (deleting a collection) stays open: S2b deletes documents, not collections. If the owner wants
-  collections deleted in S2b, it becomes a requirement first (AGENTS.md §8) and a step after step 5.
+  collections deleted in S2b, it becomes a requirement first (AGENTS.md §8) and a step after step 6.
 
 ## Risks
 
@@ -78,9 +80,10 @@ approved. "Starts from" is the first failing test; "Verification" is what closes
 |---|---|---|
 | A public route reads more than the one document | A child, comment or narrowed document leaks without a session (FR-A-16) | The public route reads by token through one query that returns the title and content only; the matrix checks it with no session |
 | A trashed document still reachable by one way in | FR-B-07 missed; a deleted document's link still opens | Status checked in the one read path through the access rule (S2a step 4), not per route |
-| An import archive escapes its collection or exhausts the server | Files written outside the tree, or the server stops | Names, counts and sizes checked before anything is written (step 10); rate limited |
-| Hue tokens that pass AA in light fail in dark | NFR-020 missed on tags and icons | Each pair measured in both themes in step 7 before screens use them |
-| The emoji set's licence asks for attribution the screens forget | A licence breached | The attribution is part of step 9's criterion and its story |
+| An import archive escapes its collection or exhausts the server | Files written outside the tree, or the server stops | Names, counts and sizes checked before anything is written (step 11); rate limited |
+| Hue tokens that pass AA in light fail in dark | NFR-020 missed on tags and icons | Each pair measured in both themes in step 8 before screens use them |
+| Every Lucide icon in the client | The bundle grows by the whole icon set; the size budget (task-61) missed | The picker's icons are a separate chunk loaded when it opens; the tree draws only the icons in use |
+| The emoji set's licence asks for attribution the screens forget | A licence breached | The attribution is part of step 10's criterion and its story |
 
 ## Evidence
 
