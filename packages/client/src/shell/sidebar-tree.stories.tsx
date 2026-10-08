@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { RouterProvider, type Key } from 'react-aria-components'
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test'
 import { SidebarTree, type TreeAction, type TreeNode } from './sidebar-tree.tsx'
+import type { DropPosition } from './tree-data.ts'
 
 const writer = { add: true, rename: true, move: true }
 const reader = { add: false, rename: false, move: false }
@@ -244,9 +245,9 @@ const movable = (id: string, title: string): TreeNode => ({
 
 // Three collections a member orders by dragging them by their handle (FR-B-22).
 const Ordering = ({
-  onReorder,
+  onDrop,
 }: {
-  readonly onReorder: (ids: readonly string[], target: string, position: 'before' | 'after') => void
+  readonly onDrop: (moved: string, target: string, position: DropPosition) => void
 }) => {
   return (
     <RouterProvider navigate={() => undefined}>
@@ -258,7 +259,8 @@ const Ordering = ({
           expanded={new Set()}
           onExpandedChange={() => undefined}
           onAction={() => undefined}
-          onReorder={onReorder}
+          canDrop={(_moved, _target, position) => position !== 'on'}
+          onDrop={onDrop}
         />
       </nav>
     </RouterProvider>
@@ -269,7 +271,7 @@ export const DragByHandle: StoryObj<typeof Ordering> = {
   name: 'AC-B-22-2 a collection dragged by its handle, by keyboard, takes its new place',
   render: (args) => <Ordering {...args} />,
   args: {
-    onReorder: fn<(ids: readonly string[], target: string, position: 'before' | 'after') => void>(),
+    onDrop: fn<(moved: string, target: string, position: DropPosition) => void>(),
   },
   play: async ({ args, canvas }) => {
     // Tab from a row reaches its handle; Enter starts the drag, arrows pick the place, Enter drops.
@@ -281,6 +283,59 @@ export const DragByHandle: StoryObj<typeof Ordering> = {
     await userEvent.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}')
     await expect(document.activeElement).toHaveAccessibleName('Insert before Alpha')
     await userEvent.keyboard('{Enter}')
-    await waitFor(async () => expect(args.onReorder).toHaveBeenCalledWith(['c'], 'a', 'before'))
+    await waitFor(async () => expect(args.onDrop).toHaveBeenCalledWith('c', 'a', 'before'))
+  },
+}
+
+// A collection with two documents an editor may move (FR-B-23).
+const Folders = ({
+  onDrop,
+}: {
+  readonly onDrop: (moved: string, target: string, position: DropPosition) => void
+}) => {
+  const [expanded, setExpanded] = useState<ReadonlySet<Key>>(new Set(['team']))
+  const team: TreeNode = {
+    id: 'team',
+    title: 'Team',
+    kind: 'collection',
+    href: '/collections/team',
+    hasChildren: true,
+    may: { ...writer, move: true },
+  }
+  return (
+    <RouterProvider navigate={() => undefined}>
+      <nav className="w-64">
+        <SidebarTree
+          label="Shared"
+          nodes={[team]}
+          childrenOf={(id) => (id === 'team' ? [doc('guide', 'Guide'), doc('notes', 'Notes')] : [])}
+          expanded={expanded}
+          onExpandedChange={setExpanded}
+          onAction={() => undefined}
+          canDrop={() => true}
+          onDrop={onDrop}
+        />
+      </nav>
+    </RouterProvider>
+  )
+}
+
+export const DocumentDroppedOnAnother: StoryObj<typeof Folders> = {
+  name: 'AC-B-23-1 a document dragged by its handle, by keyboard, may land on another',
+  render: (args) => <Folders {...args} />,
+  args: { onDrop: fn<(moved: string, target: string, position: DropPosition) => void>() },
+  play: async ({ args, canvas }) => {
+    await userEvent.tab()
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}')
+    await userEvent.tab()
+    await expect(document.activeElement).toBe(canvas.getByRole('button', { name: 'Drag Notes' }))
+    await userEvent.keyboard('{Enter}')
+    for (let step = 0; step < 8; step += 1) {
+      if (document.activeElement?.getAttribute('aria-label') === 'Drop on Guide') break
+      await userEvent.keyboard('{ArrowUp}')
+    }
+    await expect(document.activeElement).toHaveAccessibleName('Drop on Guide')
+    await userEvent.keyboard('{Enter}')
+    await waitFor(async () => expect(args.onDrop).toHaveBeenCalledWith('notes', 'guide', 'on'))
   },
 }

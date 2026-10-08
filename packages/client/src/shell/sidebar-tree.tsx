@@ -1,7 +1,8 @@
 // A tree of collections and their documents, as in the agreed prototype (frontend.md §6): arrows move,
 // Right opens and Left closes, Enter opens the item, and "…", Shift+F10 or the menu key show what the
-// member may do with it, nothing more (FR-A-13, FR-F-06). Long titles: FR-F-11. A collection is dragged
-// by its handle only, never by the rest of its row, so it is not moved by accident (FR-B-22).
+// member may do with it, nothing more (FR-A-13, FR-F-06). Long titles: FR-F-11. A collection or a
+// document is dragged by its handle only, never by the rest of its row, so it is not moved by accident
+// (FR-B-22, FR-B-23).
 import { Trans, useLingui } from '@lingui/react/macro'
 import { ChevronRight, Ellipsis, FileText, Folder, GripVertical } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type ReactElement } from 'react'
@@ -19,7 +20,7 @@ import {
   useDragAndDrop,
   type Key,
 } from 'react-aria-components'
-import { dragType, dropOperation, moveOnly } from './tree-data.ts'
+import { dragType, dropOperation, moveOnly, type DropPosition } from './tree-data.ts'
 import { useMenuKey } from './tree-keys.ts'
 
 export interface TreeNode {
@@ -43,12 +44,10 @@ interface SidebarTreeProps {
   readonly onExpandedChange: (keys: Set<Key>) => void
   readonly current?: string
   readonly onAction: (node: TreeNode, action: TreeAction) => void
-  // Collections dropped before or after another; without it, nothing is dragged.
-  readonly onReorder?: (
-    ids: readonly string[],
-    target: string,
-    position: 'before' | 'after',
-  ) => void
+  // Whether a dragged row may land before, after or on another, and what then happens; without them,
+  // nothing is dragged (FR-B-22, FR-B-23).
+  readonly canDrop?: (moved: string, target: string, position: DropPosition) => boolean
+  readonly onDrop?: (moved: string, target: string, position: DropPosition) => void
 }
 
 // A title too long for its row scrolls to its end while pointed at or focused (FR-F-11); with reduced
@@ -181,26 +180,35 @@ export const SidebarTree = ({
   onExpandedChange,
   current,
   onAction,
-  onReorder,
+  canDrop,
+  onDrop,
 }: SidebarTreeProps) => {
   const { t } = useLingui()
   const [menuFor, setMenuFor] = useState<string | null>(null)
   const tree = useMenuKey(setMenuFor)
-  const top = new Set(nodes.map((node) => node.id))
-  // Whether the press that may start a drag began on a handle (FR-B-22).
+  const draggable = canDrop !== undefined && onDrop !== undefined
+  // Whether the press that may start a drag began on a handle (FR-B-22), and the row being dragged.
   const onHandle = useRef(false)
+  const dragged = useRef<string | null>(null)
   const { dragAndDropHooks } = useDragAndDrop({
-    isDisabled: onReorder === undefined,
+    isDisabled: !draggable,
     getItems: (keys) => [...keys].map((key) => ({ [dragType]: String(key) })),
     getAllowedDropOperations: () => moveOnly,
-    // Only between collections: never into one, nor among documents.
+    onDragStart: (event) => {
+      dragged.current = [...event.keys].map(String)[0] ?? null
+    },
+    onDragEnd: () => {
+      dragged.current = null
+    },
     getDropOperation: (target) =>
       dropOperation(
-        target.type === 'item' && target.dropPosition !== 'on' && top.has(String(target.key)),
+        target.type === 'item' &&
+          dragged.current !== null &&
+          (canDrop?.(dragged.current, String(target.key), target.dropPosition) ?? false),
       ),
-    onReorder: (event) => {
-      if (event.target.dropPosition === 'on') return
-      onReorder?.([...event.keys].map(String), String(event.target.key), event.target.dropPosition)
+    onMove: (event) => {
+      const moved = [...event.keys].map(String)[0]
+      if (moved !== undefined) onDrop?.(moved, String(event.target.key), event.target.dropPosition)
     },
     renderDropIndicator: (target) => (
       <DropIndicator target={target} className="h-0.5 rounded-full data-[drop-target]:bg-accent" />
@@ -226,7 +234,7 @@ export const SidebarTree = ({
             className={`flex min-h-7 cursor-pointer items-center gap-1 rounded-control pr-1 hover:bg-sunken aria-[current=page]:bg-selection aria-[current=page]:font-semibold ${isFocusVisible ? 'outline-2 -outline-offset-2 outline-accent' : ''}`}
             style={{ paddingLeft: `${4 + (level - 1) * 16}px` }}
           >
-            {onReorder !== undefined && node.kind === 'collection' ? (
+            {draggable && node.may.move ? (
               // The keyboard and screen readers drag through React Aria's drag button; the mouse through
               // the grip over it, a plain element, since WebKit starts no drag from inside a button. The
               // tree drags only from the grip.

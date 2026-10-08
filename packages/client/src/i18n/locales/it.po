@@ -107,6 +107,7 @@ msgstr "Può leggere"
 #: src/shell/title-dialog.tsx
 #: src/views/access/access-dialogs.tsx
 #: src/views/lifecycle.tsx
+#: src/views/move-confirm.tsx
 #: src/views/sharing.tsx
 msgid "Cancel"
 msgstr "Annulla"
@@ -221,6 +222,10 @@ msgstr "Invita"
 msgid "Invite to {name}"
 msgstr "Invita in {name}"
 
+#: src/views/move-confirm.tsx
+msgid "It goes into another collection: the people who may read it can change."
+msgstr "Va in un’altra collezione: le persone che possono leggerlo possono cambiare."
+
 #: src/shell/account-menu.tsx
 msgid "Italian"
 msgstr "Italiano"
@@ -265,6 +270,14 @@ msgstr "Caricamento…"
 #: src/shell/document-actions.tsx
 msgid "More actions"
 msgstr "Altre azioni"
+
+#: src/views/move-confirm.tsx
+msgid "Move"
+msgstr "Sposta"
+
+#: src/views/move-confirm.tsx
+msgid "Move {title} into {destination}?"
+msgstr "Spostare {title} in {destination}?"
 
 #: src/shell/sidebar-tree.tsx
 msgid "Move down"
@@ -446,6 +459,10 @@ msgstr "Esci"
 #: src/ui/feedback.tsx
 msgid "Something went wrong."
 msgstr "Qualcosa è andato storto."
+
+#: src/views/move-confirm.tsx
+msgid "The documents under it go with it, and it takes the permissions of where it goes."
+msgstr "I documenti sotto di lui vanno con lui, e prende i permessi del posto in cui va."
 
 #: src/views/sharing.tsx
 msgid "The public links you may see. Revoking one stops it at once."

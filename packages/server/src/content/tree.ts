@@ -204,33 +204,56 @@ export const registerTree = (
       const { parentId, index } = request.body
       const { located } = await at(member, id, true)
       let destination: Rights
+      let into = request.body.collectionId ?? located.collectionId
       if (parentId === null) {
-        const collection = await collectionOf(db, located.collectionId)
+        const collection = await collectionOf(db, into)
         if (collection === undefined) throw httpError(404, 'no such collection')
         destination = collectionRights(member, collection)
+        if (!destination.read) throw httpError(404, 'no such collection')
       } else {
         const parent = await documentAt(db, member, parentId)
         if (parent === undefined) throw httpError(404, 'no such document')
-        if (parent.located.collectionId !== located.collectionId) {
-          throw httpError(400, 'a document stays in its collection')
-        }
         if (parent.located.path.includes(id)) {
           throw httpError(400, 'a document cannot go into itself or its children')
         }
+        into = parent.located.collectionId
         destination = parent.rights
+      }
+      // Into another collection only from a shared one to a shared one (FR-B-05): a personal collection
+      // becomes shared through its owner's request (FR-B-21).
+      if (into !== located.collectionId) {
+        const target = await collectionOf(db, into)
+        if (located.collection.kind !== 'shared' || target?.kind !== 'shared') {
+          throw httpError(400, 'a document moves between shared collections only')
+        }
       }
       if (!destination.edit) throw httpError(403, 'only editors place documents here')
       const from = located.path.at(-2) ?? null
       await withAudit(
         db,
         async (trx) => {
+          if (into !== located.collectionId) {
+            // The document and everything under it change collection, with their own permissions.
+            const below = sql`with recursive below(id) as (
+                select id from documents where id = ${id}
+                union all
+                select documents.id from documents join below on documents.parent_id = below.id
+              ) select id from below`
+            await sql`update documents set collection_id = ${into} where id in (${below})`.execute(
+              trx,
+            )
+            await sql`update permissions set collection_id = ${into} where document_id in (${below})`.execute(
+              trx,
+            )
+          }
           await trx
             .updateTable('documents')
             .set({ parent_id: parentId })
             .where('id', '=', id)
             .execute()
-          await renumber(trx, located.collectionId, parentId, { id, index })
-          if (from !== parentId) await renumber(trx, located.collectionId, from)
+          await renumber(trx, into, parentId, { id, index })
+          if (from !== parentId || into !== located.collectionId)
+            await renumber(trx, located.collectionId, from)
         },
         () => ({
           actor: { member: member.id },

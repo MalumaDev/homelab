@@ -114,8 +114,17 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<Document>('POST', `/api/documents/${id(documentId)}/documents`, body),
     renameDocument: async (documentId: string, title: string) =>
       request<undefined>('PUT', `/api/documents/${id(documentId)}/title`, { title }),
-    placeDocument: async (documentId: string, parentId: string | null, index: number) =>
-      request<undefined>('PUT', `/api/documents/${id(documentId)}/place`, { parentId, index }),
+    placeDocument: async (
+      documentId: string,
+      parentId: string | null,
+      index: number,
+      collectionId?: string,
+    ) =>
+      request<undefined>('PUT', `/api/documents/${id(documentId)}/place`, {
+        parentId,
+        index,
+        ...(collectionId === undefined ? {} : { collectionId }),
+      }),
     setStatus: async (documentId: string, status: DocumentStatus) =>
       request<undefined>('PUT', `/api/documents/${id(documentId)}/status`, { status }),
     deleteDocument: async (documentId: string) =>
