@@ -1,10 +1,10 @@
 ---
 id: TASK-68
 title: 'DESIGN.md: the visual system described for design work'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-08 08:53'
-updated_date: '2026-10-08 08:53'
+updated_date: '2026-10-08 08:59'
 labels: []
 dependencies: []
 ordinal: 97000
