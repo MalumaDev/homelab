@@ -43,6 +43,8 @@ export interface Documents {
   id: string;
   parent_id: string | null;
   position: Generated<number>;
+  status: Generated<string>;
+  status_changed_at: string | null;
   title: string;
   updated_at: string;
 }

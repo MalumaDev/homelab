@@ -81,6 +81,7 @@ describe('the documents of a collection', () => {
           createdAt: '2026-10-07T08:00:00.000Z',
           ancestors: [],
           editable: false,
+          status: 'active',
         }}
       />,
     )
@@ -104,6 +105,7 @@ describe('the documents of a collection', () => {
             { id: 'd2', title: 'Accounts' },
           ],
           editable: false,
+          status: 'active',
         }}
       />,
     )

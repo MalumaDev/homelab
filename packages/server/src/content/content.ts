@@ -272,6 +272,7 @@ export const registerContent = (
           title: titles.find((each) => each.id === id)?.title ?? '',
         })),
         editable: found.rights.edit,
+        status: found.located.status,
       }
     },
   )

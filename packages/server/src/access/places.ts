@@ -57,18 +57,26 @@ const invitationGrants = async (db: Kysely<DB>, collectionId: string): Promise<G
   return [...byId.values()].map(({ grant, except }) => ({ ...grant, except }))
 }
 
-// A document's place, with its collection and the identifiers from the top-level document down to it.
+export type Status = 'active' | 'archived' | 'trashed'
+
+// A document's place, with its collection and the identifiers from the top-level document down to it; its
+// own status, and the one it shows: in the trash or archived when it or a document above it is (FR-B-09).
 export interface Located extends Place {
   readonly collectionId: string
   readonly path: readonly string[]
+  readonly ownStatus: Status
+  readonly status: Status
 }
+
+const statusOf = (value: string): Status =>
+  value === 'archived' || value === 'trashed' ? value : 'active'
 
 export const placeOf = async (db: Kysely<DB>, documentId: string): Promise<Located | undefined> => {
   const chain = await db
-    .withRecursive('chain(id, parent_id, collection_id, depth)', (q) =>
+    .withRecursive('chain(id, parent_id, collection_id, status, depth)', (q) =>
       q
         .selectFrom('documents')
-        .select(['id', 'parent_id', 'collection_id', sql<number>`0`.as('depth')])
+        .select(['id', 'parent_id', 'collection_id', 'status', sql<number>`0`.as('depth')])
         .where('id', '=', documentId)
         .unionAll((r) =>
           r
@@ -78,6 +86,7 @@ export const placeOf = async (db: Kysely<DB>, documentId: string): Promise<Locat
               'documents.id',
               'documents.parent_id',
               'documents.collection_id',
+              'documents.status',
               sql<number>`chain.depth + 1`.as('depth'),
             ]),
         ),
@@ -87,6 +96,7 @@ export const placeOf = async (db: Kysely<DB>, documentId: string): Promise<Locat
     .select([
       'chain.id',
       'chain.depth',
+      'chain.status',
       'collections.id as collection',
       'collections.kind',
       'collections.owner_id',
@@ -110,9 +120,16 @@ export const placeOf = async (db: Kysely<DB>, documentId: string): Promise<Locat
       ]),
     )
     .execute()
+  const statuses = chain.map((link) => statusOf(link.status))
   return {
     collectionId: first.collection,
     path: chain.map((link) => link.id),
+    ownStatus: statuses.at(-1) ?? 'active',
+    status: statuses.includes('trashed')
+      ? 'trashed'
+      : statuses.includes('archived')
+        ? 'archived'
+        : 'active',
     collection: {
       kind: first.kind === 'personal' ? 'personal' : 'shared',
       ownerId: first.owner_id,
@@ -282,6 +299,8 @@ export const readableChildren = async (
     ])
     .where('documents.collection_id', '=', collectionId)
     .where('documents.parent_id', parentId === null ? 'is' : '=', parentId)
+    // Archived and trashed documents leave the tree, their children with them (FR-B-07, FR-B-09).
+    .where('documents.status', '=', 'active')
     .orderBy('documents.position')
     .orderBy('documents.created_at')
     .execute()
@@ -316,6 +335,7 @@ export const readableChildren = async (
             'in',
             visible.map((child) => child.id),
           )
+          .where('documents.status', '=', 'active')
           .execute()
   const grandchildren = new Map<string, { parent: string; rows: GrantRow[] }>()
   for (const row of below) {
