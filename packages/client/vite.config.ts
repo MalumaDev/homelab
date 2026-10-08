@@ -24,6 +24,11 @@ const linguiConfig = { configPath: here('./lingui.config.ts') }
 // Twemoji's drawings at /emoji/<code points>.svg, from the pinned release, served from our own origin and
 // never fetched from elsewhere (decision-20): copied into the build, and served as they are while developing.
 const emojiDir = here('./node_modules/twemoji/assets/svg')
+// The published review catalogue holds only the drawings its stories show, to stay within what one publish
+// holds; the product holds them all.
+const catalogueEmoji = ['1f680', '1f44b-1f3fd', '1f1ee-1f1f9', '1f469-200d-1f4bb', '2764'].map(
+  (name) => `${name}.svg`,
+)
 const emojiName = /^\/([0-9a-f]+(-[0-9a-f]+)*\.svg)$/
 const twemoji = (): Plugin => ({
   name: 'twemoji',
@@ -43,7 +48,8 @@ const twemoji = (): Plugin => ({
     })
   },
   generateBundle() {
-    for (const name of readdirSync(emojiDir)) {
+    const names = process.env['CATALOGUE_REVIEW'] === '1' ? catalogueEmoji : readdirSync(emojiDir)
+    for (const name of names) {
       this.emitFile({
         type: 'asset',
         fileName: `emoji/${name}`,
