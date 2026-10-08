@@ -200,6 +200,10 @@ collection, then the same documents, tree and metadata are there.
 member may not edit, when they import it, then those two are skipped and reported, and the others
 are imported.
 
+**AC-B-14-3 (FR-B-14, NFR-017)** Given an archive larger than the import size, when a member imports it, then it is
+refused before it is sent, and the message names the limit; given an archive with a `..` name, a symbolic link or
+overlapping entries, then it is refused whole and nothing is written.
+
 **AC-B-15-1 (FR-B-15)** Given a link to a document, when the document is renamed and then moved,
 then the link still opens it.
 

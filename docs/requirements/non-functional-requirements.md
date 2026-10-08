@@ -30,6 +30,7 @@ MCP server, on 10,000 documents, on one server of the size the operator document
 | NFR-014 | Secrets (git credentials, keys) are encrypted at rest; MCP tokens and share tokens are random with at least 160 bits; no secret, token or document content is written to the logs. | LD-012, LD-015, LD-016, AGENTS.md §9 |
 | NFR-015 | Every endpoint and MCP tool is covered by an authorisation test for each role: no session, reader, editor, administrator, agent with a read-only token, agent with a read-and-write token. | FR-A-11, AGENTS.md §12.1 |
 | NFR-016 | No field leaves the server unless the API contract declares it: every response of every endpoint and MCP tool is checked against its declared schema before it is sent, and one that does not match is an error, never sent. | owner, 2026-10-05 (decision-15) |
+| NFR-017 | An imported archive is read from a temporary file, never whole in memory, and refused whole before anything is written when it is larger than the import size an administrator sets (500 MB by default), or when it could harm the server: a name leaving the collection or equal to another, a symbolic link, an encrypted entry, more than 10,000 files, a file over 20 MB, a file expanding more than 100 times, or entries overlapping each other. The member is told why. | owner, 2026-10-08 (decision-19) |
 
 ## Accessibility and languages
 
