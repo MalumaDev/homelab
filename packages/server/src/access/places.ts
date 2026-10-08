@@ -1,5 +1,5 @@
-// Loads what the access rule needs about one document: its collection's roles and every ancestor's own
-// grants, top first, in two queries whatever the depth (cross-cutting.md, Permissions).
+// Loads what the access rule needs about documents: their collection's roles and every ancestor's own
+// grants, top first, in two queries whatever the depth or the number (cross-cutting.md, Permissions).
 import { sql, type Kysely } from 'kysely'
 import type { DB } from '../storage/database-types.ts'
 import { narrow, rightsAt, type Grant, type Place, type Rights, type Who } from './rights.ts'
@@ -57,27 +57,51 @@ const invitationGrants = async (db: Kysely<DB>, collectionId: string): Promise<G
   return [...byId.values()].map(({ grant, except }) => ({ ...grant, except }))
 }
 
-// A document's place, with its collection and the identifiers from the top-level document down to it.
+export type Status = 'active' | 'archived' | 'trashed'
+
+// A document's place, with its collection and the identifiers from the top-level document down to it; its
+// own status, and the one it shows: in the trash or archived when it or a document above it is (FR-B-09).
 export interface Located extends Place {
   readonly collectionId: string
   readonly path: readonly string[]
+  readonly ownStatus: Status
+  readonly status: Status
 }
 
-export const placeOf = async (db: Kysely<DB>, documentId: string): Promise<Located | undefined> => {
+const statusOf = (value: string): Status =>
+  value === 'archived' || value === 'trashed' ? value : 'active'
+
+// Where each of several documents is, with what the rule needs, in two queries whatever their number and
+// depth (one more per personal collection among them, for its invitations): every chain from a document up
+// to its collection's top, then every grant on those chains and on their collections.
+export const placesOf = async (
+  db: Kysely<DB>,
+  documentIds: readonly string[],
+): Promise<ReadonlyMap<string, Located>> => {
+  if (documentIds.length === 0) return new Map()
   const chain = await db
-    .withRecursive('chain(id, parent_id, collection_id, depth)', (q) =>
+    .withRecursive('chain(start, id, parent_id, collection_id, status, depth)', (q) =>
       q
         .selectFrom('documents')
-        .select(['id', 'parent_id', 'collection_id', sql<number>`0`.as('depth')])
-        .where('id', '=', documentId)
+        .select([
+          'id as start',
+          'id',
+          'parent_id',
+          'collection_id',
+          'status',
+          sql<number>`0`.as('depth'),
+        ])
+        .where('id', 'in', documentIds)
         .unionAll((r) =>
           r
             .selectFrom('documents')
             .innerJoin('chain', 'chain.parent_id', 'documents.id')
             .select([
+              'chain.start',
               'documents.id',
               'documents.parent_id',
               'documents.collection_id',
+              'documents.status',
               sql<number>`chain.depth + 1`.as('depth'),
             ]),
         ),
@@ -85,47 +109,71 @@ export const placeOf = async (db: Kysely<DB>, documentId: string): Promise<Locat
     .selectFrom('chain')
     .innerJoin('collections', 'collections.id', 'chain.collection_id')
     .select([
+      'chain.start',
       'chain.id',
       'chain.depth',
+      'chain.status',
       'collections.id as collection',
       'collections.kind',
       'collections.owner_id',
     ])
+    .orderBy('chain.start')
     .orderBy('chain.depth', 'desc')
     .execute()
-  const first = chain[0]
-  if (first === undefined) return undefined
+  const collections = [...new Set(chain.map((link) => link.collection))]
   const rows = await db
     .selectFrom('permissions')
-    .select(['document_id', 'right', 'subject_kind', 'subject'])
-    .where('collection_id', '=', first.collection)
+    .select(['collection_id', 'document_id', 'right', 'subject_kind', 'subject'])
     .where((w) =>
       w.or([
-        w('document_id', 'is', null),
-        w(
-          'document_id',
-          'in',
-          chain.map((link) => link.id),
-        ),
+        w.and([w('document_id', 'is', null), w('collection_id', 'in', collections)]),
+        w('document_id', 'in', [...new Set(chain.map((link) => link.id))]),
       ]),
     )
     .execute()
-  return {
-    collectionId: first.collection,
-    path: chain.map((link) => link.id),
-    collection: {
-      kind: first.kind === 'personal' ? 'personal' : 'shared',
-      ownerId: first.owner_id,
-      grants:
-        first.kind === 'personal'
-          ? await invitationGrants(db, first.collection)
-          : grants(rows.filter((row) => row.document_id === null)),
-    },
-    documents: chain.map((link) => ({
-      grants: grants(rows.filter((row) => row.document_id === link.id)),
-    })),
+  const invited = new Map<string, Grant[]>()
+  for (const link of chain) {
+    if (link.kind === 'personal' && !invited.has(link.collection)) {
+      invited.set(link.collection, await invitationGrants(db, link.collection))
+    }
   }
+  const places = new Map<string, Located>()
+  for (const start of new Set(chain.map((link) => link.start))) {
+    const own = chain.filter((link) => link.start === start)
+    const first = own[0]
+    if (first === undefined) continue
+    const statuses = own.map((link) => statusOf(link.status))
+    places.set(start, {
+      collectionId: first.collection,
+      path: own.map((link) => link.id),
+      ownStatus: statuses.at(-1) ?? 'active',
+      status: statuses.includes('trashed')
+        ? 'trashed'
+        : statuses.includes('archived')
+          ? 'archived'
+          : 'active',
+      collection: {
+        kind: first.kind === 'personal' ? 'personal' : 'shared',
+        ownerId: first.owner_id,
+        grants:
+          first.kind === 'personal'
+            ? (invited.get(first.collection) ?? [])
+            : grants(
+                rows.filter(
+                  (row) => row.document_id === null && row.collection_id === first.collection,
+                ),
+              ),
+      },
+      documents: own.map((link) => ({
+        grants: grants(rows.filter((row) => row.document_id === link.id)),
+      })),
+    })
+  }
+  return places
 }
+
+export const placeOf = async (db: Kysely<DB>, documentId: string): Promise<Located | undefined> =>
+  (await placesOf(db, [documentId])).get(documentId)
 
 // A collection and its own roles, for what happens at its top level; undefined when it does not exist.
 export const collectionOf = async (
@@ -282,6 +330,8 @@ export const readableChildren = async (
     ])
     .where('documents.collection_id', '=', collectionId)
     .where('documents.parent_id', parentId === null ? 'is' : '=', parentId)
+    // Archived and trashed documents leave the tree, their children with them (FR-B-07, FR-B-09).
+    .where('documents.status', '=', 'active')
     .orderBy('documents.position')
     .orderBy('documents.created_at')
     .execute()
@@ -316,6 +366,7 @@ export const readableChildren = async (
             'in',
             visible.map((child) => child.id),
           )
+          .where('documents.status', '=', 'active')
           .execute()
   const grandchildren = new Map<string, { parent: string; rows: GrantRow[] }>()
   for (const row of below) {

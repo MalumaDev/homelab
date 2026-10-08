@@ -12,7 +12,7 @@ import { withAudit } from '../audit/audit.ts'
 import type { Config } from '../config/config.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
-import { collectionOf, documentAt } from './places.ts'
+import { collectionOf, documentAt, placeOf } from './places.ts'
 import { collectionRights } from './rights.ts'
 
 const byId = z.object({ id: z.string() })
@@ -173,11 +173,14 @@ export const registerShares = (
       const shown = await db
         .selectFrom('shares')
         .innerJoin('documents', 'documents.id', 'shares.document_id')
-        .select(['shares.id', 'documents.title', 'documents.body'])
+        .select(['shares.id', 'shares.document_id', 'documents.title', 'documents.body'])
         .where('shares.token', '=', request.params.token)
         .where('shares.revoked_at', 'is', null)
         .executeTakeFirst()
-      if (shown === undefined) throw httpError(404, 'no such share', 'share_gone')
+      // A document in the trash, itself or under a trashed one, is hidden everywhere (FR-B-07).
+      const trashed =
+        shown !== undefined && (await placeOf(db, shown.document_id))?.status === 'trashed'
+      if (shown === undefined || trashed) throw httpError(404, 'no such share', 'share_gone')
       await db
         .updateTable('shares')
         .set((eb) => ({ views: eb('views', '+', 1) }))

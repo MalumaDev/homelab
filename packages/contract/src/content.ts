@@ -129,9 +129,29 @@ export const document = z.object({
 
 // A document as read: where it is, top-level document first, all of them readable by whoever reads it
 // (FR-A-09, FR-F-07), and whether the member may edit it (FR-A-13).
+// A document's lifecycle (FR-B-07): archived or in the trash, itself or through a document above it.
+export const documentStatus = z.enum(['active', 'archived', 'trashed'])
+
 export const documentView = document.extend({
   ancestors: z.array(z.object({ id: z.string(), title: z.string() })).readonly(),
   editable: z.boolean(),
+  status: documentStatus,
+})
+
+// An editor archives, trashes or restores a document, its children with it (FR-B-07, FR-B-09).
+export const statusChange = z.object({ status: documentStatus })
+
+// The archived or trashed documents a member may read, each the one moved there (FR-B-07).
+export const statusQuery = z.object({ status: z.enum(['archived', 'trashed']) })
+export const statusList = z.object({
+  documents: z.array(
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      collectionId: z.string(),
+      changedAt: z.string().nullable(),
+    }),
+  ),
 })
 
 export const newDocument = z.object({ title: documentTitle })
@@ -146,6 +166,8 @@ export const documentPlace = z.object({
 })
 
 export type Collection = z.infer<typeof collection>
+export type DocumentStatus = z.infer<typeof documentStatus>
+export type StatusList = z.infer<typeof statusList>
 export type Collections = z.infer<typeof collections>
 export type CollectionOrder = z.input<typeof collectionOrder>
 export type NewCollection = z.input<typeof newCollection>
