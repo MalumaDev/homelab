@@ -20,6 +20,12 @@ export interface Audit {
   target_kind: string;
 }
 
+export interface CollectionOrder {
+  collection_id: string;
+  member_id: string;
+  position: number;
+}
+
 export interface Collections {
   created_at: string;
   id: string;
@@ -96,6 +102,7 @@ export interface SignIns {
 
 export interface DB {
   audit: Audit;
+  collection_order: CollectionOrder;
   collections: Collections;
   documents: Documents;
   invitation_leaves: InvitationLeaves;

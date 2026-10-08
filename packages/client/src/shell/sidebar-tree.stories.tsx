@@ -42,7 +42,7 @@ const Harness = ({
     kind: 'collection',
     href: '/collections/team',
     hasChildren: true,
-    may: { add: may.add, rename: may.rename, move: false },
+    may: { add: may.add, rename: may.rename, move: true },
   }
   return (
     <RouterProvider navigate={onNavigate}>
@@ -137,7 +137,25 @@ export const ReadOnly: Story = {
     await userEvent.keyboard('{ArrowRight}{ArrowDown}')
     await userEvent.keyboard('{Shift>}{F10}{/Shift}')
     await expect(screen.queryByRole('menu')).toBeNull()
-    await expect(canvas.queryByRole('button', { name: /Actions for/ })).toBeNull()
+    await expect(canvas.queryByRole('button', { name: 'Actions for Guide' })).toBeNull()
+  },
+}
+
+export const ReaderOrdersCollections: Story = {
+  name: 'AC-B-22-1 a reader may still order their own collections, and nothing more',
+  args: { may: reader },
+  play: async ({ args }) => {
+    await userEvent.tab()
+    await userEvent.keyboard('{Shift>}{F10}{/Shift}')
+    const menu = await screen.findByRole('menu')
+    await expect(
+      [...menu.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent),
+    ).toEqual(['Move up', 'Move down'])
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Move down' }))
+    await expect(args.onAction).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'team' }),
+      'down',
+    )
   },
 }
 
@@ -209,5 +227,58 @@ export const LoadedWhenOpened: StoryObj<typeof Lazy> = {
     await userEvent.keyboard('{ArrowRight}')
     await expect(team).toHaveAttribute('aria-expanded', 'true')
     await expect(await canvas.findByRole('row', { name: /Guide/ })).toBeVisible()
+  },
+}
+
+// A collection the member may move, as every member may (FR-B-22).
+const movable = (id: string, title: string): TreeNode => ({
+  id,
+  title,
+  kind: 'collection',
+  href: `/collections/${id}`,
+  hasChildren: false,
+  may: { ...reader, move: true },
+})
+
+// Three collections a member orders by dragging them by their handle (FR-B-22).
+const Ordering = ({
+  onReorder,
+}: {
+  readonly onReorder: (ids: readonly string[], target: string, position: 'before' | 'after') => void
+}) => {
+  return (
+    <RouterProvider navigate={() => undefined}>
+      <nav className="w-64">
+        <SidebarTree
+          label="Shared"
+          nodes={[movable('a', 'Alpha'), movable('b', 'Beta'), movable('c', 'Gamma')]}
+          childrenOf={() => undefined}
+          expanded={new Set()}
+          onExpandedChange={() => undefined}
+          onAction={() => undefined}
+          onReorder={onReorder}
+        />
+      </nav>
+    </RouterProvider>
+  )
+}
+
+export const DragByHandle: StoryObj<typeof Ordering> = {
+  name: 'AC-B-22-2 a collection dragged by its handle, by keyboard, takes its new place',
+  render: (args) => <Ordering {...args} />,
+  args: {
+    onReorder: fn<(ids: readonly string[], target: string, position: 'before' | 'after') => void>(),
+  },
+  play: async ({ args, canvas }) => {
+    // Tab from a row reaches its handle; Enter starts the drag, arrows pick the place, Enter drops.
+    await userEvent.tab()
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}')
+    await userEvent.tab()
+    await expect(document.activeElement).toBe(canvas.getByRole('button', { name: 'Drag Gamma' }))
+    await userEvent.keyboard('{Enter}')
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}')
+    await expect(document.activeElement).toHaveAccessibleName('Insert before Alpha')
+    await userEvent.keyboard('{Enter}')
+    await waitFor(async () => expect(args.onReorder).toHaveBeenCalledWith(['c'], 'a', 'before'))
   },
 }

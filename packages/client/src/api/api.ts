@@ -3,6 +3,7 @@
 // server already checks every one before it leaves (decision-15 point 4).
 import type {
   Collection,
+  CollectionOrder,
   Collections,
   Document,
   Documents,
@@ -94,6 +95,8 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
     setTheme: async (theme: Theme) => request<undefined>('PUT', '/api/me/theme', { theme }),
     setTitles: async (titles: Titles) => request<undefined>('PUT', '/api/me/titles', { titles }),
     collections: async () => request<Collections>('GET', '/api/collections'),
+    orderCollections: async (body: CollectionOrder) =>
+      request<undefined>('PUT', '/api/me/collection-order', body),
     createCollection: async (body: NewCollection) =>
       request<Collection>('POST', '/api/collections', body),
     documents: async (collectionId: string) =>

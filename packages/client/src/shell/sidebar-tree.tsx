@@ -1,12 +1,14 @@
 // A tree of collections and their documents, as in the agreed prototype (frontend.md §6): arrows move,
 // Right opens and Left closes, Enter opens the item, and "…", Shift+F10 or the menu key show what the
-// member may do with it, nothing more (FR-A-13, FR-F-06). Long titles: FR-F-11.
+// member may do with it, nothing more (FR-A-13, FR-F-06). Long titles: FR-F-11. A collection is dragged
+// by its handle only, never by the rest of its row, so it is not moved by accident (FR-B-22).
 import { Trans, useLingui } from '@lingui/react/macro'
-import { ChevronRight, Ellipsis, FileText, Folder } from 'lucide-react'
+import { ChevronRight, Ellipsis, FileText, Folder, GripVertical } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type ReactElement } from 'react'
 import {
   Button,
   Collection,
+  DropIndicator,
   Menu,
   MenuItem,
   MenuTrigger,
@@ -14,8 +16,10 @@ import {
   Tree,
   TreeItem,
   TreeItemContent,
+  useDragAndDrop,
   type Key,
 } from 'react-aria-components'
+import { dragType, dropOperation, moveOnly } from './tree-data.ts'
 import { useMenuKey } from './tree-keys.ts'
 
 export interface TreeNode {
@@ -39,6 +43,12 @@ interface SidebarTreeProps {
   readonly onExpandedChange: (keys: Set<Key>) => void
   readonly current?: string
   readonly onAction: (node: TreeNode, action: TreeAction) => void
+  // Collections dropped before or after another; without it, nothing is dragged.
+  readonly onReorder?: (
+    ids: readonly string[],
+    target: string,
+    position: 'before' | 'after',
+  ) => void
 }
 
 // A title too long for its row scrolls to its end while pointed at or focused (FR-F-11); with reduced
@@ -162,9 +172,31 @@ export const SidebarTree = ({
   onExpandedChange,
   current,
   onAction,
+  onReorder,
 }: SidebarTreeProps) => {
+  const { t } = useLingui()
   const [menuFor, setMenuFor] = useState<string | null>(null)
   const tree = useMenuKey(setMenuFor)
+  const top = new Set(nodes.map((node) => node.id))
+  // Whether the press that may start a drag began on a handle (FR-B-22).
+  const onHandle = useRef(false)
+  const { dragAndDropHooks } = useDragAndDrop({
+    isDisabled: onReorder === undefined,
+    getItems: (keys) => [...keys].map((key) => ({ [dragType]: String(key) })),
+    getAllowedDropOperations: () => moveOnly,
+    // Only between collections: never into one, nor among documents.
+    getDropOperation: (target) =>
+      dropOperation(
+        target.type === 'item' && target.dropPosition !== 'on' && top.has(String(target.key)),
+      ),
+    onReorder: (event) => {
+      if (event.target.dropPosition === 'on') return
+      onReorder?.([...event.keys].map(String), String(event.target.key), event.target.dropPosition)
+    },
+    renderDropIndicator: (target) => (
+      <DropIndicator target={target} className="h-0.5 rounded-full data-[drop-target]:bg-accent" />
+    ),
+  })
   const item = (node: TreeNode) => (
     <TreeItem
       id={node.id}
@@ -185,6 +217,25 @@ export const SidebarTree = ({
             className={`flex min-h-7 cursor-pointer items-center gap-1 rounded-control pr-1 hover:bg-sunken aria-[current=page]:bg-selection aria-[current=page]:font-semibold ${isFocusVisible ? 'outline-2 -outline-offset-2 outline-accent' : ''}`}
             style={{ paddingLeft: `${4 + (level - 1) * 16}px` }}
           >
+            {onReorder !== undefined && node.kind === 'collection' ? (
+              // The keyboard and screen readers drag through React Aria's drag button; the mouse through
+              // the grip over it, a plain element, since WebKit starts no drag from inside a button. The
+              // tree drags only from the grip.
+              <span className="relative grid size-5 shrink-0 place-items-center opacity-0 group-hover:opacity-100 group-data-[focused]:opacity-100 has-[:focus-visible]:opacity-100">
+                <Button
+                  slot="drag"
+                  aria-label={t`Drag ${node.title}`}
+                  className="size-5 rounded-control outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                />
+                <span
+                  data-drag-handle
+                  aria-hidden
+                  className="absolute inset-0 grid cursor-grab place-items-center text-muted"
+                >
+                  <GripVertical size={14} />
+                </span>
+              </span>
+            ) : null}
             <span className="grid size-5 shrink-0 place-items-center text-muted">
               {node.hasChildren ? (
                 <Button
@@ -225,22 +276,36 @@ export const SidebarTree = ({
     </TreeItem>
   )
   return (
-    <Tree
-      ref={tree}
-      aria-label={label}
-      items={nodes}
-      expandedKeys={expanded}
-      onExpandedChange={onExpandedChange}
-      // Rows are cached by item; these change what a row shows.
-      dependencies={[menuFor, current, childrenOf]}
-      className="outline-none"
-      renderEmptyState={() => (
-        <p className="px-2 text-[13px] text-muted">
-          <Trans>Nothing here yet.</Trans>
-        </p>
-      )}
+    // A mouse drag counts only when it began on a handle (FR-B-22).
+    <div
+      onPointerDownCapture={(event) => {
+        onHandle.current =
+          event.target instanceof Element && event.target.closest('[data-drag-handle]') !== null
+      }}
+      onDragStartCapture={(event) => {
+        if (onHandle.current) return
+        event.preventDefault()
+        event.stopPropagation()
+      }}
     >
-      {item}
-    </Tree>
+      <Tree
+        ref={tree}
+        aria-label={label}
+        dragAndDropHooks={dragAndDropHooks}
+        items={nodes}
+        expandedKeys={expanded}
+        onExpandedChange={onExpandedChange}
+        // Rows are cached by item; these change what a row shows.
+        dependencies={[menuFor, current, childrenOf]}
+        className="outline-none"
+        renderEmptyState={() => (
+          <p className="px-2 text-[13px] text-muted">
+            <Trans>Nothing here yet.</Trans>
+          </p>
+        )}
+      >
+        {item}
+      </Tree>
+    </div>
   )
 }

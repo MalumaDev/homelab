@@ -236,7 +236,8 @@ Restrained and precise: thin edges, flat fills, state shown by a change of tone 
 ### Navigation
 - **Header:** paper, a rule underneath, the app name in the serif.
 - **Sidebar:** uppercase 12px section labels in faded ink; a tree whose rows show their actions on hover
-  or focus; the focused row on desk.
+  or focus; the focused row on desk. A collection's row shows a grip at its start on hover or focus, the
+  only place it is dragged from; where it would land, a 2 px cobalt line.
 
 ### Menus and Dialogs
 - **Menus:** white sheet, rule-line edge, 12 px radius, 4 px inset, raise shadow; items 8 px radius,

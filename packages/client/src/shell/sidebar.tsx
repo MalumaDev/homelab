@@ -1,7 +1,7 @@
 // The sidebar: shared and personal collections as trees, their documents loaded as they are opened, and
 // what the item menu asks for (FR-B-03 to FR-B-06, FR-F-06). A container: it reads and changes the
 // server and hands the trees their data (frontend.md §2).
-import type { Collection } from '@homelab/contract/content'
+import type { Collection, CollectionOrder } from '@homelab/contract/content'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -10,7 +10,14 @@ import type { Key } from 'react-aria-components'
 import { api } from '../api/client.ts'
 import { SidebarTree, type TreeAction, type TreeNode } from './sidebar-tree.tsx'
 import { TitleDialog } from './title-dialog.tsx'
-import { collectionNode, documentKey, documentNode, kinds, listKeyOf } from './tree-data.ts'
+import {
+  collectionNode,
+  documentKey,
+  documentNode,
+  kinds,
+  listKeyOf,
+  neighbour,
+} from './tree-data.ts'
 
 // Where a document sits, for moving it up or down among its siblings.
 interface Spot {
@@ -87,13 +94,29 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
     onSuccess: async (_none, { spot }) => refresh(spot.listKey),
   })
 
+  // The member's own order of their collections, one tree at a time (FR-B-22).
+  const order = useMutation({
+    mutationFn: async (change: CollectionOrder) => api.orderCollections(change),
+    onSuccess: async () => queryClient.invalidateQueries({ queryKey: ['collections'] }),
+  })
+
   const onAction = (node: TreeNode, action: TreeAction) => {
     if (action === 'add' || action === 'rename') {
       setAsking({ node, action })
       return
     }
+    const by = action === 'up' ? -1 : 1
+    if (node.kind === 'collection') {
+      const kind = collections.data?.collections.find((each) => each.id === node.id)?.kind
+      const ids = (collections.data?.collections ?? [])
+        .filter((each) => each.kind === kind)
+        .map((each) => each.id)
+      const place = neighbour(ids, node.id, by)
+      if (place !== undefined) order.mutate({ ids: [node.id], ...place })
+      return
+    }
     const spot = spots.get(node.id)
-    if (spot !== undefined) move.mutate({ id: node.id, spot, by: action === 'up' ? -1 : 1 })
+    if (spot !== undefined) move.mutate({ id: node.id, spot, by })
   }
 
   const tree = (kind: Collection['kind'], label: string) => (
@@ -107,6 +130,9 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
       onExpandedChange={setExpanded}
       {...(current === undefined ? {} : { current })}
       onAction={onAction}
+      onReorder={(moved, target, position) => {
+        order.mutate({ ids: moved, target, position })
+      }}
     />
   )
   const shared = t`Shared`
