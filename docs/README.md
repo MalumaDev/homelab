@@ -41,6 +41,11 @@ interfaces, deployment and cross-cutting concerns, from the decisions in `backlo
 [plans/implementation-plan.md](plans/implementation-plan.md): the slices S1 to S10, their
 requirements and their order.
 
+## Product record
+
+[../PRODUCT.md](../PRODUCT.md): the summary of users, purpose, positioning and principles that design work
+reads first; it links the requirements above and never replaces them.
+
 ## Engineering
 
 [engineering/README.md](engineering/README.md): guides, added when a phase needs them.

@@ -36,6 +36,7 @@ S2a (permissions and tree, `docs/plans/s2a-permissions-tree.md`, task-60) are do
    Next: the S2b plan (sharing and organising: public links, archive and trash, tags, export and import,
    icons), to be written and approved.
 4. Decision 19 (stemmer package) waits for S6.
+5. PRODUCT.md at the root (task-66, 2026-10-08): the product record design work reads, written with impeccable's init; it links the requirements and never replaces them.
 
 ## How the owner works with agents
 
