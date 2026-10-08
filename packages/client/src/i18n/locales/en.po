@@ -60,6 +60,10 @@ msgstr "Account: {0}"
 msgid "Actions for {title}"
 msgstr "Actions for {title}"
 
+#: src/views/tags.tsx
+msgid "Add a tag"
+msgstr "Add a tag"
+
 #: src/views/access/access-editor.tsx
 msgid "Add people or groups"
 msgstr "Add people or groups"
@@ -90,6 +94,10 @@ msgstr "As the level above"
 #: src/ui/title-field.tsx
 msgid "At most {documentTitleLimit} characters."
 msgstr "At most {documentTitleLimit} characters."
+
+#: src/views/tags.tsx
+msgid "Blue"
+msgstr "Blue"
 
 #: src/views/documents.tsx
 msgid "Breadcrumbs"
@@ -129,6 +137,10 @@ msgstr "Collection administrator"
 #: src/routes/__root.tsx
 msgid "Collections"
 msgstr "Collections"
+
+#: src/views/tags.tsx
+msgid "Colour of the tag {name}"
+msgstr "Colour of the tag {name}"
 
 #: src/views/sharing.tsx
 msgid "Copy"
@@ -193,6 +205,14 @@ msgstr "English"
 #: src/views/access/access-editor.tsx
 msgid "Every member"
 msgstr "Every member"
+
+#: src/views/tags.tsx
+msgid "Gray"
+msgstr "Gray"
+
+#: src/views/tags.tsx
+msgid "Green"
+msgstr "Green"
 
 #: src/views/access/access-editor.tsx
 msgid "group"
@@ -349,6 +369,10 @@ msgstr "Only you can see a personal collection, and those you invite. It is priv
 msgid "Open navigation"
 msgstr "Open navigation"
 
+#: src/views/tags.tsx
+msgid "Orange"
+msgstr "Orange"
+
 #: src/views/documents.tsx
 msgid "Owner"
 msgstr "Owner"
@@ -375,6 +399,10 @@ msgstr "Permissions"
 msgid "Personal"
 msgstr "Personal"
 
+#: src/views/tags.tsx
+msgid "Press Enter to add it."
+msgstr "Press Enter to add it."
+
 #: src/shell/document-actions.tsx
 msgid "Public link"
 msgstr "Public link"
@@ -387,6 +415,10 @@ msgstr "Public link address"
 msgid "Public link of {title}"
 msgstr "Public link of {title}"
 
+#: src/views/tags.tsx
+msgid "Purple"
+msgstr "Purple"
+
 #: src/views/access/access-dialogs.tsx
 #: src/views/documents.tsx
 #: src/views/new-collection.tsx
@@ -396,6 +428,10 @@ msgstr "Reader"
 #: src/views/access/access-dialogs.tsx
 msgid "Readers read and comment; writers also create, edit, move and narrow documents; collection administrators also give these roles. Without a collection administrator, the system’s administrators are."
 msgstr "Readers read and comment; writers also create, edit, move and narrow documents; collection administrators also give these roles. Without a collection administrator, the system’s administrators are."
+
+#: src/views/tags.tsx
+msgid "Red"
+msgstr "Red"
 
 #: src/ui/reload-prompt.tsx
 msgid "Reload"
@@ -408,6 +444,10 @@ msgstr "Remove"
 #: src/views/access/access-editor.tsx
 msgid "Remove {name}"
 msgstr "Remove {name}"
+
+#: src/views/tags.tsx
+msgid "Remove the tag {name}"
+msgstr "Remove the tag {name}"
 
 #: src/shell/sidebar-tree.tsx
 #: src/shell/sidebar.tsx
@@ -459,6 +499,14 @@ msgstr "Sign out"
 #: src/ui/feedback.tsx
 msgid "Something went wrong."
 msgstr "Something went wrong."
+
+#: src/views/tags.tsx
+msgid "Tags"
+msgstr "Tags"
+
+#: src/views/tags.tsx
+msgid "Teal"
+msgstr "Teal"
 
 #: src/views/move-confirm.tsx
 msgid "The documents under it go with it, and it takes the permissions of where it goes."
@@ -555,6 +603,10 @@ msgstr "Wrap long titles in the tree"
 #: src/views/new-collection.tsx
 msgid "Writer"
 msgstr "Writer"
+
+#: src/views/tags.tsx
+msgid "Yellow"
+msgstr "Yellow"
 
 #: src/views/collections.tsx
 msgid "You have no collections yet."

@@ -49,6 +49,11 @@ export interface Documents {
   updated_at: string;
 }
 
+export interface DocumentTags {
+  document_id: string;
+  tag: string;
+}
+
 export interface InvitationLeaves {
   at: string;
   invitation_id: string;
@@ -112,10 +117,16 @@ export interface SignIns {
   state: string;
 }
 
+export interface Tags {
+  hue: string;
+  name: string;
+}
+
 export interface DB {
   audit: Audit;
   collection_order: CollectionOrder;
   collections: Collections;
+  document_tags: DocumentTags;
   documents: Documents;
   invitation_leaves: InvitationLeaves;
   invitations: Invitations;
@@ -124,4 +135,5 @@ export interface DB {
   sessions: Sessions;
   shares: Shares;
   sign_ins: SignIns;
+  tags: Tags;
 }

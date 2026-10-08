@@ -24,6 +24,24 @@
   --presence-1: #6d3fc0;
   --presence-2: #9a4f00;
   --on-presence: #ffffff;
+  /* The eight hues of tags and icons (FR-B-10, FR-B-20), from the prototype's OKLCH: a tint at 92% and its
+     text at 40% (33% and 88% in dark); every pair at least 6.8:1, measured by tokens.test.ts. */
+  --hue-gray-tint: #e4e4e4;
+  --hue-gray-ink: #484848;
+  --hue-red-tint: #ffd6d1;
+  --hue-red-ink: #70312e;
+  --hue-orange-tint: #ffdbbf;
+  --hue-orange-ink: #6c380d;
+  --hue-yellow-tint: #f4e4b8;
+  --hue-yellow-ink: #5a4400;
+  --hue-green-tint: #c9f1d0;
+  --hue-green-ink: #1b552c;
+  --hue-teal-tint: #b6f2f1;
+  --hue-teal-ink: #005657;
+  --hue-blue-tint: #cae7ff;
+  --hue-blue-ink: #234877;
+  --hue-purple-tint: #eedbff;
+  --hue-purple-ink: #533a6e;
 
   --font-display:
     'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, 'Liberation Serif',
@@ -59,6 +77,22 @@
     --presence-1: #c3a6ff;
     --presence-2: #f2b06b;
     --on-presence: #1b1208;
+    --hue-gray-tint: #353535;
+    --hue-gray-ink: #d7d7d7;
+    --hue-red-tint: #502825;
+    --hue-red-ink: #ffc1ba;
+    --hue-orange-tint: #4d2c15;
+    --hue-orange-ink: #ffc89f;
+    --hue-yellow-tint: #41340a;
+    --hue-yellow-ink: #eed592;
+    --hue-green-tint: #1c3e24;
+    --hue-green-ink: #ade9b8;
+    --hue-teal-tint: #003f3f;
+    --hue-teal-ink: #8cebea;
+    --hue-blue-tint: #1f3654;
+    --hue-blue-ink: #b0dbff;
+    --hue-purple-tint: #3d2d4e;
+    --hue-purple-ink: #e5c9ff;
     color-scheme: dark;
   }
 }
@@ -82,6 +116,22 @@
   --presence-1: #c3a6ff;
   --presence-2: #f2b06b;
   --on-presence: #1b1208;
+  --hue-gray-tint: #353535;
+  --hue-gray-ink: #d7d7d7;
+  --hue-red-tint: #502825;
+  --hue-red-ink: #ffc1ba;
+  --hue-orange-tint: #4d2c15;
+  --hue-orange-ink: #ffc89f;
+  --hue-yellow-tint: #41340a;
+  --hue-yellow-ink: #eed592;
+  --hue-green-tint: #1c3e24;
+  --hue-green-ink: #ade9b8;
+  --hue-teal-tint: #003f3f;
+  --hue-teal-ink: #8cebea;
+  --hue-blue-tint: #1f3654;
+  --hue-blue-ink: #b0dbff;
+  --hue-purple-tint: #3d2d4e;
+  --hue-purple-ink: #e5c9ff;
   color-scheme: dark;
 }
 

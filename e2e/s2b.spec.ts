@@ -186,3 +186,37 @@ test('AC-B-23-1 a document dragged onto another asks first, naming it; cancelled
   await page.getByRole('alertdialog').getByRole('button', { name: 'Move' }).click()
   await expect(guide).toHaveAttribute('data-has-child-items', 'true')
 })
+
+test('AC-B-10-2 an editor tags a document and colours the tag; it stays so after a reload', async ({
+  page,
+}, testInfo) => {
+  const name = `Tagged ${testInfo.project.name} ${Date.now()}`
+  const tag = `ops-${testInfo.project.name}-${Date.now()}`
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Bruno Example' }).click()
+  await page.getByLabel('Name').fill(name)
+  await page.getByRole('button', { name: 'Create collection' }).click()
+  await page.getByRole('link', { name }).click()
+  await page.getByLabel('Title').fill('Runbook')
+  await page.getByRole('button', { name: 'Create document' }).click()
+  await expect(page.getByRole('heading', { name: 'Runbook' })).toBeVisible()
+
+  await page.getByRole('combobox', { name: 'Add a tag' }).fill(tag)
+  await page.getByRole('combobox', { name: 'Add a tag' }).press('Enter')
+  const chip = page.getByRole('button', { name: `Colour of the tag ${tag}` })
+  await expect(chip).toBeVisible()
+  await chip.click()
+  await page
+    .getByRole('group', { name: `Colour of the tag ${tag}` })
+    .getByRole('button', { name: 'Green' })
+    .click()
+  await page.keyboard.press('Escape')
+  await accessible(page)
+  await page.reload()
+  await page.getByRole('button', { name: `Colour of the tag ${tag}` }).click()
+  await expect(
+    page
+      .getByRole('group', { name: `Colour of the tag ${tag}` })
+      .getByRole('button', { name: 'Green' }),
+  ).toHaveAttribute('aria-pressed', 'true')
+})

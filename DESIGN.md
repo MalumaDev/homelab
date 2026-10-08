@@ -158,6 +158,13 @@ A warm, low-chroma paper palette with a single saturated blue doing all the poin
 - **Presence Violet / Amber** (presence-violet, presence-amber): other people's carets and name labels in
   a shared document (FR-C-04).
 
+### Hues of Tags and Icons
+Eight hues, from the prototype's OKLCH: gray, red, orange, yellow, green, teal, blue, purple. Each has a tint
+(`--hue-<name>-tint`: 92% lightness, 33% in dark) and a text colour on it (`--hue-<name>-ink`: 40%, 88% in
+dark); every pair is at least 6.8:1, measured by `packages/client/src/ui/tokens.test.ts`. A tag is a full-round
+chip in its tint with its text; the picker shows eight round swatches (tint with a dot of the text colour,
+control-edge ring), the chosen one ringed in ink. A new tag's hue comes from its name.
+
 ### Named Rules
 **The One Pen Rule.** Cobalt marks only what can be acted on or what is selected. Nothing decorative is
 ever cobalt.

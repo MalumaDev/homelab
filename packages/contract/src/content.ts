@@ -1,5 +1,6 @@
 // Collections and documents (FR-B-01, FR-B-04, FR-B-16).
 import { z } from 'zod'
+import { tag } from './tags.ts'
 import { documentTitleLimit } from './limits.ts'
 
 const title = z.string().trim().min(1).max(200)
@@ -138,6 +139,7 @@ export const documentView = document.extend({
   status: documentStatus,
   // Its own: active when only a document above it was moved (FR-B-09).
   ownStatus: documentStatus,
+  tags: z.array(tag).readonly(),
 })
 
 // An editor archives, trashes or restores a document, its children with it (FR-B-07, FR-B-09).

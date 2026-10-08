@@ -24,6 +24,7 @@ import type {
 import type { ErrorResponse } from '@homelab/contract/errors'
 import type { DocumentShare, ShareLink, ShareList, SharedDocument } from '@homelab/contract/shares'
 import type { Directory, Language, Me, Theme, Titles } from '@homelab/contract/identity'
+import type { Hue, TagList } from '@homelab/contract/tags'
 
 type Fetcher = (path: string, init: RequestInit) => Promise<Response>
 
@@ -136,6 +137,11 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
     documentShare: async (documentId: string) =>
       request<DocumentShare>('GET', `/api/documents/${id(documentId)}/share`),
     shares: async () => request<ShareList>('GET', '/api/shares'),
+    setTags: async (documentId: string, tags: readonly string[]) =>
+      request<undefined>('PUT', `/api/documents/${id(documentId)}/tags`, { tags }),
+    tags: async () => request<TagList>('GET', '/api/tags'),
+    colourTag: async (name: string, hue: Hue) =>
+      request<undefined>('PUT', `/api/tags/${id(name)}`, { hue }),
     revokeShare: async (shareId: string) =>
       request<undefined>('DELETE', `/api/shares/${id(shareId)}`),
     publicShare: async (token: string) =>
