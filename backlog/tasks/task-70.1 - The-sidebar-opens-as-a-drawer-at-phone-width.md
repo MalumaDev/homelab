@@ -1,10 +1,10 @@
 ---
 id: TASK-70.1
 title: The sidebar opens as a drawer at phone width
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-08 11:01'
-updated_date: '2026-10-08 11:05'
+updated_date: '2026-10-08 11:20'
 labels: []
 dependencies: []
 parent_task_id: TASK-70
@@ -19,5 +19,5 @@ Step 1 of the S2b plan (docs/plans/s2b-sharing-organising.md): see its row for w
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 At 360 px the trees open in a drawer from a menu button, keyboard and screen reader included (task-65); stories updated and the catalogue republished
+- [x] #1 At 360 px the trees open in a drawer from a menu button, keyboard and screen reader included (task-65); stories updated and the catalogue republished
 <!-- AC:END -->
