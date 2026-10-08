@@ -31,7 +31,7 @@ import {
   symbolIcon,
 } from '../ui/icon-search.ts'
 import { ItemIcon } from '../ui/item-icon.tsx'
-import { choice, group, secondary, swatch, tab } from '../ui/styles.ts'
+import { choice, group, results, secondary, swatch, tab } from '../ui/styles.ts'
 import { TwemojiCredit } from './about.tsx'
 import { useHueNames } from './tags.tsx'
 import { hueOrder, swatchStyle } from './tags-data.ts'
@@ -96,28 +96,32 @@ const Results = ({
   readonly total: number | undefined
   readonly children: ReactNode
 }) => {
-  if (total === undefined) return <p className="text-[13px] text-muted">…</p>
-  if (total === 0)
-    return (
-      <p className="text-[13px] text-muted">
-        <Trans>No icon matches “{typed}”.</Trans>
-      </p>
-    )
+  // One height whatever is found, so the popover does not move under the pointer while the member types.
   return (
     <>
-      <fieldset
-        aria-label={label}
-        className={`${group} grid grid-cols-[repeat(auto-fill,2.25rem)] gap-1`}
-      >
-        {children}
-      </fieldset>
-      {total > shown ? (
-        <p className="text-[12px] text-muted">
+      <div className={results}>
+        {total === undefined ? (
+          <p className="text-[13px] text-muted">…</p>
+        ) : total === 0 ? (
+          <p className="text-[13px] text-muted">
+            <Trans>No icon matches “{typed}”.</Trans>
+          </p>
+        ) : (
+          <fieldset
+            aria-label={label}
+            className={`${group} grid grid-cols-[repeat(auto-fill,2.25rem)] content-start gap-1`}
+          >
+            {children}
+          </fieldset>
+        )}
+      </div>
+      <p className="min-h-4 text-[12px] text-muted">
+        {total !== undefined && total > shown ? (
           <Trans>
             {shown} of {total} shown; type to find the others.
           </Trans>
-        </p>
-      ) : null}
+        ) : null}
+      </p>
     </>
   )
 }
@@ -251,12 +255,14 @@ export const ChooseIcon = ({
     <DialogTrigger>
       <Button
         aria-label={t`Icon`}
-        className="grid shrink-0 place-items-center rounded-control p-0.5 outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
+        className="grid shrink-0 place-items-center rounded-control p-0.5 outline-none *:pointer-events-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
       >
         <ItemIcon icon={picker.icon} folder={folder} size={size} />
       </Button>
       <Popover
         placement="bottom start"
+        // Kept below the icon: it grows downward as colours appear, never moving what is under the pointer.
+        shouldFlip={false}
         className="rounded-panel border border-line bg-raised p-3 text-ink shadow-raise"
       >
         <Dialog aria-label={t`Icon`} className="outline-none">

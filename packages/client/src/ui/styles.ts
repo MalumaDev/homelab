@@ -14,11 +14,14 @@ export const iconButton =
 // A small, quiet control beside content, such as a tag list's edit pencil (DESIGN.md, the Edit On Purpose Rule).
 export const quiet =
   'inline-flex min-h-6 items-center gap-1 rounded-full px-1.5 text-[12px] text-muted outline-none hover:bg-sunken hover:text-ink focus-visible:ring-2 focus-visible:ring-accent'
-// The picker's choices and tabs (FR-B-20), as in the agreed prototype.
+// The picker's choices and tabs (FR-B-20), as in the agreed prototype. A choice's drawing ignores the
+// pointer: it is swapped in when it loads, and a press begun on what it replaced would be lost.
 export const choice =
-  'grid size-9 place-items-center rounded-control text-ink outline-none hover:bg-sunken aria-pressed:bg-selection focus-visible:ring-2 focus-visible:ring-accent'
+  '*:pointer-events-none grid size-9 place-items-center rounded-control text-ink outline-none hover:bg-sunken aria-pressed:bg-selection focus-visible:ring-2 focus-visible:ring-accent'
 export const tab =
   'min-h-7 flex-1 cursor-default rounded-[calc(var(--radius)-2px)] px-1.5 text-center text-[13px] text-ink outline-none data-selected:bg-selection data-selected:font-semibold data-focus-visible:ring-2 data-focus-visible:ring-accent'
 export const swatch =
   'size-7 rounded-full border border-control outline-none ring-offset-2 ring-offset-raised aria-pressed:ring-2 aria-pressed:ring-ink focus-visible:ring-2 focus-visible:ring-accent'
 export const group = 'm-0 min-w-0 border-0 p-0'
+// The picker's results: six rows of choices, scrolled past that.
+export const results = 'h-[14.75rem] overflow-y-auto p-0.5'

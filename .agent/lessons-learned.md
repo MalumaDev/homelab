@@ -136,3 +136,13 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
 - **Again in step 10 (2026-10-08):** a screenshot showed that no React Aria state was ever styled
   (`selected:` generates nothing without React Aria's Tailwind plugin). The rule held: the screens were
   looked at before closing, and a story now fails when a chosen state looks like the others.
+
+## L-016 A press on something that loads lazily can be lost (2026-10-08)
+
+- **What happened:** S2b step 11's end-to-end test lost the press on an icon in the picker 3 times in 30
+  under load: no request was sent. Lucide's `DynamicIcon` draws a placeholder and swaps in the icon when its
+  module loads; when the swap came between pointer down and up, the element pressed had left the page and
+  React Aria saw no press. Giving the results a fixed height was not enough.
+- **Rule:** a button whose content is swapped in after it renders gives that content
+  `pointer-events: none` (`*:pointer-events-none`), so the button itself is always what is pressed; a new
+  end-to-end test is run under load (`--repeat-each 5`) before its step closes.

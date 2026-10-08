@@ -226,7 +226,7 @@ test('AC-B-10-2 an editor tags a document and colours the tag; it stays so after
 test('AC-B-20-2 an editor finds the rocket among every Lucide icon, colours it, and it stays after a reload', async ({
   page,
 }, testInfo) => {
-  const name = `Iconed ${testInfo.project.name} ${Date.now()}`
+  const name = `Iconed ${testInfo.project.name} ${Date.now()} ${testInfo.repeatEachIndex}`
   await page.goto('/')
   await page.getByRole('button', { name: 'Bruno Example' }).click()
   await page.getByLabel('Name').fill(name)
