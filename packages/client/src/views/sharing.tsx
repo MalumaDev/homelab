@@ -9,6 +9,7 @@ import { Button, Input, Label, Link, TextField } from 'react-aria-components'
 import { ErrorNotice } from '../ui/feedback.tsx'
 import { action, danger, secondary } from '../ui/styles.ts'
 import { documentHref, linkAddress, shortDate } from './sharing-data.ts'
+import { EmojiText } from '../ui/emoji-text.tsx'
 
 // Asked before a link stops working: in red, trigger and confirmation alike (decision-17).
 const RevokeConfirm = ({
@@ -169,7 +170,7 @@ export const LinksPage = ({ links, onRevoke }: LinksPageProps) => {
                     href={documentHref(link.documentId)}
                     className="font-semibold hover:underline"
                   >
-                    {title}
+                    <EmojiText text={title} />
                   </Link>
                   <span className="text-[13px] text-muted tabular-nums">
                     <Trans>
@@ -222,7 +223,9 @@ export const PublicDocument = ({
       <Globe size={16} aria-hidden />
       <Trans>Shared with you to read, without signing in</Trans>
     </p>
-    <h1>{title}</h1>
+    <h1>
+      <EmojiText text={title} />
+    </h1>
     {body === '' ? (
       <p className="text-muted">
         <Trans>This document is empty.</Trans>

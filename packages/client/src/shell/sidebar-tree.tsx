@@ -24,6 +24,7 @@ import {
 import { ItemIcon } from '../ui/item-icon.tsx'
 import { dragType, dropOperation, moveOnly, type DropPosition } from './tree-data.ts'
 import { useMenuKey } from './tree-keys.ts'
+import { EmojiText } from '../ui/emoji-text.tsx'
 
 export interface TreeNode {
   readonly id: string
@@ -77,7 +78,7 @@ const Title = ({ title, moving }: { readonly title: string; readonly moving: boo
           : undefined
       }
     >
-      {title}
+      <EmojiText text={title} />
     </span>
   )
 }

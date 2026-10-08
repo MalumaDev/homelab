@@ -185,7 +185,7 @@ export const buildApp = async ({
   // A page asked with no session leads to sign-in (AC-A-01-1); the API answers 401 instead. A share link's
   // page opens without one (FR-A-16).
   app.addHook('onRequest', async (request, reply) => {
-    const free = ['/api/', '/auth/', '/health/', '/assets/', '/s/'].some((prefix) =>
+    const free = ['/api/', '/auth/', '/health/', '/assets/', '/emoji/', '/s/'].some((prefix) =>
       request.url.startsWith(prefix),
     )
     if (request.method !== 'GET' || free) return undefined
@@ -232,8 +232,20 @@ export const buildApp = async ({
       reply.sendFile(`assets/${request.params['*']}`, { immutable: true, maxAge: '365d' }),
   )
 
+  // Twemoji's drawings, named by their code points (decision-20); a release's files do not change.
+  app.get(
+    '/emoji/:name',
+    {
+      schema: {
+        params: z.object({ name: z.string().regex(/^[0-9a-f]+(-[0-9a-f]+)*\.svg$/) }),
+        response: { 200: z.unknown().describe('A Twemoji drawing'), default: errorResponse },
+      },
+    },
+    async (request, reply) => reply.sendFile(`emoji/${request.params.name}`, { maxAge: '7d' }),
+  )
+
   app.setNotFoundHandler(async (request, reply) => {
-    const api = ['/api/', '/auth/', '/health/', '/assets/'].some((prefix) =>
+    const api = ['/api/', '/auth/', '/health/', '/assets/', '/emoji/'].some((prefix) =>
       request.url.startsWith(prefix),
     )
     if (request.method !== 'GET' || api) return sendError(request, reply, 404)

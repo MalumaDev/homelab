@@ -12,6 +12,7 @@ import { Button, Form, Link } from 'react-aria-components'
 import { ErrorNotice } from '../ui/feedback.tsx'
 import { ItemIcon } from '../ui/item-icon.tsx'
 import { TitleField } from '../ui/title-field.tsx'
+import { EmojiText } from '../ui/emoji-text.tsx'
 
 interface DocumentsProps {
   readonly name: string
@@ -40,7 +41,7 @@ export const Documents = ({ name, icon = null, yourRole, documents }: DocumentsP
   <section>
     <h1 className="flex items-center gap-2">
       <ItemIcon icon={icon} folder size={26} />
-      {name}
+      <EmojiText text={name} />
     </h1>
     {yourRole === undefined ? null : <Role of={yourRole} />}
     {documents.length === 0 ? (
@@ -52,7 +53,9 @@ export const Documents = ({ name, icon = null, yourRole, documents }: DocumentsP
         {documents.map((document) => (
           <li key={document.id} className="flex items-center gap-2">
             <ItemIcon icon={document.icon} folder={document.hasChildren} />
-            <Link href={`/documents/${encodeURIComponent(document.id)}`}>{document.title}</Link>
+            <Link href={`/documents/${encodeURIComponent(document.id)}`}>
+              <EmojiText text={document.title} />
+            </Link>
           </li>
         ))}
       </ul>
@@ -100,7 +103,7 @@ const Breadcrumbs = ({ document, collectionName = '' }: DocumentPageProps) => {
               href={`/collections/${encodeURIComponent(document.collectionId)}`}
               className="hover:underline"
             >
-              {collectionName}
+              <EmojiText text={collectionName} />
             </Link>
           </li>
         )}
@@ -111,13 +114,15 @@ const Breadcrumbs = ({ document, collectionName = '' }: DocumentPageProps) => {
               href={`/documents/${encodeURIComponent(ancestor.id)}`}
               className="hover:underline"
             >
-              {ancestor.title}
+              <EmojiText text={ancestor.title} />
             </Link>
           </li>
         ))}
         <li className="flex items-center gap-1">
           <span aria-hidden>/</span>
-          <span aria-current="page">{document.title}</span>
+          <span aria-current="page">
+            <EmojiText text={document.title} />
+          </span>
         </li>
       </ol>
     </nav>
@@ -133,7 +138,7 @@ export const DocumentPage = ({ document, collectionName }: DocumentPageProps) =>
     />
     <h1 className="flex items-center gap-2">
       <ItemIcon icon={document.icon} folder={false} size={26} />
-      {document.title}
+      <EmojiText text={document.title} />
     </h1>
     {document.body === '' ? (
       <p>

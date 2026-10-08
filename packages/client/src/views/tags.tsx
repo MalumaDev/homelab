@@ -8,6 +8,7 @@ import { useId, useState } from 'react'
 import { Button, Dialog, DialogTrigger, Popover } from 'react-aria-components'
 import { quiet } from '../ui/styles.ts'
 import { hueOrder, hueStyle, swatchStyle } from './tags-data.ts'
+import { EmojiText } from '../ui/emoji-text.tsx'
 
 interface DocumentTagsProps {
   readonly tags: readonly Readonly<Tag>[]
@@ -45,7 +46,7 @@ const ColourPicker = ({
         className="min-h-6 rounded-full px-2 text-[12px] outline-none focus-visible:ring-2 focus-visible:ring-accent"
         style={hueStyle(tag.hue)}
       >
-        {tag.name}
+        <EmojiText text={tag.name} />
       </Button>
       <Popover className="rounded-panel border border-line bg-raised p-3 text-ink shadow-raise">
         <Dialog className="grid gap-2 outline-none" aria-label={label}>
@@ -123,7 +124,9 @@ export const DocumentTags = ({
                     </Button>
                   </>
                 ) : (
-                  <span className="px-2 py-0.5">{tag.name}</span>
+                  <span className="px-2 py-0.5">
+                    <EmojiText text={tag.name} />
+                  </span>
                 )}
               </li>
             )
