@@ -1,9 +1,10 @@
 ---
 id: TASK-70.3
 title: The export archive's format and libraries are decided
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-08 11:01'
+updated_date: '2026-10-08 12:00'
 labels: []
 dependencies: []
 parent_task_id: TASK-70
