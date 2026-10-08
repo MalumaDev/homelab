@@ -19,6 +19,14 @@ msgstr "{from} invites you to read {name}"
 msgid "{left, plural, one {# character left} other {# characters left}}"
 msgstr "{left, plural, one {# character left} other {# characters left}}"
 
+#: src/views/access/access-dialogs.tsx
+msgid "A document never gives more than the level above it."
+msgstr "A document never gives more than the level above it."
+
+#: src/views/access/access-dialogs.tsx
+msgid "A member you invite gets in once they accept; a group’s members get in at once. A personal collection is never open to every member."
+msgstr "A member you invite gets in once they accept; a group’s members get in at once. A personal collection is never open to every member."
+
 #: src/ui/reload-prompt.tsx
 msgid "A new version is available. Reload the page to keep working."
 msgstr "A new version is available. Reload the page to keep working."
@@ -26,6 +34,18 @@ msgstr "A new version is available. Reload the page to keep working."
 #: src/views/invitations.tsx
 msgid "Accept"
 msgstr "Accept"
+
+#: src/shell/access.tsx
+msgid "Accepted"
+msgstr "Accepted"
+
+#: src/views/access/access-editor.tsx
+msgid "Access for {name}"
+msgstr "Access for {name}"
+
+#: src/views/access/access-editor.tsx
+msgid "Access for people added"
+msgstr "Access for people added"
 
 #. placeholder {0}: me.name
 #: src/shell/account-menu.tsx
@@ -36,6 +56,18 @@ msgstr "Account: {0}"
 msgid "Actions for {title}"
 msgstr "Actions for {title}"
 
+#: src/views/access/access-editor.tsx
+msgid "Add people or groups"
+msgstr "Add people or groups"
+
+#: src/views/access/access-dialogs.tsx
+msgid "Add someone to each list you narrow, or keep it as the level above."
+msgstr "Add someone to each list you narrow, or keep it as the level above."
+
+#: src/views/access/access-dialogs.tsx
+msgid "As the level above"
+msgstr "As the level above"
+
 #: src/ui/title-field.tsx
 msgid "At most {documentTitleLimit} characters."
 msgstr "At most {documentTitleLimit} characters."
@@ -44,11 +76,27 @@ msgstr "At most {documentTitleLimit} characters."
 msgid "Breadcrumbs"
 msgstr "Breadcrumbs"
 
+#: src/views/access/access-dialogs.tsx
+msgid "Can edit"
+msgstr "Can edit"
+
+#: src/views/access/access-dialogs.tsx
+msgid "Can read"
+msgstr "Can read"
+
+#: src/shell/access.tsx
 #: src/shell/title-dialog.tsx
+#: src/views/access/access-dialogs.tsx
 msgid "Cancel"
 msgstr "Cancel"
 
+#: src/views/access/access-dialogs.tsx
+msgid "Close"
+msgstr "Close"
+
+#: src/views/access/access-dialogs.tsx
 #: src/views/documents.tsx
+#: src/views/new-collection.tsx
 msgid "Collection administrator"
 msgstr "Collection administrator"
 
@@ -77,17 +125,46 @@ msgstr "Decline"
 msgid "Device"
 msgstr "Device"
 
+#: src/views/access/access-dialogs.tsx
+msgid "Done"
+msgstr "Done"
+
 #: src/shell/account-menu.tsx
 msgid "English"
 msgstr "English"
+
+#: src/shell/access.tsx
+#: src/views/access/access-editor.tsx
+msgid "Every member"
+msgstr "Every member"
+
+#: src/views/access/access-editor.tsx
+msgid "group"
+msgstr "group"
 
 #: src/ui/feedback.tsx
 msgid "If it happens again, give this code to an administrator: {requestId}"
 msgstr "If it happens again, give this code to an administrator: {requestId}"
 
+#: src/shell/access.tsx
+msgid "In at once"
+msgstr "In at once"
+
+#: src/views/access/access-dialogs.tsx
+msgid "Included"
+msgstr "Included"
+
 #: src/views/invitations.tsx
 msgid "Invitations"
 msgstr "Invitations"
+
+#: src/shell/access.tsx
+msgid "Invite"
+msgstr "Invite"
+
+#: src/shell/access.tsx
+msgid "Invite to {name}"
+msgstr "Invite to {name}"
 
 #: src/shell/account-menu.tsx
 msgid "Italian"
@@ -104,6 +181,18 @@ msgstr "Knowledge base"
 #: src/shell/account-menu.tsx
 msgid "Language"
 msgstr "Language"
+
+#: src/shell/access.tsx
+msgid "Leave"
+msgstr "Leave"
+
+#: src/shell/access.tsx
+msgid "Leave {name}?"
+msgstr "Leave {name}?"
+
+#: src/shell/access.tsx
+msgid "Leave this collection"
+msgstr "Leave this collection"
 
 #: src/shell/account-menu.tsx
 msgid "Light"
@@ -142,9 +231,17 @@ msgstr "New document in {askedTitle}"
 msgid "New document inside"
 msgstr "New document inside"
 
+#: src/views/access/access-editor.tsx
+msgid "Nobody yet."
+msgstr "Nobody yet."
+
 #: src/shell/sidebar-tree.tsx
 msgid "Nothing here yet."
 msgstr "Nothing here yet."
+
+#: src/views/access/access-dialogs.tsx
+msgid "Only these people and groups"
+msgstr "Only these people and groups"
 
 #: src/views/new-collection.tsx
 msgid "Only you can see a personal collection, and those you invite. It is private within the system, not from whoever runs the server."
@@ -154,19 +251,49 @@ msgstr "Only you can see a personal collection, and those you invite. It is priv
 msgid "Owner"
 msgstr "Owner"
 
+#: src/shell/access.tsx
+msgid "People"
+msgstr "People"
+
+#: src/shell/access.tsx
+msgid "People in {name}"
+msgstr "People in {name}"
+
+#: src/views/access/access-editor.tsx
+msgid "People with access"
+msgstr "People with access"
+
+#: src/shell/access.tsx
+msgid "Permissions"
+msgstr "Permissions"
+
 #: src/shell/sidebar.tsx
 #: src/views/collections.tsx
 #: src/views/new-collection.tsx
 msgid "Personal"
 msgstr "Personal"
 
+#: src/views/access/access-dialogs.tsx
 #: src/views/documents.tsx
+#: src/views/new-collection.tsx
 msgid "Reader"
 msgstr "Reader"
+
+#: src/views/access/access-dialogs.tsx
+msgid "Readers read and comment; writers also create, edit, move and narrow documents; collection administrators also give these roles. Without a collection administrator, the system’s administrators are."
+msgstr "Readers read and comment; writers also create, edit, move and narrow documents; collection administrators also give these roles. Without a collection administrator, the system’s administrators are."
 
 #: src/ui/reload-prompt.tsx
 msgid "Reload"
 msgstr "Reload"
+
+#: src/views/access/access-editor.tsx
+msgid "Remove"
+msgstr "Remove"
+
+#: src/views/access/access-editor.tsx
+msgid "Remove {name}"
+msgstr "Remove {name}"
 
 #: src/shell/sidebar-tree.tsx
 #: src/shell/sidebar.tsx
@@ -176,6 +303,10 @@ msgstr "Rename"
 #: src/shell/sidebar.tsx
 msgid "Rename {askedTitle}"
 msgstr "Rename {askedTitle}"
+
+#: src/views/access/access-dialogs.tsx
+msgid "Save"
+msgstr "Save"
 
 #: src/shell/sidebar.tsx
 #: src/views/collections.tsx
@@ -203,21 +334,51 @@ msgstr "This collection has no documents yet."
 msgid "This document is empty."
 msgstr "This document is empty."
 
+#: src/views/access/access-dialogs.tsx
+msgid "This would give someone more than the level above gives them."
+msgstr "This would give someone more than the level above gives them."
+
 #: src/ui/title-field.tsx
 msgid "Title"
 msgstr "Title"
+
+#: src/shell/access.tsx
+msgid "Waiting for an answer"
+msgstr "Waiting for an answer"
+
+#: src/views/access/access-dialogs.tsx
+msgid "Who can edit"
+msgstr "Who can edit"
+
+#: src/views/access/access-dialogs.tsx
+msgid "Who can read"
+msgstr "Who can read"
+
+#: src/shell/access.tsx
+msgid "Who can read and edit {title}"
+msgstr "Who can read and edit {title}"
+
+#: src/views/new-collection.tsx
+msgid "Who has access"
+msgstr "Who has access"
 
 #: src/shell/account-menu.tsx
 msgid "Wrap long titles in the tree"
 msgstr "Wrap long titles in the tree"
 
+#: src/views/access/access-dialogs.tsx
 #: src/views/documents.tsx
+#: src/views/new-collection.tsx
 msgid "Writer"
 msgstr "Writer"
 
 #: src/views/collections.tsx
 msgid "You have no collections yet."
 msgstr "You have no collections yet."
+
+#: src/shell/access.tsx
+msgid "You will no longer see it. Its owner can invite you again."
+msgstr "You will no longer see it. Its owner can invite you again."
 
 #: src/routes/index.tsx
 msgid "Your collections"

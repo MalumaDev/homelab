@@ -29,8 +29,10 @@ export const titlesChoice = z.object({ titles })
 export const directoryQuery = z.object({ q: z.string().trim().min(1).max(100) })
 
 export const directory = z.object({
-  members: z.array(z.object({ id: z.string(), name: z.string(), email: z.string().nullable() })),
-  groups: z.array(z.string()),
+  members: z
+    .array(z.object({ id: z.string(), name: z.string(), email: z.string().nullable() }))
+    .readonly(),
+  groups: z.array(z.string()).readonly(),
 })
 
 export type Me = z.infer<typeof me>

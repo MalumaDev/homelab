@@ -100,7 +100,7 @@ export const AccountMenu = ({ me, onLanguage, onTheme, onTitles, onSignOut }: Ac
                   <ToggleButton
                     key={key}
                     id={key}
-                    className="min-h-7 flex-1 rounded-[calc(var(--radius)-2px)] px-1.5 text-[13px] text-ink selected:bg-selection selected:font-semibold"
+                    className="min-h-7 flex-1 rounded-[calc(var(--radius)-2px)] px-1.5 text-[13px] text-ink data-selected:bg-selection data-selected:font-semibold"
                   >
                     {themeLabel[key]}
                   </ToggleButton>
@@ -114,8 +114,8 @@ export const AccountMenu = ({ me, onLanguage, onTheme, onTitles, onSignOut }: Ac
               }}
             >
               <SwitchButton className="group flex items-center gap-2 text-[13px] font-semibold text-ink">
-                <span className="flex h-5 w-9 shrink-0 items-center rounded-full border border-control bg-sunken p-0.5 group-selected:bg-accent group-focus-visible:ring-2 group-focus-visible:ring-accent">
-                  <span className="size-3.5 rounded-full bg-ink transition-transform group-selected:translate-x-4 group-selected:bg-on-accent motion-reduce:transition-none" />
+                <span className="flex h-5 w-9 shrink-0 items-center rounded-full border border-control bg-sunken p-0.5 group-data-selected:bg-accent group-data-focus-visible:ring-2 group-data-focus-visible:ring-accent">
+                  <span className="size-3.5 rounded-full bg-ink transition-transform group-data-selected:translate-x-4 group-data-selected:bg-on-accent motion-reduce:transition-none" />
                 </span>
                 <Trans>Wrap long titles in the tree</Trans>
               </SwitchButton>

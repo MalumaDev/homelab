@@ -31,6 +31,10 @@ export const Open: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: /Ada Example/ }))
     await expect(await screen.findByText('ada@example.test')).toBeVisible()
+    // The chosen theme is told apart by its look too, not only by its state (L-015).
+    const chosen = getComputedStyle(screen.getByRole('radio', { name: 'Device' })).backgroundColor
+    const other = getComputedStyle(screen.getByRole('radio', { name: 'Dark' })).backgroundColor
+    await expect(chosen).not.toBe(other)
   },
 }
 

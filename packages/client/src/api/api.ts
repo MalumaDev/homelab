@@ -10,9 +10,16 @@ import type {
   NewDocument,
   PendingInvitations,
   DocumentView,
+  Created,
+  DocumentPermissionViews,
+  DocumentPermissions,
+  InvitationViews,
+  NewInvitation,
+  Role,
+  RoleViews,
 } from '@homelab/contract/content'
 import type { ErrorResponse } from '@homelab/contract/errors'
-import type { Language, Me, Theme, Titles } from '@homelab/contract/identity'
+import type { Directory, Language, Me, Theme, Titles } from '@homelab/contract/identity'
 
 type Fetcher = (path: string, init: RequestInit) => Promise<Response>
 
@@ -104,6 +111,24 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
     placeDocument: async (documentId: string, parentId: string | null, index: number) =>
       request<undefined>('PUT', `/api/documents/${id(documentId)}/place`, { parentId, index }),
     invitations: async () => request<PendingInvitations>('GET', '/api/invitations'),
+    directory: async (query: string) =>
+      request<Directory>('GET', `/api/directory?q=${encodeURIComponent(query)}`),
+    roles: async (collectionId: string) =>
+      request<RoleViews>('GET', `/api/collections/${id(collectionId)}/roles`),
+    setRoles: async (collectionId: string, roles: readonly Role[]) =>
+      request<undefined>('PUT', `/api/collections/${id(collectionId)}/roles`, { roles }),
+    permissions: async (documentId: string) =>
+      request<DocumentPermissionViews>('GET', `/api/documents/${id(documentId)}/permissions`),
+    setPermissions: async (documentId: string, body: DocumentPermissions) =>
+      request<undefined>('PUT', `/api/documents/${id(documentId)}/permissions`, body),
+    collectionInvitations: async (collectionId: string) =>
+      request<InvitationViews>('GET', `/api/collections/${id(collectionId)}/invitations`),
+    invite: async (collectionId: string, body: NewInvitation) =>
+      request<Created>('POST', `/api/collections/${id(collectionId)}/invitations`, body),
+    withdrawInvitation: async (invitationId: string) =>
+      request<undefined>('DELETE', `/api/invitations/${id(invitationId)}`),
+    leave: async (collectionId: string) =>
+      request<undefined>('POST', `/api/collections/${id(collectionId)}/leave`),
     answerInvitation: async (invitationId: string, accept: boolean) =>
       request<undefined>(
         'POST',

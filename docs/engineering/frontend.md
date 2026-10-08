@@ -109,7 +109,12 @@ y-indexeddb):
 
 - The visual direction: the tokens of `packages/client/src/ui/tokens.css` (the copy agreed in D stays in
   `docs/design/tokens.css`), Tailwind CSS over them in `app.css`, system font stacks, `lucide-react` icons;
-  the accent colour set by an administrator within AA contrast (FR-G-16) (decision-17).
+  the accent colour set by an administrator within AA contrast (FR-G-16) (decision-17). Tailwind's Vite
+  plugin generates the utilities; React Aria's states are styled through their data attributes
+  (`data-selected:`, `group-data-selected:`, `group-data-focus-visible:`), since no React Aria plugin for
+  Tailwind is installed and `selected:` alone generates nothing. Class lists shared by several views live
+  in `ui/styles.ts`; values that are not words of the interface live in `.ts` files, so that the
+  translation lint keeps checking every word of the `.tsx` views (S2a steps 9 and 10).
 
 - Storybook 10 as the component catalogue, development only: a story per state of a view is its component
   test, run by Vitest in the browser with axe; the catalogue's static build is the owner's review page

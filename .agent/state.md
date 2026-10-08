@@ -32,8 +32,8 @@ G5, implementation: the owner approved the G4 to G5 gate on 2026-10-05. S1 is do
    `implementation-plan.md`. Open: task-59 (emoji decisions), OQ-034 (in part), OQ-035.
    Next: S2 split in two (S2a permissions and tree, S2b sharing and organising; templates and
    descriptions to S3, access requests to S5); the S2a plan `docs/plans/s2a-permissions-tree.md` approved
-   2026-10-07 (task-60, subtasks task-60.1 to task-60.11). Steps 1 to 8 merged; step 9 (the tree and collection screens) on
-   `feature/s2a-9-tree-screens`, awaiting merge; task-61 (size budget) open.
+   2026-10-07 (task-60, subtasks task-60.1 to task-60.11). Steps 1 to 9 merged; step 10 (the permission screens) on
+   `feature/s2a-10-permission-screens`, awaiting merge; task-61 (size budget) open.
 4. Decision 19 (stemmer package) waits for S6.
 
 ## How the owner works with agents

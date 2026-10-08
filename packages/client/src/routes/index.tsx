@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { api } from '../api/client.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
+import { useDirectory } from '../shell/access.tsx'
 import { Collections } from '../views/collections.tsx'
 import { Invitations } from '../views/invitations.tsx'
 import { NewCollection } from '../views/new-collection.tsx'
@@ -24,6 +25,7 @@ const Home = () => {
         queryClient.invalidateQueries({ queryKey: ['collections'] }),
       ]),
   })
+  const search = useDirectory(true)
   const create = useMutation({
     mutationFn: api.createCollection,
     onSuccess: async () => queryClient.invalidateQueries({ queryKey: ['collections'] }),
@@ -52,6 +54,7 @@ const Home = () => {
       </h2>
       <NewCollection
         isAdmin={me.data?.isAdmin === true}
+        search={search}
         onCreate={(collection) => {
           create.mutate(collection)
         }}

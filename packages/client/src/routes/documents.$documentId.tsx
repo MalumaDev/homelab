@@ -2,6 +2,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { api } from '../api/client.ts'
+import { DocumentAccess } from '../shell/access.tsx'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { DocumentPage } from '../views/documents.tsx'
 
@@ -18,10 +19,13 @@ const DocumentRoute = () => {
     (each) => each.id === document.data.collectionId,
   )?.name
   return (
-    <DocumentPage
-      document={document.data}
-      {...(collectionName === undefined ? {} : { collectionName })}
-    />
+    <>
+      <DocumentPage
+        document={document.data}
+        {...(collectionName === undefined ? {} : { collectionName })}
+      />
+      <DocumentAccess document={document.data} />
+    </>
   )
 }
 

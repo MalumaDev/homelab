@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { describe, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { ApiError } from '../api/api.ts'
@@ -54,6 +55,40 @@ describe('the new collection form', () => {
     )
     await expect.element(screen.getByRole('alert')).toBeVisible()
     await expect.element(screen.getByText(/req-42/)).toBeVisible()
+    expect(await accessibilityViolations()).toEqual([])
+  })
+
+  test('AC-B-01-1 an administrator creates a shared collection with its roles', async () => {
+    const sent: unknown[] = []
+    const Harness = () => {
+      const [query, setQuery] = useState('')
+      return (
+        <NewCollection
+          isAdmin
+          search={{
+            query,
+            onQueryChange: setQuery,
+            found: query === '' ? [] : [{ kind: 'group', name: 'staff' }],
+          }}
+          onCreate={(collection) => {
+            sent.push(collection)
+          }}
+        />
+      )
+    }
+    const screen = await show(<Harness />)
+    await userEvent.fill(screen.getByLabelText('Name'), 'Handbook')
+    await userEvent.click(screen.getByText('Shared'))
+    await userEvent.type(screen.getByRole('combobox', { name: 'Add people or groups' }), 'sta')
+    await userEvent.click(screen.getByRole('option', { name: /staff/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Create collection' }))
+    expect(sent).toEqual([
+      {
+        name: 'Handbook',
+        kind: 'shared',
+        roles: [{ right: 'read', subject: { kind: 'group', name: 'staff' } }],
+      },
+    ])
     expect(await accessibilityViolations()).toEqual([])
   })
 })

@@ -133,3 +133,6 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
 - **Rule:** a step that brings in a styling tool leaves one test that fails without it (here the long-title
   story, whose title only overflows in a 16rem sidebar); and a new screen is looked at once, in a
   screenshot or the catalogue, before its step closes.
+- **Again in step 10 (2026-10-08):** a screenshot showed that no React Aria state was ever styled
+  (`selected:` generates nothing without React Aria's Tailwind plugin). The rule held: the screens were
+  looked at before closing, and a story now fails when a chosen state looks like the others.

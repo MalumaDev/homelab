@@ -1,8 +1,10 @@
-// A collection: its documents and a new one (FR-B-04). A container (frontend.md §2).
+// A collection: its documents, who has access, and a new document (FR-A-07, FR-A-19, FR-B-04). A
+// container (frontend.md §2).
 import { Trans } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { api } from '../api/client.ts'
+import { CollectionAccess } from '../shell/access.tsx'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { Documents, NewDocument } from '../views/documents.tsx'
 
@@ -35,6 +37,7 @@ const CollectionPage = () => {
           documents={documents.data.documents}
         />
       )}
+      {collection === undefined ? null : <CollectionAccess collection={collection} />}
       {/* Only who may write here is offered to (FR-A-13). */}
       {collection === undefined || collection.role === 'reader' ? null : (
         <>
