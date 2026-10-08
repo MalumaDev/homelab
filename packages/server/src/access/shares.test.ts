@@ -136,6 +136,21 @@ describe('share links', () => {
     expect(refused.statusCode).toBe(404)
   })
 
+  test('AC-A-18-3 an administrator does not list the links of a personal collection; its owner does', async () => {
+    const { as, call, share, list } = await setUp()
+    const notes = idOf(
+      await call(as('sub-writer'), 'POST', '/api/collections', { name: 'Notes', kind: 'personal' }),
+    )
+    const diary = idOf(
+      await call(as('sub-writer'), 'POST', `/api/collections/${notes}/documents`, {
+        title: 'Diary',
+      }),
+    )
+    await share('sub-writer', diary)
+    expect(await list('sub-writer')).toContain('Diary')
+    expect(await list('sub-admin')).not.toContain('Diary')
+  })
+
   test('creating and revoking a link are audited, the token never', async () => {
     const { as, call, db, open: openDoc, share, visit, logs } = await setUp()
     const created = await share('sub-writer', openDoc)

@@ -104,6 +104,12 @@ both.
 **AC-A-18-2 (FR-A-18)** Given share links to documents of two collections, when a collection administrator
 of one lists the links, then they see and may revoke those of their collection only.
 
+**AC-A-18-3 (FR-A-18)** Given a link to a document of a personal collection, when an administrator lists the links,
+then it is not there; when the collection's owner lists them, then it is.
+
+**AC-A-18-4 (FR-A-18, FR-A-20)** Given an administrator in emergency access to a personal collection, when they open
+the emergency section, then they see that collection's links, with document, date and views.
+
 **AC-A-19-1 (FR-A-19)** Given an invitation to read a personal collection, when the invited member has
 not accepted it, then they cannot see the collection; once they accept, they read and cannot edit;
 once the owner withdraws the access, they cannot read.
