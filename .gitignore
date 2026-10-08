@@ -6,3 +6,4 @@ coverage/
 test-results/
 playwright-report/
 __pycache__/
+.impeccable/config.local.json
