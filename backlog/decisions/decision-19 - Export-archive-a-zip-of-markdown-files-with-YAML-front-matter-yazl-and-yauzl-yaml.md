@@ -59,6 +59,69 @@ Splitting `---` front matter from the body is a few lines; a YAML library is sti
 person wrote by hand in a git repository (S3), where JSON would not be what they expect. `yaml` has no
 dependencies and a guard against alias expansion.
 
+### Deeper check, asked by the owner (2026-10-08)
+
+The owner asked what happens above 500 MB, and how to export or import anyway. Three questions, checked at
+primary sources.
+
+**How large an export can be.** The export has no size limit: the zip is written while it is downloaded. ZIP
+needs its ZIP64 extension once an entry or the archive passes 4 GiB, or the archive holds more than 65,535
+entries ([PKWARE APPNOTE 6.3.10](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT), 4.3.9.2,
+4.4.1.4); yazl switches to it by itself above `2^32 - 2` bytes or 65,534 files, and only then
+([yazl](https://github.com/thejoshwolfe/yazl)). Info-ZIP UnZip 6.0, libarchive (`bsdtar`) and current 7-Zip
+read ZIP64 ([libarchive-formats(5)](https://man.freebsd.org/cgi/man.cgi?query=libarchive-formats&sektion=5));
+macOS Archive Utility "does not understand ZIP64 format" (yazl's README); for Windows Explorer no Microsoft
+source was found. Split ("spanned") zips are poorly supported: "Multi-part archives are not yet supported"
+([unzip(1)](https://linux.die.net/man/1/unzip)). Large services split instead into independent archives
+(Google Takeout: "Zip: These files can be opened on almost any computer", a 50 GB part recommended,
+[Google](https://support.google.com/accounts/answer/3024190)) or prepare the export in the background and send
+a link (Notion: "Exports can take up to 30 hours", the link expiring "after 7 days",
+[Notion](https://www.notion.com/help/export-your-content)). A zip written on the fly has no stable bytes, so a
+broken download cannot resume; for that it must first be written to disk (RFC 9110 section 14 makes ranges
+optional; the rest is our inference). Proxies: nginx buffers responses unless the server sends
+`X-Accel-Buffering: no`, and waits 60 s between two reads
+([nginx](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)); Caddy and Traefik set no response
+timeout by default ([Caddy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy),
+[Traefik](https://doc.traefik.io/traefik/reference/install-configuration/entrypoints/)). Today an export is
+text only (FR-B-13); it reaches 4 GiB only if attachments (FR-C-10) join it, which no requirement asks yet.
+
+**How large an import can be.** Fastify refuses bodies over its `bodyLimit`, 1 MiB by default
+([Fastify](https://fastify.dev/docs/latest/Reference/Server/)); a content-type parser receives the body as a
+stream, which can be written to a temporary file instead of memory
+([Fastify](https://fastify.dev/docs/latest/Reference/ContentTypeParser/)). In front, nginx accepts 1 MB by
+default and answers 413 with a page "browsers cannot correctly display"
+([nginx](https://nginx.org/en/docs/http/ngx_http_core_module.html)); Traefik's `readTimeout`, 60 s by default,
+is "the maximum duration for reading the entire request, including the body", so a slow upload of hundreds of
+megabytes fails unless it is raised; self-hosted NetBird puts Traefik in front, and documents no body limit of
+its own ([NetBird](https://docs.netbird.io/selfhosted/reverse-proxy)); Caddy sets none. Comparable products:
+Outline makes the import limit a setting (`FILE_STORAGE_WORKSPACE_IMPORT_MAX_SIZE`, "these can be especially
+large", [Outline](https://raw.githubusercontent.com/outline/outline/main/.env.sample)); Notion takes "up to
+5 GB per ZIP" and advises splitting archives of 10,000 files or more
+([Notion](https://www.notion.com/help/import-data-into-notion)); Confluence Data Center says uploading "is only
+suitable for small spaces" and has the administrator place large ones in a server folder
+([Atlassian](https://confluence.atlassian.com/doc/restoring-a-site-152036.html)). Resumable uploads (the tus
+protocol, `@tus/server` 2.4.5, MIT, with a Fastify example, [tus](https://github.com/tus/tus-node-server))
+pass any proxy limit by sending parts, at the cost of a protocol, an endpoint and temporary state to clean up.
+The browser shows upload progress through `XMLHttpRequest`
+([MDN](https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/upload)); `fetch` has no upload
+progress.
+
+**Reading an untrusted archive safely.** yauzl's `open()` reads the archive from a file by random access, so
+memory stays bounded; `fromBuffer()` needs it all in memory. yauzl does not detect overlapping entries, the
+"non-recursive zip bomb" with a ratio above 28 million
+([Fifield, WOOT 2019](https://www.usenix.org/conference/woot19/presentation/fifield)); since it enforces each
+declared size, a cap on the sum of declared sizes holds, and overlapping byte spans can be refused as Info-ZIP
+does since CVE-2019-13232. Its one advisory, GHSA-gmq8-994r-jv83, is fixed since 3.2.1. fflate needs the whole
+archive in memory, allocates from declared sizes without checking the output, and had GHSA-px8p-9vwx-vf98
+(fixed in 0.8.3). Others are worse: `adm-zip` had eight advisories in 2026 besides its Zip Slip, and
+`extract-zip` two symbolic-link advisories with no fix ([OSV](https://osv.dev)). The
+[OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
+asks that sizes be judged after decompression, names validated after decoding, NUL and `:` refused and name
+lengths limited. `yaml` 2.9.1: `maxAliasCount` 100, `uniqueKeys` and no merge keys by default, no code from
+tags, `__proto__` keys set as plain properties; its 2026 advisory GHSA-48c2-rrv3-qjmp (a stack overflow on deep
+nesting, raised as a `RangeError`) is fixed since 2.8.3. `js-yaml` had about seven denial-of-service advisories
+in 2026.
+
 ## Decision
 
 1. **The archive is a zip**, one per collection export, named after the collection and the date.
@@ -69,14 +132,34 @@ dependencies and a guard against alias expansion.
 3. **The front matter holds what FR-B-02 lists**, as git collections will: `id` (FR-B-15), `title`, `order`
    (among its siblings), `status` (`active` or `archived`; trashed documents are never exported), `tags`,
    `icon` (FR-B-20). Nothing else: no permissions, comments or authors (FR-B-02).
-4. **`yazl` writes the zip and `yauzl` reads it**, with their `@types` packages, exact versions (decision-9);
-   the export is streamed to the response, compressed with deflate.
-5. **An import is checked before anything is written**: yauzl's own name and size checks, plus at most
-   10,000 entries, 20 MB a file and 500 MB in all by the sizes the archive declares, read one entry at a time
-   (`lazyEntries`); an archive failing any of these is refused whole. The limits are constants of the
-   server; they become settings when a team needs more.
-6. **`yaml` reads and writes the front matter**, the core schema, `maxAliasCount` at its default; a file whose
-   front matter does not parse is skipped and reported (FR-B-14).
+4. **`yazl` writes the zip and `yauzl` reads it**, with their `@types` packages, exact versions (decision-9).
+5. **An export has no size limit.** It is streamed to the member as it is written, deflated, with
+   `X-Accel-Buffering: no` so a proxy does not hold it back; yazl uses ZIP64 only where the format needs it,
+   never forced, so ordinary exports open everywhere. An export that will need ZIP64 (over 4 GiB or 65,534
+   files) is still made, and the member is told first that macOS's built-in tool cannot open it and which
+   ones can. Splitting a large export into several independent archives, or preparing it in the background
+   behind a link, waits for the requirement that puts attachments in exports.
+6. **An import is streamed to a temporary file, never held in memory**, and read with yauzl's `open()` one
+   entry at a time; the file is deleted when the import ends, however it ends.
+7. **An import's size is a setting**, 500 MB by default, which an administrator may raise (a deployment
+   setting, decision-8); the deployment guide says that the proxy's body limit and timeouts must be raised
+   with it (nginx's 1 MB, Traefik's 60 s). Above it, the import is refused before it is sent: the browser
+   checks the file's size, the server the declared length; the message names the limit and says to split the
+   archive or ask an administrator.
+8. **An import is checked whole before anything is written**, and refused whole if any check fails: at most
+   10,000 entries; at most 20 MB declared for one file and the setting's size declared in all; no entry
+   expanding more than 100 times; no two entries overlapping in the archive, nor an entry overlapping the
+   central directory; names checked by yauzl (`strictFileNames`) and also refused when empty, with NUL, `:` or
+   control characters, longer than 255 bytes a segment or 1,024 in all, or equal to another after Unicode NFC
+   and case folding; no symbolic links, no encrypted entries, compression stored or deflate only; only `.md`
+   files and folders. The bytes actually read are counted as well.
+9. **Names in the archive never become paths on the server**: every entry becomes a database record.
+10. **`yaml` reads and writes the front matter**, the core schema, `uniqueKeys`, no merge keys,
+    `maxAliasCount` at most 100, front matter at most 64 KB; every error is caught, a stack overflow included;
+    only the keys of point 3 are read, checked against a schema. A file whose front matter fails is skipped and
+    reported (FR-B-14).
+11. **Deferred**, each to come with the need that asks for it: resumable uploads (tus), an administrator's
+    import from a folder on the server, and imports from a git repository (S3's git collections).
 
 ## Consequences
 
@@ -89,3 +172,8 @@ dependencies and a guard against alias expansion.
   which we do not use.
 - An archive made elsewhere imports if it follows point 2; one without front matter imports its files as
   documents titled after their names.
+- The owner's deployment, behind NetBird and so Traefik, needs Traefik's `readTimeout` raised before large
+  imports work; checked at installation with the other open points of decision-8.
+- The checks of point 8 are written as tests with crafted archives: a `..` name, an absolute name, a symbolic
+  link, an overlapping bomb, a ratio bomb, a declared size that lies, duplicate names after normalisation.
+- A new setting, the import size, joins the deployment's settings and the deployment guide.

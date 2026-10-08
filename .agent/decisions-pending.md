@@ -35,7 +35,7 @@ Each one is a `decision-<n>`, checked at primary sources (L-002).
 | 16 | Package manager: pnpm 12 instead of pnpm 11 (replaces decision-9 point 2) | S1 | decision-16, accepted 2026-10-05; decision-9 superseded in part |
 | 17 | Visual direction, design tokens, fonts and icon set (`frontend.md` §6, §7 point 1) | D, S2 | decision-17 (direction A, system fonts, Lucide), accepted 2026-10-06 |
 | 18 | Component catalogue (`frontend.md` §7 point 1) | S2a | decision-18 (Storybook 10, stories as the component tests, dev-only), accepted 2026-10-07 |
-| 19 | Export archive: format and libraries (FR-B-13, FR-B-14, FR-B-02) | S2b | decision-19 (zip of markdown with YAML front matter; yazl, yauzl, yaml), proposed 2026-10-08 |
+| 19 | Export archive: format and libraries (FR-B-13, FR-B-14, FR-B-02) | S2b | decision-19 (zip of markdown with YAML front matter; yazl, yauzl, yaml), proposed 2026-10-08; deeper check on large exports and imports added the same day |
 | 20 | Emoji set and its names (FR-B-20, task-59) | S2b | to write |
 | 21 | Stemmer package (`@orama/stemmers` or Snowball's own JavaScript); listed as 19 until 2026-10-08, when the export archive took that number | S6 | to write |
 
