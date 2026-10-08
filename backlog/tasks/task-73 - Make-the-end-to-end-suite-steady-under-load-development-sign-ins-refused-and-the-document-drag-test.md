@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-08 17:35'
-updated_date: '2026-10-08 19:10'
+updated_date: '2026-10-08 21:33'
 labels:
   - bug
 dependencies: []
@@ -31,4 +31,6 @@ In S2b step 10, the full Playwright run failed 2 times in 4 on AC-B-23-1 (e2e/s2
 2026-10-08, S2b step 11: the full end-to-end run failed once on s1.spec.ts at firefox-360px (the 'Your collections' heading rendered after the 5 s timeout under load); alone it passed 20 of 20, and the next full run passed (68 passed, 4 skipped).
 
 2026-10-08, S2b step 12: a full run failed once on AC-B-23-1 at firefox-360px (page.goto: NS_ERROR_FAILURE under load); the next full run passed (74 passed, 4 skipped).
+
+2026-10-08, S3a step 2: a full run timed out once on packages/server/src/main.test.ts (it spawns the server, 8.1 s against vitest's 5 s under load); alone it passed, and the next full run passed (328 tests).
 <!-- SECTION:NOTES:END -->

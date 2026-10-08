@@ -73,6 +73,16 @@
           },
           {
             "from": "package",
+            "package": "@tiptap/core",
+            "name": ["JSONContent", "CommandProps"]
+          },
+          {
+            "from": "package",
+            "package": "yjs",
+            "name": ["Doc"]
+          },
+          {
+            "from": "package",
             "package": "yauzl",
             "name": ["ZipFile", "Entry"]
           },
