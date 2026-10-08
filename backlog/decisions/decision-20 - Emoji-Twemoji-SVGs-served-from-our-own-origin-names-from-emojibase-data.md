@@ -2,7 +2,7 @@
 id: decision-20
 title: 'Emoji: Twemoji SVGs served from our own origin, names from emojibase-data'
 date: '2026-10-08 15:00'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -38,6 +38,12 @@ no third-party origin at run time (NFR-013), Italian and English (CON-007).
   (`public/emoji/1f600.svg`); Discord shows Twemoji, from the same fork (Emojipedia, not Discord's own
   documentation); Slack and GitHub show each device's own emoji, which differ from one device to another.
 
+### The owner's review (2026-10-08)
+
+The owner accepted the proposal with one change: Twemoji everywhere, not only for icons. A member's emoji
+typed in a title, a document or a comment would otherwise look different on each device, the very thing
+FR-B-20 avoids for icons. FR-C-15 and AC-C-15-1 now ask it.
+
 ### The names, at primary sources (npm registry, 2026-10-08)
 
 | Package | Version, licence, released | Italian | Emoji version | Data |
@@ -51,6 +57,8 @@ emojibase's own `fetchEmojis` loads from a CDN, which offline use and our CSP ru
 documents importing the JSON files directly. Its labels come from Unicode CLDR, under the Unicode License v3.
 
 ## Decision
+
+Accepted by the owner on 2026-10-08, with Twemoji everywhere (point 7).
 
 1. **Twemoji** is the emoji set, from the jdecked fork, at an exact release (v17.0.3): one SVG file per emoji,
    named by its code points.
@@ -72,6 +80,12 @@ documents importing the JSON files directly. Its labels come from Unicode CLDR, 
    and the Unicode CLDR data in it (Unicode License v3).
 6. **When Unicode adds emoji**, a newer Twemoji release and `emojibase-data` are taken together, so that every
    name found has a drawing.
+7. **Twemoji everywhere** (FR-C-15): every emoji in what members and agents write (titles, names, document
+   text, comments, reactions, tags) is drawn as its Twemoji image, whatever the emoji setting, which governs
+   only the picker's emoji tab. One shared component finds emoji in text (`\p{RGI_Emoji}`) and draws each as an
+   `<img>` whose `alt` is the emoji itself, so it copies and is read aloud as itself; the text stored never
+   changes. The editor (S3) draws them the same way without changing the document; the public page of a share
+   link too. The product's own words still use no emoji (decision-17).
 
 ## Consequences
 
@@ -80,8 +94,11 @@ documents importing the JSON files directly. Its labels come from Unicode CLDR, 
 - Two development dependencies and no production one on the server: the Twemoji release tarball (assets only)
   and `emojibase-data`. The tarball is outside npm, so the 7-day minimum release age (decision-9) does not
   apply to it: a new release is taken by hand, after it is a week old.
-- Every emoji looks the same on every device, as AC-B-20-2 asks; a member's own keyboard emoji, typed in a
-  document, stay their device's (only icons use Twemoji).
+- Every emoji looks the same on every device, icons and text alike (AC-B-20-2, AC-C-15-1); a member types
+  them with their own keyboard and sees them drawn as Twemoji.
+- More emoji images are fetched than icons alone, each once, then kept by the service worker.
+- S2b draws them in titles and names (step 10, with the icons); S3 in the editor and the share link's page;
+  S5 in comments and reactions.
 - Twemoji is at Emoji 17.0, Noto already at 18.0: Emoji 18 arrives when Twemoji publishes it.
 - Step 11 of S2b builds the emoji tab with the attribution; `DESIGN.md` records how an emoji icon sits beside a
   product icon.

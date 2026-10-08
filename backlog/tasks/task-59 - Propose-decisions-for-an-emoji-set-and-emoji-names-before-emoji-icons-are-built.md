@@ -3,10 +3,10 @@ id: TASK-59
 title: >-
   Propose decisions for an emoji set and emoji names before emoji icons are
   built
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-07 14:37'
-updated_date: '2026-10-08 12:38'
+updated_date: '2026-10-08 12:57'
 labels: []
 dependencies: []
 ordinal: 77000
@@ -20,6 +20,12 @@ FR-B-20 (owner, 2026-10-07): emoji, when an administrator turns them on, come fr
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A decision for the emoji set is proposed with its sources
-- [ ] #2 A decision for the emoji names data is proposed with its sources, or the two in one decision
+- [x] #1 A decision for the emoji set is proposed with its sources
+- [x] #2 A decision for the emoji names data is proposed with its sources, or the two in one decision
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decided in decision-20 (accepted 2026-10-08): Twemoji, and emojibase-data for names; Twemoji everywhere (FR-C-15).
+<!-- SECTION:NOTES:END -->
