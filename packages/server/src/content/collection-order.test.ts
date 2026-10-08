@@ -21,47 +21,89 @@ const setUp = async () => {
     const list = field((await call(as(account), 'GET', '/api/collections')).json(), 'collections')
     return (Array.isArray(list) ? list : []).map((each: unknown) => field(each, 'name'))
   }
-  const order = async (account: string, chosen: readonly string[]) =>
+  const move = async (
+    account: string,
+    moved: readonly string[],
+    target: string,
+    position: 'before' | 'after',
+  ) =>
     call(as(account), 'PUT', '/api/me/collection-order', {
-      ids: chosen.map((name) => ids[name] ?? name),
+      ids: moved.map((name) => ids[name] ?? name),
+      target: ids[target] ?? target,
+      position,
     })
-  return { ...context, ids, names, order }
+  return { ...context, ids, names, move }
 }
 
 // Each member's own order of the collections in their sidebar (FR-B-22).
 describe('the order of collections', () => {
   test('AC-B-22-1 one member puts the last collection first; the other still sees their own order', async () => {
-    const { names, order } = await setUp()
+    const { names, move } = await setUp()
     expect(await names('sub-writer')).toEqual(['Alpha', 'Beta', 'Team'])
-    expect((await order('sub-writer', ['Team', 'Alpha', 'Beta'])).statusCode).toBe(204)
+    expect((await move('sub-writer', ['Team'], 'Alpha', 'before')).statusCode).toBe(204)
     expect(await names('sub-writer')).toEqual(['Team', 'Alpha', 'Beta'])
     expect(await names('sub-reader')).toEqual(['Alpha', 'Beta', 'Team'])
   })
 
-  test('collections the member has not placed come after those they have, by name', async () => {
-    const { as, call, names, order } = await setUp()
-    await order('sub-writer', ['Team'])
+  test('two moves made from two places both stay: each is applied to the order as it is', async () => {
+    const { names, move } = await setUp()
+    await move('sub-writer', ['Beta'], 'Alpha', 'before')
+    // Sent from a tab that still shows Alpha, Beta, Team.
+    await move('sub-writer', ['Team'], 'Alpha', 'before')
+    expect(await names('sub-writer')).toEqual(['Beta', 'Team', 'Alpha'])
+  })
+
+  test('two moves sent at the same moment both stay', async () => {
+    const { names, move } = await setUp()
+    await Promise.all([
+      move('sub-writer', ['Beta'], 'Alpha', 'before'),
+      move('sub-writer', ['Team'], 'Alpha', 'before'),
+    ])
+    const order = await names('sub-writer')
+    expect(order.indexOf('Beta')).toBeLessThan(order.indexOf('Alpha'))
+    expect(order.indexOf('Team')).toBeLessThan(order.indexOf('Alpha'))
+  })
+
+  test('a collection added later comes after those the member has placed', async () => {
+    const { as, call, names, move } = await setUp()
+    await move('sub-writer', ['Team'], 'Alpha', 'before')
     const added = idOf(
       await call(as('sub-admin'), 'POST', '/api/collections', { name: 'Aardvark', kind: 'shared' }),
     )
     await call(as('sub-admin'), 'PUT', `/api/collections/${added}/roles`, { roles: [staffRead] })
-    expect(await names('sub-writer')).toEqual(['Team', 'Aardvark', 'Alpha', 'Beta'])
+    expect(await names('sub-writer')).toEqual(['Team', 'Alpha', 'Beta', 'Aardvark'])
   })
 
-  test('an order naming a collection the member may not read is refused, as one that does not exist', async () => {
-    const { names, order } = await setUp()
-    expect((await order('sub-outsider', ['Team'])).statusCode).toBe(404)
-    expect((await order('sub-writer', ['00000000-0000-4000-8000-000000000000'])).statusCode).toBe(
-      404,
-    )
-    expect((await order('sub-writer', ['Team', 'Team'])).statusCode).toBe(400)
+  test('a move naming a collection the member may not read is refused, as one that does not exist', async () => {
+    const { names, move } = await setUp()
+    expect((await move('sub-outsider', ['Team'], 'Team', 'after')).statusCode).toBe(404)
+    expect(
+      (await move('sub-writer', ['00000000-0000-4000-8000-000000000000'], 'Team', 'after'))
+        .statusCode,
+    ).toBe(404)
+    expect((await move('sub-writer', ['Team', 'Team'], 'Alpha', 'after')).statusCode).toBe(400)
     expect(await names('sub-writer')).toEqual(['Alpha', 'Beta', 'Team'])
+  })
+
+  test('a shared collection is not moved among personal ones', async () => {
+    const { as, call, names, move } = await setUp()
+    const notes = idOf(
+      await call(as('sub-writer'), 'POST', '/api/collections', { name: 'Notes', kind: 'personal' }),
+    )
+    expect((await move('sub-writer', ['Team'], notes, 'before')).statusCode).toBe(400)
+    expect(await names('sub-writer')).toEqual(['Alpha', 'Beta', 'Notes', 'Team'])
   })
 
   test('without a session the order cannot be set', async () => {
     const { call, ids } = await setUp()
     expect(
-      (await call('', 'PUT', '/api/me/collection-order', { ids: [ids['Team']] })).statusCode,
+      (
+        await call('', 'PUT', '/api/me/collection-order', {
+          ids: [ids['Team']],
+          target: ids['Alpha'],
+          position: 'before',
+        })
+      ).statusCode,
     ).toBe(401)
   })
 })

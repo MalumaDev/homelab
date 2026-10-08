@@ -1,7 +1,7 @@
 // The sidebar: shared and personal collections as trees, their documents loaded as they are opened, and
 // what the item menu asks for (FR-B-03 to FR-B-06, FR-F-06). A container: it reads and changes the
 // server and hands the trees their data (frontend.md §2).
-import type { Collection } from '@homelab/contract/content'
+import type { Collection, CollectionOrder } from '@homelab/contract/content'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -16,7 +16,7 @@ import {
   documentNode,
   kinds,
   listKeyOf,
-  movedIn,
+  neighbour,
 } from './tree-data.ts'
 
 // Where a document sits, for moving it up or down among its siblings.
@@ -96,7 +96,7 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
 
   // The member's own order of their collections, one tree at a time (FR-B-22).
   const order = useMutation({
-    mutationFn: async (ids: readonly string[]) => api.orderCollections(ids),
+    mutationFn: async (change: CollectionOrder) => api.orderCollections(change),
     onSuccess: async () => queryClient.invalidateQueries({ queryKey: ['collections'] }),
   })
 
@@ -111,7 +111,8 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
       const ids = (collections.data?.collections ?? [])
         .filter((each) => each.kind === kind)
         .map((each) => each.id)
-      order.mutate(movedIn(ids, node.id, by))
+      const place = neighbour(ids, node.id, by)
+      if (place !== undefined) order.mutate({ ids: [node.id], ...place })
       return
     }
     const spot = spots.get(node.id)
@@ -129,6 +130,9 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
       onExpandedChange={setExpanded}
       {...(current === undefined ? {} : { current })}
       onAction={onAction}
+      onReorder={(moved, target, position) => {
+        order.mutate({ ids: moved, target, position })
+      }}
     />
   )
   const shared = t`Shared`

@@ -112,7 +112,11 @@ y-indexeddb):
   the accent colour set by an administrator within AA contrast (FR-G-16) (decision-17). Tailwind's Vite
   plugin generates the utilities; React Aria's states are styled through their data attributes
   (`data-selected:`, `group-data-selected:`, `group-data-focus-visible:`), since no React Aria plugin for
-  Tailwind is installed and `selected:` alone generates nothing. Class lists shared by several views live
+  Tailwind is installed and `selected:` alone generates nothing. A row dragged by a handle only (FR-B-22,
+  FR-B-23): React Aria drags the whole row with the mouse and sets `pointer-events: none` on its drag button,
+  and WebKit starts no drag from inside a button; so the keyboard drags through React Aria's drag button,
+  the mouse through a plain grip laid over it, and the list refuses a drag that did not begin on a grip
+  (S2b step 2). Class lists shared by several views live
   in `ui/styles.ts`; values that are not words of the interface live in `.ts` files, so that the
   translation lint keeps checking every word of the `.tsx` views (S2a steps 9 and 10).
 

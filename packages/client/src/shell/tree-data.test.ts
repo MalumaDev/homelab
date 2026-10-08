@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { collectionNode, movedIn } from './tree-data.ts'
+import { reordered } from '@homelab/contract/order'
+import { collectionNode, neighbour } from './tree-data.ts'
 
 // Each member's own order of the collections in their sidebar (FR-B-22).
 describe('the order of collections', () => {
@@ -14,10 +15,16 @@ describe('the order of collections', () => {
     expect(node.may.move).toBe(true)
   })
 
-  test('a collection moves one place up or down, and stays at either end', () => {
-    expect(movedIn(['a', 'b', 'c'], 'c', -1)).toEqual(['a', 'c', 'b'])
-    expect(movedIn(['a', 'b', 'c'], 'a', 1)).toEqual(['b', 'a', 'c'])
-    expect(movedIn(['a', 'b', 'c'], 'a', -1)).toEqual(['a', 'b', 'c'])
-    expect(movedIn(['a', 'b', 'c'], 'c', 1)).toEqual(['a', 'b', 'c'])
+  test('a collection moved up goes before the one above it, moved down after the one below', () => {
+    expect(neighbour(['a', 'b', 'c'], 'c', -1)).toEqual({ target: 'b', position: 'before' })
+    expect(neighbour(['a', 'b', 'c'], 'a', 1)).toEqual({ target: 'b', position: 'after' })
+    expect(neighbour(['a', 'b', 'c'], 'a', -1)).toBeUndefined()
+    expect(neighbour(['a', 'b', 'c'], 'c', 1)).toBeUndefined()
+  })
+
+  test('collections dropped before or after another take that place, the rest keeping theirs', () => {
+    expect(reordered(['a', 'b', 'c', 'd'], ['d'], 'b', 'before')).toEqual(['a', 'd', 'b', 'c'])
+    expect(reordered(['a', 'b', 'c', 'd'], ['a'], 'c', 'after')).toEqual(['b', 'c', 'a', 'd'])
+    expect(reordered(['a', 'b', 'c'], ['b'], 'b', 'after')).toEqual(['a', 'b', 'c'])
   })
 })

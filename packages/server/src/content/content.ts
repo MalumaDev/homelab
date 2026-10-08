@@ -12,6 +12,7 @@ import {
   newDocument,
 } from '@homelab/contract/content'
 import { errorResponse } from '@homelab/contract/errors'
+import { reordered } from '@homelab/contract/order'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
 import { z } from 'zod'
@@ -74,25 +75,33 @@ export const registerContent = (
     },
   )
 
-  // The member's own order of their collections, first to last; it changes no other member's (FR-B-22). A
-  // preference, like the theme, so not audited.
+  // The member moves collections before or after another of the same tree, applied to the order they have
+  // now, so moves from two tabs both stay; it changes no other member's (FR-B-22). A preference, like the
+  // theme, so not audited.
   app.put(
     '/api/me/collection-order',
     { schema: { body: collectionOrder, response: { 204: z.null(), default: errorResponse } } },
     async (request, reply) => {
       const member = await authenticate(request)
-      const { ids } = request.body
-      for (const id of ids) await readable(member, id)
+      const { ids: moved, target, position } = request.body
+      for (const id of [...moved, target]) await readable(member, id)
+      // Read and written in one transaction, so two moves at once are applied one after the other.
       await db.transaction().execute(async (trx) => {
+        const all = await readableCollections(trx, member)
+        const kind = all.find((each) => each.id === target)?.kind
+        const tree = all.filter((each) => each.kind === kind).map((each) => each.id)
+        if (!moved.every((id) => tree.includes(id)))
+          throw httpError(400, 'a collection moves only within its own tree')
+        const order = reordered(tree, moved, target, position)
         await trx
           .deleteFrom('collection_order')
           .where('member_id', '=', member.id)
-          .where('collection_id', 'in', ids)
+          .where('collection_id', 'in', order)
           .execute()
         await trx
           .insertInto('collection_order')
           .values(
-            ids.map((id, position) => ({ member_id: member.id, collection_id: id, position })),
+            order.map((id, at) => ({ member_id: member.id, collection_id: id, position: at })),
           )
           .execute()
       })

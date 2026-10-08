@@ -133,6 +133,11 @@ msgstr "Device"
 msgid "Done"
 msgstr "Done"
 
+#. placeholder {0}: node.title
+#: src/shell/sidebar-tree.tsx
+msgid "Drag {0}"
+msgstr "Drag {0}"
+
 #: src/shell/account-menu.tsx
 msgid "English"
 msgstr "English"

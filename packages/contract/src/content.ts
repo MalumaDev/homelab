@@ -96,7 +96,7 @@ export const collectionName = z.object({ name: title })
 
 export const collections = z.object({ collections: z.array(collection) })
 
-// A member's own order of the collections in their sidebar, first to last (FR-B-22).
+// A member moves collections of their sidebar before or after another of the same tree (FR-B-22).
 export const collectionOrder = z.object({
   ids: z
     .array(z.uuid())
@@ -104,6 +104,8 @@ export const collectionOrder = z.object({
     .max(500)
     .refine((ids) => new Set(ids).size === ids.length, 'each collection once')
     .readonly(),
+  target: z.uuid(),
+  position: z.enum(['before', 'after']),
 })
 
 // A document in a list: whether it holds documents the member may read, and whether they may edit it
@@ -145,6 +147,7 @@ export const documentPlace = z.object({
 
 export type Collection = z.infer<typeof collection>
 export type Collections = z.infer<typeof collections>
+export type CollectionOrder = z.input<typeof collectionOrder>
 export type NewCollection = z.input<typeof newCollection>
 export type Role = z.infer<typeof role>
 export type DocumentPermissions = z.infer<typeof documentPermissions>
