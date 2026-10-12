@@ -1,0 +1,88 @@
+// The bar above a document, as in the agreed prototype: whether what was typed is saved (FR-C-05), whether
+// the member may no longer write (FR-C-12), and who else is here, agents marked as such (FR-C-04). A view.
+import { Trans, useLingui } from '@lingui/react/macro'
+import { Bot, Check, CloudOff, Lock, LoaderCircle, TriangleAlert } from 'lucide-react'
+import type { ReactNode } from 'react'
+
+export type SaveStatus = 'saved' | 'saving' | 'offline' | 'read-only' | 'no-longer-editable'
+
+export interface Other {
+  // The connection's own number (its Yjs client), the same person being here twice in two tabs.
+  readonly id: number
+  readonly name: string
+  readonly agent: boolean
+}
+
+interface DocBarProps {
+  readonly status: SaveStatus
+  readonly others: readonly Other[]
+}
+
+const initials = (name: string): string =>
+  name
+    .split(/\s+/)
+    .map((part) => part.charAt(0))
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+
+export const DocBar = ({ status, others }: DocBarProps) => {
+  const { t } = useLingui()
+  const said: Readonly<Record<SaveStatus, ReactNode>> = {
+    saved: (
+      <>
+        <Check size={14} aria-hidden className="text-success" />
+        <Trans>Saved</Trans>
+      </>
+    ),
+    saving: (
+      <>
+        <LoaderCircle size={14} aria-hidden />
+        <Trans>Saving…</Trans>
+      </>
+    ),
+    offline: (
+      <>
+        <CloudOff size={14} aria-hidden />
+        <Trans>Offline: reconnecting…</Trans>
+      </>
+    ),
+    'read-only': (
+      <>
+        <Lock size={14} aria-hidden />
+        <Trans>Read-only</Trans>
+      </>
+    ),
+    'no-longer-editable': (
+      <>
+        <TriangleAlert size={14} aria-hidden className="text-danger" />
+        <Trans>You can no longer edit this document: what you typed since was not saved.</Trans>
+      </>
+    ),
+  }
+  const names = others.map(({ name, agent }) => (agent ? t`${name} (agent)` : name)).join(', ')
+  return (
+    <div className="mb-3 flex min-h-8 flex-wrap items-center gap-3 text-[13px] text-muted">
+      <output aria-live="polite" className="inline-flex items-center gap-1.5">
+        {said[status]}
+      </output>
+      {others.length === 0 ? null : (
+        <span className="inline-flex items-center gap-2">
+          <span className="flex -space-x-1.5" aria-hidden>
+            {others.slice(0, 3).map((other) => (
+              <span
+                key={other.id}
+                className="grid size-6 place-items-center rounded-full border-2 border-bg bg-selection text-[10px] font-semibold text-ink"
+              >
+                {other.agent ? <Bot size={12} /> : initials(other.name)}
+              </span>
+            ))}
+          </span>
+          <span>
+            <Trans>Also here: {names}</Trans>
+          </span>
+        </span>
+      )}
+    </div>
+  )
+}

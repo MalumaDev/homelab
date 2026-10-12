@@ -96,6 +96,29 @@ export const registerRealtime = (
       }
     },
 
+    // Who is here, by their name as the system knows it and never as an agent, whatever the client claims
+    // (FR-C-04, decision-21 point 5); agents arrive with S8.
+    beforeHandleAwareness: async ({ context, states }) => {
+      if (!isContext(context)) return
+      const known = await db
+        .selectFrom('members')
+        .select('display_name')
+        .where('id', '=', context.member.id)
+        .executeTakeFirst()
+      for (const state of states.values()) {
+        const claimed: unknown = state['user']
+        const color: unknown =
+          typeof claimed === 'object' && claimed !== null
+            ? Reflect.get(claimed, 'color')
+            : undefined
+        state['user'] = {
+          name: known?.display_name ?? context.member.name,
+          color: typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color) ? color : '#2450d8',
+          agent: false,
+        }
+      }
+    },
+
     onLoadDocument: async ({ document, documentName }) => {
       const stored = await db
         .selectFrom('yjs_state')

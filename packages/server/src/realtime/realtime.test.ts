@@ -1,13 +1,10 @@
 import { HocuspocusProvider } from '@hocuspocus/provider'
-import { afterEach, describe, expect, test } from 'vitest'
+import { describe, expect, onTestFinished, test } from 'vitest'
 import * as Y from 'yjs'
 import { field } from '../test/app.ts'
 import { idOf, team } from '../test/team.ts'
 
 const providers: HocuspocusProvider[] = []
-afterEach(() => {
-  for (const each of providers.splice(0)) each.destroy()
-})
 
 // Until it holds, or fail after two seconds.
 const eventually = async (check: () => boolean | Promise<boolean>): Promise<void> => {
@@ -33,6 +30,11 @@ const setUp = async (settings: Readonly<Record<string, string>> = {}) => {
   const context = await team(settings)
   const { as, call, server } = context
   const address = await server.listen({ host: '127.0.0.1', port: 0 })
+  // Clients gone and the server closed before the test's database is (hooks run last first).
+  onTestFinished(async () => {
+    for (const each of providers.splice(0)) each.destroy()
+    await server.close()
+  })
   const url = `${address.replace('http', 'ws')}/api/collab`
   const ticket = async (account: string, document: string) =>
     call(as(account), 'POST', `/api/documents/${document}/collab`)
@@ -128,6 +130,24 @@ describe('real time', () => {
     watcher.provider.destroy()
     await eventually(async () => (await body('sub-reader', open)).includes('before'))
     expect(await body('sub-reader', open)).not.toContain('after')
+  })
+
+  test('AC-C-04-1 who is here is told by the server, by the name of their session, never the one they claim', async () => {
+    const { open, connect } = await setUp()
+    const writer = await connect('sub-writer', open)
+    const reader = await connect('sub-reader', open)
+    writer.provider.setAwarenessField('user', {
+      name: 'Someone else',
+      color: '#000000',
+      agent: true,
+    })
+    const users = () =>
+      [...(reader.provider.awareness?.getStates().values() ?? [])].map((state) =>
+        field(state, 'user'),
+      )
+    await eventually(() => users().some((user) => field(user, 'name') === 'Writer'))
+    expect(users().map((user) => field(user, 'name'))).not.toContain('Someone else')
+    expect(users().find((user) => field(user, 'name') === 'Writer')).toMatchObject({ agent: false })
   })
 
   test('a ticket opens one document once, for a short time, and nothing else', async () => {

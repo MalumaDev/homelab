@@ -19,6 +19,10 @@ msgstr "{from} ti invita a leggere {name}"
 msgid "{left, plural, one {# character left} other {# characters left}}"
 msgstr "{left, plural, one {# carattere rimasto} other {# caratteri rimasti}}"
 
+#: src/views/editor/docbar.tsx
+msgid "{name} (agent)"
+msgstr "{name} (agente)"
+
 #: src/views/archive.tsx
 msgid "{path} expands more than 100 times"
 msgstr "{path} si espande più di 100 volte"
@@ -125,6 +129,10 @@ msgstr "Aggiungi qualcuno a ogni elenco che restringi, oppure lascialo come il l
 msgid "Add tags"
 msgstr "Aggiungi etichette"
 
+#: src/views/editor/docbar.tsx
+msgid "Also here: {names}"
+msgstr "Qui anche: {names}"
+
 #: src/views/sharing.tsx
 msgid "Anyone with the link reads this document, without signing in: not its children, comments or history."
 msgstr "Chiunque abbia il link legge questo documento, senza accedere: non i suoi figli, i commenti o la storia."
@@ -148,13 +156,33 @@ msgstr "Come il livello sopra"
 msgid "At most {documentTitleLimit} characters."
 msgstr "Al massimo {documentTitleLimit} caratteri."
 
+#: src/views/editor/editor.tsx
+msgid "Blocks"
+msgstr "Blocchi"
+
 #: src/views/tags.tsx
 msgid "Blue"
 msgstr "Blu"
 
+#: src/views/editor/float-bar.tsx
+msgid "Blue text"
+msgstr "Testo blu"
+
+#: src/views/editor/float-bar.tsx
+msgid "Bold"
+msgstr "Grassetto"
+
 #: src/views/documents.tsx
 msgid "Breadcrumbs"
 msgstr "Percorso"
+
+#: src/views/editor/editor.tsx
+msgid "Bulleted list"
+msgstr "Elenco puntato"
+
+#: src/views/editor/editor.tsx
+msgid "Callout"
+msgstr "Riquadro"
 
 #: src/views/access/access-dialogs.tsx
 msgid "Can edit"
@@ -173,6 +201,10 @@ msgstr "Può leggere"
 msgid "Cancel"
 msgstr "Annulla"
 
+#: src/views/editor/float-bar.tsx
+msgid "Centre"
+msgstr "Al centro"
+
 #: src/views/access/access-dialogs.tsx
 msgid "Close"
 msgstr "Chiudi"
@@ -180,6 +212,14 @@ msgstr "Chiudi"
 #: src/shell/nav-drawer.tsx
 msgid "Close navigation"
 msgstr "Chiudi la navigazione"
+
+#: src/views/editor/float-bar.tsx
+msgid "Code"
+msgstr "Codice"
+
+#: src/views/editor/editor.tsx
+msgid "Code block"
+msgstr "Blocco di codice"
 
 #: src/views/access/access-dialogs.tsx
 #: src/views/documents.tsx
@@ -225,6 +265,10 @@ msgstr "Scuro"
 msgid "Decline"
 msgstr "Rifiuta"
 
+#: src/views/editor/float-bar.tsx
+msgid "Default colour"
+msgstr "Colore predefinito"
+
 #: src/views/lifecycle.tsx
 msgid "Delete permanently"
 msgstr "Elimina definitivamente"
@@ -236,6 +280,14 @@ msgstr "Eliminare per sempre questo documento e tutti quelli sotto? Non si può 
 #: src/shell/account-menu.tsx
 msgid "Device"
 msgstr "Dispositivo"
+
+#: src/views/editor/editor.tsx
+msgid "Divider"
+msgstr "Separatore"
+
+#: src/views/editor/editor.tsx
+msgid "Document"
+msgstr "Documento"
 
 #: src/views/archive.tsx
 msgid "Documents imported: {count}."
@@ -288,6 +340,14 @@ msgstr "Tutti i membri"
 msgid "Export"
 msgstr "Esporta"
 
+#: src/views/editor/editor.tsx
+msgid "Footnote"
+msgstr "Nota a piè di pagina"
+
+#: src/views/editor/float-bar.tsx
+msgid "Formatting"
+msgstr "Formattazione"
+
 #: src/views/tags.tsx
 msgid "Gray"
 msgstr "Grigio"
@@ -296,9 +356,29 @@ msgstr "Grigio"
 msgid "Green"
 msgstr "Verde"
 
+#: src/views/editor/float-bar.tsx
+msgid "Green text"
+msgstr "Testo verde"
+
 #: src/views/access/access-editor.tsx
 msgid "group"
 msgstr "gruppo"
+
+#: src/views/editor/editor.tsx
+msgid "Heading 1"
+msgstr "Titolo 1"
+
+#: src/views/editor/editor.tsx
+msgid "Heading 2"
+msgstr "Titolo 2"
+
+#: src/views/editor/editor.tsx
+msgid "Heading 3"
+msgstr "Titolo 3"
+
+#: src/views/editor/float-bar.tsx
+msgid "Highlight"
+msgstr "Evidenzia"
 
 #: src/views/icon-picker.tsx
 msgid "Icon"
@@ -332,6 +412,10 @@ msgstr "Entra subito"
 msgid "Included"
 msgstr "Incluso"
 
+#: src/views/editor/float-bar.tsx
+msgid "Indent"
+msgstr "Aumenta rientro"
+
 #: src/views/invitations.tsx
 msgid "Invitations"
 msgstr "Inviti"
@@ -360,6 +444,10 @@ msgstr "non è un archivio leggibile"
 msgid "Italian"
 msgstr "Italiano"
 
+#: src/views/editor/float-bar.tsx
+msgid "Italic"
+msgstr "Corsivo"
+
 #: src/views/archive.tsx
 msgid "its files overlap each other"
 msgstr "i suoi file si sovrappongono"
@@ -367,6 +455,10 @@ msgstr "i suoi file si sovrappongono"
 #: src/views/archive.tsx
 msgid "its front matter could not be read"
 msgstr "non è stato possibile leggerne il front matter"
+
+#: src/views/editor/float-bar.tsx
+msgid "Justify"
+msgstr "Giustificato"
 
 #: src/views/new-collection.tsx
 msgid "Kind"
@@ -392,9 +484,21 @@ msgstr "Uscire da {name}?"
 msgid "Leave this collection"
 msgstr "Esci da questa collezione"
 
+#: src/views/editor/float-bar.tsx
+msgid "Left"
+msgstr "A sinistra"
+
 #: src/shell/account-menu.tsx
 msgid "Light"
 msgstr "Chiaro"
+
+#: src/views/editor/float-bar.tsx
+msgid "Link"
+msgstr "Link"
+
+#: src/views/editor/float-bar.tsx
+msgid "Link address"
+msgstr "Indirizzo del link"
 
 #: src/shell/document-actions.tsx
 msgid "Link copied."
@@ -408,6 +512,10 @@ msgstr "Caricamento…"
 #: src/shell/document-actions.tsx
 msgid "More actions"
 msgstr "Altre azioni"
+
+#: src/views/editor/float-bar.tsx
+msgid "More formatting"
+msgstr "Altra formattazione"
 
 #: src/views/move-confirm.tsx
 msgid "Move"
@@ -451,6 +559,10 @@ msgstr "Nuovo documento in {askedTitle}"
 msgid "New document inside"
 msgstr "Nuovo documento dentro"
 
+#: src/views/editor/editor.tsx
+msgid "No block of that name."
+msgstr "Nessun blocco con questo nome."
+
 #: src/views/icon-picker.tsx
 msgid "No colour"
 msgstr "Nessun colore"
@@ -483,6 +595,14 @@ msgstr "Ancora niente qui."
 msgid "Nothing is archived."
 msgstr "Non c’è niente in archivio."
 
+#: src/views/editor/editor.tsx
+msgid "Numbered list"
+msgstr "Elenco numerato"
+
+#: src/views/editor/docbar.tsx
+msgid "Offline: reconnecting…"
+msgstr "Offline: riconnessione…"
+
 #: src/views/access/access-dialogs.tsx
 msgid "Only these people and groups"
 msgstr "Solo queste persone e gruppi"
@@ -503,11 +623,20 @@ msgstr "Apri la navigazione"
 msgid "Orange"
 msgstr "Arancione"
 
+#: src/views/editor/float-bar.tsx
+msgid "Orange text"
+msgstr "Testo arancione"
+
+#: src/views/editor/float-bar.tsx
+msgid "Outdent"
+msgstr "Riduci rientro"
+
 #: src/views/documents.tsx
 msgid "Owner"
 msgstr "Proprietario"
 
 #: src/shell/access.tsx
+#: src/views/editor/editor.tsx
 msgid "People"
 msgstr "Persone"
 
@@ -549,6 +678,18 @@ msgstr "Link pubblico di {title}"
 msgid "Purple"
 msgstr "Viola"
 
+#: src/views/editor/float-bar.tsx
+msgid "Purple text"
+msgstr "Testo viola"
+
+#: src/views/editor/editor.tsx
+msgid "Quote"
+msgstr "Citazione"
+
+#: src/views/editor/docbar.tsx
+msgid "Read-only"
+msgstr "Sola lettura"
+
 #: src/views/access/access-dialogs.tsx
 #: src/views/documents.tsx
 #: src/views/new-collection.tsx
@@ -562,6 +703,10 @@ msgstr "I lettori leggono e commentano; gli scrittori creano, modificano, sposta
 #: src/views/tags.tsx
 msgid "Red"
 msgstr "Rosso"
+
+#: src/views/editor/float-bar.tsx
+msgid "Red text"
+msgstr "Testo rosso"
 
 #: src/ui/reload-prompt.tsx
 msgid "Reload"
@@ -612,9 +757,21 @@ msgstr "Revoca il link a {title}"
 msgid "Revoke the link? It stops working at once, and whoever opens it is told the share no longer exists."
 msgstr "Revocare il link? Smette subito di funzionare, e a chi lo apre viene detto che la condivisione non esiste più."
 
+#: src/views/editor/float-bar.tsx
+msgid "Right"
+msgstr "A destra"
+
 #: src/views/access/access-dialogs.tsx
 msgid "Save"
 msgstr "Salva"
+
+#: src/views/editor/docbar.tsx
+msgid "Saved"
+msgstr "Salvato"
+
+#: src/views/editor/docbar.tsx
+msgid "Saving…"
+msgstr "Salvataggio…"
 
 #: src/views/icon-picker.tsx
 msgid "Search emoji"
@@ -642,13 +799,37 @@ msgstr "Esci"
 msgid "Something went wrong."
 msgstr "Qualcosa è andato storto."
 
+#: src/views/editor/float-bar.tsx
+msgid "Strike-through"
+msgstr "Barrato"
+
+#: src/views/editor/float-bar.tsx
+msgid "Subscript"
+msgstr "Pedice"
+
+#: src/views/editor/float-bar.tsx
+msgid "Superscript"
+msgstr "Apice"
+
+#: src/views/editor/editor.tsx
+msgid "Table"
+msgstr "Tabella"
+
 #: src/views/tags.tsx
 msgid "Tags"
 msgstr "Etichette"
 
+#: src/views/editor/editor.tsx
+msgid "Task list"
+msgstr "Elenco di attività"
+
 #: src/views/tags.tsx
 msgid "Teal"
 msgstr "Verde acqua"
+
+#: src/views/editor/editor.tsx
+msgid "Text"
+msgstr "Testo"
 
 #: src/views/archive.tsx
 msgid "The archive was refused and nothing was imported: {reason}."
@@ -732,9 +913,17 @@ msgstr "Troppe importazioni da qui nell’ultimo minuto. Riprova tra un minuto."
 msgid "Trash"
 msgstr "Cestino"
 
+#: src/views/editor/editor.tsx
+msgid "Type a name to find someone."
+msgstr "Scrivi un nome per trovare qualcuno."
+
 #: src/views/lifecycle.tsx
 msgid "Unarchive"
 msgstr "Togli dall’archivio"
+
+#: src/views/editor/float-bar.tsx
+msgid "Underline"
+msgstr "Sottolineato"
 
 #: src/shell/access.tsx
 msgid "Waiting for an answer"
@@ -769,6 +958,10 @@ msgstr "Scrittore"
 #: src/views/tags.tsx
 msgid "Yellow"
 msgstr "Giallo"
+
+#: src/views/editor/docbar.tsx
+msgid "You can no longer edit this document: what you typed since was not saved."
+msgstr "Non puoi più modificare questo documento: quanto hai scritto da allora non è stato salvato."
 
 #: src/views/collections.tsx
 msgid "You have no collections yet."
