@@ -59,6 +59,10 @@ const schema = z
     HOMELAB_IMPORT_LIMIT: z.coerce.number().int().positive().default(500_000_000),
     // Real-time tickets per address and minute: one each time a member opens a document (NFR-012).
     HOMELAB_COLLAB_RATE: z.coerce.number().int().positive().default(120),
+    // A version recorded at most this often while a document is edited (FR-D-02).
+    HOMELAB_VERSION_MINUTES: z.coerce.number().positive().default(5),
+    // How long after a change real-time editing stores the document, in milliseconds (decision-21 point 5).
+    HOMELAB_COLLAB_DEBOUNCE_MS: z.coerce.number().int().positive().default(2000),
     // Imports per address and minute (NFR-012).
     HOMELAB_IMPORT_RATE: z.coerce.number().int().positive().default(10),
     HOMELAB_OIDC_ISSUER: issuerUrl,
@@ -110,6 +114,8 @@ export const loadConfig = (env: Env, readFile: ReadFile) => {
     importLimit: settings.HOMELAB_IMPORT_LIMIT,
     importRate: settings.HOMELAB_IMPORT_RATE,
     collabRate: settings.HOMELAB_COLLAB_RATE,
+    versionMinutes: settings.HOMELAB_VERSION_MINUTES,
+    collabDebounce: settings.HOMELAB_COLLAB_DEBOUNCE_MS,
     oidc: {
       issuer: settings.HOMELAB_OIDC_ISSUER,
       clientId: settings.HOMELAB_OIDC_CLIENT_ID,

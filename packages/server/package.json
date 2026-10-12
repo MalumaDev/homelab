@@ -19,6 +19,7 @@
     "@hocuspocus/server": "4.7.0",
     "@homelab/contract": "workspace:*",
     "@homelab/editor-schema": "workspace:*",
+    "@tiptap/core": "3.31.4",
     "better-sqlite3": "13.0.3",
     "fastify": "5.12.5",
     "fastify-type-provider-zod": "7.0.0",

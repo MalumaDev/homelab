@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-10-08 17:35'
-updated_date: '2026-10-12 10:00'
+updated_date: '2026-10-12 10:42'
 labels:
   - bug
 dependencies: []
@@ -37,4 +37,6 @@ In S2b step 10, the full Playwright run failed 2 times in 4 on AC-B-23-1 (e2e/s2
 2026-10-12, S3a step 3: a full run timed out once on s2a.spec.ts at webkit-desktop (the four-browser test past its 90 s); the next full run passed (80 passed, 4 skipped). Note: --repeat-each makes the S2a test reuse collection names (Date.now()), so it fails in repeats on main too; not a regression.
 
 2026-10-12 (owner's choice A): workers set to 6 (12, the default on 24 threads, failed a different test each run); every browser at deviceScaleFactor 1 (Desktop Safari's 2 drew four times the pixels and WebKit's axe check ran past 30 s); the export test downloads in a tab of its own (WebKit could leave the page stuck on the next load after a download). Measured: open WebSockets 0 to 6, no leak; up to ~260 established and ~900 TIME_WAIT connections to the test server, and a rare net::ERR_NO_BUFFER_SPACE from Windows' socket buffers, once in five runs. Then three full runs in a row green (80 of 80), 1.8 to 1.9 min each.
+
+2026-10-12, correction: the export test's WebKit failure was not the download. It came from page.goto('/') begun while the development sign-in still redirected (Frame load interrupted, or the next field never ready); waiting for the home heading after signing in fixed it, 60 of 60 on WebKit in three repeats, and the tab for the download was taken out again.
 <!-- SECTION:NOTES:END -->

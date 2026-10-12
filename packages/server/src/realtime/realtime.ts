@@ -8,7 +8,7 @@ import { errorResponse } from '@homelab/contract/errors'
 import { fromMarkdown, toMarkdown } from '@homelab/editor-schema/markdown'
 import { fromYDoc, toYDoc } from '@homelab/editor-schema/state'
 import type { WebSocket } from '@fastify/websocket'
-import { Hocuspocus } from '@hocuspocus/server'
+import { Hocuspocus, isTransactionOrigin } from '@hocuspocus/server'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
 import * as Y from 'yjs'
@@ -17,6 +17,7 @@ import { documentAt } from '../access/places.ts'
 import { httpError, type App } from '../app.ts'
 import type { Config } from '../config/config.ts'
 import type { Member } from '../identity/identity.ts'
+import { recordVersion } from './versions.ts'
 import type { DB } from '../storage/database-types.ts'
 
 const byId = z.object({ id: z.string() })
@@ -59,14 +60,36 @@ export const registerRealtime = (
   app: App,
   db: Kysely<DB>,
   authenticate: (request: FastifyRequest) => Promise<Member>,
-  config: Pick<Config, 'collabRate'>,
+  config: Pick<Config, 'collabRate' | 'versionMinutes' | 'collabDebounce'>,
   now: () => Date,
 ): void => {
   // ponytail: tickets in this process's memory; in the database when NFR-004 needs a second process.
   const tickets = new Map<string, { member: Member; documentId: string; until: number }>()
 
+  // Per document open here: since when it is edited without a version, and every member who changed it
+  // since, in the order of their first change (FR-D-01, FR-D-02).
+  const since = new Map<string, number>()
+  const authors = new Map<string, string[]>()
+  const interval = config.versionMinutes * 60_000
+  const changedBy = (documentName: string, member: string) => {
+    const list = authors.get(documentName) ?? []
+    if (!list.includes(member)) list.push(member)
+    authors.set(documentName, list)
+    if (!since.has(documentName)) since.set(documentName, now().getTime())
+  }
+
   const hocuspocus = new Hocuspocus({
     quiet: true,
+    debounce: config.collabDebounce,
+    maxDebounce: config.collabDebounce * 5,
+
+    // The last participant gone: a version if anything changed since the one before (FR-D-02).
+    beforeUnloadDocument: async ({ document, documentName }) => {
+      const by = authors.get(documentName) ?? []
+      since.delete(documentName)
+      authors.delete(documentName)
+      await recordVersion(db, documentName, fromYDoc(document, profile), by, now().toISOString())
+    },
 
     onAuthenticate: async ({ token, documentName, connectionConfig }) => {
       const ticket = tickets.get(token)
@@ -125,6 +148,13 @@ export const registerRealtime = (
         .select('state')
         .where('document_id', '=', documentName)
         .executeTakeFirst()
+      // Each change from here on, by the member whose connection sent it (FR-D-01).
+      document.on('update', (...args: readonly unknown[]) => {
+        const [, origin] = args
+        if (!isTransactionOrigin(origin) || origin.source !== 'connection') return
+        const context: unknown = origin.connection.context
+        if (isContext(context)) changedBy(documentName, context.member.id)
+      })
       if (stored !== undefined) {
         Y.applyUpdate(document, new Uint8Array(stored.state))
         return document
@@ -172,6 +202,15 @@ export const registerRealtime = (
           .where('id', '=', documentName)
           .execute()
       })
+      // While it is edited, a version once the interval has passed since the last (FR-D-02).
+      const started = since.get(documentName)
+      if (started !== undefined && now().getTime() - started >= interval) {
+        const by = authors.get(documentName) ?? []
+        if (await recordVersion(db, documentName, content, by, now().toISOString())) {
+          authors.delete(documentName)
+          since.set(documentName, now().getTime())
+        }
+      }
     },
   })
 

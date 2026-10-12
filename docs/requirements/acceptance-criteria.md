@@ -372,6 +372,9 @@ names the agent and the member.
 **AC-D-01-2 (FR-D-01)** Given a document in a git collection, when a version is recorded, then the
 repository holds a commit for it.
 
+**AC-D-01-3 (FR-D-01)** Given two members who both change a document between two versions, when the next
+version is recorded, then it names both, the one who changed it first first.
+
 **AC-D-02-1 (FR-D-02)** Given an interval of 5 minutes and an editor typing for 12 minutes, when they
 leave, then the history holds at most 3 new versions, the last with the final content.
 

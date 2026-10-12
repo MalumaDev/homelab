@@ -88,7 +88,7 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 
 | ID | Requirement | Capabilities | Source |
 |---|---|---|---|
-| FR-D-01 | Every document keeps a history of its versions, each with its date and its author: a member, or an agent with the member it acts for. In a git collection a version is a commit. | D1 | LD-008, CON-009 |
+| FR-D-01 | Every document keeps a history of its versions, each with its date and its authors: every member, and every agent with the member it acts for, who changed it since the version before, in the order of their first change. In a git collection a version is a commit, the first author its author and the others its co-authors. | D1 | LD-008, CON-009; every author, not one, owner, 2026-10-12 |
 | FR-D-02 | While a document is edited in real time, a version is recorded at most every configured interval (5 minutes by default) and when the last participant leaves it, so the history stays readable. | D1 | `legacy:server/content/postgres-store.ts:8`, `:167-175` |
 | FR-D-03 | Whoever may read a document may see its history and open any version; only an editor may restore one. | D1 | CON-005, `legacy:server/routes/api.ts:281-303` |
 | FR-D-04 | A member sees the differences between any two versions of a document, or between a version and the current content. | D1 | `legacy:client/components/HistoryDialog.tsx:100` |

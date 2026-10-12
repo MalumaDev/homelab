@@ -422,6 +422,9 @@ importers:
       '@homelab/editor-schema':
         specifier: workspace:*
         version: link:../editor-schema
+      '@tiptap/core':
+        specifier: 3.31.4
+        version: 3.31.4(@tiptap/pm@3.31.4)
       better-sqlite3:
         specifier: 13.0.3
         version: 13.0.3
