@@ -4,7 +4,7 @@ import { plural } from '@lingui/core/macro'
 import type { ShareLink, ShareList } from '@homelab/contract/shares'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { Copy, Globe, Trash2, Unlink } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, Input, Label, Link, TextField } from 'react-aria-components'
 import { ErrorNotice } from '../ui/feedback.tsx'
 import { action, danger, secondary } from '../ui/styles.ts'
@@ -222,13 +222,16 @@ export const LinksPage = ({ links, onRevoke }: LinksPageProps) => {
   )
 }
 
-// What anyone with the link reads, without signing in: the title and the content, nothing else (FR-A-16).
+// What anyone with the link reads, without signing in: the title and the content, nothing else (FR-A-16). The
+// content comes drawn from the document's JSON (FR-B-24), by the route.
 export const PublicDocument = ({
   title,
-  body,
+  empty,
+  children,
 }: {
   readonly title: string
-  readonly body: string
+  readonly empty: boolean
+  readonly children?: ReactNode
 }) => (
   <article className="mx-auto grid max-w-[72ch] gap-4 p-6">
     <p className="flex items-center gap-2 border-b border-line pb-3 text-[13px] text-muted">
@@ -238,12 +241,12 @@ export const PublicDocument = ({
     <h1>
       <EmojiText text={title} />
     </h1>
-    {body === '' ? (
+    {empty ? (
       <p className="text-muted">
         <Trans>This document is empty.</Trans>
       </p>
     ) : (
-      <div className="text-[16px] leading-relaxed whitespace-pre-wrap">{body}</div>
+      children
     )}
     <footer className="border-t border-line pt-3 text-[13px] text-muted">
       <Trans>Only this document is shared.</Trans>

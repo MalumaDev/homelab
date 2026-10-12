@@ -7,6 +7,7 @@ import { documentShare, shareLink, shareList, sharedDocument } from '@homelab/co
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
 import { z } from 'zod'
+import { contentOf } from '../content/document-content.ts'
 import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Config } from '../config/config.ts'
@@ -197,7 +198,13 @@ export const registerShares = (
       const shown = await db
         .selectFrom('shares')
         .innerJoin('documents', 'documents.id', 'shares.document_id')
-        .select(['shares.id', 'shares.document_id', 'documents.title', 'documents.body'])
+        .select([
+          'shares.id',
+          'shares.document_id',
+          'documents.title',
+          'documents.body',
+          'documents.content',
+        ])
         .where('shares.token', '=', request.params.token)
         .where('shares.revoked_at', 'is', null)
         .executeTakeFirst()
@@ -210,7 +217,7 @@ export const registerShares = (
         .set((eb) => ({ views: eb('views', '+', 1) }))
         .where('id', '=', shown.id)
         .execute()
-      return { title: shown.title, body: shown.body }
+      return { title: shown.title, body: shown.body, content: contentOf(shown) }
     },
   )
 }

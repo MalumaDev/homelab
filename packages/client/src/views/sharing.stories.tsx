@@ -3,7 +3,56 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, screen, userEvent, within } from 'storybook/test'
 import { useState } from 'react'
+import { shareDrawing } from './address.ts'
+import { DrawnDocument } from './drawn-document.tsx'
 import { LinksPage, PublicDocument, PublicLinkPanel, ShareGone } from './sharing.tsx'
+
+// A shared document with a colour and merged cells, what markdown would lose (FR-B-24).
+const sharedContent = {
+  type: 'doc',
+  content: [
+    {
+      type: 'paragraph',
+      content: [
+        { type: 'text', text: 'Ask for an account on the ' },
+        {
+          type: 'text',
+          text: 'first day',
+          marks: [{ type: 'textStyle', attrs: { color: 'var(--hue-red-ink)' } }],
+        },
+        { type: 'text', text: '.' },
+      ],
+    },
+    {
+      type: 'table',
+      content: [
+        {
+          type: 'tableRow',
+          content: [
+            {
+              type: 'tableHeader',
+              attrs: { colspan: 2 },
+              content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Who' }] }],
+            },
+          ],
+        },
+        {
+          type: 'tableRow',
+          content: [
+            {
+              type: 'tableCell',
+              content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Ada' }] }],
+            },
+            {
+              type: 'tableCell',
+              content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Grace' }] }],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+}
 
 const link = {
   id: 's1',
@@ -155,14 +204,22 @@ export const NoLinks: StoryObj<typeof LinksPage> = {
 }
 
 export const Public: StoryObj<typeof PublicDocument> = {
-  name: 'AC-A-16-1 a link shows the title and content, with no control and no sidebar',
-  render: (args) => <PublicDocument {...args} />,
-  args: { title: 'Onboarding checklist', body: 'Ask for an account on the first day.' },
+  name: 'AC-A-16-1 AC-B-24-3 a link shows the title and the content as written, colour and merged cells kept, with no control',
+  render: (args) => (
+    <PublicDocument {...args}>
+      <DrawnDocument content={sharedContent} drawing={shareDrawing('q3V9x7LmT2cR')} />
+    </PublicDocument>
+  ),
+  args: { title: 'Onboarding checklist', empty: false },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Onboarding checklist',
     )
     await expect(canvas.getByText('Shared with you to read, without signing in')).toBeVisible()
+    await expect(canvas.getByText('first day').getAttribute('style')).toContain(
+      'color: var(--hue-red-ink)',
+    )
+    await expect(canvas.getByRole('columnheader', { name: 'Who' })).toHaveAttribute('colspan', '2')
     await expect(canvas.queryByRole('button')).toBeNull()
     await expect(canvas.queryByRole('navigation')).toBeNull()
   },

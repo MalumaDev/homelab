@@ -1,5 +1,6 @@
 // Public share links (FR-A-15 to FR-A-18; interfaces.md, shares).
 import { z } from 'zod'
+import { documentContent } from './document-content.ts'
 
 // A document's live link, for whoever may edit it; the token is the secret of the address `/s/<token>`.
 export const shareLink = z.object({
@@ -29,7 +30,12 @@ export const shareList = z.object({
 })
 
 // What a link shows without a session: the title and the content, nothing else (FR-A-16).
-export const sharedDocument = z.object({ title: z.string(), body: z.string() })
+// The document drawn on the share page from its JSON (FR-B-24); its markdown kept for what reads text.
+export const sharedDocument = z.object({
+  title: z.string(),
+  body: z.string(),
+  content: documentContent,
+})
 
 export type ShareLink = z.infer<typeof shareLink>
 export type ShareList = z.infer<typeof shareList>

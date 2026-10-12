@@ -66,6 +66,9 @@ export const toHTML = (document: JSONContent, drawing: Drawing): string =>
             alt: textOf(node.attrs['alt']),
             class: 'attached-image',
           })}>`,
+        // A task's box, read-only, named by the task's own words (the editor's names it the same way).
+        taskItem: ({ node, children }) =>
+          `<li${serializeAttrsToHTMLString({ 'data-type': 'taskItem', 'data-checked': String(node.attrs['checked'] === true) })}><label><input${serializeAttrsToHTMLString({ type: 'checkbox', 'aria-label': node.textContent, disabled: '', ...(node.attrs['checked'] === true ? { checked: '' } : {}) })}><span></span></label><div>${serializeChildrenToHTMLString(children)}</div></li>`,
         attachment: ({ node }) => {
           const { name, href, size } = fileParts(node.attrs, drawing)
           const label = escape(name)

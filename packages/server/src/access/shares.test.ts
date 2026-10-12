@@ -52,7 +52,12 @@ describe('share links', () => {
     await call(as('sub-writer'), 'POST', `/api/documents/${openDoc}/documents`, { title: 'Child' })
     const shown = await visit(tokenOf(await share('sub-writer', openDoc)))
     expect(shown.statusCode).toBe(200)
-    expect(shown.json()).toEqual({ title: 'Open', body: '' })
+    // Its title, its markdown and its JSON: nothing else about it.
+    const answer: unknown = shown.json()
+    expect(
+      typeof answer === 'object' && answer !== null ? Object.keys(answer).toSorted() : [],
+    ).toEqual(['body', 'content', 'title'])
+    expect(answer).toMatchObject({ title: 'Open', body: '', content: { type: 'doc' } })
   })
 
   test('AC-A-16-2 every token holds at least 160 random bits', async () => {
@@ -228,5 +233,43 @@ describe('share links', () => {
         (await call(session, 'GET', '/api/shares')).statusCode,
       ]).toEqual([create, listing])
     }
+  })
+
+  test('AC-B-24-3 a share link carries the document as the editor stored it, colour and merged cells kept', async () => {
+    const { db, open: openDoc, share, visit } = await setUp()
+    const stored = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            {
+              type: 'text',
+              text: 'red',
+              marks: [{ type: 'textStyle', attrs: { color: 'var(--hue-red-ink)' } }],
+            },
+          ],
+        },
+        {
+          type: 'table',
+          content: [
+            {
+              type: 'tableRow',
+              content: [
+                { type: 'tableCell', attrs: { colspan: 2 }, content: [{ type: 'paragraph' }] },
+              ],
+            },
+          ],
+        },
+      ],
+    }
+    const token = tokenOf(await share('sub-writer', openDoc))
+    expect(field((await visit(token)).json(), 'content')).toMatchObject({ type: 'doc' })
+    await db
+      .updateTable('documents')
+      .set({ content: JSON.stringify(stored), body: 'red' })
+      .where('id', '=', openDoc)
+      .execute()
+    expect(field((await visit(token)).json(), 'content')).toEqual(stored)
   })
 })
