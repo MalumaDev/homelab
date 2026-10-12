@@ -3,10 +3,10 @@ id: TASK-73
 title: >-
   Make the end-to-end suite steady under load: development sign-ins refused and
   the document drag test
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-08 17:35'
-updated_date: '2026-10-12 09:51'
+updated_date: '2026-10-12 10:00'
 labels:
   - bug
 dependencies: []

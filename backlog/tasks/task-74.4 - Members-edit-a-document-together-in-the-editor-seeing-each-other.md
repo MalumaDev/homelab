@@ -1,10 +1,10 @@
 ---
 id: TASK-74.4
 title: 'Members edit a document together in the editor, seeing each other'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-08 20:23'
-updated_date: '2026-10-12 09:51'
+updated_date: '2026-10-12 10:00'
 labels: []
 dependencies: []
 parent_task_id: TASK-74
