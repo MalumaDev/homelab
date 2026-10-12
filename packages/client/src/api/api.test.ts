@@ -58,6 +58,7 @@ describe('the api module', () => {
       'revokeShare',
       'roles',
       'setCollectionIcon',
+      'setCover',
       'setDocumentIcon',
       'setLanguage',
       'setPermissions',
@@ -73,6 +74,7 @@ describe('the api module', () => {
       'signOut',
       'statusList',
       'tags',
+      'uploadAttachment',
       'withdrawInvitation',
     ])
   })

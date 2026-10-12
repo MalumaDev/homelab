@@ -27,10 +27,13 @@ import {
   MenuTrigger,
   Popover,
   TextField,
+  ToggleButton,
 } from 'react-aria-components'
-import { barButton, control, floating, menuItem } from '../../ui/styles.ts'
+import { barButton, control, floating, menuItem, quiet } from '../../ui/styles.ts'
 import {
   applyFormat,
+  describeImage,
+  selectedImage,
   formatIds,
   isLink,
   linkAddress,
@@ -44,6 +47,64 @@ import {
 interface FloatBarProps {
   readonly editor: Editor
   readonly at: { readonly left: number; readonly top: number }
+  readonly onCover?: (attachmentId: string) => void
+}
+
+// An image's bar: its description, asked for as soon as it is in but never required; or decorative, with no
+// description to read (WCAG 1.1.1); and, where the document's cover may be set, this image as the cover.
+const ImageBar = ({
+  editor,
+  at,
+  onCover,
+  image,
+}: FloatBarProps & { readonly image: { readonly id: string; readonly alt: string | null } }) => {
+  const { t } = useLingui()
+  const [text, setText] = useState(image.alt ?? '')
+  const [decorative, setDecorative] = useState(image.alt === '')
+  return (
+    <div role="toolbar" aria-label={t`Image`} className={`${floating} gap-1.5 px-2`} style={at}>
+      <Form
+        onSubmit={(event) => {
+          event.preventDefault()
+          describeImage(editor, text.trim() === '' ? null : text.trim())
+        }}
+      >
+        <TextField
+          value={text}
+          onChange={setText}
+          onBlur={() => {
+            if (text.trim() !== (image.alt ?? ''))
+              describeImage(editor, text.trim() === '' ? null : text.trim())
+          }}
+          isDisabled={decorative}
+          aria-label={t`Image description`}
+        >
+          <Input placeholder={t`Describe the image`} className={`${control} w-56`} />
+        </TextField>
+      </Form>
+      <ToggleButton
+        isSelected={decorative}
+        onChange={(chosen) => {
+          setText('')
+          setDecorative(chosen)
+          describeImage(editor, chosen ? '' : null)
+        }}
+        className={`${quiet} aria-pressed:bg-selection`}
+      >
+        {t`Decorative`}
+      </ToggleButton>
+      {onCover === undefined ? null : (
+        <Button
+          onPress={() => {
+            onCover(image.id)
+          }}
+          className={quiet}
+        >
+          {t`Use as cover`}
+        </Button>
+      )}
+    </div>
+  )
 }
 
 const icons: Readonly<Record<MarkId, LucideIcon>> = {
@@ -89,8 +150,9 @@ const LinkField = ({ editor }: { readonly editor: Editor }) => {
   )
 }
 
-export const FloatBar = ({ editor, at }: FloatBarProps) => {
+export const FloatBar = ({ editor, at, onCover }: FloatBarProps) => {
   const { t } = useLingui()
+  const image = selectedImage(editor)
   const markNames: Readonly<Record<MarkId, string>> = {
     bold: t`Bold`,
     italic: t`Italic`,
@@ -131,6 +193,16 @@ export const FloatBar = ({ editor, at }: FloatBarProps) => {
       </Button>
     )
   }
+  if (image !== undefined)
+    return (
+      <ImageBar
+        key={image.id}
+        editor={editor}
+        at={at}
+        image={image}
+        {...(onCover === undefined ? {} : { onCover })}
+      />
+    )
   return (
     <div role="toolbar" aria-label={t`Formatting`} className={floating} style={at}>
       {markIds.filter((id) => id !== 'highlight').map(mark)}

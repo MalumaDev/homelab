@@ -11,14 +11,19 @@ import { useLingui } from '@lingui/react/macro'
 import { useEffect, useMemo, useState } from 'react'
 import type * as Y from 'yjs'
 import {
+  acceptFor,
   applyBlock,
   blockIds,
+  chooseFiles,
+  fileIds,
+  isFileId,
   blockMenu,
   editorAttributes,
   insertMention,
   mentionMenu,
-  type BlockId,
+  type MenuId,
 } from './blocks.ts'
+import { ShownFile, ShownImage, uploadFiles, uploads, type Uploading } from './attachments.ts'
 import { FloatBar } from './float-bar.tsx'
 import { suggestionMenu, type Picking } from './suggestion.ts'
 import { SuggestionList } from './suggestion-list.tsx'
@@ -39,6 +44,10 @@ interface DocumentEditorProps {
     readonly provider: HocuspocusProvider
     readonly user: { readonly name: string; readonly color: string }
   }
+  // Files attached where they are pasted, dropped or chosen from "/" (FR-C-10), for whoever may write.
+  readonly uploading?: Uploading
+  // An image made the document's cover (FR-C-10).
+  readonly onCover?: (attachmentId: string) => void
 }
 
 export const DocumentEditor = ({
@@ -46,11 +55,13 @@ export const DocumentEditor = ({
   readOnly,
   findPeople,
   collaboration,
+  uploading,
+  onCover,
 }: DocumentEditorProps) => {
   const { t } = useLingui()
-  const [blocks, setBlocks] = useState<Picking<BlockId>>()
+  const [blocks, setBlocks] = useState<Picking<MenuId>>()
   const [mentions, setMentions] = useState<Picking<Person>>()
-  const blockNames = useMemo<Readonly<Record<BlockId, string>>>(
+  const blockNames = useMemo<Readonly<Record<MenuId, string>>>(
     () => ({
       text: t`Text`,
       heading1: t`Heading 1`,
@@ -65,13 +76,22 @@ export const DocumentEditor = ({
       callout: t`Callout`,
       divider: t`Divider`,
       footnote: t`Footnote`,
+      image: t`Image`,
+      file: t`File`,
     }),
     [t],
   )
 
   const extensions = useMemo(
     () => [
-      ...extensionsFor(fullProfile),
+      ...extensionsFor(fullProfile).map((extension) =>
+        extension.name === 'image'
+          ? ShownImage
+          : extension.name === 'attachment'
+            ? ShownFile
+            : extension,
+      ),
+      ...(uploading === undefined ? [] : [uploads(uploading)]),
       Collaboration.configure({ document }),
       ...(collaboration === undefined
         ? []
@@ -82,11 +102,23 @@ export const DocumentEditor = ({
             }),
           ]),
       Twemoji,
-      suggestionMenu<BlockId>({
+      suggestionMenu<MenuId>({
         ...blockMenu,
         find: (query) =>
-          blockIds.filter((id) => blockNames[id].toLowerCase().includes(query.toLowerCase())),
-        apply: applyBlock,
+          [...blockIds, ...(uploading === undefined ? [] : fileIds)].filter((id) =>
+            blockNames[id].toLowerCase().includes(query.toLowerCase()),
+          ),
+        apply: (current, range, id) => {
+          if (!isFileId(id)) {
+            applyBlock(current, range, id)
+            return
+          }
+          current.chain().focus().deleteRange(range).run()
+          if (uploading === undefined) return
+          chooseFiles(acceptFor(id), (files) => {
+            uploadFiles(current, uploading, files, range.from)
+          })
+        },
         onChange: setBlocks,
       }),
       suggestionMenu<Person>({
@@ -96,7 +128,7 @@ export const DocumentEditor = ({
         onChange: setMentions,
       }),
     ],
-    [document, collaboration, blockNames, findPeople],
+    [document, collaboration, blockNames, findPeople, uploading],
   )
 
   const label = t`Document`
@@ -134,7 +166,9 @@ export const DocumentEditor = ({
   return (
     <div className="relative">
       <EditorContent editor={editor} />
-      {bar === undefined ? null : <FloatBar editor={editor} at={bar} />}
+      {bar === undefined ? null : (
+        <FloatBar editor={editor} at={bar} {...(onCover === undefined ? {} : { onCover })} />
+      )}
       {blocks === undefined ? null : (
         <SuggestionList
           label={t`Blocks`}

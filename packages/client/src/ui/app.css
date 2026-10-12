@@ -242,6 +242,37 @@
 .document-body [data-indent='8'] {
   margin-left: 8em;
 }
+/* Attachments (FR-C-10): an image at most as wide as the text, a file as its name and size, and the place a
+   file holds while it goes up; a selected one outlined, as the editor selects them whole. */
+.document-body .attached-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+.document-body .attached-file {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.5em 0.75em;
+}
+.document-body .attached-size {
+  color: var(--ink-muted);
+  font-size: 0.9em;
+}
+.document-body .upload-placeholder {
+  display: block;
+  border: 1px dashed var(--control);
+  border-radius: var(--radius);
+  padding: 0.5em 0.75em;
+  color: var(--ink-muted);
+}
+.document-body .ProseMirror-selectednode {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 /* An emoji drawn by Twemoji over its own character, which stays in the text (FR-C-15, decision-21). */
 .document-body .emoji {
   background-position: center;

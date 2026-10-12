@@ -1,6 +1,8 @@
 // A document, read (FR-B-04; the editor arrives with S3). A container (frontend.md §2).
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
+import { Trans } from '@lingui/react/macro'
+import { ApiError } from '../api/api.ts'
 import { api } from '../api/client.ts'
 import { DocumentAccess } from '../shell/access.tsx'
 import {
@@ -23,6 +25,11 @@ const DocumentRoute = () => {
   const emoji = useEmojiOn()
   const me = useQuery({ queryKey: ['me'], queryFn: api.me })
   const icon = useIconChoice(async (chosen) => api.setDocumentIcon(documentId, chosen))
+  const queryClient = useQueryClient()
+  const cover = useMutation({
+    mutationFn: async (attachmentId: string | null) => api.setCover(documentId, attachmentId),
+    onSuccess: async () => queryClient.invalidateQueries({ queryKey: ['document', documentId] }),
+  })
   if (document.isPending) return <Loading />
   if (document.isError) return <ErrorNotice error={document.error} />
   const collectionName = collections.data?.collections.find(
@@ -38,11 +45,25 @@ const DocumentRoute = () => {
           ? {}
           : {
               body: (
-                <DocumentEditorContainer key={documentId} documentId={documentId} me={me.data} />
+                <DocumentEditorContainer
+                  key={documentId}
+                  documentId={documentId}
+                  me={me.data}
+                  {...(document.data.editable
+                    ? {
+                        onCover: (attachmentId: string) => {
+                          cover.mutate(attachmentId)
+                        },
+                      }
+                    : {})}
+                />
               ),
             })}
         {...(document.data.editable
           ? {
+              onRemoveCover: () => {
+                cover.mutate(null)
+              },
               emoji,
               onIcon: (chosen) => {
                 icon.mutate(chosen)
@@ -51,6 +72,16 @@ const DocumentRoute = () => {
           : {})}
       />
       {icon.isError ? <ErrorNotice error={icon.error} /> : null}
+      {/* The server takes only a raster image the document holds as its cover (decision-22). */}
+      {cover.isError ? (
+        cover.error instanceof ApiError && cover.error.status === 400 ? (
+          <div role="alert">
+            <Trans>A drawing (SVG) cannot be a cover; choose a photo or picture.</Trans>
+          </div>
+        ) : (
+          <ErrorNotice error={cover.error} />
+        )
+      ) : null}
       <DocumentTagsBar document={document.data} />
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <DocumentAccess document={document.data} />

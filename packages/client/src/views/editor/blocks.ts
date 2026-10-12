@@ -1,6 +1,7 @@
 // The blocks the "/" menu offers (FR-C-01), each with what it does to the text: values, not words of the
 // interface (their names are in the view, translated).
 import type { Editor, Range } from '@tiptap/core'
+import { NodeSelection } from '@tiptap/pm/state'
 
 export const blockIds = [
   'text',
@@ -18,6 +19,42 @@ export const blockIds = [
   'footnote',
 ] as const
 export type BlockId = (typeof blockIds)[number]
+
+// Where files may be attached, "/" also offers an image or a file (FR-C-10), chosen in the browser's own
+// file chooser.
+export const fileIds = ['image', 'file'] as const
+export type MenuId = BlockId | (typeof fileIds)[number]
+export const isFileId = (id: MenuId): id is (typeof fileIds)[number] =>
+  fileIds.some((each) => each === id)
+export const acceptFor = (id: (typeof fileIds)[number]): string => (id === 'image' ? 'image/*' : '')
+export const chooseFiles = (accept: string, chosen: (files: readonly File[]) => void): void => {
+  const input = document.createElement('input')
+  input.type = 'file'
+  input.multiple = true
+  input.accept = accept
+  input.addEventListener('change', () => {
+    chosen(Array.from(input.files ?? []))
+  })
+  input.click()
+}
+
+// The image selected, if one is: its attachment and its description, null until given, empty if decorative.
+export const selectedImage = (
+  editor: Editor,
+): { readonly id: string; readonly alt: string | null } | undefined => {
+  const { selection } = editor.state
+  if (!(selection instanceof NodeSelection) || selection.node.type.name !== 'image')
+    return undefined
+  const id: unknown = selection.node.attrs['attachmentId']
+  const alt: unknown = selection.node.attrs['alt']
+  return { id: typeof id === 'string' ? id : '', alt: typeof alt === 'string' ? alt : null }
+}
+
+// Its description set, the image kept selected.
+export const describeImage = (editor: Editor, alt: string | null): void => {
+  const at = editor.state.selection.from
+  editor.chain().updateAttributes('image', { alt }).setNodeSelection(at).run()
+}
 
 // The next footnote's label: one more than the last.
 const nextLabel = (editor: Editor): string => {

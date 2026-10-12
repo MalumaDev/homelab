@@ -11,6 +11,8 @@ import { Trans, useLingui } from '@lingui/react/macro'
 import { Button, Form, Link } from 'react-aria-components'
 import type { ReactNode } from 'react'
 import { ErrorNotice } from '../ui/feedback.tsx'
+import { quiet } from '../ui/styles.ts'
+import { attachmentAddress } from './address.ts'
 import { ItemIcon } from '../ui/item-icon.tsx'
 import { TitleField } from '../ui/title-field.tsx'
 import { EmojiText } from '../ui/emoji-text.tsx'
@@ -125,6 +127,8 @@ interface DocumentPageProps {
   readonly emoji?: boolean
   // The document's text, open in the editor; without it, its markdown as plain text.
   readonly body?: ReactNode
+  // The cover taken away, for whoever may edit the document (FR-C-10).
+  readonly onRemoveCover?: () => void
 }
 
 // Where the document is, top first: its collection, then every document above it (FR-F-07).
@@ -172,12 +176,28 @@ export const DocumentPage = ({
   onIcon,
   emoji,
   body,
+  onRemoveCover,
 }: DocumentPageProps) => (
   <article>
     <Breadcrumbs
       document={document}
       {...(collectionName === undefined ? {} : { collectionName })}
     />
+    {document.cover === null ? null : (
+      <div className="mb-3">
+        {/* Decoration: what the image shows is the document's, described in its text. */}
+        <img
+          src={attachmentAddress(document.cover)}
+          alt=""
+          className="block max-h-56 w-full rounded-panel object-cover"
+        />
+        {onRemoveCover === undefined ? null : (
+          <Button onPress={onRemoveCover} className={`${quiet} mt-1`}>
+            <Trans>Remove cover</Trans>
+          </Button>
+        )}
+      </div>
+    )}
     <div className="mb-3 flex items-center gap-2">
       <TitleIcon icon={document.icon} folder={false} onIcon={onIcon} emoji={emoji} />
       <h1 className="mb-0">

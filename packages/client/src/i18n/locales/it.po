@@ -23,6 +23,14 @@ msgstr "{left, plural, one {# carattere rimasto} other {# caratteri rimasti}}"
 msgid "{name} (agent)"
 msgstr "{name} (agente)"
 
+#: src/shell/document-editor.tsx
+msgid "{name} could not be attached."
+msgstr "Non è stato possibile allegare {name}."
+
+#: src/shell/document-editor.tsx
+msgid "{name} is larger than {most}, the most a file may be."
+msgstr "{name} supera {most}, la dimensione massima di un file."
+
 #: src/views/archive.tsx
 msgid "{path} expands more than 100 times"
 msgstr "{path} si espande più di 100 volte"
@@ -66,6 +74,10 @@ msgstr "Un documento non dà mai più del livello sopra di lui."
 #: src/views/archive.tsx
 msgid "a document of that name is already there"
 msgstr "c’è già un documento con quel nome"
+
+#: src/routes/documents.$documentId.tsx
+msgid "A drawing (SVG) cannot be a cover; choose a photo or picture."
+msgstr "Un disegno (SVG) non può essere una copertina; scegli una foto o un'immagine."
 
 #: src/views/about.tsx
 msgid "A knowledge base for your team: nested documents, shared by group, with their history."
@@ -266,6 +278,10 @@ msgid "Decline"
 msgstr "Rifiuta"
 
 #: src/views/editor/float-bar.tsx
+msgid "Decorative"
+msgstr "Decorativa"
+
+#: src/views/editor/float-bar.tsx
 msgid "Default colour"
 msgstr "Colore predefinito"
 
@@ -276,6 +292,10 @@ msgstr "Elimina definitivamente"
 #: src/views/lifecycle.tsx
 msgid "Delete this document and every document under it for good? This cannot be undone."
 msgstr "Eliminare per sempre questo documento e tutti quelli sotto? Non si può annullare."
+
+#: src/views/editor/float-bar.tsx
+msgid "Describe the image"
+msgstr "Descrivi l'immagine"
 
 #: src/shell/account-menu.tsx
 msgid "Device"
@@ -341,6 +361,10 @@ msgid "Export"
 msgstr "Esporta"
 
 #: src/views/editor/editor.tsx
+msgid "File"
+msgstr "File"
+
+#: src/views/editor/editor.tsx
 msgid "Footnote"
 msgstr "Nota a piè di pagina"
 
@@ -399,6 +423,15 @@ msgstr "Icone: <0>Lucide</0> (ISC)."
 #: src/ui/feedback.tsx
 msgid "If it happens again, give this code to an administrator: {requestId}"
 msgstr "Se succede di nuovo, comunica questo codice a un amministratore: {requestId}"
+
+#: src/views/editor/editor.tsx
+#: src/views/editor/float-bar.tsx
+msgid "Image"
+msgstr "Immagine"
+
+#: src/views/editor/float-bar.tsx
+msgid "Image description"
+msgstr "Descrizione dell'immagine"
 
 #: src/views/archive.tsx
 msgid "Import an archive"
@@ -720,6 +753,10 @@ msgstr "Togli"
 msgid "Remove {name}"
 msgstr "Togli {name}"
 
+#: src/views/documents.tsx
+msgid "Remove cover"
+msgstr "Togli la copertina"
+
 #: src/views/icon-picker.tsx
 msgid "Remove icon"
 msgstr "Togli l’icona"
@@ -924,6 +961,14 @@ msgstr "Togli dall’archivio"
 #: src/views/editor/float-bar.tsx
 msgid "Underline"
 msgstr "Sottolineato"
+
+#: src/shell/document-editor.tsx
+msgid "Uploading {name}: {percent}%"
+msgstr "Caricamento di {name}: {percent}%"
+
+#: src/views/editor/float-bar.tsx
+msgid "Use as cover"
+msgstr "Usa come copertina"
 
 #: src/shell/access.tsx
 msgid "Waiting for an answer"
