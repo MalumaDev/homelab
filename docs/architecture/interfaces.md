@@ -13,7 +13,7 @@ as an OpenAPI document generated from the Zod contracts; no client is generated 
 | Real-time, WebSocket `/api/collab` | Web client | A ticket from the session (`POST /api/documents/{id}/collab`: one document, once, for a minute; says whether it is read-only; rate limited, `HOMELAB_COLLAB_RATE` a minute, 120 by default); the right checked on connect and on every change, the client told with a stateless `read-only` message when it is gone; who is here named by the server from the member's record, never as the client claims, and never as an agent (agents arrive with S8) | FR-C-03 to FR-C-05, FR-C-12, decision-2, decision-21 |
 | MCP, `/mcp` (Streamable HTTP, revision 2026-07-28) | AI agents | Personal bearer token, scope read or read-write | FR-G-07 to FR-G-10, FR-G-14, decision-7 |
 | Share links, `/s/{token}` and its API | External viewers | The token is the grant | FR-A-15 to FR-A-18 |
-| Attachments, `/files/{id}` | Web client, share viewers | Session or share token, checked per request | FR-C-10, FR-C-11 |
+| Attachments, `GET /api/attachments/{id}` and `GET /api/public/shares/{token}/attachments/{id}` | Web client, share viewers | Session (whoever reads a document that holds or refers to it) or a live share link of such a document, checked per request; served with the type found from its first bytes: raster images inline, SVG and every other file as a download, each with `Content-Security-Policy` (`default-src 'none'; sandbox`, SVG also `style-src 'unsafe-inline'`), `nosniff` and `Cross-Origin-Resource-Policy: same-origin` | FR-C-10, FR-C-11, decision-22 |
 | Git webhooks, `/hooks/git/{binding}` | Git hosts | The binding's secret | FR-G-03 |
 | Health, `/health/live`, `/health/ready` | Monitors, the reverse proxy | None; no personal data in answers | NFR-041 |
 
@@ -29,7 +29,7 @@ as an OpenAPI document generated from the Zod contracts; no client is generated 
 | `permissions` | A document's own read and edit lists, none meaning inherited: listed by whoever reads it, replaced by whoever edits it; a list giving more than the parent is refused (400) | access |
 | `access-requests` | Ask, list (administrators) | access |
 | `shares` | A document's live link, or none, for its editors (`GET /api/documents/{id}/share`), made the first time an editor asks (`POST /api/documents/{id}/share`); revoke (`DELETE /api/shares/{id}`); the links a member may see (`GET /api/shares`); what a link shows without a session (`GET /api/public/shares/{token}`: title and content; `share_gone` when revoked or unknown; rate limited per address, `HOMELAB_SHARE_LIMIT` a minute, 60 by default); tokens hidden in the logs | access |
-| `attachments` | Upload, set cover | writing |
+| `attachments` | Upload to a document (`PUT /api/documents/{id}/attachments?name=`, the file as the body, `application/octet-stream`, at most `HOMELAB_ATTACHMENT_LIMIT` bytes or 413 `attachment_too_large`, `HOMELAB_UPLOAD_RATE` a minute); set or clear the cover (`PUT /api/documents/{id}/cover`, a raster image the document holds or refers to); a file nothing refers to is swept a day after its upload | writing |
 | `history` | Versions, difference, restore | history |
 | `comments` | List, add, reply, react, delete | together |
 | `notifications`, `subscriptions`, `pins`, `home` | Per member | together |

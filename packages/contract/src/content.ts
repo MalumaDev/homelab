@@ -145,6 +145,8 @@ export const documentView = document.extend({
   ownStatus: documentStatus,
   tags: z.array(tag).readonly(),
   icon: icon.nullable(),
+  // One of its raster images, shown above it (FR-C-10).
+  cover: z.string().nullable(),
 })
 
 // An editor archives, trashes or restores a document, its children with it (FR-B-07, FR-B-09).

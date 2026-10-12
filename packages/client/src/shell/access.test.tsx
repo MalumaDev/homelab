@@ -24,6 +24,7 @@ describe('a document’s access control', () => {
             ownStatus: 'active',
             tags: [],
             icon: null,
+            cover: null,
           }}
         />
       </QueryClientProvider>,
@@ -42,6 +43,7 @@ describe('a document’s access control', () => {
             ownStatus: 'active',
             tags: [],
             icon: null,
+            cover: null,
           }}
         />
       </QueryClientProvider>,

@@ -85,6 +85,7 @@ describe('the documents of a collection', () => {
           ownStatus: 'active',
           tags: [],
           icon: null,
+          cover: null,
         }}
       />,
     )
@@ -112,6 +113,7 @@ describe('the documents of a collection', () => {
           ownStatus: 'active',
           tags: [],
           icon: null,
+          cover: null,
         }}
       />,
     )

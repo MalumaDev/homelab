@@ -252,6 +252,7 @@ export const registerContent = (
           'documents.title',
           'documents.body',
           'documents.icon',
+          'documents.cover',
           'documents.created_at',
         ])
         .where('documents.id', '=', request.params.id)
@@ -282,6 +283,7 @@ export const registerContent = (
         ownStatus: found.located.ownStatus,
         tags: await tagsOf(db, row.id),
         icon: iconOf(row.icon),
+        cover: row.cover,
       }
     },
   )
