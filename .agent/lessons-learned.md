@@ -177,3 +177,13 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
 - **Rule:** a timeout is traced first, its time placed, and fixed where it is spent, never by raising the
   time (workflow.md §3); the server's tests run before the browser projects (`pnpm run test`). A client
   change keeps the order of workflow.md §2, its story or real-page test failing first.
+
+## L-020 A status shown is not the moment it is about (2026-10-13)
+
+- **What happened:** in S3a step 8 the end-to-end test waited for "Saved" after a change, then read the share
+  page; under load it missed the change, because "Saved" still showed from before it. The export and the share
+  page also read the stored copy, written 2 s after a change, so they missed the last words typed: a defect the
+  same test found (fixed: a document open in real time is read from memory, AC-B-24-4).
+- **Rule:** a test waits for the outcome it checks (the page or the file holding the change, read again until
+  it does), never for a status that was already true before the action; and what a member takes away is read
+  from where the latest state is.

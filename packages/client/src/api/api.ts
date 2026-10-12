@@ -223,6 +223,8 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<undefined>('PUT', `/api/documents/${id(documentId)}/cover`, { attachmentId }),
     // A collection's archive is downloaded by the browser itself, from this address (FR-B-13).
     exportAddress: (collectionId: string) => `/api/collections/${id(collectionId)}/export`,
+    // A document as one HTML file, downloaded by the browser itself (FR-B-24).
+    documentExportAddress: (documentId: string) => `/api/documents/${id(documentId)}/export.html`,
     importArchive: async (collectionId: string, archive: Blob) =>
       request<ImportResult>('POST', `/api/collections/${id(collectionId)}/import`, archive),
     settings: async () => request<SettingsView>('GET', '/api/settings'),

@@ -4,11 +4,10 @@
 // does); once it is up, the node takes its place, and an image is selected so that its description is asked.
 import type { Attachment } from '@homelab/contract/attachments'
 import { AttachedFile, AttachedImage } from '@homelab/editor-schema/attachments'
-import { i18n } from '@lingui/core'
 import { Extension, type Editor } from '@tiptap/core'
 import { NodeSelection, Plugin, PluginKey, type Transaction } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
-import { attachmentAddress } from '../address.ts'
+import { attachmentAddress, sizeText } from '../address.ts'
 
 const textOf = (value: unknown): string => (typeof value === 'string' ? value : '')
 
@@ -26,16 +25,6 @@ export const ShownImage = AttachedImage.extend({
     ]
   },
 })
-
-// A file's size, in kilobytes or megabytes, in the member's language.
-export const sizeText = (bytes: number): string => {
-  const large = bytes >= 1_000_000
-  return new Intl.NumberFormat(i18n.locale === '' ? undefined : i18n.locale, {
-    style: 'unit',
-    unit: large ? 'megabyte' : 'kilobyte',
-    maximumFractionDigits: 1,
-  }).format(large ? bytes / 1_000_000 : bytes / 1000)
-}
 
 export const ShownFile = AttachedFile.extend({
   renderHTML({ node }) {

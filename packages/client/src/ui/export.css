@@ -1,0 +1,19 @@
+/* What an exported document needs beyond its text's styles (FR-B-24, decision-24 point 3): the page itself,
+   which the product's shell gives everywhere else. Joined to tokens.css and document.css in `export.css`. */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+}
+.exported {
+  max-width: 72ch;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+.exported h1 {
+  font-family: var(--font-display);
+}
+.exported .document-body img {
+  max-width: 100%;
+}

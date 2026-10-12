@@ -10,6 +10,7 @@ import { fromMarkdown, toMarkdown } from '@homelab/editor-schema/markdown'
 import { fromYDoc, toYDoc } from '@homelab/editor-schema/state'
 import type { WebSocket } from '@fastify/websocket'
 import { Hocuspocus, isTransactionOrigin } from '@hocuspocus/server'
+import type { JSONContent } from '@tiptap/core'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
 import * as Y from 'yjs'
@@ -23,6 +24,9 @@ import { recordVersion } from './versions.ts'
 import type { DB } from '../storage/database-types.ts'
 
 const byId = z.object({ id: z.string() })
+
+// What reads a document as it is now, where it is open in real time (the share page, the export: FR-B-24).
+export type LiveContent = (documentId: string) => JSONContent | undefined
 
 const ticketLife = 60_000
 
@@ -64,7 +68,7 @@ export const registerRealtime = (
   authenticate: (request: FastifyRequest) => Promise<Member>,
   config: Pick<Config, 'collabRate' | 'versionMinutes' | 'collabDebounce'>,
   now: () => Date,
-): void => {
+): LiveContent => {
   // ponytail: tickets in this process's memory; in the database when NFR-004 needs a second process.
   const tickets = new Map<string, { member: Member; documentId: string; until: number }>()
 
@@ -265,4 +269,10 @@ export const registerRealtime = (
     hocuspocus.flushPendingStores()
     hocuspocus.closeConnections()
   })
+
+  // A document open here, as it is now: newer than its stored copy until the next store.
+  return (documentId) => {
+    const open = hocuspocus.documents.get(documentId)
+    return open === undefined ? undefined : fromYDoc(open, profile)
+  }
 }

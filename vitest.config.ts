@@ -73,6 +73,8 @@ export default defineConfig({
             '@tiptap/extension-text-align',
             '@tiptap/extension-text-style',
             '@tiptap/y-tiptap',
+            '@tiptap/static-renderer/pm/react',
+            '@tiptap/static-renderer/pm/html-string',
             'lowlight',
           ],
         },

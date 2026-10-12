@@ -7,10 +7,12 @@ import { documentShare, shareLink, shareList, sharedDocument } from '@homelab/co
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
 import { z } from 'zod'
+import { contentOf } from '../content/document-content.ts'
 import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Config } from '../config/config.ts'
 import type { Member } from '../identity/identity.ts'
+import type { LiveContent } from '../realtime/realtime.ts'
 import type { DB } from '../storage/database-types.ts'
 import { collectionOf, documentAt, placeOf } from './places.ts'
 import { collectionRights } from './rights.ts'
@@ -33,6 +35,7 @@ export const registerShares = (
   authenticate: (request: FastifyRequest) => Promise<Member>,
   config: Config,
   now: () => Date,
+  liveContent: LiveContent,
 ): void => {
   // The document's live link, made the first time it is asked for (FR-A-15).
   app.post(
@@ -197,7 +200,13 @@ export const registerShares = (
       const shown = await db
         .selectFrom('shares')
         .innerJoin('documents', 'documents.id', 'shares.document_id')
-        .select(['shares.id', 'shares.document_id', 'documents.title', 'documents.body'])
+        .select([
+          'shares.id',
+          'shares.document_id',
+          'documents.title',
+          'documents.body',
+          'documents.content',
+        ])
         .where('shares.token', '=', request.params.token)
         .where('shares.revoked_at', 'is', null)
         .executeTakeFirst()
@@ -210,7 +219,11 @@ export const registerShares = (
         .set((eb) => ({ views: eb('views', '+', 1) }))
         .where('id', '=', shown.id)
         .execute()
-      return { title: shown.title, body: shown.body }
+      return {
+        title: shown.title,
+        body: shown.body,
+        content: contentOf({ ...shown, id: shown.document_id }, liveContent),
+      }
     },
   )
 }

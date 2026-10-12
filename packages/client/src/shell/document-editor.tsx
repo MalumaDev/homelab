@@ -7,7 +7,8 @@ import { useMemo, useState } from 'react'
 import { ApiError } from '../api/api.ts'
 import { api } from '../api/client.ts'
 import { DocBar } from '../views/editor/docbar.tsx'
-import { sizeText, type Uploading } from '../views/editor/attachments.ts'
+import { sizeText } from '../views/address.ts'
+import type { Uploading } from '../views/editor/attachments.ts'
 import { DocumentEditor, type Person } from '../views/editor/editor.tsx'
 import { cursorColour, useCollab } from './collab.ts'
 
@@ -60,7 +61,11 @@ export const DocumentEditorContainer = ({
   return (
     <>
       <DocBar status={collab.status} others={collab.others} />
-      {failed === undefined ? null : <div role="alert">{failed}</div>}
+      {failed === undefined ? null : (
+        <div role="alert" className="print:hidden">
+          {failed}
+        </div>
+      )}
       <DocumentEditor
         document={collab.document}
         readOnly={collab.readOnly}

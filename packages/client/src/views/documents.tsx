@@ -135,7 +135,7 @@ interface DocumentPageProps {
 const Breadcrumbs = ({ document, collectionName = '' }: DocumentPageProps) => {
   const { t } = useLingui()
   return (
-    <nav aria-label={t`Breadcrumbs`}>
+    <nav aria-label={t`Breadcrumbs`} className="print:hidden">
       <ol className="flex flex-wrap items-center gap-1 text-[13px] text-muted">
         {/* Shown once the collection's name is known. */}
         {collectionName === '' ? null : (
@@ -184,7 +184,7 @@ export const DocumentPage = ({
       {...(collectionName === undefined ? {} : { collectionName })}
     />
     {document.cover === null ? null : (
-      <div className="mb-3">
+      <div className="mb-3 print:hidden">
         {/* Decoration: what the image shows is the document's, described in its text. */}
         <img
           src={attachmentAddress(document.cover)}

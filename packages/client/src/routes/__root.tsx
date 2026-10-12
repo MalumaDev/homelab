@@ -83,7 +83,7 @@ const Shell = () => {
         }}
         useHref={(to) => router.buildLocation({ to }).href}
       >
-        <header className="flex min-h-[52px] items-center gap-2 border-b border-line bg-bg px-4 py-2">
+        <header className="flex min-h-[52px] items-center gap-2 border-b border-line bg-bg px-4 py-2 print:hidden">
           {narrow ? (
             <MenuButton
               open={navOpen}
@@ -122,7 +122,7 @@ const Shell = () => {
           >
             <Sidebar {...(current === undefined ? {} : { current })} />
           </NavDrawer>
-          <main className="min-w-0 flex-1 p-7">
+          <main className="min-w-0 flex-1 p-7 print:p-0">
             <Outlet />
           </main>
         </div>

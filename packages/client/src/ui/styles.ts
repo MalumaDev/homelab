@@ -29,7 +29,7 @@ export const results = 'h-[14.75rem] overflow-y-auto p-0.5'
 export const barButton =
   'grid size-8 place-items-center rounded-control text-ink outline-none hover:bg-sunken aria-pressed:bg-selection focus-visible:ring-2 focus-visible:ring-accent'
 export const floating =
-  'fixed z-40 flex items-center gap-0.5 rounded-panel border border-line bg-raised p-1 shadow-raise'
+  'fixed z-40 flex items-center gap-0.5 rounded-panel border border-line bg-raised p-1 shadow-raise print:hidden'
 export const menuItem =
   'flex min-h-8 cursor-default items-center rounded-control px-2 text-ink outline-none data-focused:bg-sunken'
 export const suggestionBox =

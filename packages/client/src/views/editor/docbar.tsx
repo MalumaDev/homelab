@@ -62,7 +62,7 @@ export const DocBar = ({ status, others }: DocBarProps) => {
   }
   const names = others.map(({ name, agent }) => (agent ? t`${name} (agent)` : name)).join(', ')
   return (
-    <div className="mb-3 flex min-h-8 flex-wrap items-center gap-3 text-[13px] text-muted">
+    <div className="mb-3 flex min-h-8 flex-wrap items-center gap-3 text-[13px] text-muted print:hidden">
       <output aria-live="polite" className="inline-flex items-center gap-1.5">
         {said[status]}
       </output>

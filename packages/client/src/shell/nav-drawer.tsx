@@ -41,7 +41,7 @@ export const NavDrawer = ({ narrow, open, onOpenChange, label, children }: NavDr
     return (
       <nav
         aria-label={label}
-        className="min-h-[calc(100vh-52px)] w-64 shrink-0 border-r border-line bg-bg px-2 pb-3"
+        className="min-h-[calc(100vh-52px)] w-64 shrink-0 border-r border-line bg-bg px-2 pb-3 print:hidden"
       >
         {children}
       </nav>

@@ -32,8 +32,8 @@ code: ## Node pins, type check, lint, format, tests; each fails when it finds no
 	pnpm run lint
 	pnpm run format:check
 	pnpm --filter @homelab/client run i18n:check
-	# The server's tests first, then the two browser projects: run all at once, the first story's cold start
-	# passed its 15 s under the load (S3a step 7, evidence 7c).
+	# One project at a time, the server's first: run together, the first story's cold start passed its 15 s
+	# under the load (S3a step 7, evidence 7c; again with the two browser projects together, step 8).
 	pnpm run test
 
 build: ## The client builds, every translation present (NFR-021)

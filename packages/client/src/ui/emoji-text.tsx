@@ -3,7 +3,7 @@
 // emoji itself, so copying gives the character back and a screen reader names it; a drawing that does not
 // load shows the character instead.
 import { useState } from 'react'
-import { emojiFile, emojiRuns } from './emoji-data.ts'
+import { emojiFile, emojiRuns } from '@homelab/editor-schema/emoji'
 
 export const EmojiImage = ({
   emoji,

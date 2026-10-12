@@ -7,6 +7,7 @@ import { api } from '../api/client.ts'
 import { DocumentAccess } from '../shell/access.tsx'
 import {
   DocumentActions,
+  DocumentOutputs,
   DocumentStatusNotice,
   DocumentTagsBar,
 } from '../shell/document-actions.tsx'
@@ -37,7 +38,9 @@ const DocumentRoute = () => {
   )?.name
   return (
     <>
-      <DocumentStatusNotice document={document.data} />
+      <div className="print:hidden">
+        <DocumentStatusNotice document={document.data} />
+      </div>
       <DocumentPage
         document={document.data}
         {...(collectionName === undefined ? {} : { collectionName })}
@@ -82,10 +85,13 @@ const DocumentRoute = () => {
           <ErrorNotice error={cover.error} />
         )
       ) : null}
-      <DocumentTagsBar document={document.data} />
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <DocumentAccess document={document.data} />
-        <DocumentActions document={document.data} />
+      <div className="print:hidden">
+        <DocumentTagsBar document={document.data} />
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <DocumentAccess document={document.data} />
+          <DocumentActions document={document.data} />
+          <DocumentOutputs document={document.data} />
+        </div>
       </div>
     </>
   )
