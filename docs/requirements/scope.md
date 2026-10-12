@@ -29,7 +29,7 @@ answer that adds to or changes the legacy behaviour. *Origin* is the evidence.
 | B2 | Documents nested in a tree: create, rename, move, reorder. | Legacy | `legacy:server/routes/api.ts:104-261` |
 | B3 | A document's lifecycle: active, archived, in the trash, deleted. | Legacy | LD-009 |
 | B4 | Tags on documents; templates to start new documents from. | Legacy | `legacy:server/routes/api.ts:723-747` |
-| B5 | Export a collection, and import one, in the system's own format. | Legacy | `legacy:server/routes/api.ts:553-572` |
+| B5 | Export a collection, and import one, in the system's own format; export a document as HTML, or print it to PDF (owner, 2026-10-12). | Legacy | `legacy:server/routes/api.ts:553-572` |
 | B6 | Personal collections: every member creates their own, private to them and to those they invite, administrators included. | Owner | OQ-032 |
 
 ## C. Writing
