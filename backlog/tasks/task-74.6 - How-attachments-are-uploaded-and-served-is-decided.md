@@ -1,9 +1,10 @@
 ---
 id: TASK-74.6
 title: How attachments are uploaded and served is decided
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-08 20:23'
+updated_date: '2026-10-12 10:51'
 labels: []
 dependencies: []
 parent_task_id: TASK-74
