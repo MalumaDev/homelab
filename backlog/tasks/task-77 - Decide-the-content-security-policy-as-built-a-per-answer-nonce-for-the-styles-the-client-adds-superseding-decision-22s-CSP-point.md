@@ -3,10 +3,10 @@ id: TASK-77
 title: >-
   Decide the content security policy as built: a per-answer nonce for the styles
   the client adds, superseding decision-22's CSP point
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-12 14:20'
-updated_date: '2026-10-12 14:20'
+updated_date: '2026-10-12 15:21'
 labels: []
 dependencies: []
 ordinal: 133000
