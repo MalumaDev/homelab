@@ -34,6 +34,7 @@ import { registerSettings } from './admin/settings.ts'
 import { registerExportImport } from './content/export-import.ts'
 import { registerRealtime } from './realtime/realtime.ts'
 import { registerAttachments } from './content/attachments.ts'
+import { registerExportHtml } from './content/export-html.ts'
 import websocket from '@fastify/websocket'
 import { registerTree } from './content/tree.ts'
 import { authenticator, memberOf, registerIdentity } from './identity/identity.ts'
@@ -336,6 +337,7 @@ export const buildApp = async ({
   registerExportImport(app, db, authenticator(db, config, now), config, now)
   registerRealtime(app, db, authenticator(db, config, now), config, now)
   registerAttachments(app, db, authenticator(db, config, now), config, now)
+  registerExportHtml(app, db, authenticator(db, config, now), config, now)
   registerRoles(app, db, authenticator(db, config, now), now)
   registerDocumentPermissions(app, db, authenticator(db, config, now), now)
   registerInvitations(app, db, authenticator(db, config, now), now)

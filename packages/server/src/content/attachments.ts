@@ -83,7 +83,7 @@ const head = async (file: string): Promise<Uint8Array> => {
 }
 
 // RFC 6266: a plain name for older readers, the exact one beside it.
-const disposition = (how: 'inline' | 'attachment', name: string): string =>
+export const disposition = (how: 'inline' | 'attachment', name: string): string =>
   `${how}; filename="${name.replaceAll(/[^\x20-\x7e]|["\\]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(name)}`
 
 export const registerAttachments = (

@@ -59,6 +59,22 @@ const twemoji = (): Plugin => ({
   },
 })
 
+// An exported document's stylesheet (FR-B-24, decision-24 point 3): the tokens, the document's styles and the
+// page's own, as written, read by the server when it makes the file. In the build only; the server reads it
+// from there, and an export from a server without it is plain.
+const exportStyles = (): Plugin => ({
+  name: 'export-styles',
+  generateBundle() {
+    this.emitFile({
+      type: 'asset',
+      fileName: 'export.css',
+      source: ['tokens.css', 'document.css', 'export.css']
+        .map((name) => readFileSync(here(`./src/ui/${name}`), 'utf8'))
+        .join('\n'),
+    })
+  },
+})
+
 export default defineConfig({
   define: { 'import.meta.env.VITE_RELEASE': JSON.stringify(release) },
   plugins: [
@@ -71,6 +87,7 @@ export default defineConfig({
     }),
     react(),
     twemoji(),
+    exportStyles(),
     // The utility classes the components use, over the product's tokens (decision-17).
     tailwindcss(),
     // A build with a missing translation fails (NFR-021).
