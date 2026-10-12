@@ -4,7 +4,7 @@ title: >-
   The document drawn from its JSON: @tiptap/static-renderer for the share page
   and the HTML export, print styles for paper
 date: '2026-10-12 21:20'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -49,6 +49,8 @@ whose advisories include remote code execution (decision-21, point 2).
 everything but the title and the text.
 
 ## Decision
+
+Accepted by the owner on 2026-10-12.
 
 1. **`@tiptap/static-renderer` 3.31.4**, pinned exactly and moved with the other Tiptap packages
    (decision-21 point 1), in `packages/editor-schema`, over the same profile extensions as the editor
