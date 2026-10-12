@@ -658,7 +658,7 @@ script, when another member views them, then no script runs.
 **AC-NFR-013-2 (NFR-013)** Given any page or answer of the product, when a browser receives it, then it
 carries a content security policy that lets scripts and styles come only from the product's own address,
 forbids plugins and framing, and the page sends no referrer; an attachment carries its own, stricter policy
-(decision-22).
+(decision-23).
 
 **AC-NFR-014-1 (NFR-014)** Given a full run of the acceptance tests, when the logs and the stored data
 are searched for the tokens, keys and document texts used, then none is found in the logs, and no

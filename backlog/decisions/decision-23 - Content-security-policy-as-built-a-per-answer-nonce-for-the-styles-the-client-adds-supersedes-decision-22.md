@@ -4,7 +4,7 @@ title: >-
   Content security policy as built: a per-answer nonce for the styles the client
   adds; supersedes decision-22
 date: '2026-10-12 14:20'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -73,6 +73,8 @@ until 13.1.2 may be installed (2026-10-12).
 
 ## Decision
 
+Accepted by the owner on 2026-10-12, after the deeper check above.
+
 decision-22's points 1 to 4 stand unchanged, restated here so that this decision is whole; point 5 is
 replaced.
 
@@ -134,4 +136,4 @@ replaced.
 - The page cannot be cached with its nonce: it is served `no-cache`, and must stay so.
 - A library that adds `<style>` without reading the meta element shows up as a failing end-to-end test, not as
   a silently broken screen.
-- decision-22 becomes *superseded by decision-23* when this decision is accepted.
+- decision-22 is *superseded by decision-23*.

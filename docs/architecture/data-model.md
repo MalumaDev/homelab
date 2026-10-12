@@ -63,7 +63,7 @@ erDiagram
 | `templates` | Collection, title, body, metadata | FR-B-11, FR-B-12 |
 | `share_links` | Document, token, creator, views | FR-A-15 to FR-A-18 |
 | `access_requests` | Requester, document, note | FR-A-14 |
-| `attachments`, `attachment_refs` | An attachment: the document it was uploaded to, its uploader, name, type found from its first bytes (an image shown, or a file downloaded), size, date; its bytes in the data directory under its identifier. Which documents refer to it, by their text or a version (kept on every store and version); one referred to by none is swept 24 hours after its upload (decision-22) | FR-C-10, FR-C-11 |
+| `attachments`, `attachment_refs` | An attachment: the document it was uploaded to, its uploader, name, type found from its first bytes (an image shown, or a file downloaded), size, date; its bytes in the data directory under its identifier. Which documents refer to it, by their text or a version (kept on every store and version); one referred to by none is swept 24 hours after its upload (decision-23) | FR-C-10, FR-C-11 |
 | `members` | Subject, name, e-mail, language, theme (light, dark or the device's), long titles in the tree (cut or wrapped), layout | FR-A-03, FR-G-11, FR-G-13, FR-F-10, FR-F-12 |
 | `documents.icon`, `collections.icon` | The icon as its contract's JSON, or none for the default | FR-B-20 |
 | `tags` | Name (trimmed, lower case), hue (one of eight; from the name when made, then an editor's choice) | FR-B-10 |

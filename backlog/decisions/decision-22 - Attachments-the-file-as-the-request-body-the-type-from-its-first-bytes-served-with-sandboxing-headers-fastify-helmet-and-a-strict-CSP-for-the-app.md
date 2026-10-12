@@ -4,7 +4,7 @@ title: >-
   Attachments: the file as the request body, the type from its first bytes,
   served with sandboxing headers; @fastify/helmet and a strict CSP for the app
 date: '2026-10-12 13:30'
-status: accepted
+status: superseded by decision-23
 ---
 ## Context
 
