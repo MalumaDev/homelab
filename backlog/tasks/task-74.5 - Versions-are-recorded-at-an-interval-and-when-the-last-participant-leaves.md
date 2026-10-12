@@ -1,10 +1,10 @@
 ---
 id: TASK-74.5
 title: Versions are recorded at an interval and when the last participant leaves
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-08 20:23'
-updated_date: '2026-10-12 10:14'
+updated_date: '2026-10-12 10:48'
 labels: []
 dependencies: []
 parent_task_id: TASK-74
