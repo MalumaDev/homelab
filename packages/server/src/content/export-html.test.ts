@@ -115,7 +115,7 @@ describe('the HTML export', () => {
     expect(audit).toEqual([{ action: 'document.export', target_kind: 'document' }])
   })
 
-  test('a document open in real time is exported and shared as it is now, before it is next stored', async () => {
+  test('AC-B-24-4 a document open in real time is exported and shared as it is now, before it is next stored', async () => {
     // Stored only a minute after a change: what is exported cannot come from the stored copy.
     const { connect, open, as, call, server } = await collab({
       HOMELAB_COLLAB_DEBOUNCE_MS: '60000',

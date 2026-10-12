@@ -24,12 +24,15 @@ const written = async (page: Page, name: string) => {
   await page.getByRole('link', { name }).click()
   await page.getByLabel('Title').fill('Handbook')
   await page.getByRole('button', { name: 'Create document' }).click()
+  // Connected first: the editor is made again when its connection arrives, and the focus with it (task-82).
+  await expect(page.getByText('Saved')).toBeVisible()
   const text = page.getByRole('textbox', { name: 'Document' })
   await text.click()
   await page.keyboard.type('Arrival 🚀')
   await page.keyboard.press('Enter')
   await page.keyboard.type('Read the guide')
-  await page.keyboard.press('Shift+Home')
+  // The paragraph selected by a triple click: Shift+Home selects nothing in WebKit.
+  await text.getByText('Read the guide').click({ clickCount: 3 })
   const bar = page.getByRole('toolbar', { name: 'Formatting' })
   await bar.getByRole('button', { name: 'More formatting' }).click()
   await page.getByRole('menuitem', { name: 'Red text' }).click()
@@ -43,10 +46,14 @@ test('AC-B-24-1 a document exported as HTML opens with no network, drawn as in t
   context,
 }, testInfo) => {
   await written(page, `Export ${testInfo.project.name} ${Date.now()}`)
-  const download = page.waitForEvent('download')
-  await page.getByRole('link', { name: 'Export as HTML' }).click()
-  const file = await (await download).path()
-  const html = await readFile(file, 'utf8')
+  // Downloaded again until it holds the colour, sent a moment after "Saved" may already show (AC-B-24-4).
+  let html = ''
+  await expect(async () => {
+    const download = page.waitForEvent('download')
+    await page.getByRole('link', { name: 'Export as HTML' }).click()
+    html = await readFile(await (await download).path(), 'utf8')
+    expect(html).toContain('Read the guide</span>')
+  }).toPass()
   expect(html).not.toMatch(/<script/i)
   await context.setOffline(true)
   const opened = await context.newPage()
@@ -89,8 +96,14 @@ test('AC-B-24-3 AC-C-15-1 a share link shows the colour and the emoji as the edi
   const outside = await browser.newContext(viewport === undefined ? {} : { viewport })
   await watch(outside)
   const reader = await outside.newPage()
-  await reader.goto(address)
-  await expect(reader.locator('span[style*="--hue-red-ink"]')).toHaveText('Read the guide')
+  // "Saved" may still show from before the colour, sent a moment later: the page is read again until it has it
+  // (AC-B-24-4).
+  await expect(async () => {
+    await reader.goto(address)
+    await expect(reader.locator('span[style*="--hue-red-ink"]')).toHaveText('Read the guide', {
+      timeout: 1000,
+    })
+  }).toPass()
   await expect(reader.locator('img.emoji[alt="🚀"]')).toBeVisible()
   await accessible(reader)
   await outside.close()

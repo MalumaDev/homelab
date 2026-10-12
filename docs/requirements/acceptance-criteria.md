@@ -263,6 +263,9 @@ with no sidebar, toolbar or button, and every element visible.
 **AC-B-24-3 (FR-B-24, FR-A-16)** Given a document with a text colour and merged cells, when someone opens its
 share link, then the colour and the merged cells show.
 
+**AC-B-24-4 (FR-B-24, FR-A-16)** Given a document being edited, when a member exports it or someone opens its
+share link a moment after a change, then the change is in what they get.
+
 **AC-B-18-1 (FR-B-18)** Given a member creating or renaming a document, when the title has 101 characters,
 then it is refused with the limit of 100 stated, in the interface and in the API; when it has 100, it
 is kept; when 85 are typed, the form shows that 15 are left.
