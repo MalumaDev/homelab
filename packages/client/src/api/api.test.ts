@@ -42,6 +42,7 @@ describe('the api module', () => {
       'deleteDocument',
       'directory',
       'document',
+      'documentExportAddress',
       'documentShare',
       'documents',
       'exportAddress',

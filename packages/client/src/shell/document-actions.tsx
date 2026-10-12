@@ -6,7 +6,7 @@ import type { Hue } from '@homelab/contract/tags'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { Archive, Ellipsis, Globe, Trash2 } from 'lucide-react'
+import { Archive, Download, Ellipsis, Globe, Printer, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components'
 import { api } from '../api/client.ts'
@@ -214,3 +214,24 @@ export const DocumentTagsBar = ({ document }: { readonly document: DocumentView 
     </>
   )
 }
+
+// What anyone who reads a document may take away (FR-B-24): one HTML file, or the browser's print, which saves
+// a PDF; neither for a document in the trash.
+export const DocumentOutputs = ({ document }: { readonly document: DocumentView }) =>
+  document.status === statuses.trashed ? null : (
+    <>
+      <a href={api.documentExportAddress(document.id)} download className={action}>
+        <Download size={16} aria-hidden />
+        <Trans>Export as HTML</Trans>
+      </a>
+      <Button
+        onPress={() => {
+          window.print()
+        }}
+        className={action}
+      >
+        <Printer size={16} aria-hidden />
+        <Trans>Print</Trans>
+      </Button>
+    </>
+  )

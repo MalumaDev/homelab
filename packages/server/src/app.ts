@@ -335,13 +335,13 @@ export const buildApp = async ({
   registerIcons(app, db, authenticator(db, config, now), now)
   registerSettings(app, db, authenticator(db, config, now), config.importLimit, now)
   registerExportImport(app, db, authenticator(db, config, now), config, now)
-  registerRealtime(app, db, authenticator(db, config, now), config, now)
+  const live = registerRealtime(app, db, authenticator(db, config, now), config, now)
   registerAttachments(app, db, authenticator(db, config, now), config, now)
-  registerExportHtml(app, db, authenticator(db, config, now), config, now)
+  registerExportHtml(app, db, authenticator(db, config, now), config, now, live)
   registerRoles(app, db, authenticator(db, config, now), now)
   registerDocumentPermissions(app, db, authenticator(db, config, now), now)
   registerInvitations(app, db, authenticator(db, config, now), now)
-  registerShares(app, db, authenticator(db, config, now), config, now)
+  registerShares(app, db, authenticator(db, config, now), config, now, live)
   return app
 }
 

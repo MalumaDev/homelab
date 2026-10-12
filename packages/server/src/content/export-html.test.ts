@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, test } from 'vitest'
 import { field } from '../test/app.ts'
+import { collab, eventually, type } from '../test/collab.ts'
 import { team } from '../test/team.ts'
 
 const png = Buffer.concat([
@@ -112,5 +113,30 @@ describe('the HTML export', () => {
       .where('action', '=', 'document.export')
       .execute()
     expect(audit).toEqual([{ action: 'document.export', target_kind: 'document' }])
+  })
+
+  test('a document open in real time is exported and shared as it is now, before it is next stored', async () => {
+    // Stored only a minute after a change: what is exported cannot come from the stored copy.
+    const { connect, open, as, call, server } = await collab({
+      HOMELAB_COLLAB_DEBOUNCE_MS: '60000',
+      HOMELAB_CLIENT_DIR: clientBuild(),
+    })
+    const token = String(
+      field((await call(as('sub-writer'), 'POST', `/api/documents/${open}/share`)).json(), 'token'),
+    )
+    const writer = await connect('sub-writer', open)
+    type(writer.doc, 'Fresh words')
+    const exported = async () =>
+      (
+        await server.inject({
+          method: 'GET',
+          url: `/api/documents/${open}/export.html`,
+          cookies: { homelab_session: as('sub-reader') },
+        })
+      ).body
+    await eventually(async () => (await exported()).includes('Fresh words'))
+    expect(JSON.stringify((await call('', 'GET', `/api/public/shares/${token}`)).json())).toContain(
+      'Fresh words',
+    )
   })
 })

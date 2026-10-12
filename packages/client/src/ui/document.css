@@ -180,3 +180,12 @@
   margin: 0 0.05em 0 0.1em;
   vertical-align: -0.1em;
 }
+/* On paper, nothing cut across a page that can be kept whole (FR-B-24). */
+@media print {
+  .document-body img,
+  .document-body table,
+  .document-body pre,
+  .document-body aside {
+    break-inside: avoid;
+  }
+}

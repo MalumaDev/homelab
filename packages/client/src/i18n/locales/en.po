@@ -360,6 +360,10 @@ msgstr "Every member"
 msgid "Export"
 msgstr "Export"
 
+#: src/shell/document-actions.tsx
+msgid "Export as HTML"
+msgstr "Export as HTML"
+
 #: src/views/editor/editor.tsx
 msgid "File"
 msgstr "File"
@@ -694,6 +698,10 @@ msgstr "Personal"
 #: src/views/tags.tsx
 msgid "Press Enter to add it."
 msgstr "Press Enter to add it."
+
+#: src/shell/document-actions.tsx
+msgid "Print"
+msgstr "Print"
 
 #: src/shell/document-actions.tsx
 msgid "Public link"

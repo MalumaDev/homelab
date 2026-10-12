@@ -17,6 +17,7 @@ import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Config } from '../config/config.ts'
 import type { Member } from '../identity/identity.ts'
+import type { LiveContent } from '../realtime/realtime.ts'
 import type { DB } from '../storage/database-types.ts'
 import { disposition } from './attachments.ts'
 import { contentOf } from './document-content.ts'
@@ -64,6 +65,7 @@ export const registerExportHtml = (
   authenticate: (request: FastifyRequest) => Promise<Member>,
   config: Pick<Config, 'dataDir' | 'clientDir'>,
   now: () => Date,
+  live: LiveContent,
 ): void => {
   app.get(
     '/api/documents/:id/export.html',
@@ -86,7 +88,7 @@ export const registerExportHtml = (
         .select(['title', 'content', 'body'])
         .where('id', '=', documentId)
         .executeTakeFirstOrThrow()
-      const content = contentOf(row)
+      const content = contentOf({ ...row, id: documentId }, live)
 
       // Its images, only those the document holds or refers to (FR-C-11), and its emoji, read once each.
       const ids = attachmentsIn(content)

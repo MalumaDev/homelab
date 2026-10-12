@@ -61,7 +61,11 @@ export const DocumentEditorContainer = ({
   return (
     <>
       <DocBar status={collab.status} others={collab.others} />
-      {failed === undefined ? null : <div role="alert">{failed}</div>}
+      {failed === undefined ? null : (
+        <div role="alert" className="print:hidden">
+          {failed}
+        </div>
+      )}
       <DocumentEditor
         document={collab.document}
         readOnly={collab.readOnly}
