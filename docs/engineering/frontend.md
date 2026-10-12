@@ -118,7 +118,9 @@ y-indexeddb):
   FR-B-23): React Aria drags the whole row with the mouse and sets `pointer-events: none` on its drag button,
   and WebKit starts no drag from inside a button; so the keyboard drags through React Aria's drag button,
   the mouse through a plain grip laid over it, and the list refuses a drag that did not begin on a grip
-  (S2b step 2). Class lists shared by several views live
+  (S2b step 2). A list the editor opens ("/", "@") is React Aria's ListBox for its roles, the focus kept in
+  the text whose keys drive it, the active option announced through `aria-activedescendant` (S3a step 4).
+  Class lists shared by several views live
   in `ui/styles.ts`; values that are not words of the interface live in `.ts` files, so that the
   translation lint keeps checking every word of the `.tsx` views (S2a steps 9 and 10).
 

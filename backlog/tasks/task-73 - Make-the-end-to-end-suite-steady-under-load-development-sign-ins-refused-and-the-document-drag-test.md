@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-08 17:35'
-updated_date: '2026-10-12 09:50'
+updated_date: '2026-10-12 09:51'
 labels:
   - bug
 dependencies: []
@@ -21,7 +21,7 @@ In S2b step 10, the full Playwright run failed 2 times in 4 on AC-B-23-1 (e2e/s2
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The full end-to-end run passes 5 times in 5
+- [x] #1 The full end-to-end run passes 5 times in 5
 - [ ] #2 The cause of the refused development sign-ins is known and recorded
 <!-- AC:END -->
 
