@@ -3,7 +3,10 @@
 Status: Approved by the owner (G3), 2026-10-03. Task: task-37.
 
 The ways into the server. Every one goes through the same permission check and audit writer
-(components.md, rules 2 and 4). Paths are indicative; the exact API is described at implementation,
+(components.md, rules 2 and 4). Every answer carries a content security policy (scripts, styles, fonts and connections only
+from the product's address, styles the client adds by a per-answer nonce given in the page's `csp-nonce` meta
+element, no plugins, no framing), `Referrer-Policy: no-referrer` and `nosniff`; HSTS when the public address is
+HTTPS (NFR-013, decision-22). Paths are indicative; the exact API is described at implementation,
 as an OpenAPI document generated from the Zod contracts; no client is generated from it (decision-15).
 
 | Interface | Who uses it | Authentication | Serves |

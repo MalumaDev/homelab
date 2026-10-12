@@ -1,4 +1,6 @@
 // Starts the client: languages, server state and routes (decision-6, decision-14).
+// First: it sets how every schema is made.
+import '@homelab/contract/browser'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'

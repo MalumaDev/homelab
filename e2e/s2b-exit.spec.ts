@@ -4,7 +4,8 @@
 // link until it is revoked. On every browser and size of playwright.config.ts, with an accessibility check
 // on every screen (NFR-020).
 import { AxeBuilder } from '@axe-core/playwright'
-import { test as base, expect, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { test as base } from './policy.ts'
 
 const accessible = async (page: Page): Promise<void> => {
   const result = await new AxeBuilder({ page })
@@ -15,7 +16,7 @@ const accessible = async (page: Page): Promise<void> => {
 
 // Each person in a browser of their own, as the project sets it up; signed in when an account is named.
 const it = base.extend<{ readonly person: (account?: string) => Promise<Page> }>({
-  person: async ({ browser }, provide, testInfo) => {
+  person: async ({ browser, watch }, provide, testInfo) => {
     const { baseURL, viewport, userAgent } = testInfo.project.use
     await provide(async (account) => {
       const context = await browser.newContext({
@@ -23,6 +24,7 @@ const it = base.extend<{ readonly person: (account?: string) => Promise<Page> }>
         ...(viewport === undefined ? {} : { viewport }),
         ...(userAgent === undefined ? {} : { userAgent }),
       })
+      await watch(context)
       const page = await context.newPage()
       if (account === undefined) return page
       await page.goto('/')

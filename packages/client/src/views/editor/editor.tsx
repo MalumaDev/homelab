@@ -103,6 +103,8 @@ export const DocumentEditor = ({
   const editor = useEditor(
     {
       extensions,
+      // Its base rules are in app.css: an injected <style> element is refused by the CSP (decision-22).
+      injectCSS: false,
       editable: !readOnly,
       editorProps: { attributes: editorAttributes(label, readOnly) },
     },

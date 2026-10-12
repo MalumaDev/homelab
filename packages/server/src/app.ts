@@ -1,7 +1,10 @@
 // The HTTP server: request IDs, logs, the response contract, the one error shape, the release version
 // (backend.md §3, §7; decision-15).
-import { randomUUID } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import cookie from '@fastify/cookie'
+import helmet from '@fastify/helmet'
 import rateLimit from '@fastify/rate-limit'
 import fastifyStatic from '@fastify/static'
 import swagger from '@fastify/swagger'
@@ -174,6 +177,43 @@ export const buildApp = async ({
   })
 
   await app.register(cookie)
+  // Security headers on every answer (NFR-013, decision-22 point 5): scripts and styles only from here, no
+  // plugins, no framing, no referrer; HSTS only where the product is served over HTTPS. The attachment routes
+  // set their own, stricter policy.
+  // Each answer's nonce for the styles the client adds (React Aria's, which it sets from the page's
+  // `csp-nonce` meta element): made when the policy is written, put in the page by the page's handler.
+  const nonces = new WeakMap<object, string>()
+  const nonceOf = (response: object): string => {
+    const known = nonces.get(response)
+    if (known !== undefined) return known
+    const made = randomBytes(16).toString('base64')
+    nonces.set(response, made)
+    return made
+  }
+  await app.register(helmet, {
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: [
+          "'self'",
+          (_request: unknown, response: object) => `'nonce-${nonceOf(response)}'`,
+        ],
+        styleSrcAttr: ["'unsafe-inline'"],
+        imgSrc: ["'self'", 'data:', 'blob:'],
+        fontSrc: ["'self'"],
+        connectSrc: ["'self'"],
+        objectSrc: ["'none'"],
+        baseUri: ["'none'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'none'"],
+      },
+    },
+    referrerPolicy: { policy: 'no-referrer' },
+    frameguard: { action: 'deny' },
+    strictTransportSecurity: config.publicUrl.protocol === 'https:',
+  })
   // Real-time editing's socket, on the same port (decision-10 point 2).
   await app.register(websocket)
   // Limits are set per route, where they apply (NFR-012).
@@ -276,7 +316,13 @@ export const buildApp = async ({
       request.url.startsWith(prefix),
     )
     if (request.method !== 'GET' || api) return sendError(request, reply, 404)
-    return reply.header('cache-control', 'no-cache').sendFile('index.html')
+    const page = await readFile(join(config.clientDir, 'index.html'), 'utf8')
+    return reply
+      .header('cache-control', 'no-cache')
+      .type('text/html; charset=utf-8')
+      .send(
+        page.replace('<head>', `<head><meta property="csp-nonce" nonce="${nonceOf(reply.raw)}" />`),
+      )
   })
 
   registerHealth(app, config, db)
