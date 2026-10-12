@@ -5,5 +5,18 @@
       "maxFindings": 5,
       "maxChars": 8000
     }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": ["packages/editor-schema/src/render.ts"],
+        "createdAt": "2026-10-12T21:47:43.288Z",
+        "reason": "Claude, false positive: the img's src is built by serializeAttrsToHTMLString from the caller's address, never empty"
+      }
+    ]
   }
 }
