@@ -4,7 +4,7 @@ title: >-
   Attachments: the file as the request body, the type from its first bytes,
   served with sandboxing headers; @fastify/helmet and a strict CSP for the app
 date: '2026-10-12 13:30'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -111,7 +111,7 @@ sources (their code, and headers fetched on 2026-10-12):
 
 ## Decision
 
-Proposed:
+Accepted by the owner on 2026-10-12, with SVG shown inline as GitHub and GitLab do (the owner's request).
 
 1. **Upload as the request's body**: `PUT /api/documents/{id}/attachments?name=<name>`, the file itself as the
    body, read through a content-type parser for the accepted types and `application/octet-stream` (never
