@@ -1,9 +1,10 @@
 ---
 id: TASK-74.7
 title: 'Editors attach images and files, served only to who may read'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-08 20:23'
+updated_date: '2026-10-12 11:33'
 labels: []
 dependencies: []
 parent_task_id: TASK-74
