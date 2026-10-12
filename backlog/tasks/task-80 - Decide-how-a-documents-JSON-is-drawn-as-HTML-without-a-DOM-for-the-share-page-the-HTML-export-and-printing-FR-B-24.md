@@ -3,10 +3,10 @@ id: TASK-80
 title: >-
   Decide how a document's JSON is drawn as HTML without a DOM, for the share
   page, the HTML export and printing (FR-B-24)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-12 21:20'
-updated_date: '2026-10-12 21:20'
+updated_date: '2026-10-12 21:35'
 labels: []
 dependencies: []
 ordinal: 136000
