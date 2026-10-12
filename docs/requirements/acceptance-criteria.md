@@ -198,6 +198,13 @@ filter, then it is green; given a new tag, then it has a colour without anyone c
 **AC-B-11-1 (FR-B-11)** Given a document created from a template, when the template is changed
 afterwards, then the document stays as it was.
 
+**AC-B-11-2 (FR-B-11)** Given a template with coloured text, an image, tags and an icon, when an editor
+creates a document from it with no title of their own, then the document has the template's title, text,
+image, tags and icon.
+
+**AC-B-11-3 (FR-B-11, FR-B-12)** Given a collection with templates, when a member looks at its tree, its archive
+or trash, or exports it, then no template is among its documents; its templates are listed apart.
+
 **AC-B-12-1 (FR-B-12)** Given a member who may only read a collection, when they create, change or
 delete one of its templates, then it is refused.
 

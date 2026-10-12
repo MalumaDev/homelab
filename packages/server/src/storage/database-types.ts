@@ -65,6 +65,7 @@ export interface Documents {
   position: Generated<number>;
   status: Generated<string>;
   status_changed_at: string | null;
+  template: Generated<number>;
   title: string;
   updated_at: string;
 }

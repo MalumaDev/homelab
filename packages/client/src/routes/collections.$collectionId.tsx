@@ -1,5 +1,7 @@
-// A collection: its documents, who has access, and a new document (FR-A-07, FR-A-19, FR-B-04). A
+// A collection: its documents, who has access, a new document, and its templates (FR-A-07, FR-A-19, FR-B-04,
+// FR-B-11). A
 // container (frontend.md §2).
+import type { NewDocument as NewDocumentChoice } from '@homelab/contract/content'
 import { Trans } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
@@ -9,6 +11,7 @@ import { settingsKey, useEmojiOn, useIconChoice } from '../shell/icon-choice.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { ArchiveActions } from '../views/archive.tsx'
 import { Documents, NewDocument } from '../views/documents.tsx'
+import { Templates } from '../views/templates.tsx'
 
 const CollectionPage = () => {
   const { collectionId } = Route.useParams()
@@ -19,10 +22,22 @@ const CollectionPage = () => {
     queryKey: ['documents', collectionId],
     queryFn: async () => api.documents(collectionId),
   })
+  const templates = useQuery({
+    queryKey: ['templates', collectionId],
+    queryFn: async () => api.templates(collectionId),
+  })
   const create = useMutation({
-    mutationFn: async (title: string) => api.createDocument(collectionId, { title }),
+    mutationFn: async (chosen: NewDocumentChoice) => api.createDocument(collectionId, chosen),
     onSuccess: async (created) => {
       await queryClient.invalidateQueries({ queryKey: ['documents', collectionId] })
+      await navigate({ to: '/documents/$documentId', params: { documentId: created.id } })
+    },
+  })
+  // A template made opens in the editor, to be written (FR-B-11).
+  const newTemplate = useMutation({
+    mutationFn: async (title: string) => api.createTemplate(collectionId, title),
+    onSuccess: async (created) => {
+      await queryClient.invalidateQueries({ queryKey: ['templates', collectionId] })
       await navigate({ to: '/documents/$documentId', params: { documentId: created.id } })
     },
   })
@@ -80,12 +95,26 @@ const CollectionPage = () => {
             <Trans>New document</Trans>
           </h2>
           <NewDocument
-            onCreate={({ title }) => {
-              create.mutate(title)
+            onCreate={(chosen) => {
+              create.mutate(chosen)
             }}
+            templates={templates.data?.templates ?? []}
             {...(create.isError ? { error: create.error } : {})}
           />
         </>
+      )}
+      {templates.data === undefined || collection === undefined ? null : (
+        <Templates
+          templates={templates.data.templates}
+          {...(collection.role === 'reader'
+            ? {}
+            : {
+                onCreate: (title: string) => {
+                  newTemplate.mutate(title)
+                },
+              })}
+          {...(newTemplate.isError ? { error: newTemplate.error } : {})}
+        />
       )}
     </>
   )

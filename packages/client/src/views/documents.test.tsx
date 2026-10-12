@@ -39,6 +39,23 @@ describe('the documents of a collection', () => {
     expect(await accessibilityViolations()).toEqual([])
   })
 
+  test('AC-B-11-2 a new document starts from a template, its title the template’s when none is given', async () => {
+    const sent: unknown[] = []
+    const screen = await show(
+      <NewDocument
+        templates={[{ id: 't1', title: 'Weekly report', icon: null }]}
+        onCreate={(document) => {
+          sent.push(document)
+        }}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: /Start from/ }))
+    await userEvent.click(screen.getByRole('option', { name: 'Weekly report' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Create document' }))
+    expect(sent).toEqual([{ templateId: 't1' }])
+    expect(await accessibilityViolations()).toEqual([])
+  })
+
   test('AC-B-18-1 near the limit the title field says how many characters are left', async () => {
     const screen = await show(<NewDocument onCreate={() => undefined} />)
     await userEvent.fill(screen.getByLabelText('Title'), 'x'.repeat(80))
@@ -86,6 +103,7 @@ describe('the documents of a collection', () => {
           tags: [],
           icon: null,
           cover: null,
+          template: false,
         }}
       />,
     )
@@ -114,6 +132,7 @@ describe('the documents of a collection', () => {
           tags: [],
           icon: null,
           cover: null,
+          template: false,
         }}
       />,
     )
@@ -145,6 +164,7 @@ describe('the documents of a collection', () => {
           tags: [],
           icon: null,
           cover: 'a-cover',
+          template: false,
         }}
         onRemoveCover={() => {
           removed = true

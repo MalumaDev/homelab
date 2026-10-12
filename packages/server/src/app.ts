@@ -35,6 +35,7 @@ import { registerExportImport } from './content/export-import.ts'
 import { registerRealtime } from './realtime/realtime.ts'
 import { registerAttachments } from './content/attachments.ts'
 import { registerExportHtml } from './content/export-html.ts'
+import { registerTemplates } from './content/templates.ts'
 import websocket from '@fastify/websocket'
 import { registerTree } from './content/tree.ts'
 import { authenticator, memberOf, registerIdentity } from './identity/identity.ts'
@@ -328,14 +329,16 @@ export const buildApp = async ({
 
   registerHealth(app, config, db)
   registerIdentity(app, config, db, now)
-  registerContent(app, db, authenticator(db, config, now), now)
-  registerTree(app, db, authenticator(db, config, now), now)
+  // First: what reads a document as it is now, for the routes below that copy or draw one.
+  const live = registerRealtime(app, db, authenticator(db, config, now), config, now)
+  registerContent(app, db, authenticator(db, config, now), now, live)
+  registerTree(app, db, authenticator(db, config, now), now, live)
+  registerTemplates(app, db, authenticator(db, config, now), now)
   registerLifecycle(app, db, authenticator(db, config, now), now)
   registerTags(app, db, authenticator(db, config, now), now)
   registerIcons(app, db, authenticator(db, config, now), now)
   registerSettings(app, db, authenticator(db, config, now), config.importLimit, now)
   registerExportImport(app, db, authenticator(db, config, now), config, now)
-  const live = registerRealtime(app, db, authenticator(db, config, now), config, now)
   registerAttachments(app, db, authenticator(db, config, now), config, now)
   registerExportHtml(app, db, authenticator(db, config, now), config, now, live)
   registerRoles(app, db, authenticator(db, config, now), now)

@@ -20,6 +20,7 @@ import type {
   Role,
   RoleViews,
   StatusList,
+  TemplateList,
 } from '@homelab/contract/content'
 import type { ErrorResponse } from '@homelab/contract/errors'
 import type { DocumentShare, ShareLink, ShareList, SharedDocument } from '@homelab/contract/shares'
@@ -223,6 +224,13 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<undefined>('PUT', `/api/documents/${id(documentId)}/cover`, { attachmentId }),
     // A collection's archive is downloaded by the browser itself, from this address (FR-B-13).
     exportAddress: (collectionId: string) => `/api/collections/${id(collectionId)}/export`,
+    // A collection's templates (FR-B-11, FR-B-12).
+    templates: async (collectionId: string) =>
+      request<TemplateList>('GET', `/api/collections/${id(collectionId)}/templates`),
+    createTemplate: async (collectionId: string, title: string) =>
+      request<Created>('POST', `/api/collections/${id(collectionId)}/templates`, { title }),
+    deleteTemplate: async (templateId: string) =>
+      request<undefined>('DELETE', `/api/templates/${id(templateId)}`),
     // A document as one HTML file, downloaded by the browser itself (FR-B-24).
     documentExportAddress: (documentId: string) => `/api/documents/${id(documentId)}/export.html`,
     importArchive: async (collectionId: string, archive: Blob) =>

@@ -5,13 +5,25 @@ import type {
   DocumentSummary,
   DocumentView,
   NewDocument as Created,
+  TemplateList,
 } from '@homelab/contract/content'
 import type { Icon } from '@homelab/contract/icons'
 import { Trans, useLingui } from '@lingui/react/macro'
-import { Button, Form, Link } from 'react-aria-components'
+import { ChevronDown } from 'lucide-react'
+import {
+  Button,
+  Form,
+  Label,
+  Link,
+  ListBox,
+  ListBoxItem,
+  Popover,
+  Select,
+  SelectValue,
+} from 'react-aria-components'
 import type { ReactNode } from 'react'
 import { ErrorNotice } from '../ui/feedback.tsx'
-import { quiet } from '../ui/styles.ts'
+import { control, menuItem, quiet } from '../ui/styles.ts'
 import { attachmentAddress } from './address.ts'
 import { ItemIcon } from '../ui/item-icon.tsx'
 import { TitleField } from '../ui/title-field.tsx'
@@ -101,24 +113,63 @@ export const Documents = ({
 interface NewDocumentProps {
   readonly onCreate: (document: Created) => void
   readonly error?: unknown
+  // The collection's templates, which a new document may start from (FR-B-11).
+  readonly templates?: TemplateList['templates']
 }
 
-export const NewDocument = ({ onCreate, error }: NewDocumentProps) => (
-  <Form
-    onSubmit={(event) => {
-      event.preventDefault()
-      const form = new FormData(event.currentTarget)
-      const title = form.get('title')
-      onCreate({ title: typeof title === 'string' ? title : '' })
-    }}
-  >
-    <TitleField />
-    {error === undefined ? null : <ErrorNotice error={error} />}
-    <Button type="submit">
-      <Trans>Create document</Trans>
-    </Button>
-  </Form>
-)
+export const NewDocument = ({ onCreate, error, templates = [] }: NewDocumentProps) => {
+  const { t } = useLingui()
+  return (
+    <Form
+      onSubmit={(event) => {
+        event.preventDefault()
+        const form = new FormData(event.currentTarget)
+        const title = form.get('title')
+        const templateId = form.get('templateId')
+        const given = typeof title === 'string' && title.trim() !== '' ? title : undefined
+        onCreate({
+          ...(given === undefined ? {} : { title: given }),
+          ...(typeof templateId === 'string' && templateId !== '' ? { templateId } : {}),
+        })
+      }}
+    >
+      {templates.length === 0 ? null : (
+        <Select name="templateId" defaultValue="" className="grid gap-1">
+          <Label>
+            <Trans>Start from</Trans>
+          </Label>
+          <Button className={`${control} flex w-64 items-center justify-between gap-2 text-left`}>
+            <SelectValue />
+            <ChevronDown size={16} aria-hidden />
+          </Button>
+          <Popover className="min-w-64 rounded-panel border border-line bg-raised p-1 shadow-raise">
+            <ListBox className="text-[14px] outline-none">
+              <ListBoxItem id="" className={menuItem}>
+                {t`An empty document`}
+              </ListBoxItem>
+              {templates.map((template) => (
+                <ListBoxItem
+                  key={template.id}
+                  id={template.id}
+                  textValue={template.title}
+                  className={menuItem}
+                >
+                  <EmojiText text={template.title} />
+                </ListBoxItem>
+              ))}
+            </ListBox>
+          </Popover>
+        </Select>
+      )}
+      {/* With a template, a title left empty is the template's. */}
+      <TitleField required={templates.length === 0} />
+      {error === undefined ? null : <ErrorNotice error={error} />}
+      <Button type="submit">
+        <Trans>Create document</Trans>
+      </Button>
+    </Form>
+  )
+}
 
 interface DocumentPageProps {
   readonly document: DocumentView

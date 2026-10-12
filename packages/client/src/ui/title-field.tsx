@@ -5,14 +5,20 @@ import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import { useState } from 'react'
 import { FieldError, Input, Label, Text, TextField } from 'react-aria-components'
 
-export const TitleField = ({ defaultValue = '' }: { readonly defaultValue?: string }) => {
+export const TitleField = ({
+  defaultValue = '',
+  required = true,
+}: {
+  readonly defaultValue?: string
+  readonly required?: boolean
+}) => {
   const { t } = useLingui()
   const [title, setTitle] = useState(defaultValue)
   const left = documentTitleLimit - title.trim().length
   return (
     <TextField
       name="title"
-      isRequired
+      isRequired={required}
       value={title}
       onChange={setTitle}
       // Checked as the member types, so the field and the form agree at once.
