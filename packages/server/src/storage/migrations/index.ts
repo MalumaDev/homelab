@@ -16,6 +16,7 @@ import { tags } from './0013-tags.ts'
 import { icons } from './0014-icons.ts'
 import { settings } from './0015-settings.ts'
 import { realtime } from './0016-realtime.ts'
+import { versions } from './0017-versions.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -34,4 +35,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0014-icons': icons,
   '0015-settings': settings,
   '0016-realtime': realtime,
+  '0017-versions': versions,
 }

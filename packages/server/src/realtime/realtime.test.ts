@@ -1,69 +1,9 @@
 import { HocuspocusProvider } from '@hocuspocus/provider'
-import { describe, expect, onTestFinished, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import * as Y from 'yjs'
 import { field } from '../test/app.ts'
-import { idOf, team } from '../test/team.ts'
-
-const providers: HocuspocusProvider[] = []
-
-// Until it holds, or fail after two seconds.
-const eventually = async (check: () => boolean | Promise<boolean>): Promise<void> => {
-  const until = Date.now() + 2000
-  while (!(await check())) {
-    if (Date.now() > until) throw new Error('not within two seconds')
-    await new Promise((resolve) => {
-      setTimeout(resolve, 20)
-    })
-  }
-}
-
-// A paragraph typed at the end of a document's shared fragment, as the editor's binding would.
-const type = (doc: Y.Doc, words: string): void => {
-  const paragraph = new Y.XmlElement('paragraph')
-  paragraph.insert(0, [new Y.XmlText(words)])
-  doc.getXmlFragment('default').push([paragraph])
-}
-const holds = (doc: Y.Doc, words: string): boolean =>
-  doc.getXmlFragment('default').toJSON().includes(words)
-
-const setUp = async (settings: Readonly<Record<string, string>> = {}) => {
-  const context = await team(settings)
-  const { as, call, server } = context
-  const address = await server.listen({ host: '127.0.0.1', port: 0 })
-  // Clients gone and the server closed before the test's database is (hooks run last first).
-  onTestFinished(async () => {
-    for (const each of providers.splice(0)) each.destroy()
-    await server.close()
-  })
-  const url = `${address.replace('http', 'ws')}/api/collab`
-  const ticket = async (account: string, document: string) =>
-    call(as(account), 'POST', `/api/documents/${document}/collab`)
-  // A member's browser connected to a document; told when it may no longer write.
-  const connect = async (account: string, document: string) => {
-    const answer = await ticket(account, document)
-    const doc = new Y.Doc()
-    const told: string[] = []
-    const failed: string[] = []
-    const provider = new HocuspocusProvider({
-      url,
-      name: document,
-      document: doc,
-      token: String(field(answer.json(), 'token')),
-      onStateless: ({ payload }) => {
-        told.push(payload)
-      },
-      onAuthenticationFailed: ({ reason }) => {
-        failed.push(reason)
-      },
-    })
-    providers.push(provider)
-    await eventually(() => provider.isSynced)
-    return { doc, provider, told, failed }
-  }
-  const body = async (account: string, document: string) =>
-    String(field((await call(as(account), 'GET', `/api/documents/${document}`)).json(), 'body'))
-  return { ...context, url, ticket, connect, body }
-}
+import { closedAtEnd, collab as setUp, eventually, holds, type } from '../test/collab.ts'
+import { idOf } from '../test/team.ts'
 
 // Real-time editing on the server (FR-C-03, FR-C-05, FR-C-12; decision-2, decision-21).
 describe('real time', () => {
@@ -169,7 +109,7 @@ describe('real time', () => {
         failed.push(reason)
       },
     })
-    providers.push(wrongDocument)
+    closedAtEnd(wrongDocument)
     await eventually(() => failed.length > 0)
   })
 

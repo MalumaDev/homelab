@@ -17,6 +17,7 @@ import { documentAt } from '../access/places.ts'
 import { httpError, type App } from '../app.ts'
 import type { Config } from '../config/config.ts'
 import type { Member } from '../identity/identity.ts'
+import { recordVersion } from './versions.ts'
 import type { DB } from '../storage/database-types.ts'
 
 const byId = z.object({ id: z.string() })
@@ -59,14 +60,37 @@ export const registerRealtime = (
   app: App,
   db: Kysely<DB>,
   authenticate: (request: FastifyRequest) => Promise<Member>,
-  config: Pick<Config, 'collabRate'>,
+  config: Pick<Config, 'collabRate' | 'versionMinutes' | 'collabDebounce'>,
   now: () => Date,
 ): void => {
   // ponytail: tickets in this process's memory; in the database when NFR-004 needs a second process.
   const tickets = new Map<string, { member: Member; documentId: string; until: number }>()
 
+  // Per document open here: since when it is edited without a version, and who changed it last (FR-D-02).
+  const since = new Map<string, number>()
+  const lastAuthor = new Map<string, string>()
+  const interval = config.versionMinutes * 60_000
+
   const hocuspocus = new Hocuspocus({
     quiet: true,
+    debounce: config.collabDebounce,
+    maxDebounce: config.collabDebounce * 5,
+
+    // The last participant gone: a version if anything changed since the one before (FR-D-02).
+    beforeUnloadDocument: async ({ document, documentName }) => {
+      const author = lastAuthor.get(documentName)
+      since.delete(documentName)
+      lastAuthor.delete(documentName)
+      if (author !== undefined) {
+        await recordVersion(
+          db,
+          documentName,
+          fromYDoc(document, profile),
+          author,
+          now().toISOString(),
+        )
+      }
+    },
 
     onAuthenticate: async ({ token, documentName, connectionConfig }) => {
       const ticket = tickets.get(token)
@@ -144,7 +168,10 @@ export const registerRealtime = (
       return document
     },
 
-    onStoreDocument: async ({ document, documentName }) => {
+    onStoreDocument: async ({ document, documentName, lastContext }) => {
+      // Who made the last change, and since when the document is edited without a version (FR-D-02).
+      if (isContext(lastContext)) lastAuthor.set(documentName, lastContext.member.id)
+      if (!since.has(documentName)) since.set(documentName, now().getTime())
       const content = fromYDoc(document, profile)
       const at = now().toISOString()
       await db.transaction().execute(async (trx) => {
@@ -172,6 +199,13 @@ export const registerRealtime = (
           .where('id', '=', documentName)
           .execute()
       })
+      // While it is edited, a version once the interval has passed since the last (FR-D-02).
+      const started = since.get(documentName)
+      const author = lastAuthor.get(documentName)
+      if (started !== undefined && author !== undefined && now().getTime() - started >= interval) {
+        await recordVersion(db, documentName, content, author, now().toISOString())
+        since.set(documentName, now().getTime())
+      }
     },
   })
 
