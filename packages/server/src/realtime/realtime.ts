@@ -8,7 +8,7 @@ import { errorResponse } from '@homelab/contract/errors'
 import { fromMarkdown, toMarkdown } from '@homelab/editor-schema/markdown'
 import { fromYDoc, toYDoc } from '@homelab/editor-schema/state'
 import type { WebSocket } from '@fastify/websocket'
-import { Hocuspocus } from '@hocuspocus/server'
+import { Hocuspocus, isTransactionOrigin } from '@hocuspocus/server'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
 import * as Y from 'yjs'
@@ -66,10 +66,17 @@ export const registerRealtime = (
   // ponytail: tickets in this process's memory; in the database when NFR-004 needs a second process.
   const tickets = new Map<string, { member: Member; documentId: string; until: number }>()
 
-  // Per document open here: since when it is edited without a version, and who changed it last (FR-D-02).
+  // Per document open here: since when it is edited without a version, and every member who changed it
+  // since, in the order of their first change (FR-D-01, FR-D-02).
   const since = new Map<string, number>()
-  const lastAuthor = new Map<string, string>()
+  const authors = new Map<string, string[]>()
   const interval = config.versionMinutes * 60_000
+  const changedBy = (documentName: string, member: string) => {
+    const list = authors.get(documentName) ?? []
+    if (!list.includes(member)) list.push(member)
+    authors.set(documentName, list)
+    if (!since.has(documentName)) since.set(documentName, now().getTime())
+  }
 
   const hocuspocus = new Hocuspocus({
     quiet: true,
@@ -78,18 +85,10 @@ export const registerRealtime = (
 
     // The last participant gone: a version if anything changed since the one before (FR-D-02).
     beforeUnloadDocument: async ({ document, documentName }) => {
-      const author = lastAuthor.get(documentName)
+      const by = authors.get(documentName) ?? []
       since.delete(documentName)
-      lastAuthor.delete(documentName)
-      if (author !== undefined) {
-        await recordVersion(
-          db,
-          documentName,
-          fromYDoc(document, profile),
-          author,
-          now().toISOString(),
-        )
-      }
+      authors.delete(documentName)
+      await recordVersion(db, documentName, fromYDoc(document, profile), by, now().toISOString())
     },
 
     onAuthenticate: async ({ token, documentName, connectionConfig }) => {
@@ -149,6 +148,13 @@ export const registerRealtime = (
         .select('state')
         .where('document_id', '=', documentName)
         .executeTakeFirst()
+      // Each change from here on, by the member whose connection sent it (FR-D-01).
+      document.on('update', (...args: readonly unknown[]) => {
+        const [, origin] = args
+        if (!isTransactionOrigin(origin) || origin.source !== 'connection') return
+        const context: unknown = origin.connection.context
+        if (isContext(context)) changedBy(documentName, context.member.id)
+      })
       if (stored !== undefined) {
         Y.applyUpdate(document, new Uint8Array(stored.state))
         return document
@@ -168,10 +174,7 @@ export const registerRealtime = (
       return document
     },
 
-    onStoreDocument: async ({ document, documentName, lastContext }) => {
-      // Who made the last change, and since when the document is edited without a version (FR-D-02).
-      if (isContext(lastContext)) lastAuthor.set(documentName, lastContext.member.id)
-      if (!since.has(documentName)) since.set(documentName, now().getTime())
+    onStoreDocument: async ({ document, documentName }) => {
       const content = fromYDoc(document, profile)
       const at = now().toISOString()
       await db.transaction().execute(async (trx) => {
@@ -201,10 +204,12 @@ export const registerRealtime = (
       })
       // While it is edited, a version once the interval has passed since the last (FR-D-02).
       const started = since.get(documentName)
-      const author = lastAuthor.get(documentName)
-      if (started !== undefined && author !== undefined && now().getTime() - started >= interval) {
-        await recordVersion(db, documentName, content, author, now().toISOString())
-        since.set(documentName, now().getTime())
+      if (started !== undefined && now().getTime() - started >= interval) {
+        const by = authors.get(documentName) ?? []
+        if (await recordVersion(db, documentName, content, by, now().toISOString())) {
+          authors.delete(documentName)
+          since.set(documentName, now().getTime())
+        }
       }
     },
   })

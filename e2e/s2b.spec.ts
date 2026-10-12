@@ -258,6 +258,9 @@ test('AC-B-14-1 a collection exported from the browser is imported into another,
   const stamp = `${testInfo.project.name} ${Date.now()} ${testInfo.repeatEachIndex}`
   await page.goto('/')
   await page.getByRole('button', { name: 'Bruno Example' }).click()
+  // Signed in before the next page load: on WebKit a load begun while the sign-in still redirects is
+  // interrupted (task-73).
+  await expect(page.getByRole('heading', { name: 'Your collections' })).toBeVisible()
   const create = async (name: string) => {
     await page.goto('/')
     await page.getByLabel('Name').fill(name)
@@ -272,13 +275,9 @@ test('AC-B-14-1 a collection exported from the browser is imported into another,
     .getByRole('link', { name: `Source ${stamp}` })
     .first()
     .click()
-  // Downloaded in a tab of its own: WebKit could leave the page stuck on the next load after a download.
-  const tab = await page.context().newPage()
-  await tab.goto(page.url())
-  const download = tab.waitForEvent('download')
-  await tab.getByRole('link', { name: 'Export' }).click()
+  const download = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Export' }).click()
   const archive = await (await download).path()
-  await tab.close()
 
   await create(`Target ${stamp}`)
   const chooser = page.waitForEvent('filechooser')

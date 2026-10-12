@@ -130,9 +130,14 @@ export interface Tags {
   name: string;
 }
 
+export interface VersionAuthors {
+  agent: string | null;
+  member_id: string;
+  position: number;
+  version_id: string;
+}
+
 export interface Versions {
-  author_agent: string | null;
-  author_member: string;
   content: string;
   created_at: string;
   document_id: string;
@@ -160,6 +165,7 @@ export interface DB {
   shares: Shares;
   sign_ins: SignIns;
   tags: Tags;
+  version_authors: VersionAuthors;
   versions: Versions;
   yjs_state: YjsState;
 }

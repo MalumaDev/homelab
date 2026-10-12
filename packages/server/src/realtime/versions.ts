@@ -1,6 +1,7 @@
 // A document's versions while it is edited in real time (FR-D-01, FR-D-02): one at most every interval and
-// one when the last participant leaves, each only when something changed since the one before, by whoever
-// made the last change; the editor's JSON kept as it was. S4 reads, compares and restores them.
+// one when the last participant leaves, each only when something changed since the one before, naming every
+// member who changed it since, in the order of their first change; the editor's JSON kept as it was. S4 reads,
+// compares and restores them.
 import { randomUUID } from 'node:crypto'
 import type { JSONContent } from '@tiptap/core'
 import type { Kysely } from 'kysely'
@@ -10,7 +11,7 @@ export const recordVersion = async (
   db: Kysely<DB>,
   documentId: string,
   content: JSONContent,
-  authorMember: string,
+  authors: readonly string[],
   at: string,
 ): Promise<boolean> => {
   const text = JSON.stringify(content)
@@ -20,17 +21,24 @@ export const recordVersion = async (
     .where('document_id', '=', documentId)
     .orderBy('created_at', 'desc')
     .executeTakeFirst()
-  if (last?.content === text) return false
-  await db
-    .insertInto('versions')
-    .values({
-      id: randomUUID(),
-      document_id: documentId,
-      author_member: authorMember,
-      author_agent: null,
-      created_at: at,
-      content: text,
-    })
-    .execute()
+  if (authors.length === 0 || last?.content === text) return false
+  const id = randomUUID()
+  await db.transaction().execute(async (trx) => {
+    await trx
+      .insertInto('versions')
+      .values({ id, document_id: documentId, created_at: at, content: text })
+      .execute()
+    await trx
+      .insertInto('version_authors')
+      .values(
+        authors.map((member, position) => ({
+          version_id: id,
+          position,
+          member_id: member,
+          agent: null,
+        })),
+      )
+      .execute()
+  })
   return true
 }

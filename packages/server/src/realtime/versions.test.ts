@@ -16,13 +16,25 @@ const setUp = async () => {
   const time = clock()
   // Stores within 20 ms of a change, so a test does not wait the default 2 s for each.
   const context = await collab({ HOMELAB_COLLAB_DEBOUNCE_MS: '20' }, time.now)
-  const versions = async () =>
-    context.db
+  // Each version with its authors, in order.
+  const versions = async () => {
+    const rows = await context.db
       .selectFrom('versions')
-      .select(['author_member', 'author_agent', 'created_at', 'content'])
+      .select(['id', 'created_at', 'content'])
       .where('document_id', '=', context.open)
       .orderBy('created_at')
       .execute()
+    const by = await context.db
+      .selectFrom('version_authors')
+      .select(['version_id', 'member_id', 'agent'])
+      .orderBy('position')
+      .execute()
+    return rows.map((row) => ({
+      ...row,
+      authors: by.filter((each) => each.version_id === row.id).map((each) => each.member_id),
+      agents: by.filter((each) => each.version_id === row.id).map((each) => each.agent),
+    }))
+  }
   return { ...context, time, versions }
 }
 
@@ -47,7 +59,7 @@ describe('versions', () => {
     expect(made.length).toBeGreaterThan(1)
     expect(made.at(-1)?.content).toContain('minute 11')
     const writerId = await memberId('sub-writer')
-    expect(made.every((version) => version.author_member === writerId)).toBe(true)
+    expect(made.every((version) => version.authors.join() === writerId)).toBe(true)
   })
 
   test('AC-D-01-1 a version says when and by whom, each member’s change their own', async () => {
@@ -64,10 +76,32 @@ describe('versions', () => {
     admin.provider.destroy()
     await eventually(async () => (await versions()).length === 2)
     const [first, second] = await versions()
-    expect(first?.author_member).toBe(await memberId('sub-writer'))
-    expect(second?.author_member).toBe(await memberId('sub-coll-admin'))
-    expect(first?.author_agent).toBeNull()
+    expect(first?.authors).toEqual([await memberId('sub-writer')])
+    expect(second?.authors).toEqual([await memberId('sub-coll-admin')])
+    expect(first?.agents).toEqual([null])
     expect(Date.parse(second?.created_at ?? '') - Date.parse(first?.created_at ?? '')).toBe(120_000)
+  })
+
+  test('AC-D-01-3 two members who both change a document before the next version are both named, the first first', async () => {
+    const { open, connect, body, versions, memberId } = await setUp()
+    const admin = await connect('sub-coll-admin', open)
+    const writer = await connect('sub-writer', open)
+    type(admin.doc, 'first from the administrator')
+    await eventually(async () =>
+      (await body('sub-writer', open)).includes('first from the administrator'),
+    )
+    type(writer.doc, 'then from the writer')
+    type(admin.doc, 'and the administrator again')
+    await eventually(async () =>
+      (await body('sub-writer', open)).includes('and the administrator again'),
+    )
+    writer.provider.destroy()
+    admin.provider.destroy()
+    await eventually(async () => (await versions()).length === 1)
+    expect((await versions())[0]?.authors).toEqual([
+      await memberId('sub-coll-admin'),
+      await memberId('sub-writer'),
+    ])
   })
 
   test('a document opened and left unchanged records no version', async () => {
