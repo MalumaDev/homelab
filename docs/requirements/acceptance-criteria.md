@@ -253,6 +253,16 @@ destination, then the drop is refused.
 **AC-B-23-3 (FR-B-23)** Given an editor who drags a document into another shared collection, when the confirmation
 shows, then it names the destination and warns that the people who may read it can change.
 
+**AC-B-24-1 (FR-B-24)** Given a document using every element of FR-C-01 with an image, when a member exports it
+as HTML and opens the file with no network, then every element shows as in the system, colours, alignment and
+merged cells included, the image shows, and the file holds no script.
+
+**AC-B-24-2 (FR-B-24)** Given a document, when a member prints it, then the pages hold its title and content only,
+with no sidebar, toolbar or button, and every element visible.
+
+**AC-B-24-3 (FR-B-24, FR-A-16)** Given a document with a text colour and merged cells, when someone opens its
+share link, then the colour and the merged cells show.
+
 **AC-B-18-1 (FR-B-18)** Given a member creating or renaming a document, when the title has 101 characters,
 then it is refused with the limit of 100 stated, in the interface and in the API; when it has 100, it
 is kept; when 85 are typed, the form shows that 15 are left.
