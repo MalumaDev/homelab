@@ -80,6 +80,35 @@ Checked as decision-21 was, at primary sources, in three strands (2026-10-12).
 - **Share links:** the token in the image's path serves as the capability, revoked with the link;
   `Referrer-Policy: no-referrer` keeps it from other sites; the logs already hide share tokens (NFR-014).
 
+### SVG shown inline (owner, 2026-10-12)
+
+The owner asked for SVGs to be shown in documents, for charts and diagrams, and how others do it. At primary
+sources (their code, and headers fetched on 2026-10-12):
+
+| Product | How an uploaded SVG is shown | Source |
+|---|---|---|
+| GitHub (and Gitea, which copied it) | In `<img>`; served as `image/svg+xml` with `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox` and `nosniff` | headers of `raw.githubusercontent.com`, observed; Gitea PR #14101 |
+| GitLab | In `<img>`; served with `Content-Disposition: attachment` and `nosniff`; SVG listed as `DANGEROUS_IMAGE_EXT`, "only embedded inline with proper filtering" | `lib/gitlab/file_type_detection.rb`; CVE-2020-13339 and CVE-2020-13271 were SVG XSS |
+| Outline, Mattermost, Docmost | In `<img>`, the file served as a download; Outline: SVGs "can contain JS" | `server/storage/files/BaseStorage.ts`; `files.go`; `attachment.controller.ts` |
+| Discourse | Off by default; cleaned on the server against an allow-list of 23 elements with an XML parser, served with `CSP: sandbox` | `lib/upload_creator.rb` `clean_svg!`; CVE-2023-30538 |
+| MediaWiki | Refused at upload when it holds scripts (a deny-list), thumbnails rasterized by `rsvg-convert` | `includes/Upload/UploadVerification.php` |
+| Nextcloud | Preview rasterized by Imagick; refused when it holds any `href` | `lib/private/Preview/SVG.php`; CVE-2024-52515 |
+| BookStack, Confluence | Not shown (BookStack's gallery: raster only; CVE-2026-84695 came through its drawings) | `ImageService.php`; CONFSERVER-25873 |
+
+- In `<img>` an SVG runs in "secure animated mode": no script, no external resource (SVG Integration). Opened
+  directly, `sandbox` gives it an opaque origin and no script, in every browser since 2016; ignored in `<meta>`
+  and in report-only headers (MDN). With `default-src 'none'`, `<use href>` to elsewhere and CSS `url()` load
+  nothing; `javascript:` links and `<foreignObject>` scripts need script, which `sandbox` refuses. One escape is
+  known, CVE-2021-43543 (Firefox's sandbox, fixed in 95). GitLab shows SVGs in `<img>` though they are served
+  `attachment`.
+- Cleaning on the server: DOMPurify needs a DOM (its README calls happy-dom "not considered safe"; 21 of its
+  ~30 advisories came in 2026); a pure XML allow-list (Discourse's way) needs a parser of its own, and Node's
+  are unmaintained (`saxes` 6.0.0, 2021) or advisory-heavy (`@xmldom/xmldom`, 20 in 2026; `fast-xml-parser`,
+  entity expansion). Rasterizing: `@resvg/resvg-js` unreleased since 2024-03-26; `sharp`'s librsvg had an
+  advisory on 2026-10-06; and a PNG loses text and sharpness.
+- The one way an SVG becomes XSS here is reaching the page's DOM other than through `<img>` (`innerHTML`,
+  `<object>`, `<embed>`, `<iframe>`, an editor node that inlines markup); a test keeps that from happening.
+
 ## Decision
 
 Proposed:
@@ -92,13 +121,18 @@ Proposed:
    removed on any failure. Rate limited (NFR-012). The browser sends it with `XMLHttpRequest`, for its
    progress. No `@fastify/multipart`.
 2. **The type from the first bytes, by our own check**: PNG, JPEG, GIF, WebP and AVIF by their signatures
-   (WHATWG MIME Sniffing §6.1; AVIF's `ftyp` brand). These are the only types shown in a document or set as a
-   cover. Every other file, SVG and HTML included, is stored and served as `application/octet-stream`, whatever
-   the browser declared. No `file-type`, no re-encoding.
+   (WHATWG MIME Sniffing §6.1; AVIF's `ftyp` brand), and SVG by its root element (`<svg` in the SVG namespace,
+   after an optional XML declaration, comments and doctype, in the first kilobyte). These six are shown in a
+   document; the five raster types may also be a cover. Every other file, HTML included, is stored and served
+   as `application/octet-stream`, whatever the browser declared. No `file-type`, no re-encoding, no cleaning.
 3. **Served with sandboxing headers**, through `@fastify/static`'s `sendFile` after the permission check (FR-C-11):
    `Content-Security-Policy: default-src 'none'; sandbox`, `X-Content-Type-Options: nosniff`,
-   `Cross-Origin-Resource-Policy: same-origin`; images `Content-Type` as detected and
-   `Content-Disposition: inline`, `Cache-Control: private, no-cache` with ETag; every other file
+   `Cross-Origin-Resource-Policy: same-origin`; raster images `Content-Type` as detected and
+   `Content-Disposition: inline`, `Cache-Control: private, no-cache` with ETag; **SVG as GitHub and GitLab
+   together**: `image/svg+xml`, `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline';
+   sandbox` (its own `<style>` may draw it), `Content-Disposition: attachment` (opened directly, it is saved,
+   not shown), `nosniff`, `Cache-Control: private, no-cache`; shown in a document only by `<img src>`, never
+   inlined into the page, a test holding it; every other file
    `application/octet-stream`, `Content-Disposition: attachment` with `filename` and `filename*`,
    `Cache-Control: private, no-store`. One domain; a separate one for user content only if attachments ever
    become reachable without a session beyond share links.
@@ -115,8 +149,11 @@ Proposed:
 ## Consequences
 
 - No new dependency for uploads or types; one for headers (`@fastify/helmet`), which decision-10 already named.
-- An attached HTML, SVG or script file is always a download, opened in an opaque origin if opened at all
-  (AC-C-10-3); images come only from the five raster types.
+- An attached HTML or script file is always a download, opened in an opaque origin if opened at all
+  (AC-C-10-3); charts and diagrams in SVG show in documents, drawn by `<img>` where no script runs, and their
+  address opened directly saves the file in a sandbox (owner, 2026-10-12).
+- A product built this way stays safe only while SVGs reach the page through `<img>` alone: the editor's image
+  node draws `<img>`, and a test fails if an SVG's markup ever enters the page.
 - Every page gets a CSP and the app cannot be framed; a style the CSP blocks shows as a broken screen, which
   the report-only pass and the end-to-end suite catch before enforcing.
 - Upload progress needs `XMLHttpRequest` in one place of the client, beside `fetch` everywhere else.
