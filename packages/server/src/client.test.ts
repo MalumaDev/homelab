@@ -12,7 +12,10 @@ const clientBuild = (): string => {
     rmSync(dir, { recursive: true, force: true })
   })
   mkdirSync(join(dir, 'assets'))
-  writeFileSync(join(dir, 'index.html'), '<!doctype html><title>homelab</title>')
+  writeFileSync(
+    join(dir, 'index.html'),
+    '<!doctype html><html><head><title>homelab</title></head></html>',
+  )
   writeFileSync(join(dir, 'assets', 'app-1a2b.js'), 'console.log(1)')
   return dir
 }
@@ -34,6 +37,17 @@ describe('the client, served by the server', () => {
       expect(response.headers['content-type']).toMatch(/^text\/html/)
       expect(response.body).toMatch(/<title>homelab<\/title>/)
     }
+  })
+
+  test('AC-NFR-013-2 a page tells the client the nonce its policy allows for the styles it adds', async () => {
+    const { server, session } = await setUp()
+    const page = await server.inject({ url: '/', cookies: { homelab_session: session } })
+    const nonce = /<meta property="csp-nonce" nonce="([\w+/=-]{22,})" \/>/.exec(page.body)?.[1]
+    expect(String(page.headers['content-security-policy'])).toContain(
+      `style-src 'self' 'nonce-${String(nonce)}';`,
+    )
+    const again = await server.inject({ url: '/', cookies: { homelab_session: session } })
+    expect(again.body).not.toContain(String(nonce))
   })
 
   test('the client’s assets need no session and may be cached for good', async () => {

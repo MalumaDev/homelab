@@ -2,7 +2,8 @@
 // administrator, a collection administrator, a writer and a reader; on every browser and size of
 // playwright.config.ts, with an accessibility check on every screen (NFR-020).
 import { AxeBuilder } from '@axe-core/playwright'
-import { test as base, expect, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { test as base } from './policy.ts'
 
 const accessible = async (page: Page): Promise<void> => {
   const result = await it.step('axe', async () =>
@@ -15,7 +16,7 @@ const accessible = async (page: Page): Promise<void> => {
 
 // Each member in a browser of their own, as the project sets it up.
 const it = base.extend<{ readonly member: (account: string) => Promise<Page> }>({
-  member: async ({ browser }, provide, testInfo) => {
+  member: async ({ browser, watch }, provide, testInfo) => {
     const { baseURL, viewport, userAgent } = testInfo.project.use
     await provide(async (account) => {
       const context = await browser.newContext({
@@ -23,6 +24,7 @@ const it = base.extend<{ readonly member: (account: string) => Promise<Page> }>(
         ...(viewport === undefined ? {} : { viewport }),
         ...(userAgent === undefined ? {} : { userAgent }),
       })
+      await watch(context)
       const page = await context.newPage()
       await page.goto('/')
       await page.getByRole('button', { name: account }).click()

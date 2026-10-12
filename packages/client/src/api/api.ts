@@ -28,6 +28,7 @@ import type { Hue, TagList } from '@homelab/contract/tags'
 import type { Icon } from '@homelab/contract/icons'
 import type { Settings, SettingsView } from '@homelab/contract/settings'
 import type { ImportResult } from '@homelab/contract/archive'
+import type { Attachment } from '@homelab/contract/attachments'
 
 type Fetcher = (path: string, init: RequestInit) => Promise<Response>
 
@@ -71,11 +72,46 @@ interface ApiOptions {
   readonly onStale?: (served: string) => void
 }
 
+interface Reply {
+  readonly status: number
+  readonly served: string | null
+  readonly parsed: unknown
+}
+
+// A file sent as it is, with its progress, which fetch does not report: the client's one XMLHttpRequest
+// (decision-22 point 1).
+const sent = async (
+  path: string,
+  file: Blob,
+  onProgress: (share: number) => void,
+): Promise<Reply> => {
+  const xhr = new XMLHttpRequest()
+  const finished = new Promise<void>((resolve, reject) => {
+    xhr.upload.addEventListener('progress', (event) => {
+      if (event.lengthComputable) onProgress(event.loaded / event.total)
+    })
+    xhr.addEventListener('load', () => {
+      resolve()
+    })
+    xhr.addEventListener('error', () => {
+      reject(new TypeError('the upload failed'))
+    })
+  })
+  xhr.open('PUT', path)
+  xhr.setRequestHeader('content-type', 'application/octet-stream')
+  xhr.send(file)
+  await finished
+  return {
+    status: xhr.status,
+    served: xhr.getResponseHeader('x-release'),
+    parsed: xhr.responseText === '' ? undefined : JSON.parse(xhr.responseText),
+  }
+}
+
 export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => {
   let stale = false
 
-  const request = async <Answer>(method: string, path: string, body?: unknown): Promise<Answer> => {
-    if (stale) throw new StaleRelease()
+  const fetched = async (method: string, path: string, body?: unknown): Promise<Reply> => {
     const response = await fetcher(path, {
       method,
       credentials: 'same-origin',
@@ -85,14 +121,30 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
           ? { headers: { 'content-type': 'application/zip' }, body }
           : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
     })
-    const served = response.headers.get('x-release')
+    return {
+      status: response.status,
+      served: response.headers.get('x-release'),
+      parsed: response.status === 204 ? undefined : await response.json(),
+    }
+  }
+
+  const request = async <Answer>(
+    method: string,
+    path: string,
+    body?: unknown,
+    onProgress?: (share: number) => void,
+  ): Promise<Answer> => {
+    if (stale) throw new StaleRelease()
+    const { status, served, parsed } =
+      onProgress !== undefined && body instanceof Blob
+        ? await sent(path, body, onProgress)
+        : await fetched(method, path, body)
     if (served !== null && served !== release) {
       stale = true
       onStale?.(served)
       throw new StaleRelease()
     }
-    const parsed: unknown = response.status === 204 ? undefined : await response.json()
-    if (!response.ok) throw new ApiError(response.status, parsed)
+    if (status < 200 || status > 299) throw new ApiError(status, parsed)
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the trust boundary of decision-15 point 4: the server validated this answer against the contract
     return parsed as Answer
   }
@@ -159,6 +211,16 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
         'POST',
         `/api/documents/${id(documentId)}/collab`,
       ),
+    // A file attached to a document, its progress told as it goes (FR-C-10).
+    uploadAttachment: async (documentId: string, file: File, onProgress: (share: number) => void) =>
+      request<Attachment>(
+        'PUT',
+        `/api/documents/${id(documentId)}/attachments?name=${encodeURIComponent(file.name)}`,
+        file,
+        onProgress,
+      ),
+    setCover: async (documentId: string, attachmentId: string | null) =>
+      request<undefined>('PUT', `/api/documents/${id(documentId)}/cover`, { attachmentId }),
     // A collection's archive is downloaded by the browser itself, from this address (FR-B-13).
     exportAddress: (collectionId: string) => `/api/collections/${id(collectionId)}/export`,
     importArchive: async (collectionId: string, archive: Blob) =>

@@ -85,6 +85,7 @@ describe('the documents of a collection', () => {
           ownStatus: 'active',
           tags: [],
           icon: null,
+          cover: null,
         }}
       />,
     )
@@ -112,6 +113,7 @@ describe('the documents of a collection', () => {
           ownStatus: 'active',
           tags: [],
           icon: null,
+          cover: null,
         }}
       />,
     )
@@ -123,6 +125,36 @@ describe('the documents of a collection', () => {
       .element(crumbs.getByRole('link', { name: 'Accounts' }))
       .toHaveAttribute('href', '/documents/d2')
     await expect.element(crumbs.getByText('Setup')).toHaveAttribute('aria-current', 'page')
+    expect(await accessibilityViolations()).toEqual([])
+  })
+
+  test('AC-C-10-2 a document with a cover shows it above its title; an editor may remove it', async () => {
+    let removed = false
+    const screen = await show(
+      <DocumentPage
+        document={{
+          id: 'd1',
+          collectionId: 'c1',
+          title: 'Plan',
+          body: '',
+          createdAt: '2026-10-07T08:00:00.000Z',
+          ancestors: [],
+          editable: true,
+          status: 'active',
+          ownStatus: 'active',
+          tags: [],
+          icon: null,
+          cover: 'a-cover',
+        }}
+        onRemoveCover={() => {
+          removed = true
+        }}
+      />,
+    )
+    const cover = screen.container.querySelector('img[src="/api/attachments/a-cover"]')
+    expect(cover?.getAttribute('alt')).toBe('')
+    await userEvent.click(screen.getByRole('button', { name: 'Remove cover' }))
+    expect(removed).toBe(true)
     expect(await accessibilityViolations()).toEqual([])
   })
 

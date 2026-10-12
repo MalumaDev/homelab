@@ -1,7 +1,8 @@
 // S1's exit, as a member walks it (docs/plans/s1-walking-skeleton.md), on every browser and size of
 // playwright.config.ts, with an accessibility check on every screen (NFR-020).
 import { AxeBuilder } from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { test } from './policy.ts'
 
 const signInAs = async (page: Page, account: string): Promise<void> => {
   await page.goto('/')

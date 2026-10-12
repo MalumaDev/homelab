@@ -95,3 +95,18 @@ describe('release version', () => {
     }
   })
 })
+
+describe('security headers', () => {
+  test('AC-NFR-013-2 every answer carries the strict policy; an attachment keeps its own', async () => {
+    const { server } = await start()
+    for (const url of ['/health/live', '/api/nowhere']) {
+      const response = await server.inject(url)
+      expect(String(response.headers['content-security-policy'])).toMatch(
+        /^default-src 'self';script-src 'self';style-src 'self' 'nonce-[\w+/=-]+';style-src-attr 'unsafe-inline';img-src 'self' data: blob:;font-src 'self';connect-src 'self';object-src 'none';base-uri 'none';form-action 'self';frame-ancestors 'none'$/,
+      )
+      expect(response.headers['referrer-policy']).toBe('no-referrer')
+      expect(response.headers['x-frame-options']).toBe('DENY')
+      expect(response.headers['x-content-type-options']).toBe('nosniff')
+    }
+  })
+})

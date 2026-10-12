@@ -5,6 +5,7 @@
 // Yjs state is the stored form; the editor's JSON and its markdown are made from it whenever it is stored.
 import { randomBytes } from 'node:crypto'
 import { errorResponse } from '@homelab/contract/errors'
+import { attachmentsIn } from '@homelab/editor-schema/attachments'
 import { fromMarkdown, toMarkdown } from '@homelab/editor-schema/markdown'
 import { fromYDoc, toYDoc } from '@homelab/editor-schema/state'
 import type { WebSocket } from '@fastify/websocket'
@@ -15,6 +16,7 @@ import * as Y from 'yjs'
 import { z } from 'zod'
 import { documentAt } from '../access/places.ts'
 import { httpError, type App } from '../app.ts'
+import { referTo } from '../content/attachments.ts'
 import type { Config } from '../config/config.ts'
 import type { Member } from '../identity/identity.ts'
 import { recordVersion } from './versions.ts'
@@ -201,6 +203,7 @@ export const registerRealtime = (
           })
           .where('id', '=', documentName)
           .execute()
+        await referTo(trx, documentName, attachmentsIn(content))
       })
       // While it is edited, a version once the interval has passed since the last (FR-D-02).
       const started = since.get(documentName)

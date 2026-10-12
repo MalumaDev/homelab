@@ -64,7 +64,7 @@
           },
           {
             "from": "lib",
-            "name": ["URL", "RequestInit", "Response", "File", "HTMLElement"]
+            "name": ["URL", "RequestInit", "Response", "File", "HTMLElement", "Uint8Array"]
           },
           {
             "from": "package",
@@ -144,12 +144,12 @@
           {
             "from": "package",
             "package": "@playwright/test",
-            "name": ["Page"]
+            "name": ["Page", "BrowserContext"]
           },
           {
             "from": "package",
             "package": "playwright-core",
-            "name": ["Page"]
+            "name": ["Page", "BrowserContext"]
           }
         ]
       }
@@ -194,7 +194,7 @@
     "import/no-unassigned-import": [
       "error",
       {
-        "allow": ["**/*.css"]
+        "allow": ["**/*.css", "@homelab/contract/browser"]
       }
     ]
   },

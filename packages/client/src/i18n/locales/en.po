@@ -23,6 +23,14 @@ msgstr "{left, plural, one {# character left} other {# characters left}}"
 msgid "{name} (agent)"
 msgstr "{name} (agent)"
 
+#: src/shell/document-editor.tsx
+msgid "{name} could not be attached."
+msgstr "{name} could not be attached."
+
+#: src/shell/document-editor.tsx
+msgid "{name} is larger than {most}, the most a file may be."
+msgstr "{name} is larger than {most}, the most a file may be."
+
 #: src/views/archive.tsx
 msgid "{path} expands more than 100 times"
 msgstr "{path} expands more than 100 times"
@@ -66,6 +74,10 @@ msgstr "A document never gives more than the level above it."
 #: src/views/archive.tsx
 msgid "a document of that name is already there"
 msgstr "a document of that name is already there"
+
+#: src/routes/documents.$documentId.tsx
+msgid "A drawing (SVG) cannot be a cover; choose a photo or picture."
+msgstr "A drawing (SVG) cannot be a cover; choose a photo or picture."
 
 #: src/views/about.tsx
 msgid "A knowledge base for your team: nested documents, shared by group, with their history."
@@ -266,6 +278,10 @@ msgid "Decline"
 msgstr "Decline"
 
 #: src/views/editor/float-bar.tsx
+msgid "Decorative"
+msgstr "Decorative"
+
+#: src/views/editor/float-bar.tsx
 msgid "Default colour"
 msgstr "Default colour"
 
@@ -276,6 +292,10 @@ msgstr "Delete permanently"
 #: src/views/lifecycle.tsx
 msgid "Delete this document and every document under it for good? This cannot be undone."
 msgstr "Delete this document and every document under it for good? This cannot be undone."
+
+#: src/views/editor/float-bar.tsx
+msgid "Describe the image"
+msgstr "Describe the image"
 
 #: src/shell/account-menu.tsx
 msgid "Device"
@@ -341,6 +361,10 @@ msgid "Export"
 msgstr "Export"
 
 #: src/views/editor/editor.tsx
+msgid "File"
+msgstr "File"
+
+#: src/views/editor/editor.tsx
 msgid "Footnote"
 msgstr "Footnote"
 
@@ -399,6 +423,15 @@ msgstr "Icons: <0>Lucide</0> (ISC)."
 #: src/ui/feedback.tsx
 msgid "If it happens again, give this code to an administrator: {requestId}"
 msgstr "If it happens again, give this code to an administrator: {requestId}"
+
+#: src/views/editor/editor.tsx
+#: src/views/editor/float-bar.tsx
+msgid "Image"
+msgstr "Image"
+
+#: src/views/editor/float-bar.tsx
+msgid "Image description"
+msgstr "Image description"
 
 #: src/views/archive.tsx
 msgid "Import an archive"
@@ -720,6 +753,10 @@ msgstr "Remove"
 msgid "Remove {name}"
 msgstr "Remove {name}"
 
+#: src/views/documents.tsx
+msgid "Remove cover"
+msgstr "Remove cover"
+
 #: src/views/icon-picker.tsx
 msgid "Remove icon"
 msgstr "Remove icon"
@@ -924,6 +961,14 @@ msgstr "Unarchive"
 #: src/views/editor/float-bar.tsx
 msgid "Underline"
 msgstr "Underline"
+
+#: src/shell/document-editor.tsx
+msgid "Uploading {name}: {percent}%"
+msgstr "Uploading {name}: {percent}%"
+
+#: src/views/editor/float-bar.tsx
+msgid "Use as cover"
+msgstr "Use as cover"
 
 #: src/shell/access.tsx
 msgid "Waiting for an answer"

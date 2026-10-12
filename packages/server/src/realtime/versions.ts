@@ -3,8 +3,10 @@
 // member who changed it since, in the order of their first change; the editor's JSON kept as it was. S4 reads,
 // compares and restores them.
 import { randomUUID } from 'node:crypto'
+import { attachmentsIn } from '@homelab/editor-schema/attachments'
 import type { JSONContent } from '@tiptap/core'
 import type { Kysely } from 'kysely'
+import { referTo } from '../content/attachments.ts'
 import type { DB } from '../storage/database-types.ts'
 
 export const recordVersion = async (
@@ -28,6 +30,7 @@ export const recordVersion = async (
       .insertInto('versions')
       .values({ id, document_id: documentId, created_at: at, content: text })
       .execute()
+    await referTo(trx, documentId, attachmentsIn(content))
     await trx
       .insertInto('version_authors')
       .values(

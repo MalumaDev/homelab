@@ -1,7 +1,8 @@
 // S2b in a real browser (docs/plans/s2b-sharing-organising.md), on every browser and size of
 // playwright.config.ts, with an accessibility check on every screen (NFR-020).
 import { AxeBuilder } from '@axe-core/playwright'
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
+import { test } from './policy.ts'
 
 const accessible = async (page: Page): Promise<void> => {
   const result = await new AxeBuilder({ page })
@@ -82,6 +83,7 @@ test('AC-B-22-2 a collection moves when dragged by its handle, and not when drag
 test('AC-A-16-1 a public link shows the document without a session, and nothing else; revoked, it says so', async ({
   page,
   browser,
+  watch,
 }, testInfo) => {
   const name = `Shared ${testInfo.project.name} ${Date.now()}`
   await page.goto('/')
@@ -102,6 +104,7 @@ test('AC-A-16-1 a public link shows the document without a session, and nothing 
   // Someone with no session, in a browser of their own.
   const { viewport } = testInfo.project.use
   const outside = await browser.newContext(viewport === undefined ? {} : { viewport })
+  await watch(outside)
   const reader = await outside.newPage()
   await reader.goto(address)
   await expect(reader.getByRole('heading', { level: 1 })).toHaveText('Handover')

@@ -165,3 +165,15 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
 - **Rule:** a step that makes every page heavier runs the full suite three times before it closes; a check
   that runs past its time on one browser is looked at for its cost (WebKit at density 2) before its time is
   raised; and a component that may be recreated is tested once in the real page, not only in its story.
+
+## L-019 A test that times out is traced before anything is changed (2026-10-12)
+
+- **What happened:** in S3a step 7, `emoji-text`'s first story timed out at 15 s in every full run and passed
+  alone. A fix guessed from the symptom (a request that hangs, a connection limit) would have been wrong: a
+  Playwright trace (`vitest run --browser.trace=retain-on-failure`) showed the play starting 14 s into the
+  test, its time spent loading modules cold while the server's tests and both browser projects ran at once.
+  Separately, the client was written before its tests, and its first real page found a defect no story could
+  (the editor made again on every render).
+- **Rule:** a timeout is traced first, its time placed, and fixed where it is spent, never by raising the
+  time (workflow.md §3); the server's tests run before the browser projects (`pnpm run test`). A client
+  change keeps the order of workflow.md §2, its story or real-page test failing first.

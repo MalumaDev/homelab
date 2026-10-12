@@ -9,6 +9,22 @@ export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   ? ColumnType<S, I | undefined, U>
   : ColumnType<T, T | undefined, T>;
 
+export interface AttachmentRefs {
+  attachment_id: string;
+  document_id: string;
+}
+
+export interface Attachments {
+  created_at: string;
+  document_id: string | null;
+  id: string;
+  kind: string;
+  name: string;
+  size: number;
+  type: string;
+  uploaded_by: string;
+}
+
 export interface Audit {
   action: string;
   actor_agent: string | null;
@@ -40,6 +56,7 @@ export interface Documents {
   body: Generated<string>;
   collection_id: string;
   content: string | null;
+  cover: string | null;
   created_at: string;
   created_by: string;
   icon: string | null;
@@ -151,6 +168,8 @@ export interface YjsState {
 }
 
 export interface DB {
+  attachment_refs: AttachmentRefs;
+  attachments: Attachments;
   audit: Audit;
   collection_order: CollectionOrder;
   collections: Collections;

@@ -11,6 +11,7 @@ import { TextAlign } from '@tiptap/extension-text-align'
 import { Color, TextStyle } from '@tiptap/extension-text-style'
 import { StarterKit } from '@tiptap/starter-kit'
 import { common, createLowlight } from 'lowlight'
+import { AttachedFile, AttachedImage } from './attachments.ts'
 import { Callout } from './callout.ts'
 import { Footnote, FootnoteReference } from './footnotes.ts'
 import { Indent } from './indent.ts'
@@ -48,6 +49,8 @@ const shared = (underline: boolean): AnyExtension[] => [
   Callout,
   FootnoteReference,
   Footnote,
+  AttachedImage,
+  AttachedFile,
 ]
 
 export const extensionsFor = (profile: Profile): AnyExtension[] =>
