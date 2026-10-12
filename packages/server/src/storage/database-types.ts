@@ -39,6 +39,7 @@ export interface Collections {
 export interface Documents {
   body: Generated<string>;
   collection_id: string;
+  content: string | null;
   created_at: string;
   created_by: string;
   icon: string | null;
@@ -129,6 +130,12 @@ export interface Tags {
   name: string;
 }
 
+export interface YjsState {
+  document_id: string;
+  state: Buffer;
+  updated_at: string;
+}
+
 export interface DB {
   audit: Audit;
   collection_order: CollectionOrder;
@@ -144,4 +151,5 @@ export interface DB {
   shares: Shares;
   sign_ins: SignIns;
   tags: Tags;
+  yjs_state: YjsState;
 }

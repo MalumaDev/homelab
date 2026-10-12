@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-08 17:35'
-updated_date: '2026-10-08 21:33'
+updated_date: '2026-10-12 08:16'
 labels:
   - bug
 dependencies: []
@@ -33,4 +33,6 @@ In S2b step 10, the full Playwright run failed 2 times in 4 on AC-B-23-1 (e2e/s2
 2026-10-08, S2b step 12: a full run failed once on AC-B-23-1 at firefox-360px (page.goto: NS_ERROR_FAILURE under load); the next full run passed (74 passed, 4 skipped).
 
 2026-10-08, S3a step 2: a full run timed out once on packages/server/src/main.test.ts (it spawns the server, 8.1 s against vitest's 5 s under load); alone it passed, and the next full run passed (328 tests).
+
+2026-10-12, S3a step 3: a full run timed out once on s2a.spec.ts at webkit-desktop (the four-browser test past its 90 s); the next full run passed (80 passed, 4 skipped). Note: --repeat-each makes the S2a test reuse collection names (Date.now()), so it fails in repeats on main too; not a regression.
 <!-- SECTION:NOTES:END -->

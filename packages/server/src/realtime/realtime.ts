@@ -1,0 +1,203 @@
+// Real-time editing (components.md `content`; FR-C-03, FR-C-05, FR-C-12; decision-2, decision-21): Hocuspocus
+// on Fastify's port through @fastify/websocket. A member asks for a ticket over their session; the ticket opens
+// one document once, for a minute, read-only for whoever may not write it. Every change is checked against the
+// member's right at that moment: once it is gone, the connection turns read-only and the client is told. The
+// Yjs state is the stored form; the editor's JSON and its markdown are made from it whenever it is stored.
+import { randomBytes } from 'node:crypto'
+import { errorResponse } from '@homelab/contract/errors'
+import { fromMarkdown, toMarkdown } from '@homelab/editor-schema/markdown'
+import { fromYDoc, toYDoc } from '@homelab/editor-schema/state'
+import type { WebSocket } from '@fastify/websocket'
+import { Hocuspocus } from '@hocuspocus/server'
+import type { FastifyRequest } from 'fastify'
+import type { Kysely } from 'kysely'
+import * as Y from 'yjs'
+import { z } from 'zod'
+import { documentAt } from '../access/places.ts'
+import { httpError, type App } from '../app.ts'
+import type { Config } from '../config/config.ts'
+import type { Member } from '../identity/identity.ts'
+import type { DB } from '../storage/database-types.ts'
+
+const byId = z.object({ id: z.string() })
+
+const ticketLife = 60_000
+
+// Database collections hold the full profile (FR-C-01); git collections arrive with S3b.
+const profile = 'full'
+
+interface Context {
+  readonly member: Member
+}
+
+const isContext = (value: unknown): value is Context =>
+  typeof value === 'object' && value !== null && typeof Reflect.get(value, 'member') === 'object'
+
+// Who may change a document now: an editor of it, and not while it is in the trash (FR-B-07).
+const mayWrite = (found: Readonly<NonNullable<Awaited<ReturnType<typeof documentAt>>>>): boolean =>
+  found.rights.edit && found.located.status !== 'trashed'
+
+// A Fetch request with the upgrade's address and headers, as Hocuspocus reads them.
+const requestOf = (request: FastifyRequest): Request => {
+  const headers = new Headers()
+  for (const [name, value] of Object.entries(request.headers)) {
+    if (typeof value === 'string') headers.set(name, value)
+  }
+  return new Request(new URL(request.url, 'http://localhost'), { headers })
+}
+
+const bytesOf = (data: unknown): Uint8Array =>
+  Array.isArray(data)
+    ? new Uint8Array(Buffer.concat(data.filter((part) => Buffer.isBuffer(part))))
+    : data instanceof ArrayBuffer
+      ? new Uint8Array(data)
+      : Buffer.isBuffer(data)
+        ? new Uint8Array(data)
+        : new Uint8Array()
+
+export const registerRealtime = (
+  app: App,
+  db: Kysely<DB>,
+  authenticate: (request: FastifyRequest) => Promise<Member>,
+  config: Pick<Config, 'collabRate'>,
+  now: () => Date,
+): void => {
+  // ponytail: tickets in this process's memory; in the database when NFR-004 needs a second process.
+  const tickets = new Map<string, { member: Member; documentId: string; until: number }>()
+
+  const hocuspocus = new Hocuspocus({
+    quiet: true,
+
+    onAuthenticate: async ({ token, documentName, connectionConfig }) => {
+      const ticket = tickets.get(token)
+      tickets.delete(token)
+      if (
+        ticket === undefined ||
+        ticket.documentId !== documentName ||
+        ticket.until < now().getTime()
+      ) {
+        throw new Error('ticket refused')
+      }
+      const found = await documentAt(db, ticket.member, documentName)
+      if (found === undefined) throw new Error('no such document')
+      connectionConfig.readOnly = !mayWrite(found)
+      return { member: ticket.member } satisfies Context
+    },
+
+    // Every change, checked against the right at that moment (FR-C-12, decision-21 point 5).
+    beforeHandleMessage: async ({ connection, context, documentName }) => {
+      if (connection.readOnly) return
+      if (!isContext(context)) throw new Error('no member')
+      const found = await documentAt(db, context.member, documentName)
+      if (found === undefined) throw new Error('no longer readable')
+      if (!mayWrite(found)) {
+        connection.readOnly = true
+        connection.sendStateless(JSON.stringify({ type: 'read-only' }))
+      }
+    },
+
+    onLoadDocument: async ({ document, documentName }) => {
+      const stored = await db
+        .selectFrom('yjs_state')
+        .select('state')
+        .where('document_id', '=', documentName)
+        .executeTakeFirst()
+      if (stored !== undefined) {
+        Y.applyUpdate(document, new Uint8Array(stored.state))
+        return document
+      }
+      // A document from before real time: its state built from its markdown.
+      const row = await db
+        .selectFrom('documents')
+        .select('body')
+        .where('id', '=', documentName)
+        .executeTakeFirst()
+      if (row !== undefined && row.body !== '') {
+        Y.applyUpdate(
+          document,
+          Y.encodeStateAsUpdate(toYDoc(fromMarkdown(row.body, profile), profile)),
+        )
+      }
+      return document
+    },
+
+    onStoreDocument: async ({ document, documentName }) => {
+      const content = fromYDoc(document, profile)
+      const at = now().toISOString()
+      await db.transaction().execute(async (trx) => {
+        await trx
+          .insertInto('yjs_state')
+          .values({
+            document_id: documentName,
+            state: Buffer.from(Y.encodeStateAsUpdate(document)),
+            updated_at: at,
+          })
+          .onConflict((conflict) =>
+            conflict.column('document_id').doUpdateSet({
+              state: (row) => row.ref('excluded.state'),
+              updated_at: (row) => row.ref('excluded.updated_at'),
+            }),
+          )
+          .execute()
+        await trx
+          .updateTable('documents')
+          .set({
+            content: JSON.stringify(content),
+            body: toMarkdown(content, profile),
+            updated_at: at,
+          })
+          .where('id', '=', documentName)
+          .execute()
+      })
+    },
+  })
+
+  app.post(
+    '/api/documents/:id/collab',
+    {
+      schema: {
+        params: byId,
+        response: {
+          200: z.object({ token: z.string(), readOnly: z.boolean() }),
+          default: errorResponse,
+        },
+      },
+      config: { rateLimit: { max: config.collabRate, timeWindow: 60_000 } },
+    },
+    async (request, _reply) => {
+      const member = await authenticate(request)
+      const found = await documentAt(db, member, request.params.id)
+      if (found === undefined) throw httpError(404, 'no such document')
+      const token = randomBytes(24).toString('base64url')
+      tickets.set(token, {
+        member,
+        documentId: request.params.id,
+        until: now().getTime() + ticketLife,
+      })
+      return { token, readOnly: !mayWrite(found) }
+    },
+  )
+
+  // Message handlers attached at once, or messages arriving meanwhile are lost (@fastify/websocket).
+  app.get(
+    '/api/collab',
+    {
+      websocket: true,
+      schema: { response: { 200: z.unknown().describe('A WebSocket'), default: errorResponse } },
+    },
+    (socket: WebSocket, request: FastifyRequest) => {
+      const connection = hocuspocus.handleConnection(socket, requestOf(request))
+      socket.on('message', (data: unknown) => {
+        connection.handleMessage(bytesOf(data))
+      })
+      socket.on('close', (code: number, reason: Buffer) => {
+        connection.handleClose({ code, reason: reason.toString() })
+      })
+    },
+  )
+
+  app.addHook('onClose', () => {
+    hocuspocus.flushPendingStores()
+    hocuspocus.closeConnections()
+  })
+}

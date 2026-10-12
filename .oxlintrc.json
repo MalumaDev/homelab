@@ -108,6 +108,16 @@
           },
           {
             "from": "package",
+            "package": "@types/ws",
+            "name": ["WebSocket"]
+          },
+          {
+            "from": "package",
+            "package": "ws",
+            "name": ["WebSocket"]
+          },
+          {
+            "from": "package",
             "package": "node:http",
             "name": ["IncomingMessage", "ServerResponse"]
           },
