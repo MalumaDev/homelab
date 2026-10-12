@@ -39,6 +39,35 @@ Separately, `@fastify/helmet` 13.1.2, named by decision-22, was published 2026-1
 `minimumReleaseAge` of decision-9 until 2026-10-15; 13.1.1 (2026-08-19, same dependencies and options) is
 installed meanwhile.
 
+**A deeper check, at the owner's request (2026-10-12)**, on whether this is how it is usually done:
+
+- **It is what React Aria's maintainers chose.** The problem is their issue
+  [react-spectrum#8273](https://github.com/adobe/react-spectrum/issues/8273) (`usePress`'s style blocked under a
+  strict CSP); its lead maintainer judged a nonce the best path, read from `<meta property="csp-nonce">`,
+  "which Vite already injects", or `__webpack_nonce__`; it was closed by
+  [react-spectrum#9655](https://github.com/adobe/react-spectrum/pull/9655) (merged 2026-03-11), which sets it on
+  the `<style>` of both `usePress` and `usePreventScroll`. Other projects meeting it took the same route or
+  the element-identifier workaround, which they call fragile
+  ([toolcrib#626](https://github.com/escape-llc/toolcrib/pull/626),
+  [purosur.online#792](https://github.com/ljguardiola/purosur.online/pull/792)).
+- **Vite has its own option for it**, the documented way to make that meta element:
+  [`html.cspNonce`](https://vite.dev/config/shared-options#html-cspnonce) writes a placeholder into the built
+  page, on its `<script>`, `<style>` and `<link>` elements and in `<meta property="csp-nonce" nonce="…">`,
+  and [Vite's CSP guide](https://vite.dev/guide/features#content-security-policy-csp) asks the server to
+  replace it with a unique value for each request. Step 7 wrote the meta element by hand instead; the same
+  thing, but not the documented way, and it would miss any style Vite itself adds.
+- **The usual pattern for a single-page app** is the same: the server, not a static file, serves the page so
+  that each answer gets a fresh nonce ([Auth0](https://auth0.com/blog/deploying-csp-in-spa/),
+  [Angular's `ngCspNonce`](https://www.innoq.com/en/blog/2023/07/style-nonces-for-csp-in-angular-16/)).
+- **Many products keep `'unsafe-inline'` in `style-src` instead**, because their libraries add styles;
+  security trackers treat that as a weakness, as injected CSS can restyle a page for phishing or read
+  attribute values ([GitLab#339029](https://gitlab.com/gitlab-org/gitlab/-/issues/339029), proposing the
+  same move to a nonce; [CentralCSP](https://centralcsp.com/en/docs/web-security/policies/content-security-policy/directives/style-src)).
+  A nonce is the stricter of the two usual choices.
+- **`@fastify/helmet`'s own `enableCSPNonces`** makes a script and a style nonce for every answer and adds both
+  to the policy ([README](https://github.com/fastify/fastify-helmet)); a function directive, as built, adds
+  only the style one, which is all this app needs.
+
 The owner chose to keep the nonce and record it as a decision superseding decision-22, and to stay on 13.1.1
 until 13.1.2 may be installed (2026-10-12).
 
@@ -78,8 +107,11 @@ replaced.
    img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none';
    form-action 'self'; frame-ancestors 'none'`, `Referrer-Policy: no-referrer`, frames denied, HSTS only when
    the public address is HTTPS. `<n>` is 16 random bytes from `crypto.randomBytes`, base64, made for each
-   answer; the page's handler writes the same value into `<meta property="csp-nonce" nonce="<n>">`, from which
-   React Aria sets it on the `<style>` elements it adds. No script gets a nonce: `script-src` stays `'self'`.
+   answer. The page carries it the way Vite documents: the client is built with `html.cspNonce` set to a
+   placeholder, and the page's handler replaces every occurrence with `<n>`, so that
+   `<meta property="csp-nonce">` and Vite's own elements hold the answer's nonce; React Aria reads it from the
+   meta element for the `<style>` elements it adds. (Step 7 wrote the meta element by hand; the change to
+   Vite's option is task-79.) No script gets a nonce: `script-src` stays `'self'`.
    Tiptap with `injectCSS: false`, its base rules in the app's CSS; Zod `jitless` in the browser, set by the
    client's first import; the page's icon an empty `data:` address. The attachment routes set the headers of
    point 3 instead. Enforced after a report-only pass of the end-to-end suite, whose fixture keeps failing any
