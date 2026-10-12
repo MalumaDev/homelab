@@ -29,6 +29,8 @@ import { registerTags } from './content/tags.ts'
 import { registerIcons } from './content/icons.ts'
 import { registerSettings } from './admin/settings.ts'
 import { registerExportImport } from './content/export-import.ts'
+import { registerRealtime } from './realtime/realtime.ts'
+import websocket from '@fastify/websocket'
 import { registerTree } from './content/tree.ts'
 import { authenticator, memberOf, registerIdentity } from './identity/identity.ts'
 
@@ -171,6 +173,8 @@ export const buildApp = async ({
   })
 
   await app.register(cookie)
+  // Real-time editing's socket, on the same port (decision-10 point 2).
+  await app.register(websocket)
   // Limits are set per route, where they apply (NFR-012).
   await app.register(rateLimit, { global: false })
 
@@ -283,6 +287,7 @@ export const buildApp = async ({
   registerIcons(app, db, authenticator(db, config, now), now)
   registerSettings(app, db, authenticator(db, config, now), config.importLimit, now)
   registerExportImport(app, db, authenticator(db, config, now), config, now)
+  registerRealtime(app, db, authenticator(db, config, now), config, now)
   registerRoles(app, db, authenticator(db, config, now), now)
   registerDocumentPermissions(app, db, authenticator(db, config, now), now)
   registerInvitations(app, db, authenticator(db, config, now), now)

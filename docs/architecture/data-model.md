@@ -57,7 +57,7 @@ erDiagram
 | `documents` | Stable id, collection, parent, order, title, status (active, archived or trashed, set on the document moved there only; those under it follow) and when it changed, tags, creator, dates; body for database collections, repository path for git ones | FR-B-02 to FR-B-10, FR-B-15 |
 | `permissions` | Collection, document (none for the collection's roles), right (read, edit, or admin on a collection only), subject (every member, a group by name, a member); a document's rows only narrow its parent's; one row per grant | FR-A-07 to FR-A-10 |
 | `versions` | Document, author (member, or agent with its member), date, content snapshot (database collections) | FR-D-01, FR-D-02, CON-009 |
-| `yjs_state` | Document, encoded Yjs state (Hocuspocus persistence) | decision-2 |
+| `yjs_state` | Document (deleted with it), encoded Yjs state (Hocuspocus persistence), when it was stored; the stored form of a database collection's document; `documents.content` (the editor's JSON) and `documents.body` (its markdown) are made from it whenever it is stored | decision-2, decision-21, FR-C-02 |
 | `comments`, `reactions` | Anchor, thread, author, text; detached flag | FR-E-01 to FR-E-04 |
 | `notifications`, `subscriptions`, `pins`, `recent_views` | Per member | FR-E-07 to FR-E-13 |
 | `templates` | Collection, title, body, metadata | FR-B-11, FR-B-12 |
