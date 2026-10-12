@@ -153,6 +153,12 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<undefined>('PUT', `/api/documents/${id(documentId)}/icon`, { icon }),
     setCollectionIcon: async (collectionId: string, icon: Icon | null) =>
       request<undefined>('PUT', `/api/collections/${id(collectionId)}/icon`, { icon }),
+    // A ticket that opens one document in real time once (FR-C-03, FR-C-12).
+    collab: async (documentId: string) =>
+      request<{ token: string; readOnly: boolean }>(
+        'POST',
+        `/api/documents/${id(documentId)}/collab`,
+      ),
     // A collection's archive is downloaded by the browser itself, from this address (FR-B-13).
     exportAddress: (collectionId: string) => `/api/collections/${id(collectionId)}/export`,
     importArchive: async (collectionId: string, archive: Blob) =>

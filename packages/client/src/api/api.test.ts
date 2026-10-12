@@ -32,6 +32,7 @@ describe('the api module', () => {
     expect(Object.keys(api).toSorted()).toEqual([
       'answerInvitation',
       'children',
+      'collab',
       'collectionInvitations',
       'collections',
       'colourTag',

@@ -19,6 +19,9 @@ import { FencedCodeBlock, SafeLink } from './safe-markdown.ts'
 
 export type Profile = 'full' | 'git'
 
+// A database collection's documents hold the full profile; a git collection's, the git one (FR-C-01).
+export const fullProfile: Profile = 'full'
+
 const lowlight = createLowlight(common)
 
 // Tiptap writes a table with a blank line before and after it, which a git file's diff would show on every

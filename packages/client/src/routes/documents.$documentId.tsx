@@ -8,6 +8,7 @@ import {
   DocumentStatusNotice,
   DocumentTagsBar,
 } from '../shell/document-actions.tsx'
+import { DocumentEditorContainer } from '../shell/document-editor.tsx'
 import { useEmojiOn, useIconChoice } from '../shell/icon-choice.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { DocumentPage } from '../views/documents.tsx'
@@ -20,6 +21,7 @@ const DocumentRoute = () => {
     queryFn: async () => api.document(documentId),
   })
   const emoji = useEmojiOn()
+  const me = useQuery({ queryKey: ['me'], queryFn: api.me })
   const icon = useIconChoice(async (chosen) => api.setDocumentIcon(documentId, chosen))
   if (document.isPending) return <Loading />
   if (document.isError) return <ErrorNotice error={document.error} />
@@ -32,6 +34,13 @@ const DocumentRoute = () => {
       <DocumentPage
         document={document.data}
         {...(collectionName === undefined ? {} : { collectionName })}
+        {...(me.data === undefined
+          ? {}
+          : {
+              body: (
+                <DocumentEditorContainer key={documentId} documentId={documentId} me={me.data} />
+              ),
+            })}
         {...(document.data.editable
           ? {
               emoji,

@@ -9,6 +9,7 @@ import type {
 import type { Icon } from '@homelab/contract/icons'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { Button, Form, Link } from 'react-aria-components'
+import type { ReactNode } from 'react'
 import { ErrorNotice } from '../ui/feedback.tsx'
 import { ItemIcon } from '../ui/item-icon.tsx'
 import { TitleField } from '../ui/title-field.tsx'
@@ -122,6 +123,8 @@ interface DocumentPageProps {
   readonly collectionName?: string
   readonly onIcon?: (icon: Icon | null) => void
   readonly emoji?: boolean
+  // The document's text, open in the editor; without it, its markdown as plain text.
+  readonly body?: ReactNode
 }
 
 // Where the document is, top first: its collection, then every document above it (FR-F-07).
@@ -163,8 +166,13 @@ const Breadcrumbs = ({ document, collectionName = '' }: DocumentPageProps) => {
   )
 }
 
-// The body is empty until the editor arrives (S3).
-export const DocumentPage = ({ document, collectionName, onIcon, emoji }: DocumentPageProps) => (
+export const DocumentPage = ({
+  document,
+  collectionName,
+  onIcon,
+  emoji,
+  body,
+}: DocumentPageProps) => (
   <article>
     <Breadcrumbs
       document={document}
@@ -176,12 +184,13 @@ export const DocumentPage = ({ document, collectionName, onIcon, emoji }: Docume
         <EmojiText text={document.title} />
       </h1>
     </div>
-    {document.body === '' ? (
-      <p>
-        <Trans>This document is empty.</Trans>
-      </p>
-    ) : (
-      <p>{document.body}</p>
-    )}
+    {body ??
+      (document.body === '' ? (
+        <p>
+          <Trans>This document is empty.</Trans>
+        </p>
+      ) : (
+        <p>{document.body}</p>
+      ))}
   </article>
 )

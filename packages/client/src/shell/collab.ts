@@ -1,0 +1,108 @@
+// A document open in real time (FR-C-03 to FR-C-05, FR-C-12; decision-2, decision-21): its Yjs state and the
+// connection that keeps it in step with the server, what the bar above it says, and who else is here. A
+// container hook. Each connection asks for a ticket of its own, so a reconnection asks again.
+import { HocuspocusProvider, WebSocketStatus } from '@hocuspocus/provider'
+import { useEffect, useState } from 'react'
+import * as Y from 'yjs'
+import { api } from '../api/client.ts'
+import type { Other, SaveStatus } from '../views/editor/docbar.tsx'
+
+export interface Collab {
+  readonly document: Y.Doc
+  readonly provider: HocuspocusProvider | undefined
+  readonly status: SaveStatus
+  readonly readOnly: boolean
+  readonly others: readonly Other[]
+}
+
+const userOf = (state: unknown): { name: string; agent: boolean } | undefined => {
+  const user: unknown =
+    typeof state === 'object' && state !== null ? Reflect.get(state, 'user') : undefined
+  if (typeof user !== 'object' || user === null) return undefined
+  const name: unknown = Reflect.get(user, 'name')
+  return typeof name === 'string' ? { name, agent: Reflect.get(user, 'agent') === true } : undefined
+}
+
+// Mounted once per document (the route gives it the document as its key), so its Yjs state is its own.
+export const useCollab = (
+  documentId: string,
+  me: { readonly name: string; readonly color: string },
+): Collab => {
+  const [document] = useState(() => new Y.Doc())
+  const [provider, setProvider] = useState<HocuspocusProvider>()
+  const [connected, setConnected] = useState(false)
+  const [unsynced, setUnsynced] = useState(0)
+  const [readOnly, setReadOnly] = useState(true)
+  const [lostEdit, setLostEdit] = useState(false)
+  const [others, setOthers] = useState<readonly Other[]>([])
+
+  useEffect(() => {
+    const opened: HocuspocusProvider = new HocuspocusProvider({
+      url: `${window.location.origin.replace(/^http/, 'ws')}/api/collab`,
+      name: documentId,
+      document,
+      token: async () => {
+        const ticket = await api.collab(documentId)
+        setReadOnly(ticket.readOnly)
+        return ticket.token
+      },
+      // Known to the editor once it is open, for the cursors of others.
+      onStatus: ({ status }) => {
+        setConnected(status === WebSocketStatus.Connected)
+        setProvider(opened)
+      },
+      onUnsyncedChanges: ({ number }) => {
+        setUnsynced(number)
+      },
+      // The server says the right to write is gone (FR-C-12).
+      onStateless: ({ payload }) => {
+        if (payload.includes('read-only')) {
+          setReadOnly(true)
+          setLostEdit(true)
+        }
+      },
+      onAwarenessChange: ({ states }) => {
+        setOthers(
+          states.flatMap((state) => {
+            const user = userOf(state)
+            return state.clientId === document.clientID || user === undefined
+              ? []
+              : [{ id: state.clientId, ...user }]
+          }),
+        )
+      },
+    })
+    opened.setAwarenessField('user', { name: me.name, color: me.color, agent: false })
+    return () => {
+      opened.destroy()
+    }
+  }, [documentId, document, me.name, me.color])
+
+  useEffect(
+    () => () => {
+      document.destroy()
+    },
+    [document],
+  )
+
+  const status: SaveStatus = lostEdit
+    ? 'no-longer-editable'
+    : !connected
+      ? 'offline'
+      : readOnly
+        ? 'read-only'
+        : unsynced > 0
+          ? 'saving'
+          : 'saved'
+  return { document, provider, status, readOnly, others }
+}
+
+// A member's colour for their cursor and name in others' editors: dark enough for white text (4.5:1), the same
+// for them everywhere, from their identifier (FR-C-04).
+const cursorColours = ['#6d3fc0', '#9a4f00', '#1f6f5c', '#b3261e', '#2450d8', '#7a4f8a'] as const
+
+export const cursorColour = (memberId: string): string => {
+  let sum = 0
+  for (const char of memberId) sum = (sum * 31 + (char.codePointAt(0) ?? 0)) % 9973
+  return cursorColours[sum % cursorColours.length] ?? '#2450d8'
+}

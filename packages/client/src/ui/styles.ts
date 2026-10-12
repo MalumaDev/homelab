@@ -25,3 +25,14 @@ export const swatch =
 export const group = 'm-0 min-w-0 border-0 p-0'
 // The picker's results: six rows of choices, scrolled past that.
 export const results = 'h-[14.75rem] overflow-y-auto p-0.5'
+// The editor's floating bar, its menu and the lists "/" and "@" open (FR-C-01).
+export const barButton =
+  'grid size-8 place-items-center rounded-control text-ink outline-none hover:bg-sunken aria-pressed:bg-selection focus-visible:ring-2 focus-visible:ring-accent'
+export const floating =
+  'fixed z-40 flex items-center gap-0.5 rounded-panel border border-line bg-raised p-1 shadow-raise'
+export const menuItem =
+  'flex min-h-8 cursor-default items-center rounded-control px-2 text-ink outline-none data-focused:bg-sunken'
+export const suggestionBox =
+  'fixed z-50 grid max-h-64 w-56 overflow-y-auto rounded-panel border border-line bg-raised p-1 text-[14px] text-ink shadow-raise outline-none'
+export const suggestionItem =
+  'flex min-h-8 cursor-default items-center gap-2 rounded-control px-2 outline-none data-selected:bg-sunken'

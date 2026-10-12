@@ -13,6 +13,9 @@ const sizes = [
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
+  // Six at once: some tests open four browsers, and each document page a WebSocket; twelve, Playwright's
+  // default on a 24-thread machine, failed a different test in each run (task-73).
+  workers: 6,
   forbidOnly: true,
   retries: 0,
   reporter: 'list',
@@ -30,6 +33,9 @@ export default defineConfig({
             ? devices['Desktop Firefox']
             : devices['Desktop Safari']),
         viewport: size.viewport,
+        // Every browser at density 1: Desktop Safari's 2 drew four times the pixels, and WebKit on Windows ran an
+        // accessibility check past the test's 30 s (task-73); layouts are the same at either density.
+        deviceScaleFactor: 1,
       },
     })),
   ),

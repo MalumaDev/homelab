@@ -64,7 +64,7 @@
           },
           {
             "from": "lib",
-            "name": ["URL", "RequestInit", "Response", "File"]
+            "name": ["URL", "RequestInit", "Response", "File", "HTMLElement"]
           },
           {
             "from": "package",
@@ -74,7 +74,17 @@
           {
             "from": "package",
             "package": "@tiptap/core",
-            "name": ["JSONContent", "CommandProps"]
+            "name": ["JSONContent", "CommandProps", "Editor", "Range"]
+          },
+          {
+            "from": "package",
+            "package": "prosemirror-model",
+            "name": ["Node"]
+          },
+          {
+            "from": "package",
+            "package": "@hocuspocus/provider",
+            "name": ["HocuspocusProvider"]
           },
           {
             "from": "package",

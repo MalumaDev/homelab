@@ -155,3 +155,13 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
 - **Rule:** an estimate that weighs between options in a decision names what it counts (the pieces of code and
   their hardest part), so the owner can check it like a fact; and what comparable products do is looked at
   before a requirement that departs from it is kept at a high cost.
+
+## L-018 A page that grows makes the end-to-end suite show its limits (2026-10-12)
+
+- **What happened:** with the editor on every document page (a 250 KB chunk and a WebSocket), the full
+  end-to-end suite failed a different test in each of three runs: timeouts, browsers closed, axe past 30 s on
+  WebKit, a page stuck after a download, a rare `ERR_NO_BUFFER_SPACE`. None was the editor's behaviour; the
+  stories had also hidden a crash only a real page showed (the editor's view read before it was mounted).
+- **Rule:** a step that makes every page heavier runs the full suite three times before it closes; a check
+  that runs past its time on one browser is looked at for its cost (WebKit at density 2) before its time is
+  raised; and a component that may be recreated is tested once in the real page, not only in its story.

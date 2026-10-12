@@ -285,6 +285,20 @@ Restrained and precise: thin edges, flat fills, state shown by a change of tone 
   each its path and why. A refusal is an alert in text, never a red fill: what was wrong, and that nothing was
   imported.
 
+### The Editor
+- **The text:** a reading measure of 72 characters, line height 1.6, headings in the display face at 1.6rem,
+  1.25rem and 1.05rem; code and code blocks on desk, quotes and callouts with a 3 px left edge (accent, or
+  danger for warnings and cautions), tables with rule-line cells and desk headers, mentions on the selection
+  fill. A link carries 0.15em of padding above and below, so alone on its line it is still a 24 px target.
+- **The bar above it:** a line of faded text, whether it is saved (a success check), saving, offline, read-only,
+  or that the member may no longer write (a danger triangle); then the faces of who else is here, three at most,
+  and their names, an agent marked as one.
+- **The floating bar:** over a selection, a white sheet with the raise shadow and 32 px icon buttons, the active
+  ones on the selection fill: bold, italic, underline, strike-through, code, link, highlight, and More (colours,
+  superscript, subscript, alignment, indent) as a menu.
+- **"/" and "@":** a list under the caret, 14rem wide, its active option on desk, the text keeping the focus.
+- **Others' cursors:** a 2 px line in the member's colour, their name above it in white on that colour.
+
 ### Menus and Dialogs
 - **Menus:** white sheet, rule-line edge, 12 px radius, 4 px inset, raise shadow; items 8 px radius,
   desk when focused.

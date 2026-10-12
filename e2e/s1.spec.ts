@@ -36,7 +36,9 @@ test('a member signs in, creates a personal collection and a document, and reads
   await page.getByLabel('Title').fill('Plan')
   await page.getByRole('button', { name: 'Create document' }).click()
   await expect(page.getByRole('heading', { name: 'Plan' })).toBeVisible()
-  await expect(page.getByText('This document is empty.')).toBeVisible()
+  // Since S3a a document opens in the editor, saved as it is typed (FR-C-01, FR-C-05).
+  await expect(page.getByRole('textbox', { name: 'Document' })).toBeVisible()
+  await expect(page.getByText('Saved')).toBeVisible()
   await accessible(page)
 })
 

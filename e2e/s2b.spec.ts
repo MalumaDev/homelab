@@ -272,9 +272,13 @@ test('AC-B-14-1 a collection exported from the browser is imported into another,
     .getByRole('link', { name: `Source ${stamp}` })
     .first()
     .click()
-  const download = page.waitForEvent('download')
-  await page.getByRole('link', { name: 'Export' }).click()
+  // Downloaded in a tab of its own: WebKit could leave the page stuck on the next load after a download.
+  const tab = await page.context().newPage()
+  await tab.goto(page.url())
+  const download = tab.waitForEvent('download')
+  await tab.getByRole('link', { name: 'Export' }).click()
   const archive = await (await download).path()
+  await tab.close()
 
   await create(`Target ${stamp}`)
   const chooser = page.waitForEvent('filechooser')
