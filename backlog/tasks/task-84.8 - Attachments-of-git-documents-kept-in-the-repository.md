@@ -1,9 +1,10 @@
 ---
 id: TASK-84.8
 title: Attachments of git documents kept in the repository
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-13 14:39'
+updated_date: '2026-10-13 18:50'
 labels: []
 dependencies: []
 parent_task_id: TASK-84
@@ -18,5 +19,11 @@ Step 8: uploads to a git document stored and committed in the repository, served
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The image is a file of the cloned repository beside its document
+- [x] #1 The image is a file of the cloned repository beside its document
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Done on feature/s3b-8-git-attachments: attachments are files of docs/assets/, linked relatively, written and removed with their links. Evidence in docs/plans/s3b-git-collections.md, step 8.
+<!-- SECTION:NOTES:END -->

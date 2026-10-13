@@ -1,10 +1,10 @@
 ---
 id: TASK-84.7
 title: 'Real-time editing over a git repository, every version a commit'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-13 14:39'
-updated_date: '2026-10-13 18:08'
+updated_date: '2026-10-13 18:40'
 labels: []
 dependencies: []
 parent_task_id: TASK-84
