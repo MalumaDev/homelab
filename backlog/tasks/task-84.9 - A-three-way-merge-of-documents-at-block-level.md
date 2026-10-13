@@ -1,9 +1,10 @@
 ---
 id: TASK-84.9
 title: A three-way merge of documents at block level
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-13 14:39'
+updated_date: '2026-10-13 20:20'
 labels: []
 dependencies: []
 parent_task_id: TASK-84
@@ -18,5 +19,11 @@ Step 9: a pure function merging the last commit, a change from outside and the l
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The merge's cases pass, overlaps included
+- [x] #1 The merge's cases pass, overlaps included
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Done on feature/s3b-9-merge: mergeDocuments and applyMerged in packages/editor-schema/src/merge.ts. Deviation from decision-25 point 10 recorded in the plan's Evidence (words in the full profile's markdown).
+<!-- SECTION:NOTES:END -->
