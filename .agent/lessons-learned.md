@@ -204,3 +204,11 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   then refused because the editor's chunk and the preview's hold a literal U+FFFD from Yjs's own code.
 - **Rule:** the catalogue is built with `CATALOGUE_REVIEW=1 pnpm exec storybook build`, and each literal U+FFFD
   in the built `.js` files is replaced by the escape `�` (the same string to JavaScript) before publishing.
+
+## L-022 Vitest runs `afterEach` before `onTestFinished` (2026-10-13)
+
+- **What happened:** `test/collab.ts` closed the clients and the server in `onTestFinished`, believing it ran
+  before the database's `afterEach` cleanup; it runs after. When a test failed with members connected, their
+  messages reached a closed database (`driver has already been destroyed`). Checked with a throwaway test.
+- **Rule:** what must end before the database closes is registered with `onCleanup` (`test/app.ts`), whose
+  cleanups run last first; `onTestFinished` only for what may outlive the database (temporary directories).

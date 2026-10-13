@@ -1,9 +1,8 @@
 // Real-time clients for the server's tests (decision-2): members' browsers connected through Hocuspocus's
 // own provider, and what they type, as the editor's binding would.
 import { HocuspocusProvider } from '@hocuspocus/provider'
-import { onTestFinished } from 'vitest'
 import * as Y from 'yjs'
-import { field } from './app.ts'
+import { field, onCleanup } from './app.ts'
 import { team } from './team.ts'
 
 const providers: HocuspocusProvider[] = []
@@ -41,8 +40,9 @@ export const collab = async (
   const context = await team(settings, now)
   const { as, call, server } = context
   const address = await server.listen({ host: '127.0.0.1', port: 0 })
-  // Clients gone and the server closed before the test's database is (hooks run last first).
-  onTestFinished(async () => {
+  // Clients gone and the server closed before the test's database is: Vitest runs `afterEach`, where the
+  // database closes, before `onTestFinished`, so this goes with the database's cleanups, which run last first.
+  onCleanup(async () => {
     for (const each of providers.splice(0)) each.destroy()
     await server.close()
   })
