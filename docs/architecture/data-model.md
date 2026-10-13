@@ -39,7 +39,7 @@ The one file format of a collection's export archive (decision-19) and of a git 
   an address is the text alone. Reading the file, the system finds the member by that address (FR-C-01,
   AC-C-01-2; owner, 2026-10-13).
 - **An image or an attached file is a relative link to its file in the repository**, beside the document;
-  where it lives and how it is named is the git store's decision (S3b step 2). An export keeps the system's
+  in `<name>.assets/` beside the document, named as uploaded (decision-25). An export keeps the system's
   `attachment:` links until task-75 puts attachments in archives (FR-B-02, AC-B-02-2).
 - **A git collection's history is its commits**: a version's author is its first author, the others its
   co-authors, each with their name and e-mail address (FR-D-01).

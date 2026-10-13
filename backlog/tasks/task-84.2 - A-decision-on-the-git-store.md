@@ -1,9 +1,10 @@
 ---
 id: TASK-84.2
 title: A decision on the git store
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-13 14:39'
+updated_date: '2026-10-13 15:08'
 labels: []
 dependencies: []
 parent_task_id: TASK-84

@@ -3,10 +3,10 @@ id: TASK-84.1
 title: >-
   Git collections' requirements changed first: mentions as e-mail links,
   attachments in the repository, UC-021 aligned, the file format written
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-13 14:39'
-updated_date: '2026-10-13 14:59'
+updated_date: '2026-10-13 15:07'
 labels: []
 dependencies: []
 parent_task_id: TASK-84
