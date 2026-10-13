@@ -1,0 +1,97 @@
+# S3b: git collections
+
+Status: Proposed, 2026-10-13. Task: task-84.
+
+The second half of S3 ([implementation-plan.md](implementation-plan.md), the split of
+[s3a-editor-realtime.md](s3a-editor-realtime.md)): a collection whose documents live in a git repository on
+the server's disk, edited with the same editor in real time, every version a commit with its authors, and the
+files changed outside the system merged in. Remote repositories, credentials, webhooks and SSH hosts stay in
+S9 (FR-G-01 to FR-G-06); S3b builds what they will use. Every step that changes how the interface looks
+updates its stories and republishes the review catalogue (`frontend.md`).
+
+**Exit:** an administrator creates a git collection; its documents are edited in real time exactly as in a
+database collection, with the git profile's elements; every version is a commit whose author is the first
+member who changed it and whose co-authors are the others, with their names and e-mail addresses; tree
+changes (create, rename, move, order, tags, icon, archive, trash, restore, delete) are commits too; the
+repository, cloned and opened with git and a text editor alone, holds every document, its identifier, title,
+place, order, tags, status, images and history, and no permission, comment or internal identifier; a file
+changed outside the system is brought in, merged with what was typed meanwhile, and whoever typed there is
+told and shown the difference. All of it in the agreed design, in Italian and English.
+
+How each step is done: [`workflow.md`](../engineering/workflow.md) §2; how code is written:
+[`backend.md`](../engineering/backend.md), [`frontend.md`](../engineering/frontend.md); how tests are
+written: [`testing.md`](../engineering/testing.md), on real repositories in temporary directories
+(decision-12).
+
+## What the owner settled before the plan (2026-10-13)
+
+The research for this plan (requirements, decisions 2, 3, 8, 19 and 21, the legacy store) found four gaps that
+only the owner could close:
+
+| Question | Owner's choice | What it changes |
+|---|---|---|
+| A mention in a git file: FR-C-01 writes it as a link with the member's identifier; AC-B-02-1 forbids member identifiers in the repository. Researched: GitHub and GitLab write `@handle` as text and resolve it when they draw it ([GitLab Flavored Markdown](https://docs.gitlab.com/user/markdown/)); Outline's markdown export is lossy ([outline#7396](https://github.com/outline/outline/discussions/7396)) | A link to the member's e-mail address (the text `@Ana Rossi`, the link a `mailto:` address): a plain link everywhere, a mention again when the system reads the file; a member with no address written as `@Ana Rossi` | FR-C-01's git part (step 1) |
+| A commit's author (FR-D-01, FR-G-02) | The member's name and e-mail address from the identity provider; co-authors as `Co-authored-by:` trailers | the git store's decision (step 2) |
+| Attachments in a git collection | Inside the repository, committed with their document, so that the repository stands alone (FR-B-02) | FR-B-02 (step 1), the git store's decision |
+| Changes made outside the system before S9 brings remotes | S3b builds the merge, and brings in a commit found in the repository on disk that the system did not make: when a document is opened, and on "Check now"; S9 calls the same code after a fetch | FR-C-06 in S3b; FR-G-03 in S9 |
+
+## Criteria
+
+Closed in S3b:
+
+- Storage: AC-B-01-1 (with git storage), AC-B-01-2 (rewritten: today its test posts `storage: 'git'` and expects
+  it ignored), AC-B-02-1.
+- Editor and real time in a git collection: AC-C-02-2, AC-C-02-3 (the git profile's offer in the editor),
+  AC-C-03-1 and AC-C-05-1 in a git collection, AC-C-06-1 for changes made outside the system.
+- Versions: AC-D-01-2; AC-D-01-1 and AC-D-01-3 as commits (authors and co-authors).
+- New criteria the requirement changes of step 1 bring (mentions and attachments in files).
+
+Left for later, each by its slice: AC-D-06-1 (history across renames and moves, S4), AC-G-* (bindings, S9),
+offline changes merged (FR-C-08, S7, which will use step 9's merge), AC-F-01-2 (search, S6). OQ-035 (deleting a
+collection, and with it a git repository) stays open.
+
+Every new endpoint joins the authorisation matrix (NFR-015) with the roles of S2a.
+
+## Steps
+
+Each step is one subtask of task-84 (step n is task-84.n) and one branch (`feature/s3b-<n>-<slug>`, a decision on
+`decisions/decision-<n>-<slug>`). "Starts from" is the first failing test; "Verification" is what closes the
+step besides `make verify`.
+
+| # | Step | Starts from | Closes | Verification |
+|---|---|---|---|---|
+| 1 | **Requirements changed first** (AGENTS.md §8): FR-C-01's git part writes mentions as links to the member's e-mail address; FR-B-02 keeps a document's attachments in the repository; UC-021 step 3 says changes always merge, as decision-2 changed FR-C-06; the file format decision-19 promised to the data model written there once (front matter, file and folder names, mentions, attachments); new criteria for mentions and attachments in files | (documents) | — | Approved by the owner; `tools/doclint.py trace` |
+| 2 | **A decision on the git store** (numbered when written): the git command line called with `execFile` from one module (no wrapper library), its minimum version; one repository per collection under the data directory, branch `main`; the system as committer, the member as author, co-authors as trailers, the commit message; which changes are commits (every version, every tree change); trash (the file removed, restored by a new commit); attachments' place and names; templates and the description kept in the database; how a foreign commit is found (the last commit the system made, kept per collection); the merge of step 9. Checked at primary sources (L-002) | (a decision) | — | Proposed with its sources; accepted or rejected by the owner |
+| 3 | **One file format for exports and repositories**: the front matter, names and parsing now private to `export-import.ts` moved to one module both use; the git profile writes and reads mentions as e-mail links and attachments as relative paths | `files.test.ts`: a document with a mention and an image written to a file and read back holds the same mention (by e-mail) and image | AC-C-02-3 (files) | The export's tests unchanged and passing |
+| 4 | **The git store**: a repository made, a document's file written, removed, moved; a commit with author, co-authors and message; the files read back; the last own commit known | `git-store.test.ts` on a real repository: a version committed with two authors shows the first as author and the second as `Co-authored-by` | AC-D-01-2 (store) | `git log` and `git show` on the test repository |
+| 5 | **Git collections created**: storage chosen at creation by an administrator, shared collections only (personal ones bind in S9, FR-B-16); fixed afterwards; the collection's page and tree mark it "git" | `content.test.ts` AC-B-01-1 with git storage | AC-B-01-1, AC-B-01-2 | The matrix; the collection's repository exists, empty, with its first commit |
+| 6 | **The tree in a git collection**: create, rename, move, order, tags, icon, archive, trash, restore, delete each written to the files and committed, as one transaction with the database's index row (FR-B-02, data-model.md) | `git-tree.test.ts`: a nested document renamed and moved is one commit and the files hold its new place | AC-B-02-1 (structure) | The repository cloned in the test and read with `git` and the file system alone |
+| 7 | **Real time over a repository**: Hocuspocus loads a git document from its file (or its kept Yjs state), and on each version writes the file and commits it with the version's authors; the client's editor offers the git profile in a git collection | `realtime.test.ts`: two members type in a git document; at the version, `git log` holds one commit by the first with the second as co-author | AC-C-03-1, AC-C-05-1 (git, server), AC-C-02-3 (editor), AC-D-01-1, AC-D-01-3 (commits) | The stored file equals the markdown of the git profile |
+| 8 | **Attachments in the repository**: an image or file uploaded to a git document stored in the repository beside it, committed with the next version, served through the same routes and headers (decision-23); the sweep leaves committed files alone | `attachments.test.ts`: an image uploaded to a git document is a file of the repository after the version | The new attachment criterion of step 1 | The repository cloned shows the image beside its document |
+| 9 | **The merge**: a pure function, three-way at block level over the editor's JSON (the last commit, the change from outside, the live document): blocks changed on one side taken, blocks changed on both kept both and reported as overlaps; applied to a live document as one Yjs change | `merge.test.ts`: the cases of the git store's decision, overlaps included | (engine of AC-C-06-1) | Property-style tests: merging a change with itself, or with nothing, changes nothing |
+| 10 | **Changes from outside brought in**: a commit in the repository the system did not make is found when a document is opened and on "Check now"; each changed file merged (step 9) into its document, live or stored; a version recorded for it; whoever typed in an overlapping paragraph told, with the difference shown | `outside.test.ts`: a file changed with `git commit` outside the system while a member types in another paragraph and the same paragraph | AC-C-02-2, AC-C-06-1 | End-to-end: a file changed outside while a member types |
+| 11 | **Everything else a git collection holds**: templates and the description as in a database collection (the git store's decision); the share page and the HTML export drawn with the git profile; the collection's export from its files; moving a document between a git and a database collection refused with a clear message until a slice decides it (FR-B-05) | `git-collection.test.ts`: a template's document in a git collection is a file; a move to a database collection refused | — | The matrix |
+| 12 | **End to end and closure**: a git collection created, two members typing in one paragraph, a page closed and reopened, a file changed outside, the repository cloned and read; desktop and 360 px, by keyboard; the plan closed | The end-to-end test of the exit | AC-B-02-1, AC-C-03-1, AC-C-05-1, AC-C-06-1 (git, end to end) | `make verify`; the plan closed (AGENTS.md §12.2) |
+
+## Decisions and questions
+
+- The decision of step 2 settles the git store; it builds on decision-3 (the git command line, isomorphic-git
+  refused for its lack of SSH), decision-19 (the file format), decision-21 (the git profile) and decision-2
+  (changes always merge).
+- The four choices above are the owner's; step 1 writes them into the requirements before any code.
+- OQ-034 (who binds) and OQ-035 (deleting a collection) stay open, for S9 and a later slice.
+
+## Risks
+
+| Risk | Effect | What reduces it |
+|---|---|---|
+| The three-way merge of markdown blocks is the hard part, as legacy never had one (its pull was fast-forward only) | Text lost or doubled when a file changes outside while members type | A pure function with its own tests first (step 9), before any wiring; overlaps keep both sides, never pick one |
+| A rename moves a file, and git's history of a moved file needs `--follow` | History looks cut at a rename (legacy's limit) | The identifier in the front matter is the document's identity; S4 reads history by it (AC-D-06-1) |
+| Git calls are processes, slow next to SQLite | A version or a tree change waits on git | Commits off the request path where they can be (decision-3, `jobs`); measured in step 7 against NFR-003 |
+| Attachments make a repository heavy | Clones slow, history large | The 10 MB limit stays; a storage quota is task-76 |
+| An e-mail address in every commit is personal data that git history keeps | Cannot be erased from a pushed history | The owner's choice, written in the git store's decision's consequences and in FR-D-01 |
+
+## Evidence
+
+| # | RED | GREEN |
+|---|---|---|
