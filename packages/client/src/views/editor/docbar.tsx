@@ -1,7 +1,10 @@
 // The bar above a document, as in the agreed prototype: whether what was typed is saved (FR-C-05), whether
-// the member may no longer write (FR-C-12), and who else is here, agents marked as such (FR-C-04). A view.
+// the member may no longer write (FR-C-12), and who else is here, agents marked as such (FR-C-04); in a git
+// collection, a check for changes made outside now (FR-C-06, decision-25 point 9). A view.
 import { Trans, useLingui } from '@lingui/react/macro'
-import { Bot, Check, CloudOff, Lock, LoaderCircle, TriangleAlert } from 'lucide-react'
+import { Bot, Check, CloudOff, Lock, LoaderCircle, RefreshCw, TriangleAlert } from 'lucide-react'
+import { Button } from 'react-aria-components'
+import { quiet } from '../../ui/styles.ts'
 import type { ReactNode } from 'react'
 
 export type SaveStatus = 'saved' | 'saving' | 'offline' | 'read-only' | 'no-longer-editable'
@@ -16,6 +19,7 @@ export interface Other {
 interface DocBarProps {
   readonly status: SaveStatus
   readonly others: readonly Other[]
+  readonly check?: { readonly onCheck: () => void; readonly checking: boolean }
 }
 
 const initials = (name: string): string =>
@@ -26,7 +30,7 @@ const initials = (name: string): string =>
     .slice(0, 2)
     .toUpperCase()
 
-export const DocBar = ({ status, others }: DocBarProps) => {
+export const DocBar = ({ status, others, check }: DocBarProps) => {
   const { t } = useLingui()
   const said: Readonly<Record<SaveStatus, ReactNode>> = {
     saved: (
@@ -82,6 +86,12 @@ export const DocBar = ({ status, others }: DocBarProps) => {
             <Trans>Also here: {names}</Trans>
           </span>
         </span>
+      )}
+      {check === undefined ? null : (
+        <Button onPress={check.onCheck} isDisabled={check.checking} className={`${quiet} ms-auto`}>
+          <RefreshCw size={14} aria-hidden />
+          {check.checking ? <Trans>Checking…</Trans> : <Trans>Check for updates now</Trans>}
+        </Button>
       )}
     </div>
   )

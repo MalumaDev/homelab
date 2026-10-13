@@ -31,6 +31,7 @@ import type { Icon } from '@homelab/contract/icons'
 import type { Settings, SettingsView } from '@homelab/contract/settings'
 import type { ImportResult } from '@homelab/contract/archive'
 import type { Attachment } from '@homelab/contract/attachments'
+import type { Overlap } from '@homelab/contract/overlaps'
 
 type Fetcher = (path: string, init: RequestInit) => Promise<Response>
 
@@ -221,6 +222,14 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
         file,
         onProgress,
       ),
+    // A git document's overlaps with changes from outside, one resolved, and a collection checked for those
+    // changes now (FR-C-06, decision-25 points 9 and 11).
+    overlaps: async (documentId: string) =>
+      request<{ overlaps: Overlap[] }>('GET', `/api/documents/${id(documentId)}/overlaps`),
+    resolveOverlap: async (overlapId: string) =>
+      request<undefined>('PUT', `/api/overlaps/${id(overlapId)}/resolved`),
+    checkCollection: async (collectionId: string) =>
+      request<undefined>('POST', `/api/collections/${id(collectionId)}/check`),
     setCover: async (documentId: string, attachmentId: string | null) =>
       request<undefined>('PUT', `/api/documents/${id(documentId)}/cover`, { attachmentId }),
     // A collection's archive is downloaded by the browser itself, from this address (FR-B-13).

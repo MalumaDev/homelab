@@ -5,7 +5,10 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test'
 import * as Y from 'yjs'
 import { useState } from 'react'
 import type { Attachment } from '@homelab/contract/attachments'
+import { toYDoc } from '@homelab/editor-schema/state'
+import type { Editor } from '@tiptap/react'
 import { DocumentEditor } from './editor.tsx'
+import { resolveOverlap } from './overlap.ts'
 
 const Fresh = (props: Parameters<typeof DocumentEditor>[0]) => {
   const [document] = useState(() => new Y.Doc())
@@ -326,5 +329,46 @@ export const FileBlocks: Story = {
     const list = await screen.findByRole('listbox', { name: 'Blocks' })
     await expect(within(list).getByRole('option', { name: 'Image' })).toBeVisible()
     await expect(within(list).getByRole('option', { name: 'File' })).toBeVisible()
+  },
+}
+
+// A document holding an overlap's two versions, one after the other, as a change from outside left them.
+const overlapped = {
+  type: 'doc',
+  content: [
+    { type: 'paragraph', content: [{ type: 'text', text: 'The first step.' }] },
+    { type: 'paragraph', content: [{ type: 'text', text: 'Restart the service today.' }] },
+    { type: 'paragraph', content: [{ type: 'text', text: 'Restart the service tomorrow.' }] },
+    { type: 'paragraph', content: [{ type: 'text', text: 'The end.' }] },
+  ],
+}
+const ours = [overlapped.content[1] ?? {}]
+const theirs = [overlapped.content[2] ?? {}]
+
+// The editor over that document; the editor made known to the story's play.
+const made: { editor?: Editor } = {}
+const Overlapped = (props: Parameters<typeof DocumentEditor>[0]) => {
+  const [state] = useState(() => toYDoc(overlapped, 'git'))
+  return (
+    <DocumentEditor
+      {...props}
+      document={state}
+      onEditor={(editor) => {
+        made.editor = editor
+      }}
+    />
+  )
+}
+
+export const OverlapResolved: Story = {
+  name: 'AC-C-06-1 an overlap resolved in the text: keeping theirs leaves theirs, as one change',
+  args: { profile: 'git' },
+  render: (args) => <Overlapped {...args} />,
+  play: async ({ canvas }) => {
+    const text = await body(canvas)
+    await waitFor(async () => expect(made.editor).toBeDefined())
+    if (made.editor !== undefined) resolveOverlap(made.editor, ours, theirs, 'theirs')
+    await waitFor(async () => expect(text).not.toHaveTextContent('today'))
+    await expect(text).toHaveTextContent('The first step.Restart the service tomorrow.The end.')
   },
 }

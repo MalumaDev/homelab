@@ -1,0 +1,22 @@
+---
+id: TASK-88
+title: The editor's More story fails now and then
+status: To Do
+assignee: []
+created_date: '2026-10-13 21:23'
+labels:
+  - bug
+dependencies: []
+ordinal: 156000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+AC-C-01-1's story 'text colour, superscript, subscript, alignment and indent from More' (packages/client/src/views/editor/editor.stories.tsx) failed about one run in three in some sessions with 'Unable to find role="toolbar" and name "Formatting"', first seen in S3b step 7 (which changed the floating bar to offer only what the profile holds) and again in step 10b, then passed six runs in a row. Ruled out: Vite optimizing a new dependency midway (a cold run without node-diff3 pre-bundled showed no optimization). Next: catch a failure with a Playwright trace (vitest run --browser.trace=retain-on-failure), as lesson L-019 says, before changing anything.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The story passes in 20 runs in a row, with the cause found and written in the task
+<!-- AC:END -->
