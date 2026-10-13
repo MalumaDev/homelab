@@ -1,10 +1,10 @@
 ---
 id: TASK-74.11
 title: Ten connections to one document are measured against NFR-003
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-08 20:23'
-updated_date: '2026-10-13 10:27'
+updated_date: '2026-10-13 10:46'
 labels: []
 dependencies: []
 parent_task_id: TASK-74

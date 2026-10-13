@@ -1,10 +1,10 @@
 ---
 id: TASK-74
 title: 'S3: editor and real time, git included'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-08 20:16'
-updated_date: '2026-10-08 20:23'
+updated_date: '2026-10-13 10:57'
 labels: []
 dependencies: []
 ordinal: 118000
