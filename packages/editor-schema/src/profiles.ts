@@ -11,11 +11,11 @@ import { TextAlign } from '@tiptap/extension-text-align'
 import { Color, TextStyle } from '@tiptap/extension-text-style'
 import { StarterKit } from '@tiptap/starter-kit'
 import { common, createLowlight } from 'lowlight'
-import { AttachedFile, AttachedImage } from './attachments.ts'
+import { AttachedFile, AttachedImage, GitFile, GitImage } from './attachments.ts'
 import { Callout } from './callout.ts'
 import { Footnote, FootnoteReference } from './footnotes.ts'
 import { Indent } from './indent.ts'
-import { MentionLink } from './mention.ts'
+import { GitMention, MentionLink } from './mention.ts'
 import { FencedCodeBlock, SafeLink } from './safe-markdown.ts'
 
 export type Profile = 'full' | 'git'
@@ -33,30 +33,31 @@ const TrimmedTable = Table.extend({
   },
 })
 
-// What both profiles hold. Collaboration brings its own undo, so StarterKit's is off (decision-21).
-const shared = (underline: boolean): AnyExtension[] => [
+// What both profiles hold. Collaboration brings its own undo, so StarterKit's is off (decision-21); a git
+// file writes mentions and attachments its own way (decision-25).
+const shared = (git: boolean): AnyExtension[] => [
   StarterKit.configure({
     undoRedo: false,
     codeBlock: false,
     link: false,
-    underline: underline ? {} : false,
+    underline: git ? false : {},
   }),
   FencedCodeBlock.configure({ lowlight }),
   SafeLink,
   TaskList,
   TaskItem.configure({ nested: true }),
-  MentionLink,
+  git ? GitMention : MentionLink,
   Callout,
   FootnoteReference,
   Footnote,
-  AttachedImage,
-  AttachedFile,
+  git ? GitImage : AttachedImage,
+  git ? GitFile : AttachedFile,
 ]
 
 export const extensionsFor = (profile: Profile): AnyExtension[] =>
   profile === 'full'
     ? [
-        ...shared(true),
+        ...shared(false),
         TableKit.configure({ table: false }),
         TrimmedTable,
         TextStyle,
@@ -68,7 +69,7 @@ export const extensionsFor = (profile: Profile): AnyExtension[] =>
         Indent,
       ]
     : [
-        ...shared(false),
+        ...shared(true),
         // Plain cells only: one paragraph each, as a markdown table holds them.
         TableKit.configure({ table: false, tableCell: false, tableHeader: false }),
         TrimmedTable,
