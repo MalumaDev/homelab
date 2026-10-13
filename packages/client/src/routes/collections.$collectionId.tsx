@@ -76,7 +76,7 @@ const CollectionPage = () => {
           name={name}
           {...(collection === undefined
             ? {}
-            : { yourRole: collection.role, icon: collection.icon })}
+            : { yourRole: collection.role, icon: collection.icon, storage: collection.storage })}
           {...(administers
             ? {
                 emoji,

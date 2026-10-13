@@ -44,6 +44,28 @@ describe('the new collection form', () => {
     expect(await accessibilityViolations()).toEqual([])
   })
 
+  test('AC-B-01-1 an administrator makes a shared collection in git, told what that means', async () => {
+    const sent: unknown[] = []
+    const screen = await show(
+      <NewCollection
+        isAdmin
+        onCreate={(collection) => {
+          sent.push(collection)
+        }}
+      />,
+    )
+    await expect
+      .element(screen.getByRole('radiogroup', { name: 'Storage' }))
+      .not.toBeInTheDocument()
+    await userEvent.click(screen.getByText('Shared'))
+    await userEvent.click(screen.getByText('Git repository'))
+    await expect.element(screen.getByText(/every version is a commit/)).toBeVisible()
+    await userEvent.fill(screen.getByLabelText('Name'), 'Runbooks')
+    await userEvent.click(screen.getByRole('button', { name: 'Create collection' }))
+    expect(sent).toEqual([{ name: 'Runbooks', kind: 'shared', storage: 'git' }])
+    expect(await accessibilityViolations()).toEqual([])
+  })
+
   test('an error from the server is shown with its request ID', async () => {
     const error = new ApiError(400, {
       code: 'bad_request',

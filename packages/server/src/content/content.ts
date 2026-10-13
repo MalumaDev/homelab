@@ -36,6 +36,7 @@ import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
 import { iconOf } from './icons.ts'
 import { tagsOf } from './tags.ts'
+import type { GitStore } from '../git/git-store.ts'
 import type { LiveContent } from '../realtime/realtime.ts'
 import { templateCopy } from './templates.ts'
 import { createDocument } from './tree.ts'
@@ -48,6 +49,7 @@ export const registerContent = (
   authenticate: (request: FastifyRequest) => Promise<Member>,
   now: () => Date,
   live: LiveContent,
+  git: Readonly<GitStore>,
 ): void => {
   // A collection the member may not read does not exist for them (FR-A-11).
   const readable = async (member: Member, id: string) => {
@@ -76,7 +78,7 @@ export const registerContent = (
                   id: row.id,
                   name: row.name,
                   kind: place.kind,
-                  storage: 'database' as const,
+                  storage: row.storage === 'git' ? ('git' as const) : ('database' as const),
                   role: roleOf(member, place),
                   icon: iconOf(row.icon),
                 },
@@ -125,15 +127,22 @@ export const registerContent = (
     { schema: { body: newCollection, response: { 201: collection, default: errorResponse } } },
     async (request, reply) => {
       const member = await authenticate(request)
-      const { name, kind, roles = [] } = request.body
+      const { name, kind, roles = [], storage = 'database' } = request.body
       if (!mayCreate(member, kind)) {
         throw httpError(403, 'only administrators create shared collections')
       }
       if (kind === 'personal' && roles.length > 0) {
         throw httpError(400, 'a personal collection is shared by invitation, not roles')
       }
+      // A personal collection's repository is its owner's, bound with their own credential (FR-B-16, S9).
+      if (kind === 'personal' && storage === 'git')
+        throw httpError(400, 'a personal collection is not made in git yet', undefined, [
+          { path: 'storage', code: 'git_shared_only' },
+        ])
       const checked = await checkedRoles(db, roles)
       const id = randomUUID()
+      // Its repository first, with its first commit; a repository left by a failure after is never used.
+      const gitHead = storage === 'git' ? await (await git.create(id)).head() : null
       await withAudit(
         db,
         async (trx) => {
@@ -143,7 +152,8 @@ export const registerContent = (
               id,
               name,
               kind,
-              storage: 'database',
+              storage,
+              git_head: gitHead,
               owner_id: kind === 'personal' ? member.id : null,
               created_at: now().toISOString(),
             })
@@ -162,7 +172,7 @@ export const registerContent = (
         id,
         name,
         kind,
-        storage: 'database',
+        storage,
         role: kind === 'personal' ? 'owner' : 'admin',
         icon: null,
       })

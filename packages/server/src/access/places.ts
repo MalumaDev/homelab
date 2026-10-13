@@ -229,7 +229,13 @@ export const readableCollections = async (db: Kysely<DB>, who: Who) =>
         .onRef('collection_order.collection_id', '=', 'collections.id')
         .on('collection_order.member_id', '=', who.id),
     )
-    .select(['collections.id', 'collections.name', 'collections.kind', 'collections.icon'])
+    .select([
+      'collections.id',
+      'collections.name',
+      'collections.kind',
+      'collections.storage',
+      'collections.icon',
+    ])
     .where((w) =>
       w.or([
         w.and([w('kind', '=', 'personal'), w('owner_id', '=', who.id)]),

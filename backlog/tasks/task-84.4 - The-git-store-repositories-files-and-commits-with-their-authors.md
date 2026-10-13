@@ -1,10 +1,10 @@
 ---
 id: TASK-84.4
 title: 'The git store: repositories, files and commits with their authors'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-13 14:39'
-updated_date: '2026-10-13 16:03'
+updated_date: '2026-10-13 16:20'
 labels: []
 dependencies: []
 parent_task_id: TASK-84

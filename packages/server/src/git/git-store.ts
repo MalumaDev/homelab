@@ -68,6 +68,11 @@ const checked = (path: string): string => {
 const line = (value: string): string => value.replaceAll(/[\r\n<>]/g, ' ').trim()
 const named = (person: Person): string => `${line(person.name)} <${line(person.email)}>`
 
+// The git on this host, checked at start (decision-25 point 1).
+export const gitVersion = async (): Promise<string> => run(['--version'], process.env)
+
+export type GitStore = ReturnType<typeof gitStore>
+
 export const gitStore = ({
   root,
   committer,
@@ -76,16 +81,20 @@ export const gitStore = ({
   readonly committer: Person
 }) => {
   // An empty global configuration and an empty hooks folder, so that neither the host's git nor a repository
-  // brings anything in.
-  const isolation = (async () => {
-    const dir = join(root, '.git-isolation')
-    await mkdir(join(dir, 'hooks'), { recursive: true })
-    await writeFile(join(dir, 'config'), '')
-    return { config: join(dir, 'config'), hooks: join(dir, 'hooks') }
-  })()
+  // brings anything in; made at the first call, so a server with no git collection writes nothing.
+  let isolation: Promise<{ config: string; hooks: string }> | undefined
+  const isolated = async () => {
+    isolation ??= (async () => {
+      const dir = join(root, '.git-isolation')
+      await mkdir(join(dir, 'hooks'), { recursive: true })
+      await writeFile(join(dir, 'config'), '')
+      return { config: join(dir, 'config'), hooks: join(dir, 'hooks') }
+    })()
+    return isolation
+  }
 
   const git = async (dir: string, args: readonly string[]): Promise<string> => {
-    const { config, hooks } = await isolation
+    const { config, hooks } = await isolated()
     return run(
       [
         '-c',
@@ -164,7 +173,5 @@ export const gitStore = ({
       return repository(dir)
     },
     open: (collectionId: string): Repository => repository(join(root, checked(collectionId))),
-    // The git on this host, checked at start (decision-25 point 1).
-    version: async (): Promise<string> => run(['--version'], process.env),
   }
 }

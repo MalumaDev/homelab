@@ -291,6 +291,10 @@ msgstr "Created {created} · {0}"
 msgid "Dark"
 msgstr "Dark"
 
+#: src/views/new-collection.tsx
+msgid "Database"
+msgstr "Database"
+
 #: src/views/invitations.tsx
 msgid "Decline"
 msgstr "Decline"
@@ -389,6 +393,10 @@ msgstr "Emoji names: <0>emojibase-data</0> (MIT), from the <1>Unicode CLDR</1> d
 msgid "English"
 msgstr "English"
 
+#: src/views/new-collection.tsx
+msgid "Every document is a markdown file and every version is a commit, readable with git alone. The editor offers what plain markdown writes. It cannot be changed later."
+msgstr "Every document is a markdown file and every version is a commit, readable with git alone. The editor offers what plain markdown writes. It cannot be changed later."
+
 #: src/shell/access.tsx
 #: src/views/access/access-editor.tsx
 msgid "Every member"
@@ -413,6 +421,14 @@ msgstr "Footnote"
 #: src/views/editor/float-bar.tsx
 msgid "Formatting"
 msgstr "Formatting"
+
+#: src/ui/git-mark.tsx
+msgid "Git"
+msgstr "Git"
+
+#: src/views/new-collection.tsx
+msgid "Git repository"
+msgstr "Git repository"
 
 #: src/views/tags.tsx
 msgid "Gray"
@@ -901,6 +917,10 @@ msgstr "Something went wrong."
 #: src/views/documents.tsx
 msgid "Start from"
 msgstr "Start from"
+
+#: src/views/new-collection.tsx
+msgid "Storage"
+msgstr "Storage"
 
 #: src/views/editor/float-bar.tsx
 msgid "Strike-through"

@@ -45,4 +45,23 @@ describe('the collections view', () => {
     const screen = await show(<Collections collections={[]} />, 'it')
     await expect.element(screen.getByText('Non hai ancora collezioni.')).toBeVisible()
   })
+
+  test('AC-B-01-1 a git collection is marked as such', async () => {
+    const screen = await show(
+      <Collections
+        collections={[
+          {
+            id: 'c-1',
+            name: 'Runbooks',
+            kind: 'shared',
+            storage: 'git',
+            role: 'admin',
+            icon: null,
+          },
+        ]}
+      />,
+    )
+    await expect.element(screen.getByText('Git')).toBeVisible()
+    expect(await accessibilityViolations()).toEqual([])
+  })
 })

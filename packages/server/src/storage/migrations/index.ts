@@ -20,6 +20,7 @@ import { versions } from './0017-versions.ts'
 import { attachments } from './0018-attachments.ts'
 import { templates } from './0019-templates.ts'
 import { collectionDescriptions } from './0020-collection-descriptions.ts'
+import { gitCollections } from './0021-git-collections.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -42,4 +43,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0018-attachments': attachments,
   '0019-templates': templates,
   '0020-collection-descriptions': collectionDescriptions,
+  '0021-git-collections': gitCollections,
 }

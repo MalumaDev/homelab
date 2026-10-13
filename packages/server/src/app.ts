@@ -36,6 +36,7 @@ import { registerRealtime } from './realtime/realtime.ts'
 import { registerAttachments } from './content/attachments.ts'
 import { registerExportHtml } from './content/export-html.ts'
 import { registerTemplates } from './content/templates.ts'
+import { gitStore } from './git/git-store.ts'
 import websocket from '@fastify/websocket'
 import { registerTree } from './content/tree.ts'
 import { authenticator, memberOf, registerIdentity } from './identity/identity.ts'
@@ -331,7 +332,12 @@ export const buildApp = async ({
   registerIdentity(app, config, db, now)
   // First: what reads a document as it is now, for the routes below that copy or draw one.
   const live = registerRealtime(app, db, authenticator(db, config, now), config, now)
-  registerContent(app, db, authenticator(db, config, now), now, live)
+  // Git collections' repositories, one per collection in the data directory (decision-25).
+  const git = gitStore({
+    root: join(config.dataDir, 'repositories'),
+    committer: config.gitCommitter,
+  })
+  registerContent(app, db, authenticator(db, config, now), now, live, git)
   registerTree(app, db, authenticator(db, config, now), now, live)
   registerTemplates(app, db, authenticator(db, config, now), now)
   registerLifecycle(app, db, authenticator(db, config, now), now)

@@ -1,9 +1,10 @@
 ---
 id: TASK-84.5
 title: Administrators create git collections
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-13 14:39'
+updated_date: '2026-10-13 16:24'
 labels: []
 dependencies: []
 parent_task_id: TASK-84
