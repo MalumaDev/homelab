@@ -142,7 +142,10 @@ export const gitStore = ({
         }
         for (const path of change.removes) await rm(join(dir, path), { force: true })
         await git(dir, ['add', '--all', '--', ...paths])
-        const [author, ...others] = change.authors
+        // A member with no address is named with the committer's (decision-25 point 4).
+        const [author, ...others] = change.authors.map((person) =>
+          line(person.email) === '' ? { ...person, email: committer.email } : person,
+        )
         if (author === undefined) throw new Error('a commit has an author')
         const staged = await git(dir, ['diff', '--cached', '--name-only'])
         if (staged === '') return git(dir, ['rev-parse', 'HEAD'])

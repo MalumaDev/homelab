@@ -37,6 +37,7 @@ import { registerAttachments } from './content/attachments.ts'
 import { registerExportHtml } from './content/export-html.ts'
 import { registerTemplates } from './content/templates.ts'
 import { gitStore } from './git/git-store.ts'
+import { registerTreeRecorder } from './git/tree-recorder.ts'
 import websocket from '@fastify/websocket'
 import { registerTree } from './content/tree.ts'
 import { authenticator, memberOf, registerIdentity } from './identity/identity.ts'
@@ -340,6 +341,7 @@ export const buildApp = async ({
   registerContent(app, db, authenticator(db, config, now), now, live, git)
   registerTree(app, db, authenticator(db, config, now), now, live)
   registerTemplates(app, db, authenticator(db, config, now), now)
+  registerTreeRecorder(app, db, git, authenticator(db, config, now), live)
   registerLifecycle(app, db, authenticator(db, config, now), now)
   registerTags(app, db, authenticator(db, config, now), now)
   registerIcons(app, db, authenticator(db, config, now), now)
