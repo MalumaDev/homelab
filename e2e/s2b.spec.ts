@@ -162,11 +162,12 @@ test('AC-B-23-1 a document dragged onto another asks first, naming it; cancelled
   await page.getByRole('button', { name: 'Create collection' }).click()
   await page.getByRole('link', { name }).click()
   for (const title of [`Guide ${stamp}`, `Notes ${stamp}`]) {
-    await page.goto('/')
-    await page.getByRole('link', { name }).click()
     await page.getByLabel('Title').fill(title)
     await page.getByRole('button', { name: 'Create document' }).click()
     await expect(page.getByRole('heading', { name: title })).toBeVisible()
+    // Back by the breadcrumb, the page's own navigation: a `goto` made while the new document's page still
+    // loaded was aborted by Firefox (NS_BINDING_ABORTED, S3a step 11).
+    await page.getByRole('navigation', { name: 'Breadcrumbs' }).getByRole('link', { name }).click()
   }
   const tree = await personalTree(page)
   const collection = tree.getByRole('row', { name })
@@ -279,7 +280,7 @@ test('AC-B-14-1 a collection exported from the browser is imported into another,
     .first()
     .click()
   const download = page.waitForEvent('download')
-  await page.getByRole('link', { name: 'Export' }).click()
+  await page.getByRole('link', { name: 'Export', exact: true }).click()
   const archive = await (await download).path()
 
   await create(`Target ${stamp}`)

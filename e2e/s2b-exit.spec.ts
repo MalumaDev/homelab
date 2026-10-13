@@ -127,7 +127,7 @@ it('an editor, a reader and someone with no session through S2b, by keyboard', a
       await ada.getByRole('navigation', { name: 'Breadcrumbs' }).getByRole('link', { name }).click()
       await expect(ada.getByRole('button', { name: 'Import an archive' })).toHaveCount(0)
       const download = ada.waitForEvent('download')
-      await ada.getByRole('link', { name: 'Export' }).focus()
+      await ada.getByRole('link', { name: 'Export', exact: true }).focus()
       await ada.keyboard.press('Enter')
       expect((await download).suggestedFilename()).toMatch(/^Runbooks .*\.zip$/)
     },
