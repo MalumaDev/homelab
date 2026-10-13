@@ -352,6 +352,10 @@ editor is told and shown the difference.
 **AC-C-09-1 (FR-C-09)** Given an editor writing, when the document is saved, being sent, or kept
 offline, then the interface shows which, in the interface's language.
 
+**AC-C-09-2 (FR-C-09, NFR-030)** Given an editor's change the server has received but not yet stored, then
+the interface shows it as being sent, not saved; once the server has stored it, saved. (Owner, 2026-10-13,
+OQ-037.)
+
 **AC-C-10-1 (FR-C-10)** Given an image and a PDF within the size limit, when an editor attaches
 them, then the image is shown in the document and the PDF is offered for download; given a file
 larger than the limit, then it is refused with the reason.
