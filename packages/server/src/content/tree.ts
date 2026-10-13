@@ -18,7 +18,11 @@ import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
+import { toMarkdown } from '@homelab/editor-schema/markdown'
+import { fullProfile } from '@homelab/editor-schema/profiles'
+import type { LiveContent } from '../realtime/realtime.ts'
 import { iconOf } from './icons.ts'
+import { copyInto, templateCopy, type TemplateCopy } from './templates.ts'
 
 const byId = z.object({ id: z.string() })
 
@@ -27,8 +31,10 @@ const siblings = (trx: Transaction<DB>, collectionId: string, parentId: string |
     .selectFrom('documents')
     .where('collection_id', '=', collectionId)
     .where('parent_id', parentId === null ? 'is' : '=', parentId)
+    .where('template', '=', 0)
 
-// A new document, last among its siblings, recorded with its audit entry (FR-B-04, FR-D-09).
+// A new document, last among its siblings, recorded with its audit entry (FR-B-04, FR-D-09); from a
+// template, its copy (FR-B-11), the template's title where none is given.
 export const createDocument = async (
   db: Kysely<DB>,
   member: Member,
@@ -36,11 +42,18 @@ export const createDocument = async (
   {
     collectionId,
     parentId,
-    title,
-  }: { readonly collectionId: string; readonly parentId: string | null; readonly title: string },
+    title: given,
+    copy,
+  }: {
+    readonly collectionId: string
+    readonly parentId: string | null
+    readonly title: string | undefined
+    readonly copy?: TemplateCopy | undefined
+  },
   now: () => Date,
 ) => {
   const id = randomUUID()
+  const title = given ?? copy?.title ?? ''
   await withAudit(
     db,
     async (trx) => {
@@ -61,6 +74,7 @@ export const createDocument = async (
           position: next?.position ?? 0,
         })
         .execute()
+      if (copy !== undefined) await copyInto(trx, id, copy, at)
     },
     () => ({
       actor: { member: member.id },
@@ -70,7 +84,13 @@ export const createDocument = async (
     }),
     now,
   )
-  return { id, collectionId, title, body: '', createdAt: at }
+  return {
+    id,
+    collectionId,
+    title,
+    body: copy === undefined ? '' : toMarkdown(copy.content, fullProfile),
+    createdAt: at,
+  }
 }
 
 // Numbers a parent's children 0, 1, 2… in the given order, the moved one at its index.
@@ -97,6 +117,7 @@ export const registerTree = (
   db: Kysely<DB>,
   authenticate: (request: FastifyRequest) => Promise<Member>,
   now: () => Date,
+  live: LiveContent,
 ): void => {
   // A document the member may read, else 404; one they may not edit, 403 when editing is asked.
   const at = async (member: Member, id: string, editing: boolean) => {
@@ -143,6 +164,14 @@ export const registerTree = (
     async (request, reply) => {
       const member = await authenticate(request)
       const { located } = await at(member, request.params.id, true)
+      // A template has no tree: nothing is made under one (FR-B-11).
+      const parent = await db
+        .selectFrom('documents')
+        .select('template')
+        .where('id', '=', request.params.id)
+        .executeTakeFirst()
+      if (parent?.template === 1) throw httpError(409, 'a template has no documents under it')
+      const { templateId } = request.body
       const created = await createDocument(
         db,
         member,
@@ -151,6 +180,10 @@ export const registerTree = (
           collectionId: located.collectionId,
           parentId: request.params.id,
           title: request.body.title,
+          copy:
+            templateId === undefined
+              ? undefined
+              : await templateCopy(db, live, located.collectionId, templateId),
         },
         now,
       )

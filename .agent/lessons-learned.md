@@ -174,8 +174,15 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   test, its time spent loading modules cold while the server's tests and both browser projects ran at once.
   Separately, the client was written before its tests, and its first real page found a defect no story could
   (the editor made again on every render).
+- **Found later (S3a step 9):** the time was Vite's: twelve entries of the stories project's `optimizeDeps`
+  (`zod`, the Tiptap extensions, `lowlight`) could not be resolved from the client, of which they are not direct
+  dependencies, and the emoji names were imported on demand; with a cold cache (after any change to the
+  lockfile or configuration) Vite found them midway, bundled them and reloaded, and the test in flight paid
+  for it. Named through their owners (`@homelab/editor-schema > @tiptap/starter-kit`) and listed, two cold
+  runs passed in full. Running each project alone stays, as it costs little.
 - **Rule:** a timeout is traced first, its time placed, and fixed where it is spent, never by raising the
-  time (workflow.md §3); the server's tests run before the browser projects (`pnpm run test`). A client
+  time (workflow.md §3); the server's tests run before the browser projects (`pnpm run test`); Vite's
+  "Failed to resolve dependency" or "new dependencies optimized" in a test run is a defect, fixed when seen. A client
   change keeps the order of workflow.md §2, its story or real-page test failing first.
 
 ## L-020 A status shown is not the moment it is about (2026-10-13)

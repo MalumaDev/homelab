@@ -18,6 +18,7 @@ import { settings } from './0015-settings.ts'
 import { realtime } from './0016-realtime.ts'
 import { versions } from './0017-versions.ts'
 import { attachments } from './0018-attachments.ts'
+import { templates } from './0019-templates.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -38,4 +39,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0016-realtime': realtime,
   '0017-versions': versions,
   '0018-attachments': attachments,
+  '0019-templates': templates,
 }

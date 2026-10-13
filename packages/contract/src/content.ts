@@ -147,6 +147,8 @@ export const documentView = document.extend({
   icon: icon.nullable(),
   // One of its raster images, shown above it (FR-C-10).
   cover: z.string().nullable(),
+  // A template of its collection, not a document of its tree (FR-B-11).
+  template: z.boolean(),
 })
 
 // An editor archives, trashes or restores a document, its children with it (FR-B-07, FR-B-09).
@@ -165,7 +167,22 @@ export const statusList = z.object({
   ),
 })
 
-export const newDocument = z.object({ title: documentTitle })
+// A new document, empty or from one of its collection's templates (FR-B-04, FR-B-11): with a template, its
+// title is the template's unless one is given.
+export const newDocument = z
+  .object({ title: documentTitle.optional(), templateId: z.string().optional() })
+  .refine((body) => body.title !== undefined || body.templateId !== undefined, {
+    path: ['title'],
+    message: 'a title, or a template to take it from',
+  })
+
+// A collection's templates (FR-B-11, FR-B-12), listed apart from its tree.
+export const newTemplate = z.object({ title: documentTitle })
+export const templateList = z.object({
+  templates: z
+    .array(z.object({ id: z.string(), title: z.string(), icon: icon.nullable() }))
+    .readonly(),
+})
 
 export const documentRename = z.object({ title: documentTitle })
 
@@ -198,3 +215,4 @@ export type Documents = z.infer<typeof documents>
 export type Document = z.infer<typeof document>
 export type DocumentView = z.infer<typeof documentView>
 export type NewDocument = z.input<typeof newDocument>
+export type TemplateList = z.infer<typeof templateList>

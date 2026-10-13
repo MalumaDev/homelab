@@ -52,6 +52,8 @@ const readableDocuments = async (db: Kysely<DB>, member: Member, collectionId: s
     .selectFrom('documents')
     .select(['id', 'parent_id', 'title', 'body', 'status', 'icon', 'position', 'created_at'])
     .where('collection_id', '=', collectionId)
+    // The collection's documents: its templates are not among them (FR-B-11).
+    .where('template', '=', 0)
     .orderBy('position')
     .orderBy('created_at')
     .execute()
@@ -421,6 +423,7 @@ export const registerExportImport = (
       .selectFrom('documents')
       .select(['id', 'parent_id', 'title'])
       .where('collection_id', '=', collectionId)
+      .where('template', '=', 0)
       .execute()
     const places = await placesOf(
       db,

@@ -31,6 +31,8 @@ import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
 import { iconOf } from './icons.ts'
 import { tagsOf } from './tags.ts'
+import type { LiveContent } from '../realtime/realtime.ts'
+import { templateCopy } from './templates.ts'
 import { createDocument } from './tree.ts'
 
 const byId = z.object({ id: z.string() })
@@ -40,6 +42,7 @@ export const registerContent = (
   db: Kysely<DB>,
   authenticate: (request: FastifyRequest) => Promise<Member>,
   now: () => Date,
+  live: LiveContent,
 ): void => {
   // A collection the member may not read does not exist for them (FR-A-11).
   const readable = async (member: Member, id: string) => {
@@ -230,7 +233,15 @@ export const registerContent = (
         db,
         member,
         now().toISOString(),
-        { collectionId: request.params.id, parentId: null, title: request.body.title },
+        {
+          collectionId: request.params.id,
+          parentId: null,
+          title: request.body.title,
+          copy:
+            request.body.templateId === undefined
+              ? undefined
+              : await templateCopy(db, live, request.params.id, request.body.templateId),
+        },
         now,
       )
       return reply.code(201).send(created)
@@ -253,6 +264,7 @@ export const registerContent = (
           'documents.body',
           'documents.icon',
           'documents.cover',
+          'documents.template',
           'documents.created_at',
         ])
         .where('documents.id', '=', request.params.id)
@@ -284,6 +296,7 @@ export const registerContent = (
         tags: await tagsOf(db, row.id),
         icon: iconOf(row.icon),
         cover: row.cover,
+        template: row.template === 1,
       }
     },
   )

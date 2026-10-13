@@ -60,7 +60,7 @@ erDiagram
 | `yjs_state` | Document (deleted with it), encoded Yjs state (Hocuspocus persistence), when it was stored; the stored form of a database collection's document; `documents.content` (the editor's JSON) and `documents.body` (its markdown) are made from it whenever it is stored | decision-2, decision-21, FR-C-02 |
 | `comments`, `reactions` | Anchor, thread, author, text; detached flag | FR-E-01 to FR-E-04 |
 | `notifications`, `subscriptions`, `pins`, `recent_views` | Per member | FR-E-07 to FR-E-13 |
-| `templates` | Collection, title, body, metadata | FR-B-11, FR-B-12 |
+| `templates` | No table of their own: a template is a row of `documents` with `template = 1` (migration 0019), its content, tags and icon a document's; kept out of the tree, the status lists and the export (owner, 2026-10-13) | FR-B-11, FR-B-12 |
 | `share_links` | Document, token, creator, views | FR-A-15 to FR-A-18 |
 | `access_requests` | Requester, document, note | FR-A-14 |
 | `attachments`, `attachment_refs` | An attachment: the document it was uploaded to, its uploader, name, type found from its first bytes (an image shown, or a file downloaded), size, date; its bytes in the data directory under its identifier. Which documents refer to it, by their text or a version (kept on every store and version); one referred to by none is swept 24 hours after its upload (decision-23) | FR-C-10, FR-C-11 |

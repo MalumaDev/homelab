@@ -331,8 +331,10 @@ export const readableChildren = async (
     ])
     .where('documents.collection_id', '=', collectionId)
     .where('documents.parent_id', parentId === null ? 'is' : '=', parentId)
-    // Archived and trashed documents leave the tree, their children with them (FR-B-07, FR-B-09).
+    // Archived and trashed documents leave the tree, their children with them (FR-B-07, FR-B-09); templates
+    // are never in it (FR-B-11).
     .where('documents.status', '=', 'active')
+    .where('documents.template', '=', 0)
     .orderBy('documents.position')
     .orderBy('documents.created_at')
     .execute()

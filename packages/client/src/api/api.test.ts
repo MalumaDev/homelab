@@ -39,7 +39,9 @@ describe('the api module', () => {
       'createChild',
       'createCollection',
       'createDocument',
+      'createTemplate',
       'deleteDocument',
+      'deleteTemplate',
       'directory',
       'document',
       'documentExportAddress',
@@ -75,6 +77,7 @@ describe('the api module', () => {
       'signOut',
       'statusList',
       'tags',
+      'templates',
       'uploadAttachment',
       'withdrawInvitation',
     ])

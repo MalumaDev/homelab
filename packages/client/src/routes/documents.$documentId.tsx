@@ -1,6 +1,6 @@
 // A document, read (FR-B-04; the editor arrives with S3). A container (frontend.md §2).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { Trans } from '@lingui/react/macro'
 import { ApiError } from '../api/api.ts'
 import { api } from '../api/client.ts'
@@ -15,6 +15,7 @@ import { DocumentEditorContainer } from '../shell/document-editor.tsx'
 import { useEmojiOn, useIconChoice } from '../shell/icon-choice.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { DocumentPage } from '../views/documents.tsx'
+import { TemplateNotice } from '../views/templates.tsx'
 
 const DocumentRoute = () => {
   const { documentId } = Route.useParams()
@@ -27,6 +28,16 @@ const DocumentRoute = () => {
   const me = useQuery({ queryKey: ['me'], queryFn: api.me })
   const icon = useIconChoice(async (chosen) => api.setDocumentIcon(documentId, chosen))
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  // Deleted at once; back to its collection, where it is gone from the templates.
+  const removeTemplate = useMutation({
+    mutationFn: async () => api.deleteTemplate(documentId),
+    onSuccess: async () => {
+      const collectionId = document.data?.collectionId ?? ''
+      await queryClient.invalidateQueries({ queryKey: ['templates', collectionId] })
+      await navigate({ to: '/collections/$collectionId', params: { collectionId } })
+    },
+  })
   const cover = useMutation({
     mutationFn: async (attachmentId: string | null) => api.setCover(documentId, attachmentId),
     onSuccess: async () => queryClient.invalidateQueries({ queryKey: ['document', documentId] }),
@@ -41,6 +52,19 @@ const DocumentRoute = () => {
       <div className="print:hidden">
         <DocumentStatusNotice document={document.data} />
       </div>
+      {document.data.template ? (
+        <TemplateNotice
+          title={document.data.title}
+          {...(document.data.editable
+            ? {
+                onDelete: () => {
+                  removeTemplate.mutate()
+                },
+              }
+            : {})}
+        />
+      ) : null}
+      {removeTemplate.isError ? <ErrorNotice error={removeTemplate.error} /> : null}
       <DocumentPage
         document={document.data}
         {...(collectionName === undefined ? {} : { collectionName })}
@@ -89,7 +113,8 @@ const DocumentRoute = () => {
         <DocumentTagsBar document={document.data} />
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <DocumentAccess document={document.data} />
-          <DocumentActions document={document.data} />
+          {/* A template is not archived, trashed or shared: it is deleted (FR-B-12). */}
+          {document.data.template ? null : <DocumentActions document={document.data} />}
           <DocumentOutputs document={document.data} />
         </div>
       </div>

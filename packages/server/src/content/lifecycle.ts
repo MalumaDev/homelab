@@ -48,6 +48,13 @@ export const registerLifecycle = (
       if (found === undefined) throw httpError(404, 'no such document')
       if (!found.rights.edit)
         throw httpError(403, 'only an editor changes the status of a document')
+      // A template is not archived or trashed: it is deleted (FR-B-12, DELETE /api/templates/{id}).
+      const kind = await db
+        .selectFrom('documents')
+        .select('template')
+        .where('id', '=', request.params.id)
+        .executeTakeFirst()
+      if (kind?.template === 1) throw httpError(409, 'a template has no status')
       const to = request.body.status
       await withAudit(
         db,
@@ -115,6 +122,7 @@ export const registerLifecycle = (
         .selectFrom('documents')
         .select(['id', 'title', 'collection_id', 'status_changed_at'])
         .where('status', '=', request.query.status)
+        .where('template', '=', 0)
         .orderBy('status_changed_at', 'desc')
         .execute()
       // The rule for all of them at once: two queries, whatever their number (placesOf).
