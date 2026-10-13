@@ -344,9 +344,18 @@ export const buildApp = async ({
     authenticator(db, config, now),
     (id) => live(id),
     join(config.dataDir, 'attachments'),
+    async (...args) => mergeInto(...args),
+    now,
   )
-  // What reads a document as it is now, for the routes below that copy or draw one.
-  const live = registerRealtime(app, db, authenticator(db, config, now), config, now, gitDocuments)
+  // What reads a document as it is now, for the routes below that copy or draw one; and merges into it.
+  const { live, mergeInto } = registerRealtime(
+    app,
+    db,
+    authenticator(db, config, now),
+    config,
+    now,
+    gitDocuments,
+  )
   registerContent(app, db, authenticator(db, config, now), now, live, git)
   registerTree(app, db, authenticator(db, config, now), now, live)
   registerTemplates(app, db, authenticator(db, config, now), now)

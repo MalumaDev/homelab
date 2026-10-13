@@ -10,6 +10,7 @@ import { errorResponse } from '@homelab/contract/errors'
 import { attachmentsIn } from '@homelab/editor-schema/attachments'
 import { fromMarkdown, toMarkdown } from '@homelab/editor-schema/markdown'
 import { fullProfile, gitProfile, type Profile } from '@homelab/editor-schema/profiles'
+import { applyMerged, mergeDocuments, type Overlap } from '@homelab/editor-schema/merge'
 import { fromYDoc, toYDoc } from '@homelab/editor-schema/state'
 import type { WebSocket } from '@fastify/websocket'
 import { Hocuspocus, isTransactionOrigin } from '@hocuspocus/server'
@@ -21,6 +22,7 @@ import { z } from 'zod'
 import { documentAt } from '../access/places.ts'
 import { httpError, type App } from '../app.ts'
 import { referTo } from '../content/attachments.ts'
+import { contentOf } from '../content/document-content.ts'
 import type { Config } from '../config/config.ts'
 import type { GitDocuments } from '../git/tree-recorder.ts'
 import type { Member } from '../identity/identity.ts'
@@ -63,6 +65,14 @@ const bytesOf = (data: unknown): Uint8Array =>
         ? new Uint8Array(data)
         : new Uint8Array()
 
+// A change from outside a git collection's files merged into a document, open or stored (FR-C-06): the merged
+// document and its overlaps.
+export type MergeInto = (
+  documentId: string,
+  base: JSONContent,
+  theirs: JSONContent,
+) => Promise<{ readonly document: JSONContent; readonly overlaps: readonly Overlap[] }>
+
 export const registerRealtime = (
   app: App,
   db: Kysely<DB>,
@@ -70,7 +80,7 @@ export const registerRealtime = (
   config: Pick<Config, 'collabRate' | 'versionMinutes' | 'collabDebounce'>,
   now: () => Date,
   git: GitDocuments,
-): LiveContent => {
+): { readonly live: LiveContent; readonly mergeInto: MergeInto } => {
   // ponytail: tickets in this process's memory; in the database when NFR-004 needs a second process.
   const tickets = new Map<string, { member: Member; documentId: string; until: number }>()
 
@@ -93,6 +103,39 @@ export const registerRealtime = (
     const recorded = await recordVersion(db, documentName, content, by, now().toISOString())
     if (recorded && profileOf(document) === gitProfile) git.version(documentName, content, by)
     return recorded
+  }
+
+  // The Yjs state stored, and the editor's JSON and its markdown made from it.
+  const store = async (document: Y.Doc, documentName: string, profile: Profile) => {
+    const content = fromYDoc(document, profile)
+    const at = now().toISOString()
+    await db.transaction().execute(async (trx) => {
+      await trx
+        .insertInto('yjs_state')
+        .values({
+          document_id: documentName,
+          state: Buffer.from(Y.encodeStateAsUpdate(document)),
+          updated_at: at,
+        })
+        .onConflict((conflict) =>
+          conflict.column('document_id').doUpdateSet({
+            state: (row) => row.ref('excluded.state'),
+            updated_at: (row) => row.ref('excluded.updated_at'),
+          }),
+        )
+        .execute()
+      await trx
+        .updateTable('documents')
+        .set({
+          content: JSON.stringify(content),
+          body: toMarkdown(content, profile),
+          updated_at: at,
+        })
+        .where('id', '=', documentName)
+        .execute()
+      await referTo(trx, documentName, attachmentsIn(content))
+    })
+    return content
   }
 
   const hocuspocus = new Hocuspocus({
@@ -201,35 +244,7 @@ export const registerRealtime = (
     },
 
     onStoreDocument: async ({ document, documentName }) => {
-      const profile = profileOf(document)
-      const content = fromYDoc(document, profile)
-      const at = now().toISOString()
-      await db.transaction().execute(async (trx) => {
-        await trx
-          .insertInto('yjs_state')
-          .values({
-            document_id: documentName,
-            state: Buffer.from(Y.encodeStateAsUpdate(document)),
-            updated_at: at,
-          })
-          .onConflict((conflict) =>
-            conflict.column('document_id').doUpdateSet({
-              state: (row) => row.ref('excluded.state'),
-              updated_at: (row) => row.ref('excluded.updated_at'),
-            }),
-          )
-          .execute()
-        await trx
-          .updateTable('documents')
-          .set({
-            content: JSON.stringify(content),
-            body: toMarkdown(content, profile),
-            updated_at: at,
-          })
-          .where('id', '=', documentName)
-          .execute()
-        await referTo(trx, documentName, attachmentsIn(content))
-      })
+      const content = await store(document, documentName, profileOf(document))
       // While it is edited, a version once the interval has passed since the last (FR-D-02).
       const started = since.get(documentName)
       if (started !== undefined && now().getTime() - started >= interval) {
@@ -239,8 +254,49 @@ export const registerRealtime = (
           since.set(documentName, now().getTime())
         }
       }
+      return content
     },
   })
+
+  // Merged into the document open here, as one change everyone sees, who are told when words overlapped; or
+  // into its stored state (decision-25 point 10).
+  const mergeInto: MergeInto = async (documentId, base, theirs) => {
+    const open = hocuspocus.documents.get(documentId)
+    if (open !== undefined) {
+      const merged = mergeDocuments(base, fromYDoc(open, gitProfile), theirs, gitProfile)
+      applyMerged(open, merged.document, gitProfile)
+      open.broadcastStateless(
+        JSON.stringify({ type: 'outside-change', overlaps: merged.overlaps.length }),
+      )
+      return merged
+    }
+    const stored = await db
+      .selectFrom('yjs_state')
+      .select('state')
+      .where('document_id', '=', documentId)
+      .executeTakeFirst()
+    const state = new Y.Doc()
+    if (stored === undefined) {
+      const row = await db
+        .selectFrom('documents')
+        .select(['id', 'content', 'body'])
+        .where('id', '=', documentId)
+        .executeTakeFirstOrThrow()
+      Y.applyUpdate(
+        state,
+        Y.encodeStateAsUpdate(
+          toYDoc(
+            contentOf(row, () => undefined),
+            gitProfile,
+          ),
+        ),
+      )
+    } else Y.applyUpdate(state, new Uint8Array(stored.state))
+    const merged = mergeDocuments(base, fromYDoc(state, gitProfile), theirs, gitProfile)
+    applyMerged(state, merged.document, gitProfile)
+    await store(state, documentId, gitProfile)
+    return merged
+  }
 
   app.post(
     '/api/documents/:id/collab',
@@ -258,6 +314,8 @@ export const registerRealtime = (
       const member = await authenticate(request)
       const found = await documentAt(db, member, request.params.id)
       if (found === undefined) throw httpError(404, 'no such document')
+      // A git document opened: what changed outside brought in first (decision-25 point 9).
+      await git.bringIn(request.params.id, member)
       const token = randomBytes(24).toString('base64url')
       tickets.set(token, {
         member,
@@ -292,8 +350,11 @@ export const registerRealtime = (
   })
 
   // A document open here, as it is now: newer than its stored copy until the next store.
-  return (documentId) => {
-    const open = hocuspocus.documents.get(documentId)
-    return open === undefined ? undefined : fromYDoc(open, profileOf(open))
+  return {
+    live: (documentId) => {
+      const open = hocuspocus.documents.get(documentId)
+      return open === undefined ? undefined : fromYDoc(open, profileOf(open))
+    },
+    mergeInto,
   }
 }

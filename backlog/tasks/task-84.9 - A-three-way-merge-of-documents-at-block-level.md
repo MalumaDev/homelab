@@ -1,10 +1,10 @@
 ---
 id: TASK-84.9
 title: A three-way merge of documents at block level
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-13 14:39'
-updated_date: '2026-10-13 20:20'
+updated_date: '2026-10-13 20:31'
 labels: []
 dependencies: []
 parent_task_id: TASK-84

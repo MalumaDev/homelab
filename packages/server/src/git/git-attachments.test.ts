@@ -25,6 +25,7 @@ const setUp = async () => {
       title: 'Guide',
     }),
   )
+  await found.committed('Create: Guide')
   const setup = idOf(
     await call(writer, 'POST', `/api/documents/${guide}/documents`, { title: 'Setup' }),
   )
@@ -59,7 +60,7 @@ const attach = (doc: Y.Doc, image: string, file: string): void => {
 }
 
 // Attachments of a git collection's documents in its repository (FR-B-02, AC-B-02-2; decision-25 point 7).
-describe('attachments in a git collection', () => {
+describe('attachments in a git collection', { timeout: 20_000 }, () => {
   test('AC-B-02-2 an image and a file of a git document are files of the cloned repository, linked from it', async () => {
     const { as, call, connect, setup, uploaded, repository, committed } = await setUp()
     const image = await uploaded(setup, 'chart.png', png)

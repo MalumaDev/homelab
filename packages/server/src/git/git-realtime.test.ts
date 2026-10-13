@@ -22,7 +22,7 @@ const setUp = async () => {
 }
 
 // Real-time editing over a git collection's repository (FR-C-03, FR-C-05, FR-D-01; decision-25 points 4 and 5).
-describe('real time in a git collection', () => {
+describe('real time in a git collection', { timeout: 20_000 }, () => {
   test('AC-D-01-3 two members type in a git document: the version is one commit, the first its author, the second a co-author', async () => {
     const { connect, runbook, repository, committed, body } = await setUp()
     const first = await connect('sub-writer', runbook)

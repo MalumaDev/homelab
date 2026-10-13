@@ -11,8 +11,9 @@ const setUp = async () => {
   return { ...context, ...(await gitCollection(context, dataDir)) }
 }
 
+// Each git test runs real git processes, slow on Windows and under the whole suite: 20 s each.
 // A git collection's tree in its repository (FR-B-02, AC-B-02-1; decision-25 points 5 and 6).
-describe('a git collection’s tree', () => {
+describe('a git collection’s tree', { timeout: 20_000 }, () => {
   test('AC-B-02-1 each change is a commit by its member, the files and their front matter as the tree is', async () => {
     const { as, call, collection, repository, committed } = await setUp()
     const writer = as('sub-writer')

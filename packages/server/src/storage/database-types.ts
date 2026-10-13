@@ -107,6 +107,17 @@ export interface Members {
   titles: string | null;
 }
 
+export interface Overlaps {
+  base: string;
+  commit: string;
+  created_at: string;
+  document_id: string;
+  id: string;
+  ours: string;
+  resolved_at: string | null;
+  theirs: string;
+}
+
 export interface Permissions {
   collection_id: string;
   document_id: string | null;
@@ -164,6 +175,7 @@ export interface Versions {
   created_at: string;
   document_id: string;
   id: string;
+  outside: string | null;
 }
 
 export interface YjsState {
@@ -183,6 +195,7 @@ export interface DB {
   invitation_leaves: InvitationLeaves;
   invitations: Invitations;
   members: Members;
+  overlaps: Overlaps;
   permissions: Permissions;
   sessions: Sessions;
   settings: Settings;
