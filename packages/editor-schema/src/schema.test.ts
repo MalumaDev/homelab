@@ -8,7 +8,7 @@ import { everything, paragraph, text } from './everything.ts'
 // What a git collection's documents hold (FR-C-01), as its files write it.
 const gitFile = `# Runbook
 
-**bold** *italic* ~~strike~~ [a link](https://example.test/a) [@Ann](mention:u1) and a note[^1]
+**bold** *italic* ~~strike~~ [a link](https://example.test/a) [@Ann](mailto:ann@example.test) and a note[^1]
 
 - one
   1. nested
@@ -86,7 +86,11 @@ describe('the editor schema', () => {
             { type: 'link', attrs: { href: 'https://example.test/a_(b)', title: 'say "hi"' } },
           ]),
           text(' '),
-          { type: 'mention', attrs: { id: 'u 2', label: 'Ann "the" Boss' } },
+          // In a git file a mention is its member's address (AC-C-01-2), read back without the identifier.
+          {
+            type: 'mention',
+            attrs: { id: '', label: 'Ann "the" Boss', address: 'ann@example.test' },
+          },
         ),
       ],
     }

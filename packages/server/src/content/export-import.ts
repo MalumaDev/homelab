@@ -10,12 +10,9 @@ import { Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { importResult, type ImportResult } from '@homelab/contract/archive'
 import { errorResponse } from '@homelab/contract/errors'
-import { icon as iconSchema, type Icon } from '@homelab/contract/icons'
-import { documentTitleLimit } from '@homelab/contract/limits'
-import { tagName } from '@homelab/contract/tags'
+import type { Icon } from '@homelab/contract/icons'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely, Transaction } from 'kysely'
-import YAML from 'yaml'
 import yauzl from 'yauzl'
 import yazl from 'yazl'
 import { z } from 'zod'
@@ -27,23 +24,14 @@ import { withAudit } from '../audit/audit.ts'
 import type { Config } from '../config/config.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
+import { fileName, markdown, parseFile, uniqueNames } from './document-files.ts'
 import { iconOf } from './icons.ts'
 import { hueOf } from './tags.ts'
 
 const byId = z.object({ id: z.string() })
 
 // Decision-19 point 8.
-const most = { entries: 10_000, fileBytes: 20_000_000, expansion: 100, frontMatter: 64_000 }
-
-// Front matter as decision-19 point 3 lists it; any other key is ignored.
-const frontMatter = z.object({
-  id: z.uuid().optional(),
-  title: z.string().trim().min(1).max(documentTitleLimit),
-  order: z.number().int().min(0).optional(),
-  status: z.enum(['active', 'archived']).default('active'),
-  tags: z.array(tagName).max(20).readonly().default([]),
-  icon: iconSchema.nullable().default(null),
-})
+const most = { entries: 10_000, fileBytes: 20_000_000, expansion: 100 }
 
 // The documents of a collection a member may read, trashed ones and their children left out (FR-B-13).
 const readableDocuments = async (db: Kysely<DB>, member: Member, collectionId: string) => {
@@ -65,54 +53,6 @@ const readableDocuments = async (db: Kysely<DB>, member: Member, collectionId: s
     const place = places.get(row.id)
     return place !== undefined && place.status !== 'trashed' && rightsAt(member, place).read
   })
-}
-
-// A title as a file name every system takes: no separator or reserved character, no trailing dot or space.
-const fileName = (title: string): string =>
-  title
-    .replaceAll(/[<>:"/\\|?*\p{Cc}]/gu, '_')
-    .replace(/[. ]+$/, '')
-    .slice(0, 120) || '_'
-
-// The same name for two siblings gets a number, as the import compares names without case.
-const uniqueNames = (titles: readonly string[]): string[] => {
-  const taken = new Set<string>()
-  return titles.map((title) => {
-    const base = fileName(title)
-    let name = base
-    for (let n = 2; taken.has(name.normalize('NFC').toLowerCase()); n++) name = `${base} (${n})`
-    taken.add(name.normalize('NFC').toLowerCase())
-    return name
-  })
-}
-
-const markdown = (fields: Readonly<Record<string, unknown>>, body: string): string =>
-  `---\n${YAML.stringify(fields)}---\n\n${body}`
-
-// The front matter and the body of a file, or why it cannot be read.
-const parseFile = (
-  text: string,
-  fallbackTitle: string,
-): { fields: z.infer<typeof frontMatter>; body: string } | undefined => {
-  const match = /^---\r?\n([\s\S]*?)\r?\n?---\r?\n(?:\r?\n)?/.exec(text)
-  const head = match?.[1] ?? ''
-  if (head.length > most.frontMatter) return undefined
-  try {
-    const parsed: unknown =
-      match === null
-        ? {}
-        : YAML.parse(head, { schema: 'core', uniqueKeys: true, merge: false, maxAliasCount: 100 })
-    const fields = frontMatter.safeParse({
-      title: fallbackTitle,
-      ...(typeof parsed === 'object' && parsed !== null ? parsed : {}),
-    })
-    return fields.success
-      ? { fields: fields.data, body: match === null ? text : text.slice(match[0].length) }
-      : undefined
-  } catch {
-    // Any failure, a stack overflow included, skips the file (decision-19 point 10).
-    return undefined
-  }
 }
 
 const refused = (path: string, code: string) =>

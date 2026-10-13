@@ -32,3 +32,45 @@ export const MentionLink = Mention.extend({
   renderMarkdown: (node) =>
     `[@${textOf(node.attrs?.['label']).replaceAll(/[[\]]/g, '')}](mention:${encodeURIComponent(textOf(node.attrs?.['id']))})`,
 })
+
+// In a git collection's file, a mention is a link to the member's e-mail address, `[@Ann](mailto:ann@…)`, and a
+// member without one is the text `@Ann`: no identifier of the system is written (FR-C-01, AC-C-01-2). The
+// address is given before writing and read back as the node's `address`, the server turning it into the member.
+const mail = /^\[@([^\]\n]+)\]\(mailto:([^)\s]+)\)/
+
+export const GitMention = MentionLink.extend({
+  markdownTokenName: 'mentionMail',
+
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      // Only while a file is written or read; never drawn.
+      address: { default: null, rendered: false },
+    }
+  },
+
+  markdownTokenizer: {
+    name: 'mentionMail',
+    level: 'inline',
+    start: (src) => src.indexOf('[@'),
+    tokenize: (src) => {
+      const found = mail.exec(src)
+      return found === null
+        ? undefined
+        : { type: 'mentionMail', raw: found[0], label: found[1], address: found[2] }
+    },
+  },
+
+  parseMarkdown: (token, helpers) =>
+    helpers.createNode('mention', {
+      id: '',
+      label: textOf(token['label']),
+      address: textOf(token['address']),
+    }),
+
+  renderMarkdown: (node) => {
+    const label = textOf(node.attrs?.['label']).replaceAll(/[[\]]/g, '')
+    const address = textOf(node.attrs?.['address'])
+    return address === '' ? `@${label}` : `[@${label}](mailto:${address})`
+  },
+})
