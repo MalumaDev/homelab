@@ -4,6 +4,7 @@ title: The server finishes storing open documents and git commits before it stop
 status: To Do
 assignee: []
 created_date: '2026-10-13 19:06'
+updated_date: '2026-10-13 19:21'
 labels:
   - bug
 dependencies: []
@@ -18,6 +19,11 @@ Found while investigating a test message in S3b step 8 (task-84.8). packages/ser
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 On SIGTERM or SIGINT the server stops accepting connections, stores every open document, records its versions and commits, then closes the database and exits
-- [ ] #2 A test stops the server while a member has typed within the debounce window and finds the change stored and committed
+- [ ] #1 AC-NFR-030-2 passes: a test stops the server (SIGTERM) while members have unstored changes in a database and a git collection, and after a restart finds every change, version and commit
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Requirement: AC-NFR-030-2 (NFR-030), approved by the owner on 2026-10-13. AC-NFR-030-1 (a killed process) stays in S7.
+<!-- SECTION:NOTES:END -->

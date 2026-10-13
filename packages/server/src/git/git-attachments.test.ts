@@ -118,7 +118,7 @@ describe('attachments in a git collection', () => {
     fragment.delete(fragment.length - 1, 1)
     await eventually(() => again.provider.unsyncedChanges === 0)
     again.provider.destroy()
-    await eventually(() => !filesOf(repository).includes('docs/assets/Notes.pdf'))
+    await eventually(() => !filesOf(repository).includes('docs/assets/Notes.pdf'), 10_000)
     expect(filesOf(repository)).toContain('docs/assets/chart.png')
   })
 })

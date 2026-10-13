@@ -704,6 +704,12 @@ checks run, then they fail and name it.
 **AC-NFR-030-1 (NFR-030)** Given a change confirmed to an editor, when the server process is killed and
 started again, then the change is there.
 
+**AC-NFR-030-2 (NFR-030)** Given members editing documents in a database and a git collection, with changes
+not yet stored, when the server is asked to stop (SIGTERM or SIGINT), then it accepts no new connection,
+stores every open document, records the version each one is owed, finishes the git commits queued, closes its
+database and exits, within the 10 seconds a container stop allows; started again, every change and version is
+there, and each git collection's last commit holds its last version. (Owner, 2026-10-13, task-85.)
+
 **AC-NFR-031-1 (NFR-031)** Given a workspace with documents in both storages, comments, attachments,
 audit and bindings, when it is backed up and restored on a clean server by the documented procedure,
 then everything is there and the restore took less than 1 hour.

@@ -12,11 +12,14 @@ export const closedAtEnd = (provider: HocuspocusProvider): void => {
   providers.push(provider)
 }
 
-// Until it holds, or fail after two seconds.
-export const eventually = async (check: () => boolean | Promise<boolean>): Promise<void> => {
-  const until = Date.now() + 2000
+// Until it holds, or fail after two seconds (or the time given).
+export const eventually = async (
+  check: () => boolean | Promise<boolean>,
+  within = 2000,
+): Promise<void> => {
+  const until = Date.now() + within
   while (!(await check())) {
-    if (Date.now() > until) throw new Error('not within two seconds')
+    if (Date.now() > until) throw new Error(`not within ${String(within / 1000)} seconds`)
     await new Promise((resolve) => {
       setTimeout(resolve, 20)
     })
