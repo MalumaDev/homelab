@@ -683,6 +683,10 @@ forbids plugins and framing, and the page sends no referrer; an attachment carri
 are searched for the tokens, keys and document texts used, then none is found in the logs, and no
 credential is found in clear in the stored data.
 
+**AC-NFR-014-2 (NFR-014)** Given the server running, when it creates a file or a folder in its data directory
+(the database, an attachment, a repository), then only the user it runs as may read or write it, and a data
+directory found open to other users is closed to them at start.
+
 **AC-NFR-015-1 (NFR-015)** Given the list of endpoints and MCP tools, when the authorisation tests run,
 then each one has a test for every role of NFR-015, and every test passes.
 

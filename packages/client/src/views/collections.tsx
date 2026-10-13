@@ -3,6 +3,8 @@ import type { Collection } from '@homelab/contract/content'
 import { Trans } from '@lingui/react/macro'
 import { Link } from 'react-aria-components'
 import { EmojiText } from '../ui/emoji-text.tsx'
+import { GitMark } from '../ui/git-mark.tsx'
+import { gitStorage } from './kinds.ts'
 
 export const Collections = ({ collections }: { readonly collections: readonly Collection[] }) =>
   collections.length === 0 ? (
@@ -18,7 +20,8 @@ export const Collections = ({ collections }: { readonly collections: readonly Co
           </Link>{' '}
           <span>
             {collection.kind === 'personal' ? <Trans>Personal</Trans> : <Trans>Shared</Trans>}
-          </span>
+          </span>{' '}
+          {collection.storage === gitStorage ? <GitMark /> : null}
         </li>
       ))}
     </ul>

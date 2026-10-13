@@ -69,5 +69,5 @@ export const start = async (
       },
     },
   })
-  return { server, logs, db }
+  return { server, logs, db, dataDir: dir }
 }

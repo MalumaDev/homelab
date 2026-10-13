@@ -61,6 +61,8 @@ const schema = z
     HOMELAB_COLLAB_RATE: z.coerce.number().int().positive().default(120),
     // The largest attachment, in bytes (FR-C-10): 10 MB.
     HOMELAB_ATTACHMENT_LIMIT: z.coerce.number().int().positive().default(10_000_000),
+    // The address git collections' commits carry as their committer, the system (decision-25 point 4).
+    HOMELAB_GIT_COMMITTER_EMAIL: z.email().optional(),
     // Uploads per address and minute (NFR-012).
     HOMELAB_UPLOAD_RATE: z.coerce.number().int().positive().default(60),
     // A version recorded at most this often while a document is edited (FR-D-02).
@@ -120,6 +122,12 @@ export const loadConfig = (env: Env, readFile: ReadFile) => {
     collabRate: settings.HOMELAB_COLLAB_RATE,
     versionMinutes: settings.HOMELAB_VERSION_MINUTES,
     attachmentLimit: settings.HOMELAB_ATTACHMENT_LIMIT,
+    gitCommitter: {
+      name: 'homelab',
+      email:
+        settings.HOMELAB_GIT_COMMITTER_EMAIL ??
+        `noreply@${new URL(settings.HOMELAB_PUBLIC_URL).hostname}`,
+    },
     uploadRate: settings.HOMELAB_UPLOAD_RATE,
     collabDebounce: settings.HOMELAB_COLLAB_DEBOUNCE_MS,
     oidc: {

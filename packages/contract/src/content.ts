@@ -15,8 +15,8 @@ export const collection = z.object({
   name: z.string(),
   // Personal collections belong to their owner; shared ones are made by administrators (FR-B-16).
   kind: z.enum(['personal', 'shared']),
-  // Git storage arrives with S3 (FR-B-02).
-  storage: z.literal('database'),
+  // Chosen when it is made, never changed (FR-B-01): the database, or a git repository (FR-B-02).
+  storage: z.enum(['database', 'git']),
   // The member's role here: a personal collection's owner, or a collection administrator, writer or
   // reader (FR-A-07, FR-A-13).
   role: z.enum(['owner', 'admin', 'writer', 'reader']),
@@ -95,6 +95,8 @@ export const newCollection = z.object({
   kind: z.enum(['personal', 'shared']),
   // Shared collections only; a personal one is shared by invitation (FR-A-19).
   roles: z.array(role).max(500).readonly().optional(),
+  // The database unless said; git for shared collections, a personal one binding its own in S9 (FR-B-16).
+  storage: z.enum(['database', 'git']).optional(),
 })
 
 export const collectionName = z.object({ name: title })

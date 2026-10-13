@@ -25,6 +25,8 @@ import type { ReactNode } from 'react'
 import { ErrorNotice } from '../ui/feedback.tsx'
 import { control, menuItem, quiet } from '../ui/styles.ts'
 import { attachmentAddress } from './address.ts'
+import { GitMark } from '../ui/git-mark.tsx'
+import { gitStorage, type Storage } from './kinds.ts'
 import { ItemIcon } from '../ui/item-icon.tsx'
 import { TitleField } from '../ui/title-field.tsx'
 import { EmojiText } from '../ui/emoji-text.tsx'
@@ -40,6 +42,8 @@ interface DocumentsProps {
   readonly emoji?: boolean
   // Its description, under its title (FR-B-19).
   readonly description?: ReactNode
+  // Kept in a git repository (FR-B-02).
+  readonly storage?: Storage
 }
 
 // The icon beside a title: a button to change it when that is allowed.
@@ -84,6 +88,7 @@ export const Documents = ({
   onIcon,
   emoji,
   description,
+  storage,
 }: DocumentsProps) => (
   <section>
     {/* Beside the heading, not in it: the heading is the title alone. */}
@@ -92,6 +97,7 @@ export const Documents = ({
       <h1 className="mb-0">
         <EmojiText text={name} />
       </h1>
+      {storage === gitStorage ? <GitMark /> : null}
     </div>
     {yourRole === undefined ? null : <Role of={yourRole} />}
     {description}

@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process'
+import { join } from 'node:path'
 import { sql } from 'kysely'
 import { describe, expect, test } from 'vitest'
 import { start } from '../test/app.ts'
@@ -9,7 +11,7 @@ const setUp = async () => {
   idp.accounts.set('sub-other', { name: 'Other member' })
   idp.accounts.set('sub-admin', { name: 'Admin', groups: ['kb-admins'] })
   idp.accounts.set('sub-admin-2', { name: 'Second admin', groups: ['kb-admins'] })
-  const { server, db } = await start(idp.issuer)
+  const { server, db, dataDir } = await start(idp.issuer)
   const as = async (account: string) => (await signIn(server, idp, account)).session?.value ?? ''
   const call = async (
     session: string,
@@ -23,7 +25,7 @@ const setUp = async () => {
       cookies: { homelab_session: session },
       ...(body === undefined ? {} : { body }),
     })
-  return { server, db, as, call }
+  return { server, db, dataDir, as, call }
 }
 
 const idOf = (response: { readonly json: () => unknown }): string => {
@@ -85,20 +87,64 @@ describe('collections', () => {
     expect(response.json()).toMatchObject({ code: 'forbidden' })
   })
 
-  test('AC-B-01-2 a collection’s storage cannot be changed', async () => {
-    const { as, call } = await setUp()
+  test('AC-B-01-1 an administrator creates a git collection: listed as git, its repository made with its first commit', async () => {
+    const { as, call, db, dataDir } = await setUp()
     const admin = await as('sub-admin')
-    const team = idOf(
-      await call(admin, 'POST', '/api/collections', { name: 'Team', kind: 'shared' }),
-    )
-    const change = await call(admin, 'PATCH', `/api/collections/${team}`, { storage: 'git' })
-    expect(change.statusCode).toBe(404)
     const created = await call(admin, 'POST', '/api/collections', {
-      name: 'Git',
+      name: 'Runbooks',
       kind: 'shared',
       storage: 'git',
     })
-    expect(created.json()).toMatchObject({ storage: 'database' })
+    expect(created.statusCode).toBe(201)
+    expect(created.json()).toMatchObject({ storage: 'git' })
+    const id = idOf(created)
+    expect((await call(admin, 'GET', '/api/collections')).body).toContain('"storage":"git"')
+    const row = await db
+      .selectFrom('collections')
+      .select(['storage', 'git_head'])
+      .where('id', '=', id)
+      .executeTakeFirstOrThrow()
+    const repository = join(dataDir, 'repositories', id)
+    expect(row).toEqual({
+      storage: 'git',
+      git_head: execFileSync('git', ['-C', repository, 'rev-parse', 'HEAD'], {
+        encoding: 'utf8',
+      }).trim(),
+    })
+    expect(
+      execFileSync('git', ['-C', repository, 'log', '--format=%s'], { encoding: 'utf8' }).trim(),
+    ).toBe('Create the collection')
+  })
+
+  test('a personal collection is not made in git before its owner can bind one (S9)', async () => {
+    const { as, call } = await setUp()
+    const refused = await call(await as('sub-member'), 'POST', '/api/collections', {
+      name: 'Mine',
+      kind: 'personal',
+      storage: 'git',
+    })
+    expect(refused.statusCode).toBe(400)
+    expect(refused.json()).toMatchObject({
+      violations: [{ path: 'storage', code: 'git_shared_only' }],
+    })
+  })
+
+  test('AC-B-01-2 a collection’s storage cannot be changed', async () => {
+    const { as, call } = await setUp()
+    const admin = await as('sub-admin')
+    for (const storage of ['database', 'git']) {
+      const id = idOf(
+        await call(admin, 'POST', '/api/collections', { name: storage, kind: 'shared', storage }),
+      )
+      const other = storage === 'git' ? 'database' : 'git'
+      expect(
+        (await call(admin, 'PATCH', `/api/collections/${id}`, { storage: other })).statusCode,
+      ).toBe(404)
+      const listed = JSON.stringify((await call(admin, 'GET', '/api/collections')).json())
+      expect(listed).toContain(
+        `"id":"${id}","name":"${storage}","kind":"shared","storage":"${storage}"`,
+      )
+    }
   })
 })
 
