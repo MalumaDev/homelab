@@ -4,7 +4,7 @@ title: >-
   The git store: the git command line with fixed arguments, one repository per
   collection, commits by the member, a three-way merge of blocks
 date: '2026-10-13 15:09'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -78,6 +78,8 @@ Checked at primary sources, 2026-10-13:
   blocks nothing.
 
 ## Decision
+
+Accepted by the owner on 2026-10-13, after the deeper check above.
 
 1. **Git is called with `child_process.execFile`, from one module (`packages/server/src/git/`)**, never through a
    shell and never through a wrapper library: every argument a constant or a path, paths after `--`, nothing a

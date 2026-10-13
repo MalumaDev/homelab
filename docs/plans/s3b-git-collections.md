@@ -98,3 +98,4 @@ step besides `make verify`.
 | # | RED | GREEN |
 |---|---|---|
 | 1 | — (documents) | FR-C-01 (git part: mentions as links to the member's e-mail address, images and files as links to their files), FR-B-02 (attachments in the repository), FR-D-01 (authors named with name and e-mail), UC-021 (always merging), the document file format in data-model.md, AC-C-01-2 and AC-B-02-2; approved by the owner on 2026-10-13 |
+| 2 | — (a decision) | decision-25 proposed with its sources (calling git, its flaws, co-authors, images beside markdown, three-way merge); checked again at the owner's request (where images go, LFS, who commits, how others merge): `docs/assets/`, the system as committer, words merged inside a paragraph, a merge editor that blocks nothing; accepted by the owner on 2026-10-13 |
