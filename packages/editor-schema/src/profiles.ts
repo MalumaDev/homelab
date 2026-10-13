@@ -22,6 +22,7 @@ export type Profile = 'full' | 'git'
 
 // A database collection's documents hold the full profile; a git collection's, the git one (FR-C-01).
 export const fullProfile: Profile = 'full'
+export const gitProfile: Profile = 'git'
 
 const lowlight = createLowlight(common)
 

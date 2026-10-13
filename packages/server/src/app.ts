@@ -331,17 +331,20 @@ export const buildApp = async ({
 
   registerHealth(app, config, db)
   registerIdentity(app, config, db, now)
-  // First: what reads a document as it is now, for the routes below that copy or draw one.
-  const live = registerRealtime(app, db, authenticator(db, config, now), config, now)
-  // Git collections' repositories, one per collection in the data directory (decision-25).
+  // Git collections' repositories, one per collection in the data directory (decision-25), their trees and
+  // versions committed.
   const git = gitStore({
     root: join(config.dataDir, 'repositories'),
     committer: config.gitCommitter,
   })
+  const gitDocuments = registerTreeRecorder(app, db, git, authenticator(db, config, now), (id) =>
+    live(id),
+  )
+  // What reads a document as it is now, for the routes below that copy or draw one.
+  const live = registerRealtime(app, db, authenticator(db, config, now), config, now, gitDocuments)
   registerContent(app, db, authenticator(db, config, now), now, live, git)
   registerTree(app, db, authenticator(db, config, now), now, live)
   registerTemplates(app, db, authenticator(db, config, now), now)
-  registerTreeRecorder(app, db, git, authenticator(db, config, now), live)
   registerLifecycle(app, db, authenticator(db, config, now), now)
   registerTags(app, db, authenticator(db, config, now), now)
   registerIcons(app, db, authenticator(db, config, now), now)

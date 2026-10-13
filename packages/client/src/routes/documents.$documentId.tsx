@@ -1,6 +1,7 @@
 // A document, read (FR-B-04; the editor arrives with S3). A container (frontend.md §2).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { fullProfile, gitProfile } from '@homelab/editor-schema/profiles'
 import { Trans } from '@lingui/react/macro'
 import { ApiError } from '../api/api.ts'
 import { api } from '../api/client.ts'
@@ -15,6 +16,7 @@ import { DocumentEditorContainer } from '../shell/document-editor.tsx'
 import { useEmojiOn, useIconChoice } from '../shell/icon-choice.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { DocumentPage } from '../views/documents.tsx'
+import { gitStorage } from '../views/kinds.ts'
 import { TemplateNotice } from '../views/templates.tsx'
 
 const DocumentRoute = () => {
@@ -44,9 +46,10 @@ const DocumentRoute = () => {
   })
   if (document.isPending) return <Loading />
   if (document.isError) return <ErrorNotice error={document.error} />
-  const collectionName = collections.data?.collections.find(
+  const collection = collections.data?.collections.find(
     (each) => each.id === document.data.collectionId,
-  )?.name
+  )
+  const collectionName = collection?.name
   return (
     <>
       <div className="print:hidden">
@@ -68,7 +71,7 @@ const DocumentRoute = () => {
       <DocumentPage
         document={document.data}
         {...(collectionName === undefined ? {} : { collectionName })}
-        {...(me.data === undefined
+        {...(me.data === undefined || collections.isPending
           ? {}
           : {
               body: (
@@ -76,6 +79,7 @@ const DocumentRoute = () => {
                   key={documentId}
                   documentId={documentId}
                   me={me.data}
+                  profile={collection?.storage === gitStorage ? gitProfile : fullProfile}
                   {...(document.data.editable
                     ? {
                         onCover: (attachmentId: string) => {

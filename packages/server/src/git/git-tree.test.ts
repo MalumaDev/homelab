@@ -1,58 +1,14 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { afterEach, describe, expect, test } from 'vitest'
-import { eventually } from '../test/collab.ts'
+import { describe, expect, test } from 'vitest'
+import { filesOf, git, gitCollection, temporary } from '../test/git.ts'
 import { idOf, team } from '../test/team.ts'
 
-const git = (dir: string, ...args: readonly string[]): string =>
-  execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8' }).trim()
-
-const dirs: string[] = []
-afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true })
-})
-
-// Every file of a directory, by its path from there.
-const filesOf = (dir: string): string[] =>
-  readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter(
-      (entry) => entry.isFile() && !join(entry.parentPath, entry.name).includes(join(dir, '.git')),
-    )
-    .map((entry) =>
-      join(entry.parentPath, entry.name)
-        .slice(dir.length + 1)
-        .replaceAll('\\', '/'),
-    )
-    .toSorted()
-
 const setUp = async () => {
-  const dataDir = mkdtempSync(join(tmpdir(), 'homelab-git-tree-'))
-  dirs.push(dataDir)
+  const dataDir = temporary('homelab-git-tree-')
   const context = await team({ HOMELAB_DATA_DIR: dataDir })
-  const { as, call } = context
-  const collection = idOf(
-    await call(as('sub-admin'), 'POST', '/api/collections', {
-      name: 'Runbooks',
-      kind: 'shared',
-      storage: 'git',
-      roles: [{ right: 'edit', subject: { kind: 'group', name: 'editors' } }],
-    }),
-  )
-  const repository = join(dataDir, 'repositories', collection)
-  const subjects = (): string => git(repository, 'log', '--format=%s')
-  // The repository once its last commit says so.
-  const committed = async (subject: string) => {
-    try {
-      await eventually(() => subjects().split('\n')[0] === subject)
-    } catch {
-      // What the repository holds instead, for whoever reads the failure.
-      const last = subjects().split('\n').slice(0, 3).join(' | ')
-      throw new Error(`no commit "${subject}"; the last ones: ${last}`)
-    }
-  }
-  return { ...context, collection, repository, committed, subjects }
+  return { ...context, ...(await gitCollection(context, dataDir)) }
 }
 
 // A git collection's tree in its repository (FR-B-02, AC-B-02-1; decision-25 points 5 and 6).
@@ -108,8 +64,7 @@ describe('a git collection’s tree', () => {
       read: [{ kind: 'group', name: 'editors' }],
       edit: null,
     })
-    const clone = mkdtempSync(join(tmpdir(), 'homelab-clone-'))
-    dirs.push(clone)
+    const clone = temporary('homelab-clone-')
     execFileSync('git', ['clone', '--quiet', repository, join(clone, 'copy')])
     const copy = join(clone, 'copy')
     expect(filesOf(copy)).toEqual(['docs/Guide.md'])

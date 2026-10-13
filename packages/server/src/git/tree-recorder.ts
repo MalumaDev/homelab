@@ -1,16 +1,17 @@
 // A git collection's tree kept in its repository (FR-B-02, AC-B-02-1; decision-25 points 5 to 7): after any
 // change to it, the files are laid out again from the database as the export lays them (data-model.md, "Document
 // files") and the difference committed, its author the member who made the change. A document's body is kept as
-// its file holds it, the last version's (step 7 writes versions); a new one's is made from its content. Done
-// after the answer, one collection at a time, so the repository always ends as the last state, whatever failed
-// before.
+// its file holds it, the last version's; a version writes its document's body anew, committed by its authors
+// (`Edit:`). Done after the answer, one collection at a time, so the repository always ends as the last state,
+// whatever failed before.
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import type { JSONContent } from '@tiptap/core'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
 import type { App } from '../app.ts'
 import { contentOf } from '../content/document-content.ts'
-import { markdown, toGitBody, uniqueNames } from '../content/document-files.ts'
+import { fromGitBody, markdown, toGitBody, uniqueNames } from '../content/document-files.ts'
 import { iconOf } from '../content/icons.ts'
 import type { Member } from '../identity/identity.ts'
 import type { LiveContent } from '../realtime/realtime.ts'
@@ -104,16 +105,28 @@ const fileText = async (dir: string, path: string | null): Promise<string | unde
 const bodyOf = (text: string): string =>
   /^---\r?\n[\s\S]*?\r?\n---\r?\n(?:\r?\n)?([\s\S]*)$/.exec(text)?.[1] ?? text
 
+// What real time asks of a git collection (decision-25 point 5).
+export interface GitDocuments {
+  // A version committed, by its authors in the order of their first change (FR-D-01).
+  readonly version: (documentId: string, content: JSONContent, authors: readonly string[]) => void
+  // A git document as its file holds it; nothing for a document with no file.
+  readonly fromFile: (documentId: string) => Promise<JSONContent | undefined>
+}
+
 export const registerTreeRecorder = (
   app: App,
   db: Kysely<DB>,
   git: Readonly<GitStore>,
   authenticate: (request: FastifyRequest) => Promise<Member>,
   live: LiveContent,
-): void => {
+): GitDocuments => {
   // ponytail: the whole tree laid out again on every change; per-document writes if collections grow past
   // thousands of documents.
-  const record = async (collectionId: string, author: Person) => {
+  const record = async (
+    collectionId: string,
+    authors: readonly Person[],
+    edited?: { readonly id: string; readonly content: JSONContent },
+  ) => {
     const collection = await db
       .selectFrom('collections')
       .select('storage')
@@ -124,19 +137,26 @@ export const registerTreeRecorder = (
     const { rows, laid } = await layout(db, collectionId)
     const before = new Map(rows.map((row) => [row.id, row.git_path]))
     const members = await db.selectFrom('members').select(['id', 'email']).execute()
+    const writing = {
+      addressOf: (id: string) => members.find((member) => member.id === id)?.email ?? undefined,
+      pathOf: () => undefined,
+    }
     const writes: (readonly [string, string])[] = []
     const said: string[] = []
     for (const document of laid) {
       const previous = before.get(document.id) ?? null
       const old = await fileText(repository.dir, previous)
       const row = rows.find((each) => each.id === document.id)
+      const fresh = edited?.id === document.id ? edited.content : undefined
       const body =
-        old === undefined || row === undefined
-          ? toGitBody(contentOf(row ?? { id: document.id, content: null, body: '' }, live), {
-              addressOf: (id) => members.find((member) => member.id === id)?.email ?? undefined,
-              pathOf: () => undefined,
-            })
-          : bodyOf(old)
+        fresh !== undefined
+          ? toGitBody(fresh, writing)
+          : old === undefined || row === undefined
+            ? toGitBody(
+                contentOf(row ?? { id: document.id, content: null, body: '' }, live),
+                writing,
+              )
+            : bodyOf(old)
       const text = document.text(body)
       writes.push([document.path, text])
       if (previous === null || old === undefined) said.push(`Create: ${document.title}`)
@@ -154,7 +174,8 @@ export const registerTreeRecorder = (
           said.push(
             `${folder(previous) === folder(document.path) ? 'Rename' : 'Move'}: ${document.title}`,
           )
-      } else if (old !== text) said.push(`Update: ${document.title}`)
+      } else if (old !== text)
+        said.push(`${fresh === undefined ? 'Update' : 'Edit'}: ${document.title}`)
     }
     const kept = new Set(laid.map((each) => each.path))
     const removes = rows.flatMap((row) =>
@@ -167,7 +188,7 @@ export const registerTreeRecorder = (
     const head = await repository.commit({
       writes,
       removes,
-      authors: [author],
+      authors,
       message:
         said.length === 1
           ? (said[0] ?? '')
@@ -193,9 +214,9 @@ export const registerTreeRecorder = (
 
   // One collection at a time: each record reads the tree as it is when its turn comes.
   const queues = new Map<string, Promise<void>>()
-  const queued = (collectionId: string, author: Person) => {
+  const queued = (collectionId: string, work: () => Promise<void>) => {
     const next = (queues.get(collectionId) ?? Promise.resolve())
-      .then(async () => record(collectionId, author))
+      .then(work)
       .catch((error: unknown) => {
         app.log.error({ err: error }, 'a git collection’s tree was not committed')
       })
@@ -221,6 +242,52 @@ export const registerTreeRecorder = (
           )?.collection_id
     if (collectionId === undefined) return
     const member = await authenticate(request)
-    queued(collectionId, { name: member.name, email: member.email ?? '' })
+    queued(collectionId, async () =>
+      record(collectionId, [{ name: member.name, email: member.email ?? '' }]),
+    )
   })
+
+  const placeOf = async (documentId: string) =>
+    db
+      .selectFrom('documents')
+      .select(['collection_id', 'git_path'])
+      .where('id', '=', documentId)
+      .executeTakeFirst()
+
+  return {
+    version: (documentId, content, authors) => {
+      void placeOf(documentId).then(
+        (found) => {
+          if (found === undefined) return
+          queued(found.collection_id, async () => {
+            const named = await db
+              .selectFrom('members')
+              .select(['id', 'display_name', 'email'])
+              .where('id', 'in', [...authors, ''])
+              .execute()
+            const people = authors.flatMap((id) =>
+              named
+                .filter((member) => member.id === id)
+                .map((member) => ({ name: member.display_name, email: member.email ?? '' })),
+            )
+            await record(found.collection_id, people, { id: documentId, content })
+          })
+        },
+        (error: unknown) => {
+          app.log.error({ err: error }, 'a git document’s version was not committed')
+        },
+      )
+    },
+    fromFile: async (documentId) => {
+      const found = await placeOf(documentId)
+      if (found?.git_path == null) return undefined
+      const text = await fileText(git.open(found.collection_id).dir, found.git_path)
+      if (text === undefined) return undefined
+      const members = await db.selectFrom('members').select(['id', 'email']).execute()
+      return fromGitBody(bodyOf(text), {
+        memberOf: (address) => members.find((member) => member.email === address)?.id,
+        attachmentOf: () => undefined,
+      })
+    },
+  }
 }

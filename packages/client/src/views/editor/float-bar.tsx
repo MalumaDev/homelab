@@ -39,6 +39,8 @@ import {
   linkAddress,
   setLinkTo,
   markIds,
+  offersFormat,
+  offersMark,
   toggleMark,
   type FormatId,
   type MarkId,
@@ -177,6 +179,8 @@ export const FloatBar = ({ editor, at, onCover }: FloatBarProps) => {
     indent: t`Indent`,
     outdent: t`Outdent`,
   }
+  const marks = markIds.filter((id) => offersMark(editor, id))
+  const formats = formatIds.filter((id) => offersFormat(editor, id))
   const mark = (id: MarkId) => {
     const Icon = icons[id]
     return (
@@ -205,30 +209,32 @@ export const FloatBar = ({ editor, at, onCover }: FloatBarProps) => {
     )
   return (
     <div role="toolbar" aria-label={t`Formatting`} className={floating} style={at}>
-      {markIds.filter((id) => id !== 'highlight').map(mark)}
+      {marks.filter((id) => id !== 'highlight').map(mark)}
       <LinkField editor={editor} />
-      {markIds.filter((id) => id === 'highlight').map(mark)}
-      <MenuTrigger>
-        <Button aria-label={t`More formatting`} className={barButton}>
-          <Ellipsis size={16} aria-hidden />
-        </Button>
-        <Popover className="rounded-panel border border-line bg-raised p-1 shadow-raise">
-          <Menu
-            aria-label={t`More formatting`}
-            onAction={(id) => {
-              const chosen = formatIds.find((each) => each === id)
-              if (chosen !== undefined) applyFormat(editor, chosen)
-            }}
-            className="grid min-w-44 text-[14px] outline-none"
-          >
-            {formatIds.map((id) => (
-              <MenuItem key={id} id={id} className={menuItem}>
-                {formatNames[id]}
-              </MenuItem>
-            ))}
-          </Menu>
-        </Popover>
-      </MenuTrigger>
+      {marks.filter((id) => id === 'highlight').map(mark)}
+      {formats.length === 0 ? null : (
+        <MenuTrigger>
+          <Button aria-label={t`More formatting`} className={barButton}>
+            <Ellipsis size={16} aria-hidden />
+          </Button>
+          <Popover className="rounded-panel border border-line bg-raised p-1 shadow-raise">
+            <Menu
+              aria-label={t`More formatting`}
+              onAction={(id) => {
+                const chosen = formatIds.find((each) => each === id)
+                if (chosen !== undefined) applyFormat(editor, chosen)
+              }}
+              className="grid min-w-44 text-[14px] outline-none"
+            >
+              {formats.map((id) => (
+                <MenuItem key={id} id={id} className={menuItem}>
+                  {formatNames[id]}
+                </MenuItem>
+              ))}
+            </Menu>
+          </Popover>
+        </MenuTrigger>
+      )}
     </div>
   )
 }

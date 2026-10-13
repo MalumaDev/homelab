@@ -2,7 +2,7 @@
 // document's Yjs state, the floating bar on a selection, "/" for blocks and "@" for people, other people's
 // cursors, emoji drawn by Twemoji. A reader reads it with nothing to change. A view: it is given the Yjs
 // document, and the connection when there is one.
-import { extensionsFor, fullProfile } from '@homelab/editor-schema/profiles'
+import { extensionsFor, fullProfile, type Profile } from '@homelab/editor-schema/profiles'
 import type { HocuspocusProvider } from '@hocuspocus/provider'
 import { Collaboration } from '@tiptap/extension-collaboration'
 import { CollaborationCaret } from '@tiptap/extension-collaboration-caret'
@@ -48,6 +48,8 @@ interface DocumentEditorProps {
   readonly uploading?: Uploading
   // An image made the document's cover (FR-C-10).
   readonly onCover?: (attachmentId: string) => void
+  // What it offers: a git collection's profile, or the full one (FR-C-01).
+  readonly profile?: Profile
   // Its name for assistive technology: a document's by default.
   readonly label?: string
 }
@@ -60,6 +62,7 @@ export const DocumentEditor = ({
   uploading,
   onCover,
   label: named,
+  profile = fullProfile,
 }: DocumentEditorProps) => {
   const { t } = useLingui()
   const [blocks, setBlocks] = useState<Picking<MenuId>>()
@@ -87,7 +90,7 @@ export const DocumentEditor = ({
 
   const extensions = useMemo(
     () => [
-      ...extensionsFor(fullProfile).map((extension) =>
+      ...extensionsFor(profile).map((extension) =>
         extension.name === 'image'
           ? ShownImage
           : extension.name === 'attachment'
@@ -131,7 +134,7 @@ export const DocumentEditor = ({
         onChange: setMentions,
       }),
     ],
-    [document, collaboration, blockNames, findPeople, uploading],
+    [document, collaboration, blockNames, findPeople, uploading, profile],
   )
 
   const label = named ?? t`Document`

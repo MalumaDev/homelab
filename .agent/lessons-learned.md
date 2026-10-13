@@ -196,3 +196,11 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
 - **Rule:** a test waits for the outcome it checks (the page or the file holding the change, read again until
   it does), never for a status that was already true before the action; and what a member takes away is read
   from where the latest state is.
+
+## L-021 The review catalogue is built with its flag, and published without U+FFFD (2026-10-13)
+
+- **What happened:** in S3b step 7 a plain `storybook build` made 1,948 files (every Lucide icon a chunk), past
+  what one artifact version holds; with `CATALOGUE_REVIEW=1` (`.storybook/main.ts`) it made 95. The publish was
+  then refused because the editor's chunk and the preview's hold a literal U+FFFD from Yjs's own code.
+- **Rule:** the catalogue is built with `CATALOGUE_REVIEW=1 pnpm exec storybook build`, and each literal U+FFFD
+  in the built `.js` files is replaced by the escape `�` (the same string to JavaScript) before publishing.

@@ -122,6 +122,20 @@ export const formatIds = [
 ] as const
 export type FormatId = (typeof formatIds)[number]
 
+// What the document's profile holds (FR-C-01): a git collection's has no underline, highlight, colour,
+// superscript, subscript, alignment or indent, as markdown writes none of them.
+export const offersMark = (editor: Editor, id: MarkId): boolean => id in editor.schema.marks
+const extensionOf = (id: FormatId): string =>
+  id.startsWith('colour-')
+    ? 'color'
+    : id === 'superscript' || id === 'subscript'
+      ? id
+      : id === 'indent' || id === 'outdent'
+        ? 'indent'
+        : 'textAlign'
+export const offersFormat = (editor: Editor, id: FormatId): boolean =>
+  editor.extensionManager.extensions.some((extension) => extension.name === extensionOf(id))
+
 export const applyFormat = (editor: Editor, id: FormatId): void => {
   const chain = editor.chain().focus()
   const colour = /^colour-(?<name>.+)$/.exec(id)?.groups?.['name']
