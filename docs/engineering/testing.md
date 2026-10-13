@@ -65,6 +65,11 @@ detail) says the behaviour only. A test verifies at most one criterion; a criter
   event, a promise.
 - Real-time tests wait for every participant to reach the same state, with a time limit that fails the
   test, not a delay that hopes.
+- A test waits for the outcome it checks, never for a status that was already shown before its action
+  ("Saved" from the change before): the page or the file read again until it holds the change (L-020).
+- A document's text is read without the other people's cursors and names the editor draws among it.
+- A caret is placed by a click, the typing done by keyboard: Home and End do not land the same in every
+  browser.
 
 ## 7. Custom checks
 
@@ -76,10 +81,16 @@ check that scans files fails when it scans none (decision-13).
 
 | Command | Runs |
 |---|---|
-| `make verify-fast` | Documentation checks, type check, lint, format, unit, integration and component tests |
+| `make verify-fast` | Documentation checks, type check, lint, format, unit, integration and component tests, each Vitest project alone, the server's first (L-019) |
 | `make verify` | All of the above, the frozen-lockfile install and `pnpm audit` (decision-9), the client build, and the end-to-end tests with their accessibility checks (`make e2e`) |
 | `make e2e-image` | The end-to-end tests against the container image behind Caddy; needs Docker; when the image changes and before each release |
 | Release suite | The release kind of §2, before each release (release checklist) |
+
+Every end-to-end spec takes its `test` from `e2e/policy.ts`, which fails a test on any content security
+policy violation in any browser context it opens (decision-23); a context a test makes itself is given to
+its `watch`. The browser test projects run from the client's folder and bundle their dependencies first
+(`vitest.config.ts`, `prebundled`): a "Failed to resolve dependency" or "new dependencies optimized" in a run
+is a defect, fixed when seen (L-019).
 
 Coverage is measured and shown in the report, never enforced as a minimum: every criterion already
 has its test, and a minimum invites tests written for the number (owner, 2026-10-05).

@@ -1,9 +1,10 @@
 ---
 id: TASK-74.12
 title: 'S3a end to end, and the plan closed'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-08 20:23'
+updated_date: '2026-10-13 10:57'
 labels: []
 dependencies: []
 parent_task_id: TASK-74

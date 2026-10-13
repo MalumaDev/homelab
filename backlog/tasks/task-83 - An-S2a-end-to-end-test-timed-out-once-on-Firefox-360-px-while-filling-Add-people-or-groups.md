@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-10-13 10:43'
+updated_date: '2026-10-13 11:08'
 labels:
   - bug
 dependencies: []
@@ -22,3 +23,9 @@ In S3a step 11's first make verify (2026-10-13), e2e/s2a.spec.ts 'a personal col
 <!-- AC:BEGIN -->
 - [ ] #1 The test passes in five full make verify runs in a row on Firefox at both sizes
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Also once in S3a step 12's first make verify (2026-10-13): e2e/s2a.spec.ts on chromium-360px, the sign-in's 'Your collections' heading not visible within 5 s in the member fixture; passed in the next full run.
+<!-- SECTION:NOTES:END -->
