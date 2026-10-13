@@ -1,10 +1,10 @@
 ---
 id: TASK-74.10
 title: Collection administrators write a collection's description
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-08 20:23'
-updated_date: '2026-10-13 10:12'
+updated_date: '2026-10-13 10:23'
 labels: []
 dependencies: []
 parent_task_id: TASK-74
