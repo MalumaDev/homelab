@@ -129,6 +129,10 @@ msgstr "Account: {0}"
 msgid "Actions for {title}"
 msgstr "Azioni per {title}"
 
+#: src/views/collection-description.tsx
+msgid "Add a description"
+msgstr "Aggiungi una descrizione"
+
 #: src/views/tags.tsx
 msgid "Add a tag"
 msgstr "Aggiungi un’etichetta"
@@ -215,6 +219,7 @@ msgstr "Può leggere"
 #: src/shell/access.tsx
 #: src/shell/title-dialog.tsx
 #: src/views/access/access-dialogs.tsx
+#: src/views/description-editor.tsx
 #: src/views/lifecycle.tsx
 #: src/views/move-confirm.tsx
 #: src/views/sharing.tsx
@@ -322,6 +327,10 @@ msgstr "Eliminare per sempre questo documento e tutti quelli sotto? Non si può 
 msgid "Describe the image"
 msgstr "Descrivi l'immagine"
 
+#: src/views/description-editor.tsx
+msgid "Description"
+msgstr "Descrizione"
+
 #: src/shell/account-menu.tsx
 msgid "Device"
 msgstr "Dispositivo"
@@ -351,6 +360,10 @@ msgstr "Fatto"
 #: src/shell/sidebar-tree.tsx
 msgid "Drag {0}"
 msgstr "Trascina {0}"
+
+#: src/views/collection-description.tsx
+msgid "Edit description"
+msgstr "Modifica la descrizione"
 
 #: src/views/tags.tsx
 msgid "Edit tags"
@@ -846,6 +859,10 @@ msgstr "A destra"
 #: src/views/access/access-dialogs.tsx
 msgid "Save"
 msgstr "Salva"
+
+#: src/views/description-editor.tsx
+msgid "Save description"
+msgstr "Salva la descrizione"
 
 #: src/views/editor/docbar.tsx
 msgid "Saved"

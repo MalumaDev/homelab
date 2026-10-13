@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { icon } from './icons.ts'
 import { tag } from './tags.ts'
 import { documentTitleLimit } from './limits.ts'
+import { documentContent } from './document-content.ts'
 
 const title = z.string().trim().min(1).max(200)
 
@@ -176,6 +177,9 @@ export const newDocument = z
     message: 'a title, or a template to take it from',
   })
 
+// A collection's description (FR-B-19): the editor's content, or none.
+export const collectionDescription = z.object({ content: documentContent.nullable() })
+
 // A collection's templates (FR-B-11, FR-B-12), listed apart from its tree.
 export const newTemplate = z.object({ title: documentTitle })
 export const templateList = z.object({
@@ -216,3 +220,4 @@ export type Document = z.infer<typeof document>
 export type DocumentView = z.infer<typeof documentView>
 export type NewDocument = z.input<typeof newDocument>
 export type TemplateList = z.infer<typeof templateList>
+export type CollectionDescription = z.infer<typeof collectionDescription>

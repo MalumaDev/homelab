@@ -1,7 +1,10 @@
 // A collection: its documents, who has access, a new document, and its templates (FR-A-07, FR-A-19, FR-B-04,
 // FR-B-11). A
 // container (frontend.md §2).
-import type { NewDocument as NewDocumentChoice } from '@homelab/contract/content'
+import type {
+  CollectionDescription as CollectionDescriptionValue,
+  NewDocument as NewDocumentChoice,
+} from '@homelab/contract/content'
 import { Trans } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
@@ -12,6 +15,7 @@ import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { ArchiveActions } from '../views/archive.tsx'
 import { Documents, NewDocument } from '../views/documents.tsx'
 import { Templates } from '../views/templates.tsx'
+import { CollectionDescription } from '../views/collection-description.tsx'
 
 const CollectionPage = () => {
   const { collectionId } = Route.useParams()
@@ -21,6 +25,16 @@ const CollectionPage = () => {
   const documents = useQuery({
     queryKey: ['documents', collectionId],
     queryFn: async () => api.documents(collectionId),
+  })
+  const description = useQuery({
+    queryKey: ['description', collectionId],
+    queryFn: async () => api.collectionDescription(collectionId),
+  })
+  const describe = useMutation({
+    mutationFn: async (content: Readonly<CollectionDescriptionValue['content']>) =>
+      api.setCollectionDescription(collectionId, content),
+    onSuccess: async () =>
+      queryClient.invalidateQueries({ queryKey: ['description', collectionId] }),
   })
   const templates = useQuery({
     queryKey: ['templates', collectionId],
@@ -56,6 +70,7 @@ const CollectionPage = () => {
     <>
       {documents.isPending ? <Loading /> : null}
       {documents.isError ? <ErrorNotice error={documents.error} /> : null}
+      {describe.isError ? <ErrorNotice error={describe.error} /> : null}
       {documents.data === undefined ? null : (
         <Documents
           name={name}
@@ -71,6 +86,22 @@ const CollectionPage = () => {
               }
             : {})}
           documents={documents.data.documents}
+          {...(description.data === undefined
+            ? {}
+            : {
+                description: (
+                  <CollectionDescription
+                    content={description.data.content}
+                    {...(administers
+                      ? {
+                          onSave: (content) => {
+                            describe.mutate(content)
+                          },
+                        }
+                      : {})}
+                  />
+                ),
+              })}
         />
       )}
       {icon.isError ? <ErrorNotice error={icon.error} /> : null}

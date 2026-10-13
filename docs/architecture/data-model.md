@@ -49,7 +49,7 @@ erDiagram
 
 | Table | Holds | Rests on |
 |---|---|---|
-| `collections` | Name, storage (git or database), kind (shared or personal), owner for a personal one, creation date | FR-B-01, FR-B-16, FR-B-17 |
+| `collections` | Name, storage (git or database), kind (shared or personal), owner for a personal one, creation date; `description`, the editor's JSON or none (migration 0020, FR-B-19) | FR-B-01, FR-B-16, FR-B-17 |
 | `invitations` | Personal collection, invited member or group (never every member), right (read or edit), when a member accepted (a group's counts at once); withdrawing or declining deletes it | FR-A-19 |
 | `collection_order` | Member, collection, position: the member's own order of their collections; one without a row comes after, by name | FR-B-22 |
 | `invitation_leaves` | Invitation, member who left the collection through it, date; a group's access also needs current membership | FR-A-19 |

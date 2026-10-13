@@ -1,10 +1,10 @@
 ---
 id: TASK-74.9
 title: Editors make documents from a collection's templates
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-08 20:23'
-updated_date: '2026-10-12 22:44'
+updated_date: '2026-10-13 09:53'
 labels: []
 dependencies: []
 parent_task_id: TASK-74

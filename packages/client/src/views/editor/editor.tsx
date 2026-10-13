@@ -48,6 +48,8 @@ interface DocumentEditorProps {
   readonly uploading?: Uploading
   // An image made the document's cover (FR-C-10).
   readonly onCover?: (attachmentId: string) => void
+  // Its name for assistive technology: a document's by default.
+  readonly label?: string
 }
 
 export const DocumentEditor = ({
@@ -57,6 +59,7 @@ export const DocumentEditor = ({
   collaboration,
   uploading,
   onCover,
+  label: named,
 }: DocumentEditorProps) => {
   const { t } = useLingui()
   const [blocks, setBlocks] = useState<Picking<MenuId>>()
@@ -131,7 +134,7 @@ export const DocumentEditor = ({
     [document, collaboration, blockNames, findPeople, uploading],
   )
 
-  const label = t`Document`
+  const label = named ?? t`Document`
   const editor = useEditor(
     {
       extensions,

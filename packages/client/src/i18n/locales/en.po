@@ -129,6 +129,10 @@ msgstr "Account: {0}"
 msgid "Actions for {title}"
 msgstr "Actions for {title}"
 
+#: src/views/collection-description.tsx
+msgid "Add a description"
+msgstr "Add a description"
+
 #: src/views/tags.tsx
 msgid "Add a tag"
 msgstr "Add a tag"
@@ -215,6 +219,7 @@ msgstr "Can read"
 #: src/shell/access.tsx
 #: src/shell/title-dialog.tsx
 #: src/views/access/access-dialogs.tsx
+#: src/views/description-editor.tsx
 #: src/views/lifecycle.tsx
 #: src/views/move-confirm.tsx
 #: src/views/sharing.tsx
@@ -322,6 +327,10 @@ msgstr "Delete this document and every document under it for good? This cannot b
 msgid "Describe the image"
 msgstr "Describe the image"
 
+#: src/views/description-editor.tsx
+msgid "Description"
+msgstr "Description"
+
 #: src/shell/account-menu.tsx
 msgid "Device"
 msgstr "Device"
@@ -351,6 +360,10 @@ msgstr "Done"
 #: src/shell/sidebar-tree.tsx
 msgid "Drag {0}"
 msgstr "Drag {0}"
+
+#: src/views/collection-description.tsx
+msgid "Edit description"
+msgstr "Edit description"
 
 #: src/views/tags.tsx
 msgid "Edit tags"
@@ -846,6 +859,10 @@ msgstr "Right"
 #: src/views/access/access-dialogs.tsx
 msgid "Save"
 msgstr "Save"
+
+#: src/views/description-editor.tsx
+msgid "Save description"
+msgstr "Save description"
 
 #: src/views/editor/docbar.tsx
 msgid "Saved"
