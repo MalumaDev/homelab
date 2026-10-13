@@ -3,26 +3,37 @@
 // files") and the difference committed, its author the member who made the change. A document's body is kept as
 // its file holds it, the last version's; a version writes its document's body anew, committed by its authors
 // (`Edit:`). Attachments are files of `docs/assets/`, each written by the first commit that links it and removed
-// by the one that drops its last link (decision-25 point 7). Done after the answer, one collection at a time, so
-// the repository always ends as the last state, whatever failed before.
+// by the one that drops its last link (decision-25 point 7). Before anything is laid out, what changed in the
+// repository outside the system is brought in (decision-25 point 9): each changed file merged into its document,
+// open or stored, as a version named after who made it; a new file a new document; a removed file's document to
+// the trash. Done after the answer, one collection at a time, so the repository always ends as the last state,
+// whatever failed before.
+import { randomUUID } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { join, posix } from 'node:path'
 import type { JSONContent } from '@tiptap/core'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
-import type { App } from '../app.ts'
+import { errorResponse } from '@homelab/contract/errors'
+import { overlaps as overlapList } from '@homelab/contract/overlaps'
+import { z } from 'zod'
+import { collectionOf, documentAt } from '../access/places.ts'
+import { collectionRights } from '../access/rights.ts'
+import { httpError, type App } from '../app.ts'
 import { contentOf } from '../content/document-content.ts'
 import { attachmentsIn } from '@homelab/editor-schema/attachments'
 import {
   fileName,
   fromGitBody,
   markdown,
+  parseFile,
   toGitBody,
   uniqueNames,
 } from '../content/document-files.ts'
 import { iconOf } from '../content/icons.ts'
 import type { Member } from '../identity/identity.ts'
-import type { LiveContent } from '../realtime/realtime.ts'
+import type { LiveContent, MergeInto } from '../realtime/realtime.ts'
+import { recordVersion } from '../realtime/versions.ts'
 import type { DB } from '../storage/database-types.ts'
 import type { GitStore, Person } from './git-store.ts'
 
@@ -163,7 +174,13 @@ export interface GitDocuments {
   readonly version: (documentId: string, content: JSONContent, authors: readonly string[]) => void
   // A git document as its file holds it; nothing for a document with no file.
   readonly fromFile: (documentId: string) => Promise<JSONContent | undefined>
+  // What changed outside a git document's collection brought in, before the document is opened.
+  readonly bringIn: (documentId: string, member: Member) => Promise<void>
 }
+
+const byId = z.object({ id: z.string() })
+
+const person = (member: Member): Person => ({ name: member.name, email: member.email ?? '' })
 
 export const registerTreeRecorder = (
   app: App,
@@ -173,13 +190,136 @@ export const registerTreeRecorder = (
   live: LiveContent,
   // Where attachments' bytes are kept (decision-22).
   attachments: string,
+  mergeInto: MergeInto,
+  now: () => Date,
 ): GitDocuments => {
+  // How a file at a path reads back: members by their address, attachments by their path.
+  const readingFor = async (path: string) => {
+    const members = await db.selectFrom('members').select(['id', 'email']).execute()
+    const assets = await db
+      .selectFrom('attachments')
+      .select(['id', 'git_path'])
+      .where('git_path', 'is not', null)
+      .execute()
+    const folderOf = posix.dirname(path)
+    return {
+      memberOf: (address: string) => members.find((member) => member.email === address)?.id,
+      attachmentOf: (src: string) => {
+        const found = posix.normalize(posix.join(folderOf, decodeURIComponent(src)))
+        return assets.find((asset) => asset.git_path === found)?.id
+      },
+    }
+  }
+
+  // What changed in the repository since the system's last commit, brought in; the documents it touched.
+  // ponytail: one version per document for all the commits found, named after the last one's author.
+  const bringIn = async (
+    collectionId: string,
+    by: string,
+  ): Promise<{ readonly touched: ReadonlySet<string>; readonly head: string | null }> => {
+    const touched = new Set<string>()
+    const collection = await db
+      .selectFrom('collections')
+      .select(['storage', 'git_head'])
+      .where('id', '=', collectionId)
+      .executeTakeFirst()
+    const known = collection?.git_head ?? null
+    if (collection?.storage !== 'git' || known === null) return { touched, head: known }
+    const repository = git.open(collectionId)
+    await repository.commitWorkingTree(
+      { name: 'Outside homelab', email: '' },
+      'Changes made outside homelab',
+    )
+    const head = await repository.head()
+    if (head === known) return { touched, head }
+    const outside = await repository.authorOf(head)
+    const at = now().toISOString()
+    const rows = await db
+      .selectFrom('documents')
+      .select(['id', 'parent_id', 'title', 'status', 'git_path'])
+      .where('collection_id', '=', collectionId)
+      .where('template', '=', 0)
+      .execute()
+    for (const change of await repository.changedSince(known, head)) {
+      if (!change.path.endsWith('.md') || change.path.startsWith('docs/assets/')) continue
+      if (change.status === 'D') {
+        const gone = rows.find((row) => row.git_path === change.path && row.status !== 'trashed')
+        if (gone === undefined) continue
+        await db
+          .updateTable('documents')
+          .set({ status: 'trashed', status_changed_at: at })
+          .where('id', '=', gone.id)
+          .execute()
+        touched.add(gone.id)
+        continue
+      }
+      const text = await fileText(repository.dir, change.path)
+      // A file that cannot be read is left as it is, for whoever wrote it to mend.
+      const parsed =
+        text === undefined ? undefined : parseFile(text, posix.basename(change.path, '.md'))
+      if (parsed === undefined) continue
+      const theirs = fromGitBody(parsed.body, await readingFor(change.path))
+      const row = rows.find((each) => each.id === parsed.fields.id)
+      if (row !== undefined) {
+        const was = await repository.fileAt(known, change.from ?? change.path)
+        const base =
+          was === undefined
+            ? { type: 'doc', content: [] }
+            : fromGitBody(bodyOf(was), await readingFor(change.from ?? change.path))
+        const merged = await mergeInto(row.id, base, theirs)
+        await recordVersion(db, row.id, merged.document, [], at, outside)
+        for (const overlap of merged.overlaps)
+          await db
+            .insertInto('overlaps')
+            .values({
+              id: randomUUID(),
+              document_id: row.id,
+              commit: head,
+              base: JSON.stringify(overlap.base),
+              ours: JSON.stringify(overlap.ours),
+              theirs: JSON.stringify(overlap.theirs),
+              created_at: at,
+            })
+            .execute()
+        touched.add(row.id)
+        continue
+      }
+      // A new file: a new document where its folder says, its identifier written back by the next commit.
+      const parent = rows.find((each) => each.git_path === `${posix.dirname(change.path)}.md`)
+      const siblings = rows.filter((each) => each.parent_id === (parent?.id ?? null)).length
+      const id = randomUUID()
+      await db
+        .insertInto('documents')
+        .values({
+          id,
+          collection_id: collectionId,
+          parent_id: parent?.id ?? null,
+          title: parsed.fields.title,
+          position: siblings,
+          created_by: by,
+          created_at: at,
+          updated_at: at,
+          content: JSON.stringify(theirs),
+          git_path: change.path,
+        })
+        .execute()
+      touched.add(id)
+    }
+    await db
+      .updateTable('collections')
+      .set({ git_head: head })
+      .where('id', '=', collectionId)
+      .execute()
+    return { touched, head }
+  }
+
   // ponytail: the whole tree laid out again on every change; per-document writes if collections grow past
   // thousands of documents.
   const record = async (
     collectionId: string,
     authors: readonly Person[],
-    edited?: { readonly id: string; readonly content: JSONContent },
+    by: string,
+    version?: { readonly id: string; readonly content: JSONContent },
   ) => {
     const collection = await db
       .selectFrom('collections')
@@ -187,6 +327,18 @@ export const registerTreeRecorder = (
       .where('id', '=', collectionId)
       .executeTakeFirst()
     if (collection?.storage !== 'git') return
+    const brought = await bringIn(collectionId, by)
+    // A version of a document a change from outside was just merged into is taken again, merged.
+    const current =
+      version === undefined || !brought.touched.has(version.id)
+        ? undefined
+        : await db
+            .selectFrom('documents')
+            .select(['id', 'content', 'body'])
+            .where('id', '=', version.id)
+            .executeTakeFirst()
+    const edited =
+      current === undefined ? version : { id: current.id, content: contentOf(current, live) }
     const repository = git.open(collectionId)
     const { rows, laid } = await layout(db, collectionId)
     const before = new Map(rows.map((row) => [row.id, row.git_path]))
@@ -273,9 +425,15 @@ export const registerTreeRecorder = (
         said.push(`${fresh === undefined ? 'Update' : 'Edit'}: ${document.title}`)
     }
     const kept = new Set(laid.map((each) => each.path))
-    const removes = rows.flatMap((row) =>
-      row.git_path === null || kept.has(row.git_path) ? [] : [row.git_path],
-    )
+    // Files no longer laid out, and still there: one removed outside is already gone from the repository.
+    const removes: string[] = []
+    for (const row of rows)
+      if (
+        row.git_path !== null &&
+        !kept.has(row.git_path) &&
+        (await fileText(repository.dir, row.git_path)) !== undefined
+      )
+        removes.push(row.git_path)
     // Each attachment a file links written when it is new to the repository, each no file links removed.
     const linkedTo = new Set(
       writes.flatMap(([, text]) =>
@@ -292,7 +450,11 @@ export const registerTreeRecorder = (
     }
     for (const file of onDisk) if (!linkedTo.has(file)) removes.push(`docs/assets/${file}`)
     for (const row of rows)
-      if (row.git_path !== null && !laid.some((each) => each.id === row.id))
+      if (
+        row.git_path !== null &&
+        !laid.some((each) => each.id === row.id) &&
+        (await fileText(repository.dir, row.git_path)) !== undefined
+      )
         said.push(`Trash: ${row.title}`)
     if (said.length === 0) return
     // Kept before the commit: a file named but not yet in the repository is written by the next one.
@@ -317,23 +479,32 @@ export const registerTreeRecorder = (
             .where('id', '=', row.id)
             .execute()
       }
-      await trx
-        .updateTable('collections')
-        .set({ git_head: head })
-        .where('id', '=', collectionId)
-        .execute()
+      // The last commit known only when nothing came from outside between the one brought in and ours; else
+      // the next bring-in looks again, and our own changes merge with themselves, changing nothing.
+      if (head !== undefined && (await repository.parentOf(head)) === brought.head)
+        await trx
+          .updateTable('collections')
+          .set({ git_head: head })
+          .where('id', '=', collectionId)
+          .execute()
     })
   }
 
   // One collection at a time: each record reads the tree as it is when its turn comes.
   const queues = new Map<string, Promise<void>>()
-  const queued = (collectionId: string, work: () => Promise<void>) => {
-    const next = (queues.get(collectionId) ?? Promise.resolve())
-      .then(work)
-      .catch((error: unknown) => {
+  const queued = async (collectionId: string, work: () => Promise<void>): Promise<void> => {
+    const result = (queues.get(collectionId) ?? Promise.resolve()).then(work)
+    queues.set(
+      collectionId,
+      result.catch((error: unknown) => {
         app.log.error({ err: error }, 'a git collection’s tree was not committed')
-      })
-    queues.set(collectionId, next)
+      }),
+    )
+    return result
+  }
+  // Queued without waiting: a failure is logged by the queue.
+  const later = (collectionId: string, work: () => Promise<void>) => {
+    queued(collectionId, work).catch(() => undefined)
   }
 
   app.addHook('onResponse', async (request, reply) => {
@@ -355,10 +526,52 @@ export const registerTreeRecorder = (
           )?.collection_id
     if (collectionId === undefined) return
     const member = await authenticate(request)
-    queued(collectionId, async () =>
-      record(collectionId, [{ name: member.name, email: member.email ?? '' }]),
-    )
+    later(collectionId, async () => record(collectionId, [person(member)], member.id))
   })
+
+  // "Check now": what changed outside the collection brought in at once (decision-25 point 9).
+  app.post(
+    '/api/collections/:id/check',
+    { schema: { params: byId, response: { 204: z.null(), default: errorResponse } } },
+    async (request, reply) => {
+      const member = await authenticate(request)
+      const place = await collectionOf(db, request.params.id)
+      const rights = place === undefined ? undefined : collectionRights(member, place)
+      if (rights === undefined || !rights.read) throw httpError(404, 'no such collection')
+      await queued(request.params.id, async () =>
+        record(request.params.id, [person(member)], member.id),
+      )
+      return reply.code(204).send(null)
+    },
+  )
+
+  // A document's overlaps not yet resolved, for whoever may read it (decision-25 point 11).
+  app.get(
+    '/api/documents/:id/overlaps',
+    { schema: { params: byId, response: { 200: overlapList, default: errorResponse } } },
+    async (request, _reply) => {
+      const member = await authenticate(request)
+      if ((await documentAt(db, member, request.params.id)) === undefined)
+        throw httpError(404, 'no such document')
+      const rows = await db
+        .selectFrom('overlaps')
+        .selectAll()
+        .where('document_id', '=', request.params.id)
+        .where('resolved_at', 'is', null)
+        .orderBy('created_at')
+        .execute()
+      return {
+        overlaps: rows.map((row) => ({
+          id: row.id,
+          commit: row.commit,
+          base: z.array(z.looseObject({ type: z.string() })).parse(JSON.parse(row.base)),
+          ours: z.array(z.looseObject({ type: z.string() })).parse(JSON.parse(row.ours)),
+          theirs: z.array(z.looseObject({ type: z.string() })).parse(JSON.parse(row.theirs)),
+          createdAt: row.created_at,
+        })),
+      }
+    },
+  )
 
   const placeOf = async (documentId: string) =>
     db
@@ -372,7 +585,7 @@ export const registerTreeRecorder = (
       void placeOf(documentId).then(
         (found) => {
           if (found === undefined) return
-          queued(found.collection_id, async () => {
+          later(found.collection_id, async () => {
             const named = await db
               .selectFrom('members')
               .select(['id', 'display_name', 'email'])
@@ -383,7 +596,7 @@ export const registerTreeRecorder = (
                 .filter((member) => member.id === id)
                 .map((member) => ({ name: member.display_name, email: member.email ?? '' })),
             )
-            await record(found.collection_id, people, { id: documentId, content })
+            await record(found.collection_id, people, authors[0] ?? '', { id: documentId, content })
           })
         },
         (error: unknown) => {
@@ -396,20 +609,14 @@ export const registerTreeRecorder = (
       if (found?.git_path == null) return undefined
       const text = await fileText(git.open(found.collection_id).dir, found.git_path)
       if (text === undefined) return undefined
-      const members = await db.selectFrom('members').select(['id', 'email']).execute()
-      const assets = await db
-        .selectFrom('attachments')
-        .select(['id', 'git_path'])
-        .where('git_path', 'is not', null)
-        .execute()
-      const folderOf = posix.dirname(found.git_path)
-      return fromGitBody(bodyOf(text), {
-        memberOf: (address) => members.find((member) => member.email === address)?.id,
-        attachmentOf: (src) => {
-          const path = posix.normalize(posix.join(folderOf, decodeURIComponent(src)))
-          return assets.find((asset) => asset.git_path === path)?.id
-        },
-      })
+      return fromGitBody(bodyOf(text), await readingFor(found.git_path))
+    },
+    bringIn: async (documentId, member) => {
+      const found = await placeOf(documentId)
+      if (found === undefined) return
+      await queued(found.collection_id, async () =>
+        record(found.collection_id, [person(member)], member.id),
+      )
     },
   }
 }

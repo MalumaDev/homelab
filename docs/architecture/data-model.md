@@ -73,15 +73,16 @@ erDiagram
 
 | Table | Holds | Rests on |
 |---|---|---|
-| `collections` | Name, storage (git or database), kind (shared or personal), owner for a personal one, creation date; `description`, the editor's JSON or none (migration 0020, FR-B-19); `git_head`, the last commit the system made in a git collection's repository (migration 0021, decision-25) | FR-B-01, FR-B-16, FR-B-17 |
+| `collections` | Name, storage (git or database), kind (shared or personal), owner for a personal one, creation date; `description`, the editor's JSON or none (migration 0020, FR-B-19); `git_head`, the last commit of a git collection's repository the system knows: its own, or the last one it brought in (migration 0021, decision-25); not moved past a commit made outside that it has not brought in yet | FR-B-01, FR-B-16, FR-B-17 |
 | `invitations` | Personal collection, invited member or group (never every member), right (read or edit), when a member accepted (a group's counts at once); withdrawing or declining deletes it | FR-A-19 |
 | `collection_order` | Member, collection, position: the member's own order of their collections; one without a row comes after, by name | FR-B-22 |
 | `invitation_leaves` | Invitation, member who left the collection through it, date; a group's access also needs current membership | FR-A-19 |
 | `emergency_accesses` | Administrator, personal collection, reason, start, end | FR-A-20 |
 | `documents` | Stable id, collection, parent, order, title, status (active, archived or trashed, set on the document moved there only; those under it follow) and when it changed, tags, creator, dates; body for database collections, repository path for git ones | FR-B-02 to FR-B-10, FR-B-15 |
 | `permissions` | Collection, document (none for the collection's roles), right (read, edit, or admin on a collection only), subject (every member, a group by name, a member); a document's rows only narrow its parent's; one row per grant | FR-A-07 to FR-A-10 |
-| `versions` | Document, author (member, or agent with its member), date, content snapshot (database collections) | FR-D-01, FR-D-02, CON-009 |
+| `versions` | Document, author (member, or agent with its member), or `outside`, who made a change brought in from outside a git collection's files as git names them (`Name <address>`, migration 0024), date, content snapshot | FR-D-01, FR-D-02, CON-009 |
 | `yjs_state` | Document (deleted with it), encoded Yjs state (Hocuspocus persistence), when it was stored; the stored form of a database collection's document; `documents.content` (the editor's JSON) and `documents.body` (its markdown) are made from it whenever it is stored | decision-2, decision-21, FR-C-02 |
+| `overlaps` | Where a change from outside a git collection's files and one made in the system changed the same words (decision-25 points 10 and 11): document (deleted with it), the commit that brought it, the blocks before (base), the system's (ours) and the file's (theirs) as the editor's JSON, when, when resolved (migration 0024) | FR-C-06 |
 | `comments`, `reactions` | Anchor, thread, author, text; detached flag | FR-E-01 to FR-E-04 |
 | `notifications`, `subscriptions`, `pins`, `recent_views` | Per member | FR-E-07 to FR-E-13 |
 | `templates` | No table of their own: a template is a row of `documents` with `template = 1` (migration 0019), its content, tags and icon a document's; kept out of the tree, the status lists and the export (owner, 2026-10-13) | FR-B-11, FR-B-12 |

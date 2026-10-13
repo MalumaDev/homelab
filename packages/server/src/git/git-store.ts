@@ -36,11 +36,29 @@ export interface Change {
   readonly message: string
 }
 
+// A file a commit changed since another: added, modified, deleted, or renamed from `from`.
+export interface Changed {
+  readonly status: 'A' | 'M' | 'D' | 'R'
+  readonly path: string
+  readonly from?: string
+}
+
 export interface Repository {
   readonly dir: string
   readonly head: () => Promise<string>
-  // The commit made, or the last one when the change changed nothing.
-  readonly commit: (change: Change) => Promise<string>
+  // The commit made, or nothing when the change changed nothing.
+  readonly commit: (change: Change) => Promise<string | undefined>
+  // Whatever the working tree holds that no commit does, anywhere in it, committed by `author` (decision-25
+  // point 9); nothing when it holds nothing.
+  readonly commitWorkingTree: (author: Person, message: string) => Promise<string | undefined>
+  // The files under `docs/` changed between two commits.
+  readonly changedSince: (from: string, to: string) => Promise<readonly Changed[]>
+  // A commit's first parent.
+  readonly parentOf: (commit: string) => Promise<string>
+  // A file as a commit holds it, or nothing where it has none.
+  readonly fileAt: (commit: string, path: string) => Promise<string | undefined>
+  // Who made a commit, as `Name <address>`.
+  readonly authorOf: (commit: string) => Promise<string>
 }
 
 // Git 2.47.3 or later: CVE-2025-48384 is fixed from there (decision-25 point 1).
@@ -62,6 +80,12 @@ const checked = (path: string): string => {
   )
     throw new Error(`refused path ${JSON.stringify(path)}`)
   return path
+}
+
+// A commit's name as git writes it, so that nothing else is ever passed where a commit goes.
+const commitId = (commit: string): string => {
+  if (!/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/.test(commit)) throw new Error('refused commit')
+  return commit
 }
 
 // A name or an address as one line of a commit, with nothing that would end it or the address.
@@ -130,9 +154,70 @@ export const gitStore = ({
     return next
   }
 
+  // A commit made, named from what `git commit` says it made: `HEAD` read afterwards may already be a commit
+  // made outside meanwhile.
+  const commitNamed = async (dir: string, args: readonly string[]): Promise<string> => {
+    const said = await git(dir, ['commit', ...args])
+    const short = /^\[[^\]]* ([0-9a-f]{7,})\]/.exec(said)?.[1]
+    if (short === undefined) throw new Error('git did not name its commit')
+    return git(dir, ['rev-parse', '--verify', `${short}^{commit}`])
+  }
+
+  // Staged changes committed by `author`; nothing when none is staged.
+  const commitStaged = async (
+    dir: string,
+    author: Person,
+    message: string,
+  ): Promise<string | undefined> => {
+    const staged = await git(dir, ['diff', '--cached', '--name-only'])
+    if (staged === '') return undefined
+    const person = line(author.email) === '' ? { ...author, email: committer.email } : author
+    return commitNamed(dir, [`--author=${named(person)}`, '--message', message])
+  }
+
   const repository = (dir: string): Repository => ({
     dir,
     head: async () => git(dir, ['rev-parse', 'HEAD']),
+    commitWorkingTree: async (author, message) =>
+      queued(dir, async () => {
+        await git(dir, ['add', '--all'])
+        return commitStaged(dir, author, message)
+      }),
+    parentOf: async (commit) => git(dir, ['rev-parse', '--verify', `${commitId(commit)}^`]),
+    changedSince: async (from, to) => {
+      const out = await git(dir, [
+        'diff',
+        '--name-status',
+        '-z',
+        '--find-renames',
+        commitId(from),
+        commitId(to),
+        '--',
+        'docs',
+      ])
+      const parts = out.split('\0').filter((part) => part !== '')
+      const found: Changed[] = []
+      for (let at = 0; at < parts.length;) {
+        const status = (parts[at] ?? '').charAt(0)
+        if (status === 'R') {
+          found.push({ status, from: parts[at + 1] ?? '', path: parts[at + 2] ?? '' })
+          at += 3
+        } else {
+          if (status === 'A' || status === 'M' || status === 'D')
+            found.push({ status, path: parts[at + 1] ?? '' })
+          at += 2
+        }
+      }
+      return found
+    },
+    fileAt: async (commit, path) => {
+      try {
+        return await git(dir, ['show', `${commitId(commit)}:${checked(path)}`])
+      } catch {
+        return undefined
+      }
+    },
+    authorOf: async (commit) => git(dir, ['log', '-1', '--format=%an <%ae>', commitId(commit)]),
     commit: async (change) =>
       queued(dir, async () => {
         const paths = [...change.writes.map(([path]) => path), ...change.removes].map(checked)
@@ -147,13 +232,10 @@ export const gitStore = ({
           line(person.email) === '' ? { ...person, email: committer.email } : person,
         )
         if (author === undefined) throw new Error('a commit has an author')
-        const staged = await git(dir, ['diff', '--cached', '--name-only'])
-        if (staged === '') return git(dir, ['rev-parse', 'HEAD'])
         const trailers = others.map((person) => `Co-authored-by: ${named(person)}`)
         const message =
           trailers.length === 0 ? change.message : `${change.message}\n\n${trailers.join('\n')}`
-        await git(dir, ['commit', '--quiet', `--author=${named(author)}`, '--message', message])
-        return git(dir, ['rev-parse', 'HEAD'])
+        return commitStaged(dir, author, message)
       }),
   })
 

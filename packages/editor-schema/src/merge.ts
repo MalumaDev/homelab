@@ -79,16 +79,21 @@ export const mergeDocuments = (
     }
     const [was, a, b] = [region.conflict.o, region.conflict.a, region.conflict.b].map(parsed)
     if (was === undefined || a === undefined || b === undefined) continue
-    // Paired blocks, each merged by its words; any pair that cannot be keeps the region whole on both sides.
-    const paired =
-      was.length === a.length && was.length === b.length
-        ? was.map((block, at) => byWords(block, a[at] ?? {}, b[at] ?? {}, profile))
-        : []
-    if (paired.length > 0 && paired.every((merged) => merged !== undefined))
-      blocks.push(...paired.flat())
-    else {
+    // Blocks that still pair, each merged by its words, a pair whose words overlap kept on both sides; blocks
+    // that no longer pair kept on both sides as a whole.
+    if (was.length !== a.length || was.length !== b.length) {
       blocks.push(...a, ...b)
       overlaps.push({ base: was, ours: a, theirs: b })
+      continue
+    }
+    for (const [at, block] of was.entries()) {
+      const [mine, yours] = [a[at] ?? {}, b[at] ?? {}]
+      const merged = byWords(block, mine, yours, profile)
+      if (merged !== undefined) blocks.push(...merged)
+      else {
+        blocks.push(mine, yours)
+        overlaps.push({ base: [block], ours: [mine], theirs: [yours] })
+      }
     }
   }
   return { document: normalize({ type: 'doc', content: blocks }, profile), overlaps }

@@ -89,6 +89,25 @@ describe('the merge', () => {
     ])
   })
 
+  test('of two neighbouring blocks changed on both sides, only the one whose words overlap is kept twice', () => {
+    const ours = doc(said('The first step.'), said('Restart the service today.'), said('The end.'))
+    const theirs = doc(
+      said('The first step.'),
+      said('Restart the service tomorrow.'),
+      said('The end, really.'),
+    )
+    const merged = mergeDocuments(base, ours, theirs, 'git')
+    expect(merged.document).toEqual(
+      doc(
+        said('The first step.'),
+        said('Restart the service today.'),
+        said('Restart the service tomorrow.'),
+        said('The end, really.'),
+      ),
+    )
+    expect(merged.overlaps).toHaveLength(1)
+  })
+
   test('marks and mentions are kept through a merge by words', () => {
     const mention = {
       type: 'mention',
