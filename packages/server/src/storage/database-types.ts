@@ -61,6 +61,7 @@ export interface Documents {
   cover: string | null;
   created_at: string;
   created_by: string;
+  git_path: string | null;
   icon: string | null;
   id: string;
   parent_id: string | null;

@@ -261,6 +261,20 @@ export const registerTree = (
         if (located.collection.kind !== 'shared' || target?.kind !== 'shared') {
           throw httpError(400, 'a document moves between shared collections only')
         }
+        // Not into or out of a git collection: its file and history would be left behind (FR-B-05, S3b).
+        const storages = await db
+          .selectFrom('collections')
+          .select('storage')
+          .where('id', 'in', [located.collectionId, into])
+          .execute()
+        if (storages.some((each) => each.storage === 'git')) {
+          throw httpError(
+            400,
+            'a document does not move into or out of a git collection',
+            undefined,
+            [{ path: 'collectionId', code: 'other_storage' }],
+          )
+        }
       }
       if (!destination.edit) throw httpError(403, 'only editors place documents here')
       const from = located.path.at(-2) ?? null

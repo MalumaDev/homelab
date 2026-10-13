@@ -11,8 +11,7 @@ are indicative; the schema is fixed by migrations at implementation (decision-8)
 | Data | Git collection | Database collection |
 |---|---|---|
 | Document content | File in the repository (plain markdown, FR-C-01's elements for git collections) | `yjs_state`, and `documents.content` (the editor's JSON) made from it; `documents.body`, its markdown, made from that (FR-C-02, decision-21) |
-| Identifier, title, place in tree, order, tags, status | File metadata (front matter) | `documents` |
-| History | Commits | `versions`, `version_authors` | Document (deleted with it), date, the editor's JSON as it was (database collections); its authors, every member (an agent with the member it acts for from S8) who changed it since the version before, in the order of their first change; one at most every `HOMELAB_VERSION_MINUTES` while a document is edited and one when its last participant leaves, each only when something changed | FR-D-01, FR-D-02, CON-009, decision-21 |
+| Identifier, title, place in tree, order, tags, status | File metadata (front matter) | `documents` |; `git_path`, a git collection's document's file as last committed (migration 0022, decision-25) | History | Commits | `versions`, `version_authors` | Document (deleted with it), date, the editor's JSON as it was (database collections); its authors, every member (an agent with the member it acts for from S8) who changed it since the version before, in the order of their first change; one at most every `HOMELAB_VERSION_MINUTES` while a document is edited and one when its last participant leaves, each only when something changed | FR-D-01, FR-D-02, CON-009, decision-21 |
 | Live editing state | `yjs_state` (working copy, rebuilt from the file if missing) | `yjs_state` |
 | Permissions, comments, everything else | Database, never git (FR-B-02) | Database |
 | Attachment bytes | Files in the data directory | Files in the data directory |
