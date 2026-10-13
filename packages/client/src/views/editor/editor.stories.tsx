@@ -96,6 +96,19 @@ export const More: Story = {
   },
 }
 
+export const GitProfile: Story = {
+  name: 'AC-C-02-3 in a git collection the bar offers only what markdown writes',
+  args: { profile: 'git' },
+  play: async ({ canvas }) => {
+    await typeAndSelect(canvas, 'Plain words')
+    const bar = await screen.findByRole('toolbar', { name: 'Formatting' })
+    const names = within(bar)
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('aria-label'))
+    await expect(names).toEqual(['Bold', 'Italic', 'Strike-through', 'Code', 'Link'])
+  },
+}
+
 export const Link: Story = {
   name: 'AC-C-01-1 a link set on the words selected, and removed',
   play: async ({ canvas }) => {

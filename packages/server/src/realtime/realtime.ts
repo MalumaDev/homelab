@@ -2,11 +2,14 @@
 // on Fastify's port through @fastify/websocket. A member asks for a ticket over their session; the ticket opens
 // one document once, for a minute, read-only for whoever may not write it. Every change is checked against the
 // member's right at that moment: once it is gone, the connection turns read-only and the client is told. The
-// Yjs state is the stored form; the editor's JSON and its markdown are made from it whenever it is stored.
+// Yjs state is the stored form; the editor's JSON and its markdown are made from it whenever it is stored. A git
+// collection's documents hold the git profile, open from their file when no state is kept, and each version is
+// a commit (decision-25 point 5).
 import { randomBytes } from 'node:crypto'
 import { errorResponse } from '@homelab/contract/errors'
 import { attachmentsIn } from '@homelab/editor-schema/attachments'
 import { fromMarkdown, toMarkdown } from '@homelab/editor-schema/markdown'
+import { fullProfile, gitProfile, type Profile } from '@homelab/editor-schema/profiles'
 import { fromYDoc, toYDoc } from '@homelab/editor-schema/state'
 import type { WebSocket } from '@fastify/websocket'
 import { Hocuspocus, isTransactionOrigin } from '@hocuspocus/server'
@@ -19,6 +22,7 @@ import { documentAt } from '../access/places.ts'
 import { httpError, type App } from '../app.ts'
 import { referTo } from '../content/attachments.ts'
 import type { Config } from '../config/config.ts'
+import type { GitDocuments } from '../git/tree-recorder.ts'
 import type { Member } from '../identity/identity.ts'
 import { recordVersion } from './versions.ts'
 import type { DB } from '../storage/database-types.ts'
@@ -29,9 +33,6 @@ const byId = z.object({ id: z.string() })
 export type LiveContent = (documentId: string) => JSONContent | undefined
 
 const ticketLife = 60_000
-
-// Database collections hold the full profile (FR-C-01); git collections arrive with S3b.
-const profile = 'full'
 
 interface Context {
   readonly member: Member
@@ -68,6 +69,7 @@ export const registerRealtime = (
   authenticate: (request: FastifyRequest) => Promise<Member>,
   config: Pick<Config, 'collabRate' | 'versionMinutes' | 'collabDebounce'>,
   now: () => Date,
+  git: GitDocuments,
 ): LiveContent => {
   // ponytail: tickets in this process's memory; in the database when NFR-004 needs a second process.
   const tickets = new Map<string, { member: Member; documentId: string; until: number }>()
@@ -83,6 +85,15 @@ export const registerRealtime = (
     authors.set(documentName, list)
     if (!since.has(documentName)) since.set(documentName, now().getTime())
   }
+  // The profile of each document open here, gone with it: a git collection's, or the full one (FR-C-01).
+  const profiles = new WeakMap<Y.Doc, Profile>()
+  const profileOf = (document: Y.Doc): Profile => profiles.get(document) ?? fullProfile
+  const versioned = async (document: Y.Doc, documentName: string, by: readonly string[]) => {
+    const content = fromYDoc(document, profileOf(document))
+    const recorded = await recordVersion(db, documentName, content, by, now().toISOString())
+    if (recorded && profileOf(document) === gitProfile) git.version(documentName, content, by)
+    return recorded
+  }
 
   const hocuspocus = new Hocuspocus({
     quiet: true,
@@ -94,7 +105,7 @@ export const registerRealtime = (
       const by = authors.get(documentName) ?? []
       since.delete(documentName)
       authors.delete(documentName)
-      await recordVersion(db, documentName, fromYDoc(document, profile), by, now().toISOString())
+      await versioned(document, documentName, by)
     },
 
     onAuthenticate: async ({ token, documentName, connectionConfig }) => {
@@ -149,6 +160,14 @@ export const registerRealtime = (
     },
 
     onLoadDocument: async ({ document, documentName }) => {
+      const row = await db
+        .selectFrom('documents')
+        .innerJoin('collections', 'collections.id', 'documents.collection_id')
+        .select(['documents.body', 'collections.storage'])
+        .where('documents.id', '=', documentName)
+        .executeTakeFirst()
+      const profile = row?.storage === 'git' ? gitProfile : fullProfile
+      profiles.set(document, profile)
       const stored = await db
         .selectFrom('yjs_state')
         .select('state')
@@ -165,12 +184,13 @@ export const registerRealtime = (
         Y.applyUpdate(document, new Uint8Array(stored.state))
         return document
       }
+      // A git document from its file (decision-25 point 5).
+      const file = profile === 'git' ? await git.fromFile(documentName) : undefined
+      if (file !== undefined) {
+        Y.applyUpdate(document, Y.encodeStateAsUpdate(toYDoc(file, profile)))
+        return document
+      }
       // A document from before real time: its state built from its markdown.
-      const row = await db
-        .selectFrom('documents')
-        .select('body')
-        .where('id', '=', documentName)
-        .executeTakeFirst()
       if (row !== undefined && row.body !== '') {
         Y.applyUpdate(
           document,
@@ -181,6 +201,7 @@ export const registerRealtime = (
     },
 
     onStoreDocument: async ({ document, documentName }) => {
+      const profile = profileOf(document)
       const content = fromYDoc(document, profile)
       const at = now().toISOString()
       await db.transaction().execute(async (trx) => {
@@ -213,7 +234,7 @@ export const registerRealtime = (
       const started = since.get(documentName)
       if (started !== undefined && now().getTime() - started >= interval) {
         const by = authors.get(documentName) ?? []
-        if (await recordVersion(db, documentName, content, by, now().toISOString())) {
+        if (await versioned(document, documentName, by)) {
           authors.delete(documentName)
           since.set(documentName, now().getTime())
         }
@@ -273,6 +294,6 @@ export const registerRealtime = (
   // A document open here, as it is now: newer than its stored copy until the next store.
   return (documentId) => {
     const open = hocuspocus.documents.get(documentId)
-    return open === undefined ? undefined : fromYDoc(open, profile)
+    return open === undefined ? undefined : fromYDoc(open, profileOf(open))
   }
 }

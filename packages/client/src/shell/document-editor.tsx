@@ -2,6 +2,7 @@
 // editor over it (FR-C-01 to FR-C-05, FR-C-12), where files are attached and an image made the cover (FR-C-10).
 // A container (frontend.md §2).
 import type { Me } from '@homelab/contract/identity'
+import type { Profile } from '@homelab/editor-schema/profiles'
 import { useLingui } from '@lingui/react/macro'
 import { useMemo, useState } from 'react'
 import { ApiError } from '../api/api.ts'
@@ -20,9 +21,12 @@ export const DocumentEditorContainer = ({
   documentId,
   me,
   onCover,
+  profile,
 }: {
   readonly documentId: string
   readonly me: Me
+  // A git collection's documents offer what markdown writes (FR-C-01).
+  readonly profile: Profile
   readonly onCover?: (attachmentId: string) => void
 }) => {
   const { t } = useLingui()
@@ -71,6 +75,7 @@ export const DocumentEditorContainer = ({
         readOnly={collab.readOnly}
         findPeople={findPeople}
         uploading={uploading}
+        profile={profile}
         {...(onCover === undefined ? {} : { onCover })}
         {...(collaboration === undefined ? {} : { collaboration })}
       />

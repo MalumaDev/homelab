@@ -1,10 +1,10 @@
 ---
 id: TASK-84.6
 title: A git collection's tree changes are committed
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-13 14:39'
-updated_date: '2026-10-13 17:29'
+updated_date: '2026-10-13 17:49'
 labels: []
 dependencies: []
 parent_task_id: TASK-84
