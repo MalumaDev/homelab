@@ -26,6 +26,8 @@ refer to it by identifier.
 The one file format of a collection's export archive (decision-19) and of a git collection's repository
 (FR-B-02), written here once, as decision-19 asks; one module of the server writes and reads it (S3b step 3).
 
+- **A git collection's documents are under `docs/`** in its repository, its attachments in `docs/assets/`
+  (decision-25); an export's documents at the archive's root.
 - **A document is a `.md` file**: front matter between `---` lines, then its body in markdown. A document with
   children is `<name>.md` beside a folder `<name>/` holding them, so the tree is the folder structure.
   `<name>` is the title with the characters no file system takes replaced, a number added when two siblings
@@ -39,7 +41,7 @@ The one file format of a collection's export archive (decision-19) and of a git 
   an address is the text alone. Reading the file, the system finds the member by that address (FR-C-01,
   AC-C-01-2; owner, 2026-10-13).
 - **An image or an attached file is a relative link to its file in the repository**, beside the document;
-  where it lives and how it is named is the git store's decision (S3b step 2). An export keeps the system's
+  in the collection's one `docs/assets/` folder, named as uploaded (decision-25). An export keeps the system's
   `attachment:` links until task-75 puts attachments in archives (FR-B-02, AC-B-02-2).
 - **A git collection's history is its commits**: a version's author is its first author, the others its
   co-authors, each with their name and e-mail address (FR-D-01).
