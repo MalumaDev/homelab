@@ -78,6 +78,7 @@ const DocumentRoute = () => {
                 <DocumentEditorContainer
                   key={documentId}
                   documentId={documentId}
+                  collectionId={document.data.collectionId}
                   me={me.data}
                   profile={collection?.storage === gitStorage ? gitProfile : fullProfile}
                   {...(document.data.editable

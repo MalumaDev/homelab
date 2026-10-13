@@ -80,7 +80,11 @@ export const registerRealtime = (
   config: Pick<Config, 'collabRate' | 'versionMinutes' | 'collabDebounce'>,
   now: () => Date,
   git: GitDocuments,
-): { readonly live: LiveContent; readonly mergeInto: MergeInto } => {
+): {
+  readonly live: LiveContent
+  readonly mergeInto: MergeInto
+  readonly versionNow: (documentId: string, member: string) => Promise<void>
+} => {
   // ponytail: tickets in this process's memory; in the database when NFR-004 needs a second process.
   const tickets = new Map<string, { member: Member; documentId: string; until: number }>()
 
@@ -356,5 +360,16 @@ export const registerRealtime = (
       return open === undefined ? undefined : fromYDoc(open, profileOf(open))
     },
     mergeInto,
+    // A version now of a document open here, by its authors since the last and the member (an overlap
+    // resolved, decision-25 point 11).
+    versionNow: async (documentId: string, member: string) => {
+      const open = hocuspocus.documents.get(documentId)
+      if (open === undefined) return
+      const by = [...new Set([...(authors.get(documentId) ?? []), member])]
+      if (await versioned(open, documentId, by)) {
+        authors.delete(documentId)
+        since.delete(documentId)
+      }
+    },
   }
 }

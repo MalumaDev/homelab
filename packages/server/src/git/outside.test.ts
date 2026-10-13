@@ -82,7 +82,10 @@ describe('changes from outside', { timeout: 20_000 }, () => {
   })
 
   test('AC-C-06-1 the same paragraph changed outside and by a member typing: both kept, the overlap recorded and told', async () => {
-    const { as, call, runbook, edit, commitOutside, connect, check } = await setUp()
+    const { db, as, call, runbook, edit, commitOutside, connect, check } = await setUp()
+    const versionCount = async () =>
+      (await db.selectFrom('versions').select('id').where('document_id', '=', runbook).execute())
+        .length
     const writer = await connect('sub-writer', runbook)
     // The member changes the first paragraph; outside, the same words and the second paragraph change.
     const first = writer.doc.getXmlFragment('default').get(0)
@@ -108,6 +111,23 @@ describe('changes from outside', { timeout: 20_000 }, () => {
     expect(overlaps.json()).toMatchObject({
       overlaps: [{ base: [{ type: 'paragraph' }], ours: [{}], theirs: [{}] }],
     })
+
+    // Resolved by the member, keeping theirs: the choice applied in the editor, then the overlap marked
+    // resolved, no longer listed, and a version by them.
+    const overlap: unknown = field(overlaps.json(), 'overlaps')
+    const id = String(field(Array.isArray(overlap) ? overlap[0] : undefined, 'id'))
+    writer.doc.getXmlFragment('default').delete(0, 1)
+    await eventually(() => writer.provider.unsyncedChanges === 0)
+    const versionsBefore = await versionCount()
+    expect((await call(as('sub-reader'), 'PUT', `/api/overlaps/${id}/resolved`)).statusCode).toBe(
+      404,
+    )
+    expect((await call(as('sub-writer'), 'PUT', `/api/overlaps/${id}/resolved`)).statusCode).toBe(
+      204,
+    )
+    const after = await call(as('sub-writer'), 'GET', `/api/documents/${runbook}/overlaps`)
+    expect(after.json()).toEqual({ overlaps: [] })
+    expect(await versionCount()).toBe(versionsBefore + 1)
   })
 
   test('a new file outside becomes a document, its id written back; a file removed outside sends its document to the trash', async () => {

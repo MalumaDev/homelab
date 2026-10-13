@@ -4,7 +4,7 @@
 // both, or the blocks no longer pair, both sides are kept, ours first, and the overlap is told. Nothing is lost.
 import { getSchema, type JSONContent } from '@tiptap/core'
 import { updateYFragment } from '@tiptap/y-tiptap'
-import { diff3Merge } from 'node-diff3'
+import { diff3Merge, diffComm } from 'node-diff3'
 import type * as Y from 'yjs'
 import { fromMarkdown, toMarkdown } from './markdown.ts'
 import { extensionsFor, type Profile } from './profiles.ts'
@@ -97,6 +97,43 @@ export const mergeDocuments = (
     }
   }
   return { document: normalize({ type: 'doc', content: blocks }, profile), overlaps }
+}
+
+// The text of some blocks as words, each with the space after it.
+const textOf = (node: JSONContent): string =>
+  node.text ?? (node.content ?? []).map(textOf).join(node.type === 'doc' ? ' ' : '')
+const wordsIn = (blocks: readonly JSONContent[]): string[] =>
+  blocks
+    .map(textOf)
+    .join(' ')
+    .match(/\S+\s*/g) ?? []
+
+export interface WordChange {
+  readonly text: string
+  readonly change: 'same' | 'removed' | 'added'
+}
+
+// What changed, word by word, from one version of some blocks to another: for the merge editor to show
+// (decision-25 point 11).
+export const wordChanges = (
+  before: readonly JSONContent[],
+  after: readonly JSONContent[],
+): WordChange[] => {
+  const changes: WordChange[] = []
+  const add = (words: readonly string[], change: WordChange['change']) => {
+    if (words.length === 0) return
+    const last = changes.at(-1)
+    if (last?.change === change)
+      changes[changes.length - 1] = { ...last, text: last.text + words.join('') }
+    else changes.push({ text: words.join(''), change })
+  }
+  for (const part of diffComm(wordsIn(before), wordsIn(after))) {
+    if (part.common === undefined) {
+      add(part.buffer1, 'removed')
+      add(part.buffer2, 'added')
+    } else add(part.common, 'same')
+  }
+  return changes
 }
 
 // The merged document made the live one's state with the smallest change, as one Yjs change that merges with

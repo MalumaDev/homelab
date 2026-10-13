@@ -192,6 +192,7 @@ export const registerTreeRecorder = (
   attachments: string,
   mergeInto: MergeInto,
   now: () => Date,
+  versionNow: (documentId: string, member: string) => Promise<void>,
 ): GitDocuments => {
   // How a file at a path reads back: members by their address, attachments by their path.
   const readingFor = async (path: string) => {
@@ -541,6 +542,32 @@ export const registerTreeRecorder = (
       await queued(request.params.id, async () =>
         record(request.params.id, [person(member)], member.id),
       )
+      return reply.code(204).send(null)
+    },
+  )
+
+  // An overlap resolved by an editor of its document, whose choice the editor applied: a version (decision-25
+  // point 11).
+  app.put(
+    '/api/overlaps/:id/resolved',
+    { schema: { params: byId, response: { 204: z.null(), default: errorResponse } } },
+    async (request, reply) => {
+      const member = await authenticate(request)
+      const overlap = await db
+        .selectFrom('overlaps')
+        .select('document_id')
+        .where('id', '=', request.params.id)
+        .executeTakeFirst()
+      const found =
+        overlap === undefined ? undefined : await documentAt(db, member, overlap.document_id)
+      if (overlap === undefined || found === undefined) throw httpError(404, 'no such overlap')
+      if (!found.rights.edit) throw httpError(403, 'only an editor resolves an overlap')
+      await db
+        .updateTable('overlaps')
+        .set({ resolved_at: now().toISOString() })
+        .where('id', '=', request.params.id)
+        .execute()
+      await versionNow(overlap.document_id, member.id)
       return reply.code(204).send(null)
     },
   )

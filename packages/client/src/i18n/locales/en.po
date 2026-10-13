@@ -7,6 +7,10 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#: src/views/overlaps.tsx
+msgid "{count} paragraphs you changed were also changed outside homelab. Both versions are kept in the text, one after the other."
+msgstr "{count} paragraphs you changed were also changed outside homelab. Both versions are kept in the text, one after the other."
+
 #: src/views/invitations.tsx
 msgid "{from} invites you to edit {name}"
 msgstr "{from} invites you to edit {name}"
@@ -95,6 +99,10 @@ msgstr "a name in it leaves the collection or cannot be a document’s"
 msgid "A new version is available. Reload the page to keep working."
 msgstr "A new version is available. Reload the page to keep working."
 
+#: src/views/overlaps.tsx
+msgid "A paragraph you changed was also changed outside homelab. Both versions are kept in the text, one after the other."
+msgstr "A paragraph you changed was also changed outside homelab. Both versions are kept in the text, one after the other."
+
 #: src/views/templates.tsx
 msgid "A template: new documents of this collection can start from it."
 msgstr "A template: new documents of this collection can start from it."
@@ -149,6 +157,10 @@ msgstr "Add someone to each list you narrow, or keep it as the level above."
 msgid "Add tags"
 msgstr "Add tags"
 
+#: src/views/overlaps.tsx
+msgid "Added"
+msgstr "Added"
+
 #: src/views/editor/docbar.tsx
 msgid "Also here: {names}"
 msgstr "Also here: {names}"
@@ -179,6 +191,10 @@ msgstr "As the level above"
 #: src/ui/title-field.tsx
 msgid "At most {documentTitleLimit} characters."
 msgstr "At most {documentTitleLimit} characters."
+
+#: src/views/overlaps.tsx
+msgid "Before"
+msgstr "Before"
 
 #: src/views/editor/editor.tsx
 msgid "Blocks"
@@ -231,7 +247,20 @@ msgstr "Cancel"
 msgid "Centre"
 msgstr "Centre"
 
+#: src/views/overlaps.tsx
+msgid "Changed outside"
+msgstr "Changed outside"
+
+#: src/views/editor/docbar.tsx
+msgid "Check for updates now"
+msgstr "Check for updates now"
+
+#: src/views/editor/docbar.tsx
+msgid "Checking…"
+msgstr "Checking…"
+
 #: src/views/access/access-dialogs.tsx
+#: src/views/overlaps.tsx
 msgid "Close"
 msgstr "Close"
 
@@ -368,6 +397,10 @@ msgstr "Drag {0}"
 #: src/views/collection-description.tsx
 msgid "Edit description"
 msgstr "Edit description"
+
+#: src/views/overlaps.tsx
+msgid "Edit in the text"
+msgstr "Edit in the text"
 
 #: src/views/tags.tsx
 msgid "Edit tags"
@@ -554,6 +587,18 @@ msgstr "its front matter could not be read"
 #: src/views/editor/float-bar.tsx
 msgid "Justify"
 msgstr "Justify"
+
+#: src/views/overlaps.tsx
+msgid "Keep both"
+msgstr "Keep both"
+
+#: src/views/overlaps.tsx
+msgid "Keep theirs"
+msgstr "Keep theirs"
+
+#: src/views/overlaps.tsx
+msgid "Keep yours"
+msgstr "Keep yours"
 
 #: src/views/new-collection.tsx
 msgid "Kind"
@@ -839,6 +884,10 @@ msgstr "Remove icon"
 msgid "Remove the tag {name}"
 msgstr "Remove the tag {name}"
 
+#: src/views/overlaps.tsx
+msgid "Removed"
+msgstr "Removed"
+
 #: src/shell/sidebar-tree.tsx
 #: src/shell/sidebar.tsx
 msgid "Rename"
@@ -847,6 +896,14 @@ msgstr "Rename"
 #: src/shell/sidebar.tsx
 msgid "Rename {askedTitle}"
 msgstr "Rename {askedTitle}"
+
+#: src/views/overlaps.tsx
+msgid "Resolve"
+msgstr "Resolve"
+
+#: src/views/overlaps.tsx
+msgid "Resolve the overlap"
+msgstr "Resolve the overlap"
 
 #: src/views/lifecycle.tsx
 msgid "Restore"
@@ -981,6 +1038,10 @@ msgstr "The share was revoked, or the document was deleted."
 #: src/views/lifecycle.tsx
 msgid "The trash is empty."
 msgstr "The trash is empty."
+
+#: src/shell/document-editor.tsx
+msgid "The two versions were changed since: what is in the text stands."
+msgstr "The two versions were changed since: what is in the text stands."
 
 #: src/shell/account-menu.tsx
 msgid "Theme"
@@ -1126,3 +1187,7 @@ msgstr "Your public links"
 #: src/views/documents.tsx
 msgid "Your role: {roleName}"
 msgstr "Your role: {roleName}"
+
+#: src/views/overlaps.tsx
+msgid "Yours"
+msgstr "Yours"

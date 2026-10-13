@@ -6,7 +6,7 @@ import { extensionsFor, fullProfile, type Profile } from '@homelab/editor-schema
 import type { HocuspocusProvider } from '@hocuspocus/provider'
 import { Collaboration } from '@tiptap/extension-collaboration'
 import { CollaborationCaret } from '@tiptap/extension-collaboration-caret'
-import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
+import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react'
 import { useLingui } from '@lingui/react/macro'
 import { useEffect, useMemo, useState } from 'react'
 import type * as Y from 'yjs'
@@ -52,6 +52,8 @@ interface DocumentEditorProps {
   readonly profile?: Profile
   // Its name for assistive technology: a document's by default.
   readonly label?: string
+  // The editor, once it is made: for a container that changes the text itself (an overlap resolved).
+  readonly onEditor?: (editor: Editor) => void
 }
 
 export const DocumentEditor = ({
@@ -63,6 +65,7 @@ export const DocumentEditor = ({
   onCover,
   label: named,
   profile = fullProfile,
+  onEditor,
 }: DocumentEditorProps) => {
   const { t } = useLingui()
   const [blocks, setBlocks] = useState<Picking<MenuId>>()
@@ -157,6 +160,10 @@ export const DocumentEditor = ({
       editorProps: { attributes: editorAttributes(label, readOnly) },
     })
   }, [editor, readOnly, label])
+
+  useEffect(() => {
+    onEditor?.(editor)
+  }, [editor, onEditor])
 
   // Where the floating bar goes: above the selection, while there is one and the member may write.
   const bar = useEditorState({

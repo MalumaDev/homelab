@@ -1,7 +1,7 @@
 import type { JSONContent } from '@tiptap/core'
 import { describe, expect, test } from 'vitest'
 import * as Y from 'yjs'
-import { applyMerged, mergeDocuments } from './merge.ts'
+import { applyMerged, mergeDocuments, wordChanges } from './merge.ts'
 import { fromYDoc, normalize, toYDoc } from './state.ts'
 
 const paragraph = (...content: readonly JSONContent[]): JSONContent => ({
@@ -206,6 +206,19 @@ describe('the merge', () => {
         overlaps: [],
       })
     }
+  })
+
+  test('the words that changed between two versions of blocks, for the merge editor to show', () => {
+    expect(
+      wordChanges([said('Restart the service now.')], [said('Restart the web service tomorrow.')]),
+    ).toEqual([
+      { text: 'Restart the ', change: 'same' },
+      { text: 'web ', change: 'added' },
+      { text: 'service ', change: 'same' },
+      { text: 'now.', change: 'removed' },
+      { text: 'tomorrow.', change: 'added' },
+    ])
+    expect(wordChanges([], [said('New.')])).toEqual([{ text: 'New.', change: 'added' }])
   })
 
   test('applied to a live document as one Yjs change', () => {

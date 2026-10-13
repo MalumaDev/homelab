@@ -13,6 +13,8 @@ export interface Collab {
   readonly status: SaveStatus
   readonly readOnly: boolean
   readonly others: readonly Other[]
+  // How many times the server said a change from outside was merged in (FR-C-06).
+  readonly outsideChanges: number
 }
 
 const userOf = (state: unknown): { name: string; agent: boolean } | undefined => {
@@ -35,6 +37,7 @@ export const useCollab = (
   const [readOnly, setReadOnly] = useState(true)
   const [lostEdit, setLostEdit] = useState(false)
   const [others, setOthers] = useState<readonly Other[]>([])
+  const [outsideChanges, setOutsideChanges] = useState(0)
 
   useEffect(() => {
     const opened: HocuspocusProvider = new HocuspocusProvider({
@@ -60,6 +63,7 @@ export const useCollab = (
           setReadOnly(true)
           setLostEdit(true)
         }
+        if (payload.includes('outside-change')) setOutsideChanges((count) => count + 1)
       },
       onAwarenessChange: ({ states }) => {
         setOthers(
@@ -94,7 +98,7 @@ export const useCollab = (
         : unsynced > 0
           ? 'saving'
           : 'saved'
-  return { document, provider, status, readOnly, others }
+  return { document, provider, status, readOnly, others, outsideChanges }
 }
 
 // A member's colour for their cursor and name in others' editors: dark enough for white text (4.5:1), the same

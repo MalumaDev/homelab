@@ -346,9 +346,10 @@ export const buildApp = async ({
     join(config.dataDir, 'attachments'),
     async (...args) => mergeInto(...args),
     now,
+    async (...args) => versionNow(...args),
   )
   // What reads a document as it is now, for the routes below that copy or draw one; and merges into it.
-  const { live, mergeInto } = registerRealtime(
+  const { live, mergeInto, versionNow } = registerRealtime(
     app,
     db,
     authenticator(db, config, now),
