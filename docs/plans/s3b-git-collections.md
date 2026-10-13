@@ -1,6 +1,6 @@
 # S3b: git collections
 
-Status: Proposed, 2026-10-13. Task: task-84.
+Status: Approved by the owner, 2026-10-13. Task: task-84.
 
 The second half of S3 ([implementation-plan.md](implementation-plan.md), the split of
 [s3a-editor-realtime.md](s3a-editor-realtime.md)): a collection whose documents live in a git repository on
