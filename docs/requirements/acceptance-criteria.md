@@ -148,6 +148,10 @@ document and narrowed permissions, when its repository is cloned and opened with
 editor alone, then every document, its identifier, title, tree place, order, tags, status and history
 are there, readable; no permission, member identifier or comment is in any file or commit.
 
+**AC-B-02-2 (FR-B-02)** Given a git collection's document holding an image and an attached file, when its
+repository is cloned and the document's file opened in a markdown viewer, then the image shows and the file's
+link opens it, both files of the repository.
+
 **AC-B-03-1 (FR-B-03)** Given a document, when an editor creates a document under it, then the new
 one is shown as its child, and the first one can still be opened as a document.
 
@@ -299,6 +303,11 @@ then the copy holds the character 🚀; a screen reader reads its name.
 
 **AC-C-01-1 (FR-C-01)** Given the editor, when an editor uses each element of FR-C-01, then each
 one can be created, changed and removed.
+
+**AC-C-01-2 (FR-C-01)** Given a document of a git collection mentioning a member, when its file is read with
+a text editor, then the mention is a link to the member's e-mail address and holds no identifier of the
+system; when the system reads the file again, then it is a mention of that member; given a member without an
+e-mail address, then the mention is the text `@` and their name.
 
 **AC-C-02-1 (FR-C-02)** Given a document using every element of FR-C-01, when it is saved and loaded
 again, then it is identical.
