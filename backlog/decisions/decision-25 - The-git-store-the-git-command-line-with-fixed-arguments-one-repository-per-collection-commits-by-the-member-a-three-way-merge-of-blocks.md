@@ -49,6 +49,34 @@ Checked at primary sources, 2026-10-13:
   `updateYFragment`, which turns a Yjs fragment into a given document with the smallest change, as one Yjs
   transaction that merges with live typing.
 
+**A deeper check, at the owner's request (2026-10-13)**, on how this is usually done with git:
+
+- **Where images go.** No single rule, but the common one is one folder under `docs/`: Docusaurus co-locates
+  them in `docs/assets/` ([Docusaurus, assets](https://docusaurus.io/docs/markdown-features/assets)); MkDocs
+  resolves relative links from `docs/` ([mkdocs-material#7329](https://github.com/squidfunk/mkdocs-material/discussions/7329));
+  Jekyll and GitHub Pages use `assets/` ([least-github-pages](https://tomcam.github.io/least-github-pages/adding-assets-directory-github-pages.html)).
+  A folder whose name starts with a dot is hidden, and Obsidian ignores it. The owner chose a visible
+  `docs/assets/`, the documents under `docs/`, also the default subfolder of S9's bindings (FR-G-01).
+- **Binary files in history.** GitHub's guidance warns that images make a repository grow with every change, and
+  advises Git LFS for large or often-changed binaries ([GitHub Well-Architected, Git LFS](https://wellarchitected.github.com/library/architecture/recommendations/scaling-git-repositories/when-to-use-git-lfs));
+  LFS needs every clone to have it installed, against a repository readable on its own (FR-B-02). With the
+  10 MB limit per attachment (decision-22), plain git; LFS can come with a need.
+- **Who commits.** An application that writes for people records the person as author and itself as committer:
+  GitHub's edits on the web are authored by the member and committed by its `web-flow` account, which signs them
+  ([web-flow](https://github.com/web-flow), [OpenZiti on verified commits](https://blog.openziti.io/why-we-verify-github-commits),
+  [author and committer](https://ivan.bessarabov.com/blog/git-author-committer)). Setting the person as committer
+  too is possible (`GIT_COMMITTER_NAME`, `GIT_COMMITTER_EMAIL`) but would make a commit look made on their
+  computer and rule out signing by the system; the owner kept the system as committer.
+- **Merging.** Git merges text three ways line by line and, on a conflict, writes `<<<<<<<` markers for a person
+  to resolve ([git-merge-file](https://git-scm.com/docs/git-merge-file)); Obsidian Sync merges markdown
+  automatically with diff-match-patch, which "can duplicate text", and since 1.9.7 offers a conflict copy
+  instead ([Obsidian Help](https://obsidian.md/help/sync/troubleshoot)), its users asking for a merge editor
+  ([forum](https://forum.obsidian.md/t/option-to-let-user-manually-resolve-sync-conflicts/94468)); Wiki.js does
+  not merge content and stalls on a dirty repository ([requarks/wiki#6655](https://github.com/requarks/wiki/discussions/6655)),
+  and two of its writes at once fail on git's lock. The owner chose: words merged inside a paragraph changed on
+  both sides, as git does with lines, and, where they truly overlap, both versions kept and a merge editor that
+  blocks nothing.
+
 ## Decision
 
 1. **Git is called with `child_process.execFile`, from one module (`packages/server/src/git/`)**, never through a
@@ -58,15 +86,18 @@ Checked at primary sources, 2026-10-13:
    `-c protocol.allow=never` (S9 allows `https` and `ssh` for its remotes); no submodule is ever followed. The
    server checks git's version at start and refuses below 2.47.3; the image's trixie git is that.
 2. **One repository per git collection**, `<data directory>/repositories/<collection id>/`, with a working tree,
-   branch `main`, made with the collection with a first commit; the database keeps, per collection, the last
-   commit the system made (`collections.git_head`).
+   branch `main`, made with the collection with a first commit; its documents under `docs/` (the tree as
+   `data-model.md`'s "Document files" says), so that S9 binds the same folder by default; the database keeps, per
+   collection, the last commit the system made (`collections.git_head`).
 3. **One writer at a time per repository**: the module queues its calls per repository, so an index lock never
    meets a second writer; calls run off the request path where the request does not need their result
    (decision-3, `jobs`).
-4. **A commit's committer is the system** (`homelab`, at `noreply@` the public address's host, a setting); its
-   **author the first author of the change, its co-authors the others** as `Co-authored-by:` trailers, each with
-   the member's name and e-mail address from the identity provider (FR-D-01); a member with no address is named
-   with the committer's address. An agent (S8) is named as the agent acting for its member.
+4. **A commit's committer is the system** (`homelab`, at `noreply@` the public address's host, a setting), as
+   GitHub's `web-flow` is for edits on the web; its **author the first author of the change, its co-authors the
+   others** as `Co-authored-by:` trailers, each with the member's name and e-mail address from the identity
+   provider (FR-D-01), set for each commit with `--author` and the message, never in a configuration; a member
+   with no address is named with the committer's address. An agent (S8) is named as the agent acting for its
+   member.
 5. **Every version is a commit, and so is every tree change**: create, rename, move, order, tags, icon, archive,
    trash, restore; the message names the change and the document's title in English, the repository's language
    (`Edit: Runbook`, `Rename: Runbook to Handbook`). The working tree is written only by these commits: between
@@ -75,10 +106,11 @@ Checked at primary sources, 2026-10-13:
 6. **Trash removes the document's file** in a commit; its content stays in the database until it is deleted for
    good, and restoring it writes the file again in a new commit. An archived document keeps its file, its front
    matter saying `archived` (decision-19 point 3).
-7. **Attachments live in `<name>.assets/` beside `<name>.md`**, each named as uploaded, a number added when two
-   would share a name, linked relatively from the document (FR-C-01, AC-B-02-2); they move and are removed with
-   their document. A title ending in `.assets` gets a number, so a document's folder never meets an attachments
-   folder.
+7. **Attachments live in `docs/assets/`** (the owner's choice), one folder for the collection, each named as
+   uploaded, a number added when two would share a name, linked relatively from each document (FR-C-01,
+   AC-B-02-2); a document's move rewrites its relative links, and an attachment no document's file refers to any
+   longer is removed in the commit that drops the last reference. No Git LFS: plain git under the 10 MB limit. A
+   top-level document titled `assets` gets a number, so the folder is never a document's.
 8. **A collection's templates and description stay in the database**, as in a database collection: they are not
    documents of its tree (FR-B-02 lists the documents).
 9. **A change made outside is a commit the system did not make, or a change to the working tree**: found when a
@@ -87,16 +119,22 @@ Checked at primary sources, 2026-10-13:
    history keeps them apart. Each changed file is matched to its document by the `id` of its front matter; a new
    file with no `id` becomes a new document, its `id` written back in a commit; a removed file moves its document
    to the trash.
-10. **The merge** is a pure function in `packages/editor-schema`: three-way over the top-level blocks of the
-    editor's JSON, the base being the file at `git_head`, one side the file brought in, the other the live
-    document; `node-diff3` 3.2.1 compares the blocks, each by its JSON. A block changed on one side is taken; a
-    block changed on both sides is kept twice, the live one then the one brought in, and reported as an overlap.
-    The result is applied to the live document with `updateYFragment`, as one Yjs change, or written to the
-    stored state when no one has it open; a version is recorded for it.
-11. **An overlap is told** to everyone who has the document open and to its authors since the last version: the
-    bar says that a change made outside touched the same paragraphs, and both versions stand one after the other
-    in the text, the one brought in marked, until someone removes one (FR-C-06; reading and undoing versions is
-    S4).
+10. **The merge** is a pure function in `packages/editor-schema`, three-way as git's, in two levels. First over
+    the top-level blocks of the editor's JSON, the base being the file at `git_head`, one side the file brought
+    in, the other the live document; `node-diff3` 3.2.1 compares the blocks, each by its JSON; a block changed on
+    one side is taken. Then, for a block changed on both sides, over its words: the block's markdown in the git
+    profile, split at spaces, merged by `node-diff3`; when the words changed do not overlap, the merged text is
+    read back as the block, its marks with it. Only words changed on both sides are an overlap: the block is then
+    kept twice, the live one then the one brought in, and the overlap recorded (`overlaps`: document, the two
+    blocks, the base, when, by which commit). The result is applied to the live document with `updateYFragment`,
+    as one Yjs change, or written to the stored state when no one has it open; a version is recorded for it.
+11. **An overlap is told, and resolved in a merge editor that blocks nothing** (FR-C-06): everyone who has the
+    document open, and its authors since the last version, see in the bar that a change made outside touched
+    the same words; both versions stand one after the other in the text, the one brought in marked, and the
+    document stays editable. "Resolve" opens, beside the text, the overlap's three versions (before, theirs,
+    ours) with their words changed shown, and four choices: keep ours, keep theirs, keep both, or write it by
+    hand; the choice is one change to the document and a version. An overlap never resolved stays recorded and
+    shown; reading and undoing versions in general is S4.
 
 ## Consequences
 
@@ -105,6 +143,8 @@ Checked at primary sources, 2026-10-13:
 - The repository's history names people by name and e-mail address, which a pushed history cannot forget (the
   owner's choice, FR-D-01).
 - The working tree is a commit, never a draft: S9's push and pull meet a clean repository.
-- Merging at block level keeps both sides of a paragraph changed twice rather than merging its words: nothing is
-  lost, and the member decides; a finer merge can come later without changing the files.
+- A paragraph changed on both sides merges by its words when they do not overlap, so most edits from outside
+  come in with no notice; where they overlap, nothing is lost or blocked, and the merge editor settles it. The
+  editor and its records add work to S3b (about a day or two, step 10).
+- Images make the repository grow with each change; no LFS until a need shows (task-76, the storage quota).
 - A deployment without git 2.47.3 or later does not start; the image carries it.
