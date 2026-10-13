@@ -38,6 +38,8 @@ interface DocumentsProps {
   // Given to whoever may change the icon, with whether emoji are on (FR-B-20).
   readonly onIcon?: (icon: Icon | null) => void
   readonly emoji?: boolean
+  // Its description, under its title (FR-B-19).
+  readonly description?: ReactNode
 }
 
 // The icon beside a title: a button to change it when that is allowed.
@@ -81,6 +83,7 @@ export const Documents = ({
   documents,
   onIcon,
   emoji,
+  description,
 }: DocumentsProps) => (
   <section>
     {/* Beside the heading, not in it: the heading is the title alone. */}
@@ -91,6 +94,7 @@ export const Documents = ({
       </h1>
     </div>
     {yourRole === undefined ? null : <Role of={yourRole} />}
+    {description}
     {documents.length === 0 ? (
       <p>
         <Trans>This collection has no documents yet.</Trans>

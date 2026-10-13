@@ -176,10 +176,12 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   (the editor made again on every render).
 - **Found later (S3a step 9):** the time was Vite's: twelve entries of the stories project's `optimizeDeps`
   (`zod`, the Tiptap extensions, `lowlight`) could not be resolved from the client, of which they are not direct
-  dependencies, and the emoji names were imported on demand; with a cold cache (after any change to the
-  lockfile or configuration) Vite found them midway, bundled them and reloaded, and the test in flight paid
-  for it. Named through their owners (`@homelab/editor-schema > @tiptap/starter-kit`) and listed, two cold
-  runs passed in full. Running each project alone stays, as it costs little.
+  dependencies; with a cold cache (after any change to the lockfile or configuration) Vite found them
+  midway, bundled them and reloaded, and the test in flight paid for it. Named through their owners
+  (`@homelab/editor-schema > @tiptap/starter-kit`), two cold runs passed in full. In step 10 the browser
+  project was found to bundle nothing beforehand at all: rooted at the repository, not one entry resolved,
+  React included; rooted at the client and given the same list (plus `react-dom/client`), both projects run
+  cold with no reload. Running each project alone stays, as it costs little.
 - **Rule:** a timeout is traced first, its time placed, and fixed where it is spent, never by raising the
   time (workflow.md §3); the server's tests run before the browser projects (`pnpm run test`); Vite's
   "Failed to resolve dependency" or "new dependencies optimized" in a test run is a defect, fixed when seen. A client

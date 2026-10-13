@@ -14,6 +14,47 @@ const browser = () => ({
   instances: [{ browser: 'chromium' as const }],
 })
 
+// Bundled before a browser project's run, so that Vite does not find them midway and reload the tests. What the
+// workspace's packages depend on, and the client not directly, is named through them (`a > b`): named
+// alone, Vite cannot resolve it from the client and finds it midway after all (S3a step 9).
+const prebundled = [
+  'react-aria-components',
+  '@lingui/core',
+  '@lingui/react',
+  // What vitest-browser-react renders with.
+  'react-dom/client',
+  '@homelab/contract > zod',
+  'storybook/test',
+  'lucide-react/dynamic.mjs',
+  '@tanstack/react-query',
+  '@tanstack/react-router',
+  // The editor's (decision-21).
+  'yjs',
+  '@tiptap/core',
+  '@tiptap/react',
+  '@tiptap/pm/state',
+  '@tiptap/pm/view',
+  '@tiptap/pm/model',
+  '@tiptap/suggestion',
+  '@tiptap/extension-collaboration',
+  '@tiptap/extension-collaboration-caret',
+  '@homelab/editor-schema > @tiptap/starter-kit',
+  '@homelab/editor-schema > @tiptap/extension-code-block-lowlight',
+  '@homelab/editor-schema > @tiptap/extension-highlight',
+  '@homelab/editor-schema > @tiptap/extension-link',
+  '@homelab/editor-schema > @tiptap/extension-list',
+  '@homelab/editor-schema > @tiptap/extension-mention',
+  '@homelab/editor-schema > @tiptap/extension-subscript',
+  '@homelab/editor-schema > @tiptap/extension-superscript',
+  '@homelab/editor-schema > @tiptap/extension-table',
+  '@homelab/editor-schema > @tiptap/extension-text-align',
+  '@homelab/editor-schema > @tiptap/extension-text-style',
+  '@tiptap/y-tiptap',
+  '@tiptap/static-renderer/pm/react',
+  '@tiptap/static-renderer/pm/html-string',
+  '@homelab/editor-schema > lowlight',
+]
+
 export default defineConfig({
   test: {
     projects: [
@@ -25,11 +66,14 @@ export default defineConfig({
       },
       {
         extends: './packages/client/vite.config.ts',
+        // From the client's folder, where its dependencies resolve and can be bundled before the run.
+        root: fileURLToPath(new URL('./packages/client', import.meta.url)),
         test: {
           name: 'browser',
-          include: ['packages/client/src/**/*.test.tsx'],
+          include: ['src/**/*.test.tsx'],
           browser: browser(),
         },
+        optimizeDeps: { include: prebundled },
       },
       {
         extends: './packages/client/vite.config.ts',
@@ -40,49 +84,7 @@ export default defineConfig({
             configDir: fileURLToPath(new URL('./packages/client/.storybook', import.meta.url)),
           }),
         ],
-        // Bundled before the run, so that Vite does not find them midway and reload the tests. What the
-        // workspace's packages depend on, and the client not directly, is named through them (`a > b`): named
-        // alone, Vite cannot resolve it from the client and finds it midway after all (S3a step 9).
-        optimizeDeps: {
-          include: [
-            'react-aria-components',
-            '@lingui/core',
-            '@lingui/react',
-            '@homelab/contract > zod',
-            'storybook/test',
-            'lucide-react/dynamic.mjs',
-            // Imported when the emoji tab opens (icon-names.ts), each language's names.
-            'emojibase-data/en/compact.json',
-            'emojibase-data/it/compact.json',
-            '@tanstack/react-query',
-            '@tanstack/react-router',
-            // The editor's (decision-21).
-            'yjs',
-            '@tiptap/core',
-            '@tiptap/react',
-            '@tiptap/pm/state',
-            '@tiptap/pm/view',
-            '@tiptap/pm/model',
-            '@tiptap/suggestion',
-            '@tiptap/extension-collaboration',
-            '@tiptap/extension-collaboration-caret',
-            '@homelab/editor-schema > @tiptap/starter-kit',
-            '@homelab/editor-schema > @tiptap/extension-code-block-lowlight',
-            '@homelab/editor-schema > @tiptap/extension-highlight',
-            '@homelab/editor-schema > @tiptap/extension-link',
-            '@homelab/editor-schema > @tiptap/extension-list',
-            '@homelab/editor-schema > @tiptap/extension-mention',
-            '@homelab/editor-schema > @tiptap/extension-subscript',
-            '@homelab/editor-schema > @tiptap/extension-superscript',
-            '@homelab/editor-schema > @tiptap/extension-table',
-            '@homelab/editor-schema > @tiptap/extension-text-align',
-            '@homelab/editor-schema > @tiptap/extension-text-style',
-            '@tiptap/y-tiptap',
-            '@tiptap/static-renderer/pm/react',
-            '@tiptap/static-renderer/pm/html-string',
-            '@homelab/editor-schema > lowlight',
-          ],
-        },
+        optimizeDeps: { include: prebundled },
         test: { name: 'stories', browser: browser() },
       },
     ],

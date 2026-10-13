@@ -44,6 +44,7 @@ export interface CollectionOrder {
 
 export interface Collections {
   created_at: string;
+  description: string | null;
   icon: string | null;
   id: string;
   kind: string;

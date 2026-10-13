@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto'
 import {
   collection,
+  collectionDescription,
   collectionName,
   collectionOrder,
   collections,
@@ -11,7 +12,11 @@ import {
   newCollection,
   newDocument,
 } from '@homelab/contract/content'
+import { documentContent } from '@homelab/contract/document-content'
 import { errorResponse } from '@homelab/contract/errors'
+import { extensionsFor, fullProfile } from '@homelab/editor-schema/profiles'
+import { normalize } from '@homelab/editor-schema/state'
+import { getSchema, type JSONContent } from '@tiptap/core'
 import { reordered } from '@homelab/contract/order'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
@@ -161,6 +166,73 @@ export const registerContent = (
         role: kind === 'personal' ? 'owner' : 'admin',
         icon: null,
       })
+    },
+  )
+
+  // A collection's description, for whoever reads it; written by whoever renames it (FR-B-19, FR-A-07).
+  app.get(
+    '/api/collections/:id/description',
+    { schema: { params: byId, response: { 200: collectionDescription, default: errorResponse } } },
+    async (request, _reply) => {
+      await readable(await authenticate(request), request.params.id)
+      const row = await db
+        .selectFrom('collections')
+        .select('description')
+        .where('id', '=', request.params.id)
+        .executeTakeFirstOrThrow()
+      return {
+        content:
+          row.description === null ? null : documentContent.parse(JSON.parse(row.description)),
+      }
+    },
+  )
+
+  app.put(
+    '/api/collections/:id/description',
+    {
+      schema: {
+        params: byId,
+        body: collectionDescription,
+        response: { 204: z.null(), default: errorResponse },
+      },
+    },
+    async (request, reply) => {
+      const member = await authenticate(request)
+      await administered(db, member, request.params.id)
+      const given = request.body.content
+      let kept: JSONContent | null = null
+      if (given !== null) {
+        try {
+          // Its nodes, their order and their attributes, as the editor would hold them.
+          getSchema(extensionsFor(fullProfile)).nodeFromJSON(given).check()
+          kept = normalize(given, fullProfile)
+        } catch {
+          throw httpError(400, 'not a document the editor holds', 'invalid_content', [
+            { path: 'content', code: 'invalid' },
+          ])
+        }
+      }
+      // Nothing written is no description: no empty block on the page (AC-B-19-1).
+      const blank = (kept?.content ?? []).every(
+        (node) => node.type === 'paragraph' && (node.content ?? []).length === 0,
+      )
+      await withAudit(
+        db,
+        async (trx) =>
+          trx
+            .updateTable('collections')
+            .set({ description: kept === null || blank ? null : JSON.stringify(kept) })
+            .where('id', '=', request.params.id)
+            .execute(),
+        () => ({
+          actor: { member: member.id },
+          action: 'collection.describe',
+          target: { kind: 'collection', id: request.params.id },
+          outcome: 'done',
+        }),
+        now,
+      )
+      return reply.code(204).send(null)
     },
   )
 
