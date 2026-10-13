@@ -197,7 +197,8 @@ Actors: administrator; editor; git host.
    review and approve the host's fingerprint (FR-G-01, FR-G-04, FR-G-05).
 2. Every version an editor records is pushed, with the editor as author (FR-G-02).
 3. A colleague changes a file in the repository; the git host calls the system, which brings the
-   change in, or shows a conflict if it overlaps (FR-G-03).
+   change in, merged with what was typed meanwhile; where both changed the same paragraph, the editor who
+   typed there is told and shown the difference (FR-G-03, FR-C-06; decision-2: changes always merge).
 
 ## UC-022 Let an agent work on documents
 

@@ -21,6 +21,29 @@ For git collections the repository is the source of truth for content; the datab
 row per document (`documents`, with the repository path) so that permissions, comments and search can
 refer to it by identifier.
 
+## Document files
+
+The one file format of a collection's export archive (decision-19) and of a git collection's repository
+(FR-B-02), written here once, as decision-19 asks; one module of the server writes and reads it (S3b step 3).
+
+- **A document is a `.md` file**: front matter between `---` lines, then its body in markdown. A document with
+  children is `<name>.md` beside a folder `<name>/` holding them, so the tree is the folder structure.
+  `<name>` is the title with the characters no file system takes replaced, a number added when two siblings
+  would share it (decision-19 point 2).
+- **The front matter holds what FR-B-02 lists, and nothing else**: `id` (FR-B-15), `title`, `order` (among its
+  siblings), `status` (`active` or `archived`), `tags`, `icon` (FR-B-20). No permissions, comments, authors or
+  member identifiers (FR-B-02, AC-B-02-1). Read with `yaml` under decision-19 point 10's limits.
+- **The body is the git profile's markdown** (FR-C-01) in a git collection, the full profile's in an export
+  (FR-C-02).
+- **A mention is a link to the member's e-mail address**, its text `@` and the member's name; a member without
+  an address is the text alone. Reading the file, the system finds the member by that address (FR-C-01,
+  AC-C-01-2; owner, 2026-10-13).
+- **An image or an attached file is a relative link to its file in the repository**, beside the document;
+  where it lives and how it is named is the git store's decision (S3b step 2). An export keeps the system's
+  `attachment:` links until task-75 puts attachments in archives (FR-B-02, AC-B-02-2).
+- **A git collection's history is its commits**: a version's author is its first author, the others its
+  co-authors, each with their name and e-mail address (FR-D-01).
+
 ## Main tables
 
 ```mermaid

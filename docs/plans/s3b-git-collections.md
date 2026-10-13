@@ -95,3 +95,4 @@ step besides `make verify`.
 
 | # | RED | GREEN |
 |---|---|---|
+| 1 | — (documents) | FR-C-01 (git part: mentions as links to the member's e-mail address, images and files as links to their files), FR-B-02 (attachments in the repository), FR-D-01 (authors named with name and e-mail), UC-021 (always merging), the document file format in data-model.md, AC-C-01-2 and AC-B-02-2; approved by the owner on 2026-10-13 |
