@@ -1,10 +1,10 @@
 ---
 id: TASK-84.8
 title: Attachments of git documents kept in the repository
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-13 14:39'
-updated_date: '2026-10-13 18:50'
+updated_date: '2026-10-13 20:12'
 labels: []
 dependencies: []
 parent_task_id: TASK-84
