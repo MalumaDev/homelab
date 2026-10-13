@@ -17,6 +17,7 @@ export interface AttachmentRefs {
 export interface Attachments {
   created_at: string;
   document_id: string | null;
+  git_path: string | null;
   id: string;
   kind: string;
   name: string;

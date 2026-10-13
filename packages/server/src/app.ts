@@ -337,8 +337,13 @@ export const buildApp = async ({
     root: join(config.dataDir, 'repositories'),
     committer: config.gitCommitter,
   })
-  const gitDocuments = registerTreeRecorder(app, db, git, authenticator(db, config, now), (id) =>
-    live(id),
+  const gitDocuments = registerTreeRecorder(
+    app,
+    db,
+    git,
+    authenticator(db, config, now),
+    (id) => live(id),
+    join(config.dataDir, 'attachments'),
   )
   // What reads a document as it is now, for the routes below that copy or draw one.
   const live = registerRealtime(app, db, authenticator(db, config, now), config, now, gitDocuments)

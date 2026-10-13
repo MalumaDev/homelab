@@ -48,10 +48,11 @@ export const gitCollection = async (
   )
   const repository = join(dataDir, 'repositories', collection)
   const subjects = (): string => git(repository, 'log', '--format=%s')
-  // The repository once its last commit says so.
+  // The repository once its last commit says so: commits are git processes run after the answer, slow while
+  // the whole suite runs, so they get ten seconds.
   const committed = async (subject: string) => {
     try {
-      await eventually(() => subjects().split('\n')[0] === subject)
+      await eventually(() => subjects().split('\n')[0] === subject, 10_000)
     } catch {
       // What the repository holds instead, for whoever reads the failure.
       const last = subjects().split('\n').slice(0, 3).join(' | ')

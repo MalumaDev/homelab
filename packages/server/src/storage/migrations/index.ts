@@ -22,6 +22,7 @@ import { templates } from './0019-templates.ts'
 import { collectionDescriptions } from './0020-collection-descriptions.ts'
 import { gitCollections } from './0021-git-collections.ts'
 import { gitPaths } from './0022-git-paths.ts'
+import { gitAssets } from './0023-git-assets.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -46,4 +47,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0020-collection-descriptions': collectionDescriptions,
   '0021-git-collections': gitCollections,
   '0022-git-paths': gitPaths,
+  '0023-git-assets': gitAssets,
 }

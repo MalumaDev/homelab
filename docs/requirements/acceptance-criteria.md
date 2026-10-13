@@ -352,6 +352,10 @@ editor is told and shown the difference.
 **AC-C-09-1 (FR-C-09)** Given an editor writing, when the document is saved, being sent, or kept
 offline, then the interface shows which, in the interface's language.
 
+**AC-C-09-2 (FR-C-09, NFR-030)** Given an editor's change the server has received but not yet stored, then
+the interface shows it as being sent, not saved; once the server has stored it, saved. (Owner, 2026-10-13,
+OQ-037.)
+
 **AC-C-10-1 (FR-C-10)** Given an image and a PDF within the size limit, when an editor attaches
 them, then the image is shown in the document and the PDF is offered for download; given a file
 larger than the limit, then it is refused with the reason.
@@ -703,6 +707,12 @@ checks run, then they fail and name it.
 
 **AC-NFR-030-1 (NFR-030)** Given a change confirmed to an editor, when the server process is killed and
 started again, then the change is there.
+
+**AC-NFR-030-2 (NFR-030)** Given members editing documents in a database and a git collection, with changes
+not yet stored, when the server is asked to stop (SIGTERM or SIGINT), then it accepts no new connection,
+stores every open document, records the version each one is owed, finishes the git commits queued, closes its
+database and exits, within the 10 seconds a container stop allows; started again, every change and version is
+there, and each git collection's last commit holds its last version. (Owner, 2026-10-13, task-85.)
 
 **AC-NFR-031-1 (NFR-031)** Given a workspace with documents in both storages, comments, attachments,
 audit and bindings, when it is backed up and restored on a clean server by the documented procedure,
