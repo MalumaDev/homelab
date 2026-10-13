@@ -67,6 +67,10 @@ msgstr "{path} is not a markdown file"
 msgid "{shown} of {total} shown; type to find the others."
 msgstr "{shown} of {total} shown; type to find the others."
 
+#: src/views/move-confirm.tsx
+msgid "{title} cannot move into {destination}"
+msgstr "{title} cannot move into {destination}"
+
 #: src/views/sharing.tsx
 msgid "{views, plural, one {# view} other {# views}}"
 msgstr "{views, plural, one {# view} other {# views}}"
@@ -260,6 +264,7 @@ msgid "Checking…"
 msgstr "Checking…"
 
 #: src/views/access/access-dialogs.tsx
+#: src/views/move-confirm.tsx
 #: src/views/overlaps.tsx
 msgid "Close"
 msgstr "Close"
@@ -677,6 +682,10 @@ msgstr "Move to trash"
 #: src/shell/sidebar-tree.tsx
 msgid "Move up"
 msgstr "Move up"
+
+#: src/views/move-confirm.tsx
+msgid "Moving a document between a git collection and a database collection is not possible yet."
+msgstr "Moving a document between a git collection and a database collection is not possible yet."
 
 #: src/views/new-collection.tsx
 msgid "Name"

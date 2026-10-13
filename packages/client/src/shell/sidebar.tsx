@@ -44,6 +44,7 @@ type Moving = {
   readonly index: number
   readonly warns: boolean
   readonly destination: string
+  readonly refused: boolean
 } | null
 
 export const Sidebar = ({ current }: { readonly current?: string }) => {
@@ -211,6 +212,8 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
     ),
   }
   const kindOf = (id: string) => collections.data?.collections.find((each) => each.id === id)?.kind
+  const storageOf = (id: string | undefined) =>
+    collections.data?.collections.find((each) => each.id === id)?.storage
   // A collection lands only before or after another of its tree; a document where placement says.
   const canDrop = (moved: string, target: string, position: DropPosition): boolean => {
     const kind = kindOf(moved)
@@ -224,7 +227,10 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
     }
     const place = placement(layout, moved, target, position)
     if (place === undefined) return
-    if (place.asks) setMoving({ id: moved, title: nodeOf.get(moved)?.title ?? '', ...place })
+    // Between a git collection and a database one, refused (S3b step 11).
+    const refused = storageOf(collectionOfDocument(moved)) !== storageOf(place.collectionId)
+    if (place.asks || refused)
+      setMoving({ id: moved, title: nodeOf.get(moved)?.title ?? '', ...place, refused })
     else placeAt.mutate({ id: moved, ...place })
   }
 
@@ -282,6 +288,7 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
         title={moving?.title ?? ''}
         destination={moving?.destination ?? ''}
         warns={moving?.warns ?? false}
+        refused={moving?.refused ?? false}
         onCancel={() => {
           setMoving(null)
         }}

@@ -1,10 +1,10 @@
 ---
 id: TASK-84.10
 title: Changes made to a git collection's files outside the system brought in
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-13 14:39'
-updated_date: '2026-10-13 21:32'
+updated_date: '2026-10-13 21:44'
 labels: []
 dependencies: []
 parent_task_id: TASK-84
