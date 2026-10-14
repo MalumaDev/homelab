@@ -68,6 +68,12 @@ detail) says the behaviour only. A test verifies at most one criterion; a criter
 - A test waits for the outcome it checks, never for a status that was already shown before its action
   ("Saved" from the change before): the page or the file read again until it holds the change (L-020).
 - A document's text is read without the other people's cursors and names the editor draws among it.
+- An end-to-end test that leaves state other tests would meet (many collections, a language) signs in with an
+  account of its own (`developmentAccounts`: Carla, Ivy); the shared accounts' pages stay as every test
+  expects them (S3b step 12).
+- Opening a document waits up to 15 s for "Saved": under the whole suite SQLite's commits stop the server for
+  hundreds of milliseconds on a busy disk (owner, 2026-10-14; task-90). What is checked after it keeps its own
+  limits.
 - A caret is placed by a click, the typing done by keyboard: Home and End do not land the same in every
   browser.
 

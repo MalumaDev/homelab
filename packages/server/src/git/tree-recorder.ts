@@ -23,10 +23,15 @@ import { httpError, type App } from '../app.ts'
 import { contentOf } from '../content/document-content.ts'
 import { attachmentsIn } from '@homelab/editor-schema/attachments'
 import {
+  documentLinkOf,
+  fileLink,
   fileName,
+  fileOf,
   fromGitBody,
+  linkName,
   markdown,
   parseFile,
+  rewriteLinks,
   toGitBody,
   uniqueNames,
 } from '../content/document-files.ts'
@@ -124,13 +129,6 @@ const fileText = async (dir: string, path: string | null): Promise<string | unde
   }
 }
 
-// A file name in a link: what would end the link or be read as an escape written as one.
-const linked = (file: string): string =>
-  file.replaceAll(
-    /[ ()%]/g,
-    (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
-  )
-
 // Where a document's links to `docs/assets/` start from its file: `assets/` beside a top-level one, one `../`
 // more for each folder below.
 const assetsFrom = (path: string): string => `${'../'.repeat(path.split('/').length - 2)}assets/`
@@ -193,7 +191,27 @@ export const registerTreeRecorder = (
   mergeInto: MergeInto,
   now: () => Date,
   versionNow: (documentId: string, member: string) => Promise<void>,
+  // The system's public address, whose document addresses become links between files (FR-C-01).
+  origin: string,
 ): GitDocuments => {
+  // A file's links to the collection's documents made addresses in the system, by the files they name.
+  const linksIn = async (collectionId: string, path: string, body: string): Promise<string> => {
+    const files = await db
+      .selectFrom('documents')
+      .select(['id', 'git_path'])
+      .where('collection_id', '=', collectionId)
+      .where('git_path', 'is not', null)
+      .execute()
+    return rewriteLinks(body, (destination) => {
+      const named = fileOf(path, destination)
+      const found =
+        named === undefined ? undefined : files.find((each) => each.git_path === named.path)
+      return found === undefined || named === undefined
+        ? undefined
+        : `/documents/${found.id}${named.fragment}`
+    })
+  }
+
   // How a file at a path reads back: members by their address, attachments by their path.
   const readingFor = async (path: string) => {
     const members = await db.selectFrom('members').select(['id', 'email']).execute()
@@ -259,14 +277,20 @@ export const registerTreeRecorder = (
       const parsed =
         text === undefined ? undefined : parseFile(text, posix.basename(change.path, '.md'))
       if (parsed === undefined) continue
-      const theirs = fromGitBody(parsed.body, await readingFor(change.path))
+      const theirs = fromGitBody(
+        await linksIn(collectionId, change.path, parsed.body),
+        await readingFor(change.path),
+      )
       const row = rows.find((each) => each.id === parsed.fields.id)
       if (row !== undefined) {
         const was = await repository.fileAt(known, change.from ?? change.path)
         const base =
           was === undefined
             ? { type: 'doc', content: [] }
-            : fromGitBody(bodyOf(was), await readingFor(change.from ?? change.path))
+            : fromGitBody(
+                await linksIn(collectionId, change.from ?? change.path, bodyOf(was)),
+                await readingFor(change.from ?? change.path),
+              )
         const merged = await mergeInto(row.id, base, theirs)
         await recordVersion(db, row.id, merged.document, [], at, outside)
         for (const overlap of merged.overlaps)
@@ -385,9 +409,14 @@ export const registerTreeRecorder = (
         const found = assetPath(id)
         return found === undefined
           ? undefined
-          : `${assetsFrom(path)}${linked(posix.basename(found))}`
+          : `${assetsFrom(path)}${linkName(posix.basename(found))}`
       },
     })
+    // Where each document is laid out now, and which one each file was: links between them follow (FR-B-15).
+    const laidPath = new Map(laid.map((each) => [each.id, each.path]))
+    const wasAt = new Map(
+      rows.flatMap((each) => (each.git_path === null ? [] : [[each.git_path, each.id] as const])),
+    )
     const writes: (readonly [string, string | Uint8Array])[] = []
     const said: string[] = []
     for (const document of laid) {
@@ -405,7 +434,22 @@ export const registerTreeRecorder = (
                 writing,
               )
             : relinked(bodyOf(old), document.path)
-      const text = document.text(body)
+      const linkedBody = rewriteLinks(body, (destination) => {
+        const address = documentLinkOf(destination, origin)
+        if (address !== undefined) {
+          const target = laidPath.get(address.id)
+          return target === undefined
+            ? undefined
+            : `${fileLink(document.path, target)}${address.fragment}`
+        }
+        const named = previous === null ? undefined : fileOf(previous, destination)
+        const id = named === undefined ? undefined : wasAt.get(named.path)
+        const target = id === undefined ? undefined : laidPath.get(id)
+        return target === undefined || named === undefined
+          ? undefined
+          : `${fileLink(document.path, target)}${named.fragment}`
+      })
+      const text = document.text(linkedBody)
       writes.push([document.path, text])
       if (previous === null || old === undefined) said.push(`Create: ${document.title}`)
       else if (previous !== document.path) {
@@ -636,7 +680,10 @@ export const registerTreeRecorder = (
       if (found?.git_path == null) return undefined
       const text = await fileText(git.open(found.collection_id).dir, found.git_path)
       if (text === undefined) return undefined
-      return fromGitBody(bodyOf(text), await readingFor(found.git_path))
+      return fromGitBody(
+        await linksIn(found.collection_id, found.git_path, bodyOf(text)),
+        await readingFor(found.git_path),
+      )
     },
     bringIn: async (documentId, member) => {
       const found = await placeOf(documentId)
