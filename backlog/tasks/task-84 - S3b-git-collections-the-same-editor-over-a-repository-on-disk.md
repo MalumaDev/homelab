@@ -1,10 +1,10 @@
 ---
 id: TASK-84
 title: 'S3b: git collections, the same editor over a repository on disk'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-13 14:37'
-updated_date: '2026-10-14 11:08'
+updated_date: '2026-10-14 11:15'
 labels: []
 dependencies: []
 ordinal: 140000

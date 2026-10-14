@@ -174,6 +174,8 @@ export interface GitDocuments {
   readonly fromFile: (documentId: string) => Promise<JSONContent | undefined>
   // What changed outside a git document's collection brought in, before the document is opened.
   readonly bringIn: (documentId: string, member: Member) => Promise<void>
+  // Once every commit asked for is made, for an orderly stop (AC-NFR-030-2).
+  readonly drain: () => Promise<void>
 }
 
 const byId = z.object({ id: z.string() })
@@ -547,9 +549,19 @@ export const registerTreeRecorder = (
     )
     return result
   }
+  // Work asked for and not yet done, for an orderly stop to wait for.
+  const pending = new Set<Promise<unknown>>()
+  const track = (work: Promise<unknown>) => {
+    const settled = work.then(
+      () => undefined,
+      () => undefined,
+    )
+    pending.add(settled)
+    void settled.then(() => pending.delete(settled))
+  }
   // Queued without waiting: a failure is logged by the queue.
   const later = (collectionId: string, work: () => Promise<void>) => {
-    queued(collectionId, work).catch(() => undefined)
+    track(queued(collectionId, work))
   }
 
   app.addHook('onResponse', async (request, reply) => {
@@ -652,8 +664,11 @@ export const registerTreeRecorder = (
       .executeTakeFirst()
 
   return {
+    drain: async () => {
+      while (pending.size > 0) await Promise.all(pending)
+    },
     version: (documentId, content, authors) => {
-      void placeOf(documentId).then(
+      const asked = placeOf(documentId).then(
         (found) => {
           if (found === undefined) return
           later(found.collection_id, async () => {
@@ -674,6 +689,7 @@ export const registerTreeRecorder = (
           app.log.error({ err: error }, 'a git document’s version was not committed')
         },
       )
+      track(asked)
     },
     fromFile: async (documentId) => {
       const found = await placeOf(documentId)

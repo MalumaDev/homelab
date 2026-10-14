@@ -1,10 +1,10 @@
 ---
 id: TASK-85
 title: The server finishes storing open documents and git commits before it stops
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-13 19:06'
-updated_date: '2026-10-13 19:21'
+updated_date: '2026-10-14 11:22'
 labels:
   - bug
 dependencies: []
@@ -19,11 +19,11 @@ Found while investigating a test message in S3b step 8 (task-84.8). packages/ser
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AC-NFR-030-2 passes: a test stops the server (SIGTERM) while members have unstored changes in a database and a git collection, and after a restart finds every change, version and commit
+- [x] #1 AC-NFR-030-2 passes: a test stops the server (SIGTERM) while members have unstored changes in a database and a git collection, and after a restart finds every change, version and commit
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Requirement: AC-NFR-030-2 (NFR-030), approved by the owner on 2026-10-13. AC-NFR-030-1 (a killed process) stays in S7.
+Done on feature/task-85-orderly-stop: realtime's onClose closes the connections and waits for every document to be stored, versioned and unloaded, then the git queue drains; main.ts stops on SIGTERM and SIGINT within 9 s. RED: shutdown.test.ts found the body empty after server.close() (the stores ran later, on a closed database). GREEN: stored, versioned and committed. The signal wiring in main.ts is not exercised on Windows (SIGTERM ends a process there without a handler); it runs in the container (task-70.15).
 <!-- SECTION:NOTES:END -->
