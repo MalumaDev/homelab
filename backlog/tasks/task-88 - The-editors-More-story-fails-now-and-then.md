@@ -4,7 +4,7 @@ title: The editor's More story fails now and then
 status: To Do
 assignee: []
 created_date: '2026-10-13 21:23'
-updated_date: '2026-10-14 11:39'
+updated_date: '2026-10-14 13:23'
 labels:
   - bug
 dependencies: []
@@ -28,4 +28,6 @@ AC-C-01-1's story 'text colour, superscript, subscript, alignment and indent fro
 2026-10-14, S3b step 12: the icon picker's story 'Emoji are found by their name in the member's language' failed once in a full make verify (Unable to find role=group name=Emoji) and passed three runs alone: the same family, stories failing under the whole suite's load.
 
 2026-10-14 (task-86): s2b.spec.ts 'a collection moves when dragged by its handle' failed once on firefox-360px in a full make verify, then passed 21 runs alone and a whole suite.
+
+2026-10-14 (S4 step 3): the icon picker's emoji story found: emojibase's lists arrive with a dynamic import, past testing-library's default one second under the whole suite; it now waits ten seconds, as the Lucide stories do. The editor's More story is still open.
 <!-- SECTION:NOTES:END -->

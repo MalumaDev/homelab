@@ -1,10 +1,10 @@
 ---
 id: TASK-91.2
 title: 'The history read: versions listed and opened, for whoever reads the document'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-14 13:00'
-updated_date: '2026-10-14 13:13'
+updated_date: '2026-10-14 13:21'
 labels: []
 dependencies: []
 parent_task_id: TASK-91
