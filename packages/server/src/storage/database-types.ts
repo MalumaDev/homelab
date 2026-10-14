@@ -176,6 +176,7 @@ export interface Versions {
   document_id: string;
   id: string;
   outside: string | null;
+  restored_from: string | null;
 }
 
 export interface YjsState {

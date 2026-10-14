@@ -3,10 +3,10 @@ id: TASK-91.1
 title: >-
   Requirements changed first: AC-D-04-1 to words, the audit's retention and
   export criteria, versions as the history of both storages
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-14 13:00'
-updated_date: '2026-10-14 13:10'
+updated_date: '2026-10-14 13:11'
 labels: []
 dependencies: []
 parent_task_id: TASK-91
