@@ -233,6 +233,8 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
 - **Loop change (owner, 2026-10-14, AGENTS.md §12.1):** a commit of documents and task files only joins
   `make verify-fast` (the documents' checks and every unit, integration and component test); code still joins
   `make check`. Undone when task-92 makes the end-to-end suite steady.
+- **Undone (owner, 2026-10-14):** task-92 found the cause (playwright#42731, L-025); every commit joins
+  `make check` again.
 
 ## L-025 A reproduction without the app, then the tool's own tracker (2026-10-14)
 
