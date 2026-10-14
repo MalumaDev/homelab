@@ -348,9 +348,17 @@ export const registerRealtime = (
     },
   )
 
-  app.addHook('onClose', () => {
-    hocuspocus.flushPendingStores()
+  // An orderly stop (NFR-030, AC-NFR-030-2): every connection closed, so that each open document is stored, its
+  // version recorded and it is unloaded as when its last participant leaves; then the commits queued finish.
+  app.addHook('onClose', async () => {
     hocuspocus.closeConnections()
+    const until = Date.now() + 8000
+    while (hocuspocus.documents.size > 0 && Date.now() < until)
+      await new Promise((resolve) => {
+        setTimeout(resolve, 20)
+      })
+    hocuspocus.flushPendingStores()
+    await git.drain()
   })
 
   // A document open here, as it is now: newer than its stored copy until the next store.

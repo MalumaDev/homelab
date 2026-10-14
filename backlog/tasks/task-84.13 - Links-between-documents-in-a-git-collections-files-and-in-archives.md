@@ -1,10 +1,10 @@
 ---
 id: TASK-84.13
 title: Links between documents in a git collection's files and in archives
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-14 08:36'
-updated_date: '2026-10-14 11:08'
+updated_date: '2026-10-14 11:15'
 labels: []
 dependencies: []
 parent_task_id: TASK-84

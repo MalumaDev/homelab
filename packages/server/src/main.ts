@@ -32,3 +32,22 @@ const db = openDatabase(join(config.dataDir, 'homelab.db'))
 await migrate(db, migrations)
 const app = await buildApp({ config, release: packageJson.version, db })
 await app.listen({ host: config.host, port: config.port })
+
+// An orderly stop, on a container's or a service's stop and on Ctrl+C (AC-NFR-030-2): no new connection, every
+// open document stored, versioned and committed, then the database closed; within the ten seconds a container
+// stop allows, or the process ends anyway.
+const stop = async () => {
+  setTimeout(() => {
+    console.error('the server did not stop in time')
+    process.exit(1)
+  }, 9000).unref()
+  await app.close()
+  await db.destroy()
+  process.exit(0)
+}
+process.once('SIGTERM', () => {
+  void stop()
+})
+process.once('SIGINT', () => {
+  void stop()
+})

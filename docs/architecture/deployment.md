@@ -30,4 +30,5 @@ flowchart LR
 | Backups | Scheduled (daily by default, can be off) and on demand: SQLite online backup, `git bundle --all` per repository, attachments, a manifest with checksums; a documented restore command | NFR-031 |
 | Upgrades | Numbered migrations at start after an automatic backup; a release refuses a newer database; on Proxmox the install script upgrades | NFR-032, NFR-043 |
 | Durability | SQLite WAL, synchronous commits; changes confirmed after commit | NFR-030 |
+| Stopping | On SIGTERM or SIGINT (a container's or a service's stop, Ctrl+C) the server takes no new connection, closes the real-time ones so that each open document is stored, versioned and committed as when its last participant leaves, waits for the commits queued, closes the database and exits, within 9 s, inside the 10 s a container stop allows (AC-NFR-030-2) | NFR-030, task-85 |
 | Releases | Each release is a container image and an archive for the Proxmox script (Linux x86-64) | decision-8 |
