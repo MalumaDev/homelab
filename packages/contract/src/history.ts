@@ -4,18 +4,20 @@
 import { z } from 'zod'
 import { documentContent } from './document-content.ts'
 
-export const versionAuthor = z.object({ name: z.string(), agent: z.string().nullable() })
+export const versionAuthor = z.object({ name: z.string(), agent: z.string().nullable() }).readonly()
 
-export const versionSummary = z.object({
+const summaryFields = {
   id: z.string(),
   number: z.number().int().min(1),
   createdAt: z.string(),
-  authors: z.array(versionAuthor),
+  authors: z.array(versionAuthor).readonly(),
   outside: z.string().nullable(),
   restoredFrom: z.number().int().min(1).nullable(),
-})
+}
 
-export const versionList = z.object({ versions: z.array(versionSummary) })
+export const versionSummary = z.object(summaryFields).readonly()
+
+export const versionList = z.object({ versions: z.array(versionSummary).readonly() })
 
 // A page of the history: the versions before a number, newest first.
 export const versionPage = z.object({
@@ -23,7 +25,8 @@ export const versionPage = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(50),
 })
 
-export const version = versionSummary.extend({ content: documentContent })
+export const version = z.object({ ...summaryFields, content: documentContent }).readonly()
 
 export type VersionSummary = z.infer<typeof versionSummary>
+export type VersionList = z.infer<typeof versionList>
 export type Version = z.infer<typeof version>

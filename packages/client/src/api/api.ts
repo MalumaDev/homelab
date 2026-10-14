@@ -32,6 +32,7 @@ import type { Settings, SettingsView } from '@homelab/contract/settings'
 import type { ImportResult } from '@homelab/contract/archive'
 import type { Attachment } from '@homelab/contract/attachments'
 import type { Overlap } from '@homelab/contract/overlaps'
+import type { Version, VersionList, VersionSummary } from '@homelab/contract/history'
 
 type Fetcher = (path: string, init: RequestInit) => Promise<Response>
 
@@ -222,6 +223,12 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
         file,
         onProgress,
       ),
+    // A document's history (FR-D-03 to FR-D-05): its newest versions, one version's content, one restored.
+    versions: async (documentId: string) =>
+      request<VersionList>('GET', `/api/documents/${id(documentId)}/versions?limit=200`),
+    version: async (versionId: string) => request<Version>('GET', `/api/versions/${id(versionId)}`),
+    restoreVersion: async (versionId: string) =>
+      request<VersionSummary>('POST', `/api/versions/${id(versionId)}/restore`),
     // A git document's overlaps with changes from outside, one resolved, and a collection checked for those
     // changes now (FR-C-06, decision-25 points 9 and 11).
     overlaps: async (documentId: string) =>

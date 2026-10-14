@@ -62,6 +62,7 @@ describe('the api module', () => {
       'publicShare',
       'renameDocument',
       'resolveOverlap',
+      'restoreVersion',
       'revokeShare',
       'roles',
       'setCollectionDescription',
@@ -84,6 +85,8 @@ describe('the api module', () => {
       'tags',
       'templates',
       'uploadAttachment',
+      'version',
+      'versions',
       'withdrawInvitation',
     ])
   })
