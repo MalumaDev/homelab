@@ -61,7 +61,9 @@ const at = async (text: Locator, where: 'start' | 'end'): Promise<void> => {
 // A document's page, open and connected.
 const opened = async (page: Page, address: string) => {
   await page.goto(address)
-  await expect(page.getByText(/^(Saved|Read-only)$/)).toBeVisible()
+  // Fifteen seconds, not five: under the whole suite a slow disk holds SQLite's commits, which stop the server
+  // for hundreds of milliseconds at a time, and the first acknowledgement waits (owner, 2026-10-14; task-90).
+  await expect(page.getByText(/^(Saved|Read-only)$/)).toBeVisible({ timeout: 15_000 })
   return page.getByRole('textbox', { name: 'Document' })
 }
 

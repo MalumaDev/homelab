@@ -21,7 +21,8 @@ await startProvider({
   signInAs: () => undefined,
 })
 
-const dataDir = mkdtempSync(join(tmpdir(), 'homelab-e2e-'))
+// The directory playwright.config.ts made, for the tests that change files outside the system.
+const dataDir = process.env['E2E_DATA_DIR'] ?? mkdtempSync(join(tmpdir(), 'homelab-e2e-'))
 const config = loadConfig(
   {
     HOMELAB_PUBLIC_URL: publicUrl,

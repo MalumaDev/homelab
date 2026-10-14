@@ -19,6 +19,9 @@ export const developmentAccounts: ReadonlyMap<string, Account> = new Map([
   // A writer and a collection administrator for the permission tests (S2a).
   ['dora', { name: 'Dora Example', email: 'dora@example.test', groups: ['staff', 'editors'] }],
   ['bruno', { name: 'Bruno Example', email: 'bruno@example.test', groups: [] }],
+  // An administrator with many collections of her own, for the long-page test alone (task-89), so that no other
+  // test's pages grow with them.
+  ['ivy', { name: 'Ivy Example', email: 'ivy@example.test', groups: ['kb-admins'] }],
 ])
 
 export const clientId = 'homelab'

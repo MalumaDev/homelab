@@ -347,6 +347,7 @@ export const buildApp = async ({
     async (...args) => mergeInto(...args),
     now,
     async (...args) => versionNow(...args),
+    new URL(config.publicUrl).origin,
   )
   // What reads a document as it is now, for the routes below that copy or draw one; and merges into it.
   const { live, mergeInto, versionNow } = registerRealtime(

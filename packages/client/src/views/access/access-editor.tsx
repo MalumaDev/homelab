@@ -14,7 +14,7 @@ import {
   Popover,
 } from 'react-aria-components'
 import { control } from '../../ui/styles.ts'
-import { initials, personKey, type Person } from './people.ts'
+import { initials, personKey, toMiddle, type Person } from './people.ts'
 
 interface Suggestion {
   readonly id: string
@@ -95,7 +95,15 @@ export const AccessEditor = <L extends string>({
             <Label className="text-[13px] font-semibold">
               <Trans>Add people or groups</Trans>
             </Label>
-            <Input className={control} />
+            <Input
+              className={control}
+              // Brought towards the middle of the screen as it is focused, so that its list opens where it can
+              // be seen: one opened below the screen's edge (a long page at phone width) scrolled the page
+              // to its first choice, and WebKit then lost that choice, adding no one (task-89).
+              onFocus={(event) => {
+                toMiddle(event.currentTarget)
+              }}
+            />
             <Popover className="min-w-(--trigger-width) rounded-panel border border-line bg-raised p-1 text-ink shadow-raise">
               <ListBox<Suggestion>
                 items={suggestions.map((person) => ({ id: personKey(person), person }))}

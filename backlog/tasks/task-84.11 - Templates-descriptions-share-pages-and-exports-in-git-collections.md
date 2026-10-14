@@ -1,10 +1,10 @@
 ---
 id: TASK-84.11
 title: 'Templates, descriptions, share pages and exports in git collections'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-13 14:39'
-updated_date: '2026-10-13 21:53'
+updated_date: '2026-10-14 07:21'
 labels: []
 dependencies: []
 parent_task_id: TASK-84

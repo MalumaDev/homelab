@@ -1,7 +1,11 @@
 // A document open in real time (FR-C-03 to FR-C-05, FR-C-12; decision-2, decision-21): its Yjs state and the
 // connection that keeps it in step with the server, what the bar above it says, and who else is here. A
 // container hook. Each connection asks for a ticket of its own, so a reconnection asks again.
-import { HocuspocusProvider, WebSocketStatus } from '@hocuspocus/provider'
+import {
+  HocuspocusProvider,
+  HocuspocusProviderWebsocket,
+  WebSocketStatus,
+} from '@hocuspocus/provider'
 import { useEffect, useState } from 'react'
 import * as Y from 'yjs'
 import { api } from '../api/client.ts'
@@ -40,8 +44,14 @@ export const useCollab = (
   const [outsideChanges, setOutsideChanges] = useState(0)
 
   useEffect(() => {
-    const opened: HocuspocusProvider = new HocuspocusProvider({
+    // The connection made here and opened once: a provider that makes its own connects it twice as it starts,
+    // and the second attempt closes the first a second later, which the server sees as everyone leaving.
+    const socket = new HocuspocusProviderWebsocket({
       url: `${window.location.origin.replace(/^http/, 'ws')}/api/collab`,
+      autoConnect: false,
+    })
+    const opened: HocuspocusProvider = new HocuspocusProvider({
+      websocketProvider: socket,
       name: documentId,
       document,
       token: async () => {
@@ -77,8 +87,11 @@ export const useCollab = (
       },
     })
     opened.setAwarenessField('user', { name: me.name, color: me.color, agent: false })
+    opened.attach()
+    void socket.connect()
     return () => {
       opened.destroy()
+      socket.destroy()
     }
   }, [documentId, document, me.name, me.color])
 

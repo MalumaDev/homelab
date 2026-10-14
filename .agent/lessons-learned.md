@@ -212,3 +212,15 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   messages reached a closed database (`driver has already been destroyed`). Checked with a throwaway test.
 - **Rule:** what must end before the database closes is registered with `onCleanup` (`test/app.ts`), whose
   cleanups run last first; `onTestFinished` only for what may outlive the database (temporary directories).
+
+## L-023 An unsteady end-to-end test is measured, not retried (2026-10-14)
+
+- **What happened:** in S3b step 12 the exit test failed at random. Three guesses (the test's waits) fixed
+  symptoms; the causes came from measuring: WebSocket opens and closes on both sides and the stack of who closed
+  (every document page connected twice, since S3a); a deterministic reproduction built from what differed in the
+  whole suite (an administrator's many collections put the people field at the foot of a long page, where WebKit
+  lost the choice); the server's event-loop delay and the time of its hooks (SQLite's fsync stopping the server
+  under the suite's disk load, task-90). Each fix then had its RED: the check failing without it.
+- **Rule:** after one failed guess, instrument (both sides of a connection, `monitorEventLoopDelay`, the page's
+  state at the failure) and build a reproduction that fails every time before changing code; a Playwright
+  screenshot covers only the default page, so a test with its own browser contexts captures its pages itself.

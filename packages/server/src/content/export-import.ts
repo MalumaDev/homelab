@@ -26,7 +26,16 @@ import type { Config } from '../config/config.ts'
 import type { GitStore } from '../git/git-store.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
-import { fileName, markdown, parseFile, uniqueNames } from './document-files.ts'
+import {
+  documentLinkOf,
+  fileLink,
+  fileName,
+  fileOf,
+  markdown,
+  parseFile,
+  rewriteLinks,
+  uniqueNames,
+} from './document-files.ts'
 import { iconOf } from './icons.ts'
 import { hueOf } from './tags.ts'
 
@@ -225,10 +234,11 @@ export const registerExportImport = (
   app: App,
   db: Kysely<DB>,
   authenticate: (request: FastifyRequest) => Promise<Member>,
-  config: Pick<Config, 'dataDir' | 'importLimit' | 'importRate'>,
+  config: Pick<Config, 'dataDir' | 'importLimit' | 'importRate' | 'publicUrl'>,
   now: () => Date,
   git: Readonly<GitStore>,
 ): void => {
+  const origin = new URL(config.publicUrl).origin
   // An archive is read as it arrives, never parsed into memory (decision-19 point 6).
   app.addContentTypeParser('application/zip', (_request, payload, done) => {
     done(null, payload)
@@ -281,6 +291,40 @@ export const registerExportImport = (
         )
         .orderBy('tag')
         .execute()
+      // Where each document's file goes in the archive, before any is written: links between them name these.
+      const paths = new Map<string, string>()
+      const place = (parentId: string | null, folder: string) => {
+        const siblings = documents.filter((each) => each.parent_id === parentId)
+        const names = uniqueNames(siblings.map((each) => each.title))
+        for (const [order, document] of siblings.entries()) {
+          const name = `${folder}${names[order] ?? '_'}`
+          paths.set(document.id, `${name}.md`)
+          place(document.id, `${name}/`)
+        }
+      }
+      place(null, '')
+      const byGitPath = new Map(
+        documents.flatMap((each) =>
+          each.git_path === null ? [] : [[each.git_path, each.id] as const],
+        ),
+      )
+      // A body's links to documents in the archive are links between their files (FR-B-13, AC-B-13-2): from the
+      // system's addresses, or from a git file's links by the paths they had in its repository.
+      const linked = (document: (typeof documents)[number], body: string): string => {
+        const path = paths.get(document.id) ?? ''
+        return rewriteLinks(body, (destination) => {
+          const address = documentLinkOf(destination, origin)
+          const named =
+            address === undefined && document.git_path !== null
+              ? fileOf(document.git_path, destination)
+              : undefined
+          const id = address?.id ?? (named === undefined ? undefined : byGitPath.get(named.path))
+          const target = id === undefined ? undefined : paths.get(id)
+          return target === undefined
+            ? undefined
+            : `${fileLink(path, target)}${address?.fragment ?? named?.fragment ?? ''}`
+        })
+      }
       const zip = new yazl.ZipFile()
       const add = (parentId: string | null, folder: string) => {
         const siblings = documents.filter((each) => each.parent_id === parentId)
@@ -300,7 +344,7 @@ export const registerExportImport = (
                   ...(own.length === 0 ? {} : { tags: own.map((each) => each.tag) }),
                   ...(icon === null ? {} : { icon }),
                 },
-                bodies.get(document.id) ?? document.body,
+                linked(document, bodies.get(document.id) ?? document.body),
               ),
             ),
             `${name}.md`,
@@ -430,6 +474,7 @@ export const registerExportImport = (
             : { parentId: found.id, editable: above.editable && editableExisting(found.id) }
         }
         const nextPosition = new Map<string | null, number>()
+        const made: { readonly path: string; readonly id: string; readonly body: string }[] = []
         for (const entry of files) {
           const path = entry.fileName
           const cut = path.lastIndexOf('/')
@@ -476,10 +521,25 @@ export const registerExportImport = (
             parsed,
             emoji,
           )
+          made.push({ path, id, body: parsed.body })
           siblings.push({ id, title: parsed.fields.title })
           children.set(target.parentId, siblings)
           targets.set(own, { parentId: id, editable: true })
           imported += 1
+        }
+        // Each relative link between two files imported opens the document imported from the file it names
+        // (FR-B-14, AC-B-13-2).
+        const byFile = new Map(made.map((each) => [each.path, each.id]))
+        for (const each of made) {
+          const body = rewriteLinks(each.body, (destination) => {
+            const named = fileOf(each.path, destination)
+            const id = named === undefined ? undefined : byFile.get(named.path)
+            return id === undefined || named === undefined
+              ? undefined
+              : `/documents/${id}${named.fragment}`
+          })
+          if (body !== each.body)
+            await trx.updateTable('documents').set({ body }).where('id', '=', each.id).execute()
         }
       },
       () => ({

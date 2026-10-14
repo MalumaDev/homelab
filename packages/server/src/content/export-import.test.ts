@@ -154,6 +154,44 @@ describe('export and import', () => {
     expect(again.files.get('Open/Below.md')).toContain('name: rocket')
   })
 
+  test('AC-B-13-2 links between documents are relative links between the archive’s files, and open the documents imported', async () => {
+    const { as, call, db, team: collection, open, exported, imported, child } = await setUp()
+    const below = await child('sub-writer', open, 'Below')
+    await db
+      .updateTable('documents')
+      .set({
+        content: null,
+        body: `See [below](https://kb.example.test/documents/${below}#steps) and [the top](/documents/${open}).`,
+      })
+      .where('id', '=', open)
+      .execute()
+    await db
+      .updateTable('documents')
+      .set({ content: null, body: `Back to [the top](/documents/${open}).` })
+      .where('id', '=', below)
+      .execute()
+    const { files, response } = await exported('sub-writer', collection)
+    expect(files.get('Open.md')).toContain(
+      'See [below](Open/Below.md#steps) and [the top](Open.md).',
+    )
+    expect(files.get('Open/Below.md')).toContain('Back to [the top](../Open.md).')
+    const empty = idOf(
+      await call(as('sub-admin'), 'POST', '/api/collections', { name: 'Empty', kind: 'shared' }),
+    )
+    expect((await imported('sub-admin', empty, response.rawPayload)).statusCode).toBe(200)
+    const rows = await db
+      .selectFrom('documents')
+      .select(['id', 'title', 'body'])
+      .where('collection_id', '=', empty)
+      .execute()
+    const top = rows.find((row) => row.title === 'Open')
+    const under = rows.find((row) => row.title === 'Below')
+    expect(top?.body).toBe(
+      `See [below](/documents/${under?.id ?? ''}#steps) and [the top](/documents/${top?.id ?? ''}).`,
+    )
+    expect(under?.body).toBe(`Back to [the top](/documents/${top?.id ?? ''}).`)
+  })
+
   test('AC-B-14-2 a file whose name is taken, and one under a document the member may not edit, are skipped and reported; the rest is imported', async () => {
     const { as, call, grant, team: collection, imported, titles } = await setUp()
     const locked = idOf(

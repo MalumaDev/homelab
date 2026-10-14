@@ -216,6 +216,10 @@ delete one of its templates, then it is refused.
 trash, when they export it, then the archive holds every other document as a markdown file with its
 metadata, in the tree's folders, and neither of those two.
 
+**AC-B-13-2 (FR-B-13, FR-B-14)** Given a collection whose documents link to one another, when it is exported,
+then each link is a relative link between the archive's files; when the archive is imported into another
+collection, then each link opens the document imported from the file it named.
+
 **AC-B-14-1 (FR-B-14)** Given an export of a collection, when it is imported into an empty
 collection, then the same documents, tree and metadata are there.
 
@@ -308,6 +312,13 @@ one can be created, changed and removed.
 a text editor, then the mention is a link to the member's e-mail address and holds no identifier of the
 system; when the system reads the file again, then it is a mention of that member; given a member without an
 e-mail address, then the mention is the text `@` and their name.
+
+**AC-C-01-3 (FR-C-01, FR-B-15)** Given a document of a git collection linking to another document of the same
+collection and to a heading of it, when its file is read with a text editor or on a git host, then each link is a
+relative link to the other document's file (the heading after `#`) and holds no identifier of the system; when the
+system reads the file again, then they are links to that document; when the document linked to is renamed and
+moved, then the commit that moves it rewrites the links to it, and in the repository cloned they open its file.
+Given a link to a document of another collection, then the file holds the system's address of it.
 
 **AC-C-02-1 (FR-C-02)** Given a document using every element of FR-C-01, when it is saved and loaded
 again, then it is identical.
@@ -541,6 +552,13 @@ wraps onto as many lines as it needs, and at their next sign-in titles still wra
 **AC-F-12-1 (FR-F-12)** Given a member who chose the dark interface, when they sign in again, then the
 interface is dark; given a member who chose their device's setting, when the device turns to dark,
 then the interface turns dark.
+
+**AC-F-13-1 (FR-F-13)** Given an editor typing `@` and part of a title in a document, then the documents they
+may read with that title are offered beside the people, and a document they may not read never is; when they
+choose one, then the text holds a link to it showing its title and icon, which opens it.
+
+**AC-F-14-1 (FR-F-14)** Given three documents linking to a fourth, one of them in a place the member may not
+read, when the member opens the fourth, then it lists the two they may read and never the third.
 
 ## G. Integrations and administration
 
