@@ -1,10 +1,10 @@
 ---
 id: TASK-85
 title: The server finishes storing open documents and git commits before it stops
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-13 19:06'
-updated_date: '2026-10-14 11:22'
+updated_date: '2026-10-14 11:52'
 labels:
   - bug
 dependencies: []

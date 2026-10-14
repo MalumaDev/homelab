@@ -1,0 +1,84 @@
+# S4: history and audit
+
+Status: Approved by the owner, 2026-10-14, with the four proposals as written. Task: task-91.
+
+The fourth slice of [implementation-plan.md](implementation-plan.md): a document's versions, recorded since S3a
+(FR-D-01, FR-D-02) and, in a git collection, committed since S3b, become something a member reads: the list of
+versions with their authors, the difference between any two, and a restore that is itself a new version. The
+audit, written since S1, becomes something an administrator reads, filters and exports, and is kept for the
+time the operator sets. Every step that changes how the interface looks updates its stories and republishes the
+review catalogue (`frontend.md`).
+
+**Exit:** whoever reads a document opens its history, sees each version's number, date and authors (members,
+an agent with its member from S8, or whoever changed it outside a git collection), compares any two versions or
+one with the current text and sees the words added and removed; an editor restores a version, recorded as a new
+version, every later one kept, in a git collection as a commit; the history holds every version after renames
+and moves, in both storages; an administrator views the audit, filters it by actor, document, action and dates,
+and exports it; audit entries older than the configured retention are gone, none other; all of it in the
+agreed design, in Italian and English, by keyboard, at 360 px.
+
+How each step is done: [`workflow.md`](../engineering/workflow.md) §2; how code is written:
+[`backend.md`](../engineering/backend.md), [`frontend.md`](../engineering/frontend.md); how tests are
+written: [`testing.md`](../engineering/testing.md).
+
+## What the owner decides before the plan
+
+The research for this plan (FR-D-01 to FR-D-11 and their criteria, decision-3, decision-25, the prototype's
+history dialog, the audit as written since S1) found four points only the owner can settle. Each has a proposal.
+
+| Question | Proposal | What it changes |
+|---|---|---|
+| Where a git document's history is read from. Decision-3 makes a git collection's files and commits its source of truth; since S3b every version is also a row of `versions` (its editor's JSON, its authors, an outside author), and a commit is made from it | **From `versions`, in both storages**: one way to read, lossless (the editor's JSON, not markdown read back), outside changes included as versions, and a rename or a move changes nothing (AC-D-06-1). The commits stay the repository's own history, readable with git. A database lost is restored from its backup (NFR-031), not rebuilt from the commits | A sentence in data-model.md (`versions`); no decision |
+| What "the difference" shows. AC-D-04-1 says lines added and removed; the agreed prototype shows the words added and removed inside each paragraph, a removed paragraph struck through | **Words, as the prototype**: blocks compared first, then the words of a block changed, with the merge editor's word difference (S3b step 10b); AC-D-04-1 reworded to words | AC-D-04-1 (step 1) |
+| How long the audit is kept. FR-D-10: a configured time, forever by default; the audit is append-only by triggers (decision-3) | **A setting** (`HOMELAB_AUDIT_RETENTION_DAYS`, empty for forever); once a day the server removes the entries older than it, the only removal the triggers let through (an entry older than the retention the server was started with); no one, an administrator included, removes any other | A criterion for FR-D-10 (step 1); a migration |
+| The audit's export format (FR-D-11) | **CSV**, one entry a line, the filters applied, opened by a spreadsheet; JSON lines can follow if a tool asks | A criterion for FR-D-11 (step 1) |
+
+## Criteria
+
+Closed in S4: AC-D-03-1, AC-D-04-1 (reworded), AC-D-05-1, AC-D-06-1, AC-D-07-1 (every action of FR-D-07 that
+exists by S4), AC-D-11-1, and the criteria step 1 adds (the audit's retention and export).
+
+Already closed: AC-D-01-2, AC-D-01-3, AC-D-02-1 (S3a, S3b), AC-D-08-1, AC-D-09-1, AC-D-10-1 (S1 onwards).
+Left for later, each by its slice: AC-D-01-1's agent (S8); the audit entries of access requests (S5), of MCP
+tokens (S8), of git sync and SSH hosts (S9), each written when its action arrives.
+
+Every new endpoint joins the authorisation matrix (NFR-015) with the roles of S2a.
+
+## Steps
+
+Each step is one subtask of task-91 and one branch (`feature/s4-<n>-<slug>`). "Starts from" is the first
+failing test; "Verification" is what closes the step besides `make verify`.
+
+| # | Step | Starts from | Closes | Verification |
+|---|---|---|---|---|
+| 1 | **Requirements changed first** (AGENTS.md §8), as the owner settles them above: AC-D-04-1 to words; a criterion for the audit's retention (FR-D-10) and one for its export (FR-D-11); `versions` described in data-model.md as the history of both storages | (documents) | — | Approved by the owner; `tools/doclint.py trace` |
+| 2 | **The history read**: `GET /api/documents/{id}/versions` (each version's number, date, authors as names, an agent with its member, an outside author; restored from which, if so) and `GET /api/versions/{id}` (its content), for whoever reads the document; numbering by date, a restore remembered (`versions.restored_from`, a migration) | `history.test.ts`: a reader lists the versions of a document and opens one; an outsider is refused | AC-D-03-1 (reading) | The matrix |
+| 3 | **The difference**: a pure function in `editor-schema`, two versions' blocks compared, then the words of a block changed (the merge editor's word difference), a block added or removed whole | `diff.test.ts`: three versions, the first and the third compared, the words added and removed | (engine of AC-D-04-1) | Property-style: a version compared with itself shows nothing changed |
+| 4 | **Restore**: `POST /api/versions/{id}/restore` for an editor of the document, outside the trash; the version's content made the document's (open: one Yjs change everyone sees; stored: its state), recorded as a new version restored from it, in a git collection committed (`Restore: <title> (version <n>)`); audited | `history.test.ts` AC-D-05-1: versions 1, 2 and 3, version 1 restored, the history 1 to 4; a reader's restore refused | AC-D-05-1, AC-D-03-1 | The repository's log after a restore in a git collection |
+| 5 | **The history follows the document, and every version is audited**: a rename and a move in both storages keep every version; each version recorded writes an audit entry (`document.version`, its first author as actor, or the outside author), as does a collection's export (`collection.export`); one test walks every action of FR-D-07 that exists | `history.test.ts` AC-D-06-1; `audit.test.ts` AC-D-07-1 | AC-D-06-1, AC-D-07-1 | The audit read after the walk: one entry per action |
+| 6 | **The history dialog** as the prototype: the versions with number, author and date, an agent marked; compare one with another or the current; the words added and removed; restore with its question for an editor, the note for a reader; by keyboard, at 360 px | Stories of each state (reader, editor, a restore asked, done, failed) | AC-D-03-1, AC-D-04-1, AC-D-05-1 (interface) | Stories with axe; the catalogue republished |
+| 7 | **The audit read and exported**: `GET /api/audit` for administrators, filtered by actor (member or agent), document, action and dates, a page at a time; `GET /api/audit/export` streaming CSV with the same filters; audited themselves | `audit.test.ts` AC-D-11-1: entries of two members and an agent, filtered by the agent and a range; a member refused | AC-D-11-1 | The matrix |
+| 8 | **The audit's retention**: the setting; the daily removal of older entries; the triggers changed (a migration) to let that removal through and nothing else | `audit.test.ts`: entries older and newer than the retention, the removal run, only the older gone; any other removal still refused | The retention criterion, AC-D-10-1 kept | The triggers tried directly with SQL |
+| 9 | **The audit page**: designed first after the prototype's administration pages (no audit screen there yet), shown to the owner in the catalogue, then built: filters, the entries, the next page, export | Stories of each state (empty, filtered, many pages, refused) | AC-D-11-1 (interface) | The owner's word on the design; stories with axe; the catalogue republished |
+| 10 | **End to end and closure**: a document edited by two members, its history compared and a version restored by keyboard, in a database and a git collection; an administrator filtering and exporting the audit; desktop and 360 px; the plan closed | The end-to-end test of the exit | The exit's criteria end to end | `make verify`; the plan closed (AGENTS.md §12.2) |
+
+## Decisions and questions
+
+- No new library: the difference reuses `node-diff3` (decision-25), CSV is written by hand (a few lines, quoted
+  as RFC 4180 says), the daily job uses the server's own timer as the attachment sweep does.
+- The four points above are the owner's; step 1 writes them into the requirements before any code.
+- Still open, outside S4: task-87 (front matter changed outside), task-88, task-90; OQ-034, OQ-035.
+
+## Risks
+
+| Risk | Effect | What reduces it |
+|---|---|---|
+| A long history (a version every 5 minutes for months) | The list and the difference slow | Versions listed a page at a time, contents read one at a time; the difference of two versions only |
+| A restore while others type | Their words lost or doubled | The restore applied to the live document as one Yjs change (as an outside change is, S3b), merged with what is typed |
+| The audit grows without end (retention forever by default) | Its page and export slow | Read a page at a time with an index on time; export streamed |
+| Changing the audit's triggers | An entry removed that should stay | The triggers tried directly in the test; the removal allowed only by age, against the retention the server started with |
+
+## Evidence
+
+| # | RED | GREEN |
+|---|---|---|

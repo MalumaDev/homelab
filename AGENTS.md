@@ -293,7 +293,10 @@ An iteration is done when:
    test passes.
 2. `make check` passes: lint, formatting, type checks, unit and integration
    tests, and `tools/doclint.py` passes. The commit is joined to the gate with
-   `&&` (`make check && git commit …`), never `;` or a pipe, so a failing gate stops it.
+   `&&` (`make check && git commit …`), never `;` or a pipe, so a failing gate stops it. A commit that
+   changes only documents and task files (`docs/`, `backlog/`, `.agent/`, this file) is joined to
+   `make verify-fast` instead, which runs the documents' checks and every unit, integration and component
+   test, until the end-to-end suite is steady (owner, 2026-10-14; task-92).
 3. New or changed endpoints are covered by the authorisation-matrix tests.
 4. Nothing writes history-bearing state except through the audit writer.
 5. No personal data, secrets or real identifiers appear in code,
