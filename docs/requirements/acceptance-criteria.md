@@ -416,7 +416,8 @@ leave, then the history holds at most 3 new versions, the last with the final co
 version, then they see them; when they restore one, then it is refused.
 
 **AC-D-04-1 (FR-D-04)** Given three versions of a document, when a member compares the first and the
-third, then the lines added and removed between them are shown.
+third, then the words added and removed in each paragraph between them are shown, and a paragraph added or
+removed is shown whole; when they compare a version with itself, then nothing is shown changed.
 
 **AC-D-05-1 (FR-D-05)** Given versions 1, 2 and 3, when an editor restores version 1, then the content
 is version 1's and the history holds 1, 2, 3 and the restore as a fourth version.
@@ -437,9 +438,17 @@ permissions, then the change is refused and the permissions stay as they were.
 **AC-D-10-1 (FR-D-10)** Given audit entries, when anyone, an administrator included, tries to change
 or delete one through the system, then there is no way to do so.
 
+**AC-D-10-2 (FR-D-10)** Given a retention of 30 days and audit entries 40 and 20 days old, when the daily
+removal runs, then the 40-day-old entries are gone and the 20-day-old ones kept; given no retention set, then
+every entry is kept; and a removal of any entry within the retention is still refused.
+
 **AC-D-11-1 (FR-D-11)** Given audit entries from two members and an agent, when an administrator
 filters by the agent and a date range, then only that agent's entries in that range are shown, and
 they can be exported; given a member who is not an administrator, then viewing the audit is refused.
+
+**AC-D-11-2 (FR-D-11)** Given audit entries filtered by an administrator, when they export them, then a CSV
+file holds one line per entry shown, with its time, actor, agent, action, target and outcome, a value holding
+a comma, a quote or a line break quoted as RFC 4180 says, and nothing the filters left out.
 
 ## E. Working together
 
