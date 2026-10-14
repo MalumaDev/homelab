@@ -55,7 +55,7 @@ const setUp = async () => {
 // points 9 to 11).
 describe('changes from outside', { timeout: 20_000 }, () => {
   test('AC-C-02-2 a file changed and committed outside is brought in when its document is opened, as a version', async () => {
-    const { db, runbook, edit, commitOutside, connect, content } = await setUp()
+    const { db, runbook, edit, commitOutside, connect, content, memberId } = await setUp()
     edit((text) => text.replace('Check the logs.', 'Check the logs twice.'))
     commitOutside('Say twice')
     const reader = await connect('sub-writer', runbook)
@@ -69,6 +69,15 @@ describe('changes from outside', { timeout: 20_000 }, () => {
       .executeTakeFirstOrThrow()
     expect(last).toMatchObject({ outside: 'Someone Outside <outside@example.test>' })
     expect(last.content).toContain('Check the logs twice.')
+    // Its audit entry names the member who brought it in, the only actor the system knows (FR-D-07).
+    const entry = await db
+      .selectFrom('audit')
+      .select('actor_member')
+      .where('action', '=', 'document.version')
+      .where('target_id', '=', runbook)
+      .orderBy('id', 'desc')
+      .executeTakeFirstOrThrow()
+    expect(entry.actor_member).toBe(await memberId('sub-writer'))
   })
 
   test('a change left uncommitted is committed as made outside, then brought in on "Check now"', async () => {

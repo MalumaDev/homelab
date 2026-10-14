@@ -300,7 +300,7 @@ export const registerTreeRecorder = (
                 await readingFor(change.from ?? change.path),
               )
         const merged = await mergeInto(row.id, base, theirs)
-        await recordVersion(db, row.id, merged.document, [], at, outside)
+        await recordVersion(db, row.id, merged.document, [], at, outside, by)
         for (const overlap of merged.overlaps)
           await db
             .insertInto('overlaps')
