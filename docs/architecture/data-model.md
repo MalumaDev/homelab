@@ -42,6 +42,11 @@ The one file format of a collection's export archive (decision-19) and of a git 
 - **An image or an attached file is a relative link to its file in the repository**, beside the document;
   in the collection's one `docs/assets/` folder, named as uploaded (decision-25). An export keeps the system's
   `attachment:` links until task-75 puts attachments in archives (FR-B-02, AC-B-02-2).
+- **A link to another document the collection holds is a relative link to its file**, with `.md` and, for a
+  heading, `#` and the heading's anchor as GitHub makes it; a link to a document elsewhere is the system's
+  address. A rename or a move rewrites the links to the document in the same commit; reading a file, the system
+  finds the document by the path; a path no document has is kept as it is (FR-C-01, FR-B-13 to FR-B-15,
+  AC-C-01-3, AC-B-13-2; owner, 2026-10-14).
 - **A git collection's history is its commits**: a version's author is its first author, the others its
   co-authors, each with their name and e-mail address (FR-D-01).
 
