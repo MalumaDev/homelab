@@ -79,3 +79,8 @@ export const invitedOf = (
     : person.kind === 'group'
       ? { kind: 'group', name: person.name }
       : undefined
+
+// A field brought to the middle of the screen, so that the list it opens can be seen below it (task-89).
+export const toMiddle = (element: Readonly<Pick<Element, 'scrollIntoView'>>): void => {
+  element.scrollIntoView({ block: 'center' })
+}
