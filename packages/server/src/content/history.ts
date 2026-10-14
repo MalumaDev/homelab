@@ -3,7 +3,13 @@
 // whoever may read the document. One history for both storages: a git collection's commits are made from these
 // versions (data-model.md, `versions`).
 import { errorResponse } from '@homelab/contract/errors'
-import { version, versionList, versionPage, type VersionSummary } from '@homelab/contract/history'
+import {
+  version,
+  versionList,
+  versionPage,
+  versionSummary,
+  type VersionSummary,
+} from '@homelab/contract/history'
 import { documentContent } from '@homelab/contract/document-content'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
@@ -11,6 +17,7 @@ import { z } from 'zod'
 import { documentAt } from '../access/places.ts'
 import { httpError, type App } from '../app.ts'
 import type { Member } from '../identity/identity.ts'
+import type { Restore } from '../realtime/realtime.ts'
 import type { DB } from '../storage/database-types.ts'
 
 const byId = z.object({ id: z.string() })
@@ -64,6 +71,7 @@ export const registerHistory = (
   app: App,
   db: Kysely<DB>,
   authenticate: (request: FastifyRequest) => Promise<Member>,
+  restore: Restore,
 ): void => {
   app.get(
     '/api/documents/:id/versions',
@@ -106,6 +114,43 @@ export const registerHistory = (
       const [summary] = await summaries(db, all, own)
       if (summary === undefined) throw httpError(404, 'no such version')
       return { ...summary, content: documentContent.parse(JSON.parse(row.content)) }
+    },
+  )
+
+  app.post(
+    '/api/versions/:id/restore',
+    { schema: { params: byId, response: { 200: versionSummary, default: errorResponse } } },
+    async (request, _reply) => {
+      const member = await authenticate(request)
+      const row = await db
+        .selectFrom('versions')
+        .select(['document_id', 'content'])
+        .where('id', '=', request.params.id)
+        .executeTakeFirst()
+      const found = row === undefined ? undefined : await documentAt(db, member, row.document_id)
+      if (row === undefined || found === undefined) throw httpError(404, 'no such version')
+      // An editor of the document, and not while it is in the trash (FR-B-07).
+      if (!found.rights.edit || found.located.status === 'trashed')
+        throw httpError(403, 'only an editor restores a version')
+      const from = (await numbered(db, row.document_id)).find(
+        (each) => each.id === request.params.id,
+      )
+      const title = await db
+        .selectFrom('documents')
+        .select('title')
+        .where('id', '=', row.document_id)
+        .executeTakeFirstOrThrow()
+      await restore(
+        row.document_id,
+        documentContent.parse(JSON.parse(row.content)),
+        member.id,
+        request.params.id,
+        `Restore: ${title.title} (version ${String(from?.number ?? '')})`,
+      )
+      const all = await numbered(db, row.document_id)
+      const [summary] = await summaries(db, all, all.slice(-1))
+      if (summary === undefined) throw httpError(404, 'no such version')
+      return summary
     },
   )
 }

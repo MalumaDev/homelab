@@ -6,9 +6,47 @@
 import { randomUUID } from 'node:crypto'
 import { attachmentsIn } from '@homelab/editor-schema/attachments'
 import type { JSONContent } from '@tiptap/core'
-import type { Kysely } from 'kysely'
+import type { Kysely, Transaction } from 'kysely'
 import { referTo } from '../content/attachments.ts'
 import type { DB } from '../storage/database-types.ts'
+
+// A version written, within a transaction: its content, the attachments it refers to and its authors; the
+// version a restore came from, if so (FR-D-05).
+export const insertVersion = async (
+  trx: Transaction<DB>,
+  documentId: string,
+  content: JSONContent,
+  authors: readonly string[],
+  at: string,
+  outside?: string,
+  restoredFrom?: string,
+): Promise<void> => {
+  const id = randomUUID()
+  await trx
+    .insertInto('versions')
+    .values({
+      id,
+      document_id: documentId,
+      created_at: at,
+      content: JSON.stringify(content),
+      outside: outside ?? null,
+      restored_from: restoredFrom ?? null,
+    })
+    .execute()
+  await referTo(trx, documentId, attachmentsIn(content))
+  if (authors.length > 0)
+    await trx
+      .insertInto('version_authors')
+      .values(
+        authors.map((member, position) => ({
+          version_id: id,
+          position,
+          member_id: member,
+          agent: null,
+        })),
+      )
+      .execute()
+}
 
 export const recordVersion = async (
   db: Kysely<DB>,
@@ -18,39 +56,16 @@ export const recordVersion = async (
   at: string,
   outside?: string,
 ): Promise<boolean> => {
-  const text = JSON.stringify(content)
   const last = await db
     .selectFrom('versions')
     .select('content')
     .where('document_id', '=', documentId)
     .orderBy('created_at', 'desc')
     .executeTakeFirst()
-  if ((authors.length === 0 && outside === undefined) || last?.content === text) return false
-  const id = randomUUID()
+  if ((authors.length === 0 && outside === undefined) || last?.content === JSON.stringify(content))
+    return false
   await db.transaction().execute(async (trx) => {
-    await trx
-      .insertInto('versions')
-      .values({
-        id,
-        document_id: documentId,
-        created_at: at,
-        content: text,
-        outside: outside ?? null,
-      })
-      .execute()
-    await referTo(trx, documentId, attachmentsIn(content))
-    if (authors.length > 0)
-      await trx
-        .insertInto('version_authors')
-        .values(
-          authors.map((member, position) => ({
-            version_id: id,
-            position,
-            member_id: member,
-            agent: null,
-          })),
-        )
-        .execute()
+    await insertVersion(trx, documentId, content, authors, at, outside)
   })
   return true
 }

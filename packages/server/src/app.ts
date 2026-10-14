@@ -351,7 +351,7 @@ export const buildApp = async ({
     new URL(config.publicUrl).origin,
   )
   // What reads a document as it is now, for the routes below that copy or draw one; and merges into it.
-  const { live, mergeInto, versionNow } = registerRealtime(
+  const { live, mergeInto, versionNow, restore } = registerRealtime(
     app,
     db,
     authenticator(db, config, now),
@@ -367,7 +367,7 @@ export const buildApp = async ({
   registerIcons(app, db, authenticator(db, config, now), now)
   registerSettings(app, db, authenticator(db, config, now), config.importLimit, now)
   registerExportImport(app, db, authenticator(db, config, now), config, now, git)
-  registerHistory(app, db, authenticator(db, config, now))
+  registerHistory(app, db, authenticator(db, config, now), restore)
   registerAttachments(app, db, authenticator(db, config, now), config, now)
   registerExportHtml(app, db, authenticator(db, config, now), config, now, live)
   registerRoles(app, db, authenticator(db, config, now), now)

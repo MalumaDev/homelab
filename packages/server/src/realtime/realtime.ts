@@ -26,7 +26,8 @@ import { contentOf } from '../content/document-content.ts'
 import type { Config } from '../config/config.ts'
 import type { GitDocuments } from '../git/tree-recorder.ts'
 import type { Member } from '../identity/identity.ts'
-import { recordVersion } from './versions.ts'
+import { insertVersion, recordVersion } from './versions.ts'
+import { withAudit } from '../audit/audit.ts'
 import type { DB } from '../storage/database-types.ts'
 
 const byId = z.object({ id: z.string() })
@@ -73,6 +74,15 @@ export type MergeInto = (
   theirs: JSONContent,
 ) => Promise<{ readonly document: JSONContent; readonly overlaps: readonly Overlap[] }>
 
+// A version's content restored as the document's, by a member, from that version, committed with a subject.
+export type Restore = (
+  documentId: string,
+  content: JSONContent,
+  member: string,
+  restoredFrom: string,
+  subject: string,
+) => Promise<void>
+
 export const registerRealtime = (
   app: App,
   db: Kysely<DB>,
@@ -84,6 +94,7 @@ export const registerRealtime = (
   readonly live: LiveContent
   readonly mergeInto: MergeInto
   readonly versionNow: (documentId: string, member: string) => Promise<void>
+  readonly restore: Restore
 } => {
   // ponytail: tickets in this process's memory; in the database when NFR-004 needs a second process.
   const tickets = new Map<string, { member: Member; documentId: string; until: number }>()
@@ -102,6 +113,18 @@ export const registerRealtime = (
   // The profile of each document open here, gone with it: a git collection's, or the full one (FR-C-01).
   const profiles = new WeakMap<Y.Doc, Profile>()
   const profileOf = (document: Y.Doc): Profile => profiles.get(document) ?? fullProfile
+  // The profile of a document not open here, by its collection's storage.
+  const profileFor = async (documentId: string): Promise<Profile> =>
+    (
+      await db
+        .selectFrom('documents')
+        .innerJoin('collections', 'collections.id', 'documents.collection_id')
+        .select('collections.storage')
+        .where('documents.id', '=', documentId)
+        .executeTakeFirst()
+    )?.storage === 'git'
+      ? gitProfile
+      : fullProfile
   const versioned = async (document: Y.Doc, documentName: string, by: readonly string[]) => {
     const content = fromYDoc(document, profileOf(document))
     const recorded = await recordVersion(db, documentName, content, by, now().toISOString())
@@ -269,6 +292,35 @@ export const registerRealtime = (
     },
   })
 
+  // A document not open here, as its stored state; or, with none kept, made from its JSON or markdown.
+  const storedState = async (documentId: string, profile: Profile): Promise<Y.Doc> => {
+    const stored = await db
+      .selectFrom('yjs_state')
+      .select('state')
+      .where('document_id', '=', documentId)
+      .executeTakeFirst()
+    const state = new Y.Doc()
+    if (stored !== undefined) {
+      Y.applyUpdate(state, new Uint8Array(stored.state))
+      return state
+    }
+    const row = await db
+      .selectFrom('documents')
+      .select(['id', 'content', 'body'])
+      .where('id', '=', documentId)
+      .executeTakeFirstOrThrow()
+    Y.applyUpdate(
+      state,
+      Y.encodeStateAsUpdate(
+        toYDoc(
+          contentOf(row, () => undefined),
+          profile,
+        ),
+      ),
+    )
+    return state
+  }
+
   // Merged into the document open here, as one change everyone sees, who are told when words overlapped; or
   // into its stored state (decision-25 point 10).
   const mergeInto: MergeInto = async (documentId, base, theirs) => {
@@ -281,28 +333,7 @@ export const registerRealtime = (
       )
       return merged
     }
-    const stored = await db
-      .selectFrom('yjs_state')
-      .select('state')
-      .where('document_id', '=', documentId)
-      .executeTakeFirst()
-    const state = new Y.Doc()
-    if (stored === undefined) {
-      const row = await db
-        .selectFrom('documents')
-        .select(['id', 'content', 'body'])
-        .where('id', '=', documentId)
-        .executeTakeFirstOrThrow()
-      Y.applyUpdate(
-        state,
-        Y.encodeStateAsUpdate(
-          toYDoc(
-            contentOf(row, () => undefined),
-            gitProfile,
-          ),
-        ),
-      )
-    } else Y.applyUpdate(state, new Uint8Array(stored.state))
+    const state = await storedState(documentId, gitProfile)
     const merged = mergeDocuments(base, fromYDoc(state, gitProfile), theirs, gitProfile)
     applyMerged(state, merged.document, gitProfile)
     await store(state, documentId, gitProfile)
@@ -375,6 +406,54 @@ export const registerRealtime = (
       return open === undefined ? undefined : fromYDoc(open, profileOf(open))
     },
     mergeInto,
+    // A version's content made the document's (FR-D-05, AC-D-05-1): what was typed since the last version kept
+    // as one first; the restore recorded as a new version by the member, with its audit entry, before the
+    // document changes (FR-D-09); then applied as one change everyone sees, or to the stored state; in a git
+    // collection, committed with its own subject.
+    restore: async (
+      documentId: string,
+      content: JSONContent,
+      member: string,
+      restoredFrom: string,
+      subject: string,
+    ) => {
+      const open = hocuspocus.documents.get(documentId)
+      if (
+        open !== undefined &&
+        (await versioned(open, documentId, authors.get(documentId) ?? []))
+      ) {
+        authors.delete(documentId)
+        since.delete(documentId)
+      }
+      const profile = open === undefined ? await profileFor(documentId) : profileOf(open)
+      await withAudit(
+        db,
+        async (trx) =>
+          insertVersion(
+            trx,
+            documentId,
+            content,
+            [member],
+            now().toISOString(),
+            undefined,
+            restoredFrom,
+          ),
+        () => ({
+          actor: { member },
+          action: 'version.restore',
+          target: { kind: 'document', id: documentId },
+          outcome: 'done' as const,
+        }),
+        now,
+      )
+      if (open !== undefined) applyMerged(open, content, profile)
+      else {
+        const state = await storedState(documentId, profile)
+        applyMerged(state, content, profile)
+        await store(state, documentId, profile)
+      }
+      if (profile === gitProfile) git.version(documentId, content, [member], subject)
+    },
     // A version now of a document open here, by its authors since the last and the member (an overlap
     // resolved, decision-25 point 11).
     versionNow: async (documentId: string, member: string) => {
