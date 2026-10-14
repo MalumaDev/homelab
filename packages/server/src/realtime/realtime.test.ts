@@ -26,6 +26,23 @@ describe('real time', () => {
     expect(holds(again.doc, 'kept without saving')).toBe(true)
   })
 
+  test('AC-C-09-2 once a document is stored, its clients are told how far each one’s changes are', async () => {
+    const { open, connect } = await setUp({ HOMELAB_COLLAB_DEBOUNCE_MS: '100' })
+    const writer = await connect('sub-writer', open)
+    type(writer.doc, 'kept')
+    const own = Y.decodeStateVector(Y.encodeStateVector(writer.doc)).get(writer.doc.clientID) ?? 0
+    await eventually(() =>
+      writer.told.some((message) => {
+        const said: unknown = JSON.parse(message)
+        const clocks = field(said, 'clocks')
+        return (
+          field(said, 'type') === 'stored' &&
+          Number(field(clocks, String(writer.doc.clientID))) >= own
+        )
+      }),
+    )
+  })
+
   test('a document written before real time opens with its text', async () => {
     const { db, open, connect } = await setUp()
     await db

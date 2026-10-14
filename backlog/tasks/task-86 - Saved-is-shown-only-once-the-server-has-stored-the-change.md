@@ -1,9 +1,10 @@
 ---
 id: TASK-86
 title: Saved is shown only once the server has stored the change
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-13 20:03'
+updated_date: '2026-10-14 11:39'
 labels:
   - bug
 dependencies: []
@@ -18,5 +19,11 @@ OQ-037, resolved by the owner on 2026-10-13: the document's bar shows Saved as s
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AC-C-09-2 passes: a change received but not yet stored is shown as being sent; once stored, as saved
+- [x] #1 AC-C-09-2 passes: a change received but not yet stored is shown as being sent; once stored, as saved
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Done on feature/task-86-saved-once-stored: after each store the server broadcasts a stateless 'stored' message with each client's Yjs clock stored; the client says Saved only when its own clock is covered (shell/save-status.ts). RED: realtime.test.ts saw no 'stored' message; save-status.test.ts found no module. GREEN: both.
+<!-- SECTION:NOTES:END -->

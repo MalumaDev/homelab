@@ -9,6 +9,7 @@ import {
 import { useEffect, useState } from 'react'
 import * as Y from 'yjs'
 import { api } from '../api/client.ts'
+import { saveStatus } from './save-status.ts'
 import type { Other, SaveStatus } from '../views/editor/docbar.tsx'
 
 export interface Collab {
@@ -42,6 +43,8 @@ export const useCollab = (
   const [lostEdit, setLostEdit] = useState(false)
   const [others, setOthers] = useState<readonly Other[]>([])
   const [outsideChanges, setOutsideChanges] = useState(0)
+  // How far the server has stored this client's changes (AC-C-09-2).
+  const [stored, setStored] = useState(0)
 
   useEffect(() => {
     // The connection made here and opened once: a provider that makes its own connects it twice as it starts,
@@ -74,6 +77,11 @@ export const useCollab = (
           setLostEdit(true)
         }
         if (payload.includes('outside-change')) setOutsideChanges((count) => count + 1)
+        if (payload.includes('"stored"')) {
+          const clocks: unknown = Reflect.get(Object(JSON.parse(payload)), 'clocks')
+          const clock: unknown = Reflect.get(Object(clocks), String(document.clientID))
+          if (typeof clock === 'number') setStored((was) => Math.max(was, clock))
+        }
       },
       onAwarenessChange: ({ states }) => {
         setOthers(
@@ -102,15 +110,14 @@ export const useCollab = (
     [document],
   )
 
-  const status: SaveStatus = lostEdit
-    ? 'no-longer-editable'
-    : !connected
-      ? 'offline'
-      : readOnly
-        ? 'read-only'
-        : unsynced > 0
-          ? 'saving'
-          : 'saved'
+  const status: SaveStatus = saveStatus({
+    lostEdit,
+    connected,
+    readOnly,
+    unsynced,
+    own: Y.decodeStateVector(Y.encodeStateVector(document)).get(document.clientID) ?? 0,
+    stored,
+  })
   return { document, provider, status, readOnly, others, outsideChanges }
 }
 
