@@ -50,3 +50,20 @@ export const IntoAnotherCollection: Story = {
     await expect(dialog).toHaveTextContent(/the people who may read it can change/)
   },
 }
+
+export const OtherStorage: Story = {
+  name: 'Between a git collection and a database one, the move is refused, saying why; nothing moves',
+  args: { refused: true },
+  play: async ({ args }) => {
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Setup cannot move into Runbooks',
+    })
+    await expect(dialog).toHaveTextContent(
+      /between a git collection and a database collection is not possible yet/,
+    )
+    await expect(screen.queryByRole('button', { name: 'Move' })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    await expect(args.onCancel).toHaveBeenCalled()
+    await expect(args.onMove).not.toHaveBeenCalled()
+  },
+}

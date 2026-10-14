@@ -364,7 +364,7 @@ export const buildApp = async ({
   registerTags(app, db, authenticator(db, config, now), now)
   registerIcons(app, db, authenticator(db, config, now), now)
   registerSettings(app, db, authenticator(db, config, now), config.importLimit, now)
-  registerExportImport(app, db, authenticator(db, config, now), config, now)
+  registerExportImport(app, db, authenticator(db, config, now), config, now, git)
   registerAttachments(app, db, authenticator(db, config, now), config, now)
   registerExportHtml(app, db, authenticator(db, config, now), config, now, live)
   registerRoles(app, db, authenticator(db, config, now), now)

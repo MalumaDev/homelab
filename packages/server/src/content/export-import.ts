@@ -1,10 +1,11 @@
 // Exporting a collection as one archive and importing one (components.md `content`; FR-B-13, FR-B-14,
 // NFR-017, decision-19): a zip of markdown files with front matter, in the tree's folders. An export holds
-// what the member reads and nothing from the trash; an import is checked whole before anything is written,
-// and each file it cannot place is skipped and reported. Audited (FR-D-09).
+// what the member reads and nothing from the trash, a git collection's documents as their files hold them
+// (decision-25); an import is checked whole before anything is written, and each file it cannot place is skipped
+// and reported. Audited (FR-D-09).
 import { randomUUID } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
@@ -22,6 +23,7 @@ import { emojiOn } from '../admin/settings.ts'
 import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Config } from '../config/config.ts'
+import type { GitStore } from '../git/git-store.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
 import { fileName, markdown, parseFile, uniqueNames } from './document-files.ts'
@@ -38,7 +40,17 @@ const readableDocuments = async (db: Kysely<DB>, member: Member, collectionId: s
   // ponytail: every body of the collection in memory at once; read them a few at a time if collections grow past that.
   const rows = await db
     .selectFrom('documents')
-    .select(['id', 'parent_id', 'title', 'body', 'status', 'icon', 'position', 'created_at'])
+    .select([
+      'id',
+      'parent_id',
+      'title',
+      'body',
+      'status',
+      'icon',
+      'position',
+      'created_at',
+      'git_path',
+    ])
     .where('collection_id', '=', collectionId)
     // The collection's documents: its templates are not among them (FR-B-11).
     .where('template', '=', 0)
@@ -215,6 +227,7 @@ export const registerExportImport = (
   authenticate: (request: FastifyRequest) => Promise<Member>,
   config: Pick<Config, 'dataDir' | 'importLimit' | 'importRate'>,
   now: () => Date,
+  git: Readonly<GitStore>,
 ): void => {
   // An archive is read as it arrives, never parsed into memory (decision-19 point 6).
   app.addContentTypeParser('application/zip', (_request, payload, done) => {
@@ -242,10 +255,22 @@ export const registerExportImport = (
       await readableCollection(member, request.params.id)
       const collection = await db
         .selectFrom('collections')
-        .select('name')
+        .select(['name', 'storage'])
         .where('id', '=', request.params.id)
         .executeTakeFirstOrThrow()
       const documents = await readableDocuments(db, member, request.params.id)
+      // A git collection's documents as their files hold them: members by their address (FR-C-01).
+      const bodies = new Map<string, string>()
+      if (collection.storage === 'git')
+        for (const document of documents) {
+          if (document.git_path === null) continue
+          const text = await readFile(
+            join(git.open(request.params.id).dir, document.git_path),
+            'utf8',
+          ).catch(() => undefined)
+          const body = text === undefined ? undefined : parseFile(text, document.title)?.body
+          if (body !== undefined) bodies.set(document.id, body)
+        }
       const tags = await db
         .selectFrom('document_tags')
         .select(['document_id', 'tag'])
@@ -275,7 +300,7 @@ export const registerExportImport = (
                   ...(own.length === 0 ? {} : { tags: own.map((each) => each.tag) }),
                   ...(icon === null ? {} : { icon }),
                 },
-                document.body,
+                bodies.get(document.id) ?? document.body,
               ),
             ),
             `${name}.md`,
