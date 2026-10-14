@@ -82,3 +82,4 @@ failing test; "Verification" is what closes the step besides `make verify`.
 
 | # | RED | GREEN |
 |---|---|---|
+| 1 | — (documents) | FR-D-04 (words added and removed, a paragraph whole), FR-D-10 (the daily removal of entries older than the retention, no other), FR-D-11 (the export as CSV) changed; AC-D-04-1 reworded, AC-D-10-2 and AC-D-11-2 added; `versions` in data-model.md as the history of both storages; approved by the owner on 2026-10-14 |

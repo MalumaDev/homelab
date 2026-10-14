@@ -91,14 +91,14 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-D-01 | Every document keeps a history of its versions, each with its date and its authors: every member, and every agent with the member it acts for, who changed it since the version before, in the order of their first change. In a git collection a version is a commit, the first author its author and the others its co-authors, each named with their name and e-mail address. | D1 | LD-008, CON-009; every author, not one, owner, 2026-10-12; name and e-mail in commits, owner, 2026-10-13 |
 | FR-D-02 | While a document is edited in real time, a version is recorded at most every configured interval (5 minutes by default) and when the last participant leaves it, so the history stays readable. | D1 | `legacy:server/content/postgres-store.ts:8`, `:167-175` |
 | FR-D-03 | Whoever may read a document may see its history and open any version; only an editor may restore one. | D1 | CON-005, `legacy:server/routes/api.ts:281-303` |
-| FR-D-04 | A member sees the differences between any two versions of a document, or between a version and the current content. | D1 | `legacy:client/components/HistoryDialog.tsx:100` |
+| FR-D-04 | A member sees the differences between any two versions of a document, or between a version and the current content: the words added and removed in each paragraph, a paragraph added or removed whole. | D1 | `legacy:client/components/HistoryDialog.tsx:100` |
 | FR-D-05 | Restoring a version records it as a new version: later versions stay in the history. | D1 | LD-008 |
 | FR-D-06 | A document's history follows it when it is renamed or moved, in every storage. | D1 | LD-008, FR-B-15 |
 | FR-D-07 | The audit records every sign-in and sign-out, every change to documents (create, new version, rename, move, archive, trash, restore, delete), to permissions, share links, attachments, templates and collections, every access request, export and import, and every administration action (git sync, SSH hosts, MCP tokens). | D2 | LD-013 |
 | FR-D-08 | Each audit entry holds the time, the actor (a member, or an agent with the member it acts for), the action, its target and its outcome. It holds no document content, secret or token. | D2 | LD-013, CON-009, AGENTS.md §9 |
 | FR-D-09 | An action that changes content or permissions is not carried out if its audit entry cannot be written. | D2 | owner (OQ-021) |
-| FR-D-10 | Audit entries cannot be changed or deleted from the system. They are kept for a configured time (forever by default). | D2 | owner (OQ-022) |
-| FR-D-11 | Administrators view the audit, filter it by actor (member or agent), document, action and date, and export it. | D2 | stakeholders.md, administrator |
+| FR-D-10 | Audit entries cannot be changed or deleted from the system. They are kept for a configured time (forever by default); once a day the system removes the entries older than that time, and no other. | D2 | owner (OQ-022); removal once a day, owner 2026-10-14 (S4 plan) |
+| FR-D-11 | Administrators view the audit, filter it by actor (member or agent), document, action and date, and export what the filters show as a CSV file. | D2 | stakeholders.md, administrator; CSV, owner 2026-10-14 (S4 plan) |
 
 ## E. Working together
 
