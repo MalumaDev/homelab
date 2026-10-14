@@ -224,3 +224,12 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
 - **Rule:** after one failed guess, instrument (both sides of a connection, `monitorEventLoopDelay`, the page's
   state at the failure) and build a reproduction that fails every time before changing code; a Playwright
   screenshot covers only the default page, so a test with its own browser contexts captures its pages itself.
+
+## L-024 A gate that fails at random blocks work it cannot judge (2026-10-14)
+
+- **What happened:** a commit of S4's plan, documents only, failed `make check` twice: six Firefox tests hung
+  for 15 minutes, then S3a's exit test failed on Firefox under the whole suite. Nothing in a markdown plan can
+  make a browser test fail; the suite is unsteady under load on the workstation (task-88, task-90).
+- **Loop change (owner, 2026-10-14, AGENTS.md §12.1):** a commit of documents and task files only joins
+  `make verify-fast` (the documents' checks and every unit, integration and component test); code still joins
+  `make check`. Undone when task-92 makes the end-to-end suite steady.

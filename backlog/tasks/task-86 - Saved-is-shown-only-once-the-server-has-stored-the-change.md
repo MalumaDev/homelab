@@ -1,10 +1,10 @@
 ---
 id: TASK-86
 title: Saved is shown only once the server has stored the change
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-13 20:03'
-updated_date: '2026-10-14 11:39'
+updated_date: '2026-10-14 11:52'
 labels:
   - bug
 dependencies: []
