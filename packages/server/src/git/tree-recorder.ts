@@ -168,8 +168,14 @@ const bodyOf = (text: string): string =>
 
 // What real time asks of a git collection (decision-25 point 5).
 export interface GitDocuments {
-  // A version committed, by its authors in the order of their first change (FR-D-01).
-  readonly version: (documentId: string, content: JSONContent, authors: readonly string[]) => void
+  // A version committed, by its authors in the order of their first change (FR-D-01); a restore with its own
+  // subject (FR-D-05).
+  readonly version: (
+    documentId: string,
+    content: JSONContent,
+    authors: readonly string[],
+    subject?: string,
+  ) => void
   // A git document as its file holds it; nothing for a document with no file.
   readonly fromFile: (documentId: string) => Promise<JSONContent | undefined>
   // What changed outside a git document's collection brought in, before the document is opened.
@@ -346,7 +352,11 @@ export const registerTreeRecorder = (
     collectionId: string,
     authors: readonly Person[],
     by: string,
-    version?: { readonly id: string; readonly content: JSONContent },
+    version?: {
+      readonly id: string
+      readonly content: JSONContent
+      readonly subject?: string | undefined
+    },
   ) => {
     const collection = await db
       .selectFrom('collections')
@@ -365,7 +375,9 @@ export const registerTreeRecorder = (
             .where('id', '=', version.id)
             .executeTakeFirst()
     const edited =
-      current === undefined ? version : { id: current.id, content: contentOf(current, live) }
+      current === undefined
+        ? version
+        : { id: current.id, content: contentOf(current, live), subject: version?.subject }
     const repository = git.open(collectionId)
     const { rows, laid } = await layout(db, collectionId)
     const before = new Map(rows.map((row) => [row.id, row.git_path]))
@@ -469,7 +481,11 @@ export const registerTreeRecorder = (
             `${folder(previous) === folder(document.path) ? 'Rename' : 'Move'}: ${document.title}`,
           )
       } else if (old !== text)
-        said.push(`${fresh === undefined ? 'Update' : 'Edit'}: ${document.title}`)
+        said.push(
+          fresh === undefined
+            ? `Update: ${document.title}`
+            : (edited?.subject ?? `Edit: ${document.title}`),
+        )
     }
     const kept = new Set(laid.map((each) => each.path))
     // Files no longer laid out, and still there: one removed outside is already gone from the repository.
@@ -667,7 +683,7 @@ export const registerTreeRecorder = (
     drain: async () => {
       while (pending.size > 0) await Promise.all(pending)
     },
-    version: (documentId, content, authors) => {
+    version: (documentId, content, authors, subject) => {
       const asked = placeOf(documentId).then(
         (found) => {
           if (found === undefined) return
@@ -682,7 +698,11 @@ export const registerTreeRecorder = (
                 .filter((member) => member.id === id)
                 .map((member) => ({ name: member.display_name, email: member.email ?? '' })),
             )
-            await record(found.collection_id, people, authors[0] ?? '', { id: documentId, content })
+            await record(found.collection_id, people, authors[0] ?? '', {
+              id: documentId,
+              content,
+              subject,
+            })
           })
         },
         (error: unknown) => {

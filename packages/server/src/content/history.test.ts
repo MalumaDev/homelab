@@ -1,7 +1,11 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { recordVersion } from '../realtime/versions.ts'
 import { field } from '../test/app.ts'
-import { team } from '../test/team.ts'
+import { collab, eventually, holds, type } from '../test/collab.ts'
+import { gitCollection, temporary } from '../test/git.ts'
+import { idOf, team } from '../test/team.ts'
 
 const said = (words: string) => ({
   type: 'doc',
@@ -86,5 +90,135 @@ describe('a document’s history', () => {
       .executeTakeFirstOrThrow()
     expect((await call(as('sub-reader'), 'GET', `/api/versions/${hidden.id}`)).statusCode).toBe(404)
     expect((await call(as('sub-writer'), 'GET', `/api/versions/${hidden.id}`)).statusCode).toBe(200)
+  })
+})
+
+// A version found by its number in a document's history, as an editor reads it.
+const versionNumbered = async (
+  { as, call }: Pick<Awaited<ReturnType<typeof team>>, 'as' | 'call'>,
+  document: string,
+  number: number,
+) => {
+  const versions: unknown = field(
+    (await call(as('sub-writer'), 'GET', `/api/documents/${document}/versions`)).json(),
+    'versions',
+  )
+  const found: unknown = Array.isArray(versions)
+    ? versions.find((each: unknown) => field(each, 'number') === number)
+    : undefined
+  return String(field(found, 'id'))
+}
+
+// A version restored (FR-D-05, AC-D-05-1): its content made the document's, recorded as a new version.
+describe('a version restored', { timeout: 20_000 }, () => {
+  test('AC-D-05-1 an editor restores version 1 of three: the content is version 1’s, the history 1 to 4', async () => {
+    const context = await setUp()
+    const { as, call, list, open } = context
+    const first = await versionNumbered(context, open, 1)
+    const restored = await call(as('sub-writer'), 'POST', `/api/versions/${first}/restore`)
+    expect(restored.statusCode).toBe(200)
+    expect(restored.json()).toMatchObject({
+      number: 4,
+      restoredFrom: 1,
+      authors: [{ name: 'Writer' }],
+    })
+    expect(field((await list('sub-reader')).json(), 'versions')).toMatchObject([
+      { number: 4, restoredFrom: 1 },
+      { number: 3 },
+      { number: 2 },
+      { number: 1 },
+    ])
+    const document = await call(as('sub-reader'), 'GET', `/api/documents/${open}`)
+    expect(field(document.json(), 'body')).toBe('First.')
+  })
+
+  test('a restore answers each role as the rule says, and none in the trash (NFR-015)', async () => {
+    const context = await setUp()
+    const { as, call, open } = context
+    const first = await versionNumbered(context, open, 1)
+    const restore = async (account: string) =>
+      (await call(as(account), 'POST', `/api/versions/${first}/restore`)).statusCode
+    expect(await restore('')).toBe(401)
+    expect(await restore('sub-outsider')).toBe(404)
+    expect(await restore('sub-reader')).toBe(403)
+    expect(await restore('sub-writer')).toBe(200)
+    expect(await restore('sub-coll-admin')).toBe(200)
+    expect(await restore('sub-admin')).toBe(200)
+    await call(as('sub-writer'), 'PUT', `/api/documents/${open}/status`, { status: 'trashed' })
+    expect(await restore('sub-writer')).toBe(403)
+  })
+
+  test('AC-D-05-1 a document open in real time: everyone sees version 1 again, what was typed since kept as a version', async () => {
+    const context = await collab()
+    const { as, call, connect, db, open, memberId } = context
+    await recordVersion(
+      db,
+      open,
+      said('First.'),
+      [await memberId('sub-writer')],
+      '2026-10-14T09:00:00.000Z',
+    )
+    const writer = await connect('sub-writer', open)
+    type(writer.doc, 'typed since')
+    await eventually(() => writer.provider.unsyncedChanges === 0)
+    const reader = await connect('sub-reader', open)
+    await eventually(() => holds(reader.doc, 'typed since'))
+    const first = await versionNumbered(context, open, 1)
+    expect(
+      (await call(as('sub-admin'), 'POST', `/api/versions/${first}/restore`)).json(),
+    ).toMatchObject({
+      number: 3,
+      restoredFrom: 1,
+    })
+    await eventually(() => holds(reader.doc, 'First.') && !holds(reader.doc, 'typed since'))
+    const versions = await db
+      .selectFrom('versions')
+      .select('content')
+      .where('document_id', '=', open)
+      .orderBy('created_at')
+      .execute()
+    expect(versions.map((each) => each.content.includes('typed since'))).toEqual([
+      false,
+      true,
+      false,
+    ])
+  })
+
+  test('AC-D-05-1 in a git collection the restore is a commit', async () => {
+    const dataDir = temporary('homelab-git-restore-')
+    const context = await collab({ HOMELAB_DATA_DIR: dataDir })
+    const { as, call, connect } = context
+    const found = await gitCollection(context, dataDir)
+    const runbook = idOf(
+      await call(as('sub-writer'), 'POST', `/api/collections/${found.collection}/documents`, {
+        title: 'Runbook',
+      }),
+    )
+    await found.committed('Create: Runbook')
+    for (const words of ['the first', 'the second']) {
+      const writer = await connect('sub-writer', runbook)
+      type(writer.doc, words)
+      await eventually(() => writer.provider.unsyncedChanges === 0)
+      writer.provider.destroy()
+      await found.committed('Edit: Runbook')
+      await eventually(
+        async () =>
+          (
+            await context.db
+              .selectFrom('versions')
+              .select('id')
+              .where('document_id', '=', runbook)
+              .execute()
+          ).length === (words === 'the first' ? 1 : 2),
+      )
+    }
+    const first = await versionNumbered(context, runbook, 1)
+    expect(
+      (await call(as('sub-writer'), 'POST', `/api/versions/${first}/restore`)).statusCode,
+    ).toBe(200)
+    await found.committed('Restore: Runbook (version 1)')
+    expect(readFileSync(join(found.repository, 'docs', 'Runbook.md'), 'utf8')).not.toContain(
+      'the second',
+    )
   })
 })
