@@ -249,6 +249,13 @@ export const registerRealtime = (
 
     onStoreDocument: async ({ document, documentName }) => {
       const content = await store(document, documentName, profileOf(document))
+      // Each client told how far its changes are stored, so that "Saved" means stored (AC-C-09-2).
+      document.broadcastStateless(
+        JSON.stringify({
+          type: 'stored',
+          clocks: Object.fromEntries(Y.decodeStateVector(Y.encodeStateVector(document))),
+        }),
+      )
       // While it is edited, a version once the interval has passed since the last (FR-D-02).
       const started = since.get(documentName)
       if (started !== undefined && now().getTime() - started >= interval) {
