@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { recordVersion } from '../realtime/versions.ts'
@@ -220,5 +220,66 @@ describe('a version restored', { timeout: 20_000 }, () => {
     expect(readFileSync(join(found.repository, 'docs', 'Runbook.md'), 'utf8')).not.toContain(
       'the second',
     )
+  })
+})
+
+// The history follows the document (FR-D-06, AC-D-06-1): versions are the document's, wherever it goes.
+describe('the history after a rename and a move', { timeout: 20_000 }, () => {
+  test('AC-D-06-1 in a database collection every version is still there', async () => {
+    const { as, call, list, open, team: collection } = await setUp()
+    const parent = idOf(
+      await call(as('sub-writer'), 'POST', `/api/collections/${collection}/documents`, {
+        title: 'Parent',
+      }),
+    )
+    await call(as('sub-writer'), 'PUT', `/api/documents/${open}/title`, { title: 'Renamed' })
+    await call(as('sub-writer'), 'PUT', `/api/documents/${open}/place`, {
+      parentId: parent,
+      index: 0,
+    })
+    expect(field((await list('sub-reader')).json(), 'versions')).toMatchObject([
+      { number: 3 },
+      { number: 2 },
+      { number: 1 },
+    ])
+  })
+
+  test('AC-D-06-1 in a git collection every version is still there, and the file moved with it', async () => {
+    const dataDir = temporary('homelab-git-history-')
+    const context = await collab({ HOMELAB_DATA_DIR: dataDir })
+    const { as, call, connect } = context
+    const found = await gitCollection(context, dataDir)
+    const create = async (title: string) =>
+      idOf(
+        await call(as('sub-writer'), 'POST', `/api/collections/${found.collection}/documents`, {
+          title,
+        }),
+      )
+    const runbook = await create('Runbook')
+    await found.committed('Create: Runbook')
+    for (const words of ['the first', 'the second']) {
+      const writer = await connect('sub-writer', runbook)
+      type(writer.doc, words)
+      await eventually(() => writer.provider.unsyncedChanges === 0)
+      writer.provider.destroy()
+      await found.committed('Edit: Runbook')
+    }
+    const parent = await create('Handbook')
+    await found.committed('Create: Handbook')
+    await call(as('sub-writer'), 'PUT', `/api/documents/${runbook}/title`, { title: 'Playbook' })
+    await found.committed('Rename: Playbook')
+    await call(as('sub-writer'), 'PUT', `/api/documents/${runbook}/place`, {
+      parentId: parent,
+      index: 0,
+    })
+    // The move commits the parent too (`Update: Handbook and 1 more`): its file is what tells.
+    const moved = join(found.repository, 'docs', 'Handbook', 'Playbook.md')
+    await eventually(() => existsSync(moved), 10_000)
+    const versions: unknown = field(
+      (await call(as('sub-writer'), 'GET', `/api/documents/${runbook}/versions`)).json(),
+      'versions',
+    )
+    expect(versions).toMatchObject([{ number: 2 }, { number: 1 }])
+    expect(readFileSync(moved, 'utf8')).toContain('the second')
   })
 })

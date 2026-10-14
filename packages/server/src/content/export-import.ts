@@ -354,6 +354,17 @@ export const registerExportImport = (
       }
       add(null, '')
       zip.end()
+      await withAudit(
+        db,
+        async () => Promise.resolve(),
+        () => ({
+          actor: { member: member.id },
+          action: 'collection.export',
+          target: { kind: 'collection', id: request.params.id },
+          outcome: 'done' as const,
+        }),
+        now,
+      )
       const file = `${fileName(collection.name)} ${now().toISOString().slice(0, 10)}.zip`
       return reply
         .header('content-type', 'application/zip')

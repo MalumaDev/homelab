@@ -1,10 +1,10 @@
 ---
 id: TASK-91.4
 title: 'Restore a version as a new version, committed in a git collection'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-14 13:00'
-updated_date: '2026-10-14 14:15'
+updated_date: '2026-10-14 19:09'
 labels: []
 dependencies: []
 parent_task_id: TASK-91

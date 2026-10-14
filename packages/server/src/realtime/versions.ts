@@ -8,6 +8,7 @@ import { attachmentsIn } from '@homelab/editor-schema/attachments'
 import type { JSONContent } from '@tiptap/core'
 import type { Kysely, Transaction } from 'kysely'
 import { referTo } from '../content/attachments.ts'
+import { withAudit } from '../audit/audit.ts'
 import type { DB } from '../storage/database-types.ts'
 
 // A version written, within a transaction: its content, the attachments it refers to and its authors; the
@@ -48,6 +49,8 @@ export const insertVersion = async (
       .execute()
 }
 
+// A version recorded, with its audit entry (FR-D-07): its first author the actor, or, for a change made
+// outside a git collection's files, the member whose action brought it in (`by`).
 export const recordVersion = async (
   db: Kysely<DB>,
   documentId: string,
@@ -55,6 +58,7 @@ export const recordVersion = async (
   authors: readonly string[],
   at: string,
   outside?: string,
+  by?: string,
 ): Promise<boolean> => {
   const last = await db
     .selectFrom('versions')
@@ -64,8 +68,16 @@ export const recordVersion = async (
     .executeTakeFirst()
   if ((authors.length === 0 && outside === undefined) || last?.content === JSON.stringify(content))
     return false
-  await db.transaction().execute(async (trx) => {
-    await insertVersion(trx, documentId, content, authors, at, outside)
-  })
+  await withAudit(
+    db,
+    async (trx) => insertVersion(trx, documentId, content, authors, at, outside),
+    () => ({
+      actor: { member: authors[0] ?? by ?? '' },
+      action: 'document.version',
+      target: { kind: 'document', id: documentId },
+      outcome: 'done' as const,
+    }),
+    () => new Date(at),
+  )
   return true
 }
