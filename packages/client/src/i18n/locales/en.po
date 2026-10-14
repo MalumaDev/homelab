@@ -24,6 +24,7 @@ msgid "{left, plural, one {# character left} other {# characters left}}"
 msgstr "{left, plural, one {# character left} other {# characters left}}"
 
 #: src/views/editor/docbar.tsx
+#: src/views/history.tsx
 msgid "{name} (agent)"
 msgstr "{name} (agent)"
 
@@ -161,6 +162,7 @@ msgstr "Add someone to each list you narrow, or keep it as the level above."
 msgid "Add tags"
 msgstr "Add tags"
 
+#: src/views/history.tsx
 #: src/views/overlaps.tsx
 msgid "Added"
 msgstr "Added"
@@ -240,6 +242,7 @@ msgstr "Can read"
 #: src/shell/title-dialog.tsx
 #: src/views/access/access-dialogs.tsx
 #: src/views/description-editor.tsx
+#: src/views/history.tsx
 #: src/views/lifecycle.tsx
 #: src/views/move-confirm.tsx
 #: src/views/sharing.tsx
@@ -264,6 +267,7 @@ msgid "Checking…"
 msgstr "Checking…"
 
 #: src/views/access/access-dialogs.tsx
+#: src/views/history.tsx
 #: src/views/move-confirm.tsx
 #: src/views/overlaps.tsx
 msgid "Close"
@@ -295,6 +299,10 @@ msgstr "Collections"
 msgid "Colour of the tag {name}"
 msgstr "Colour of the tag {name}"
 
+#: src/views/history.tsx
+msgid "Compare"
+msgstr "Compare"
+
 #: src/views/sharing.tsx
 msgid "Copy"
 msgstr "Copy"
@@ -320,6 +328,10 @@ msgstr "Create template"
 #: src/views/sharing.tsx
 msgid "Created {created} · {0}"
 msgstr "Created {created} · {0}"
+
+#: src/views/history.tsx
+msgid "Current ({number})"
+msgstr "Current ({number})"
 
 #: src/shell/account-menu.tsx
 msgid "Dark"
@@ -500,6 +512,14 @@ msgstr "Heading 3"
 msgid "Highlight"
 msgstr "Highlight"
 
+#: src/shell/document-history.tsx
+msgid "History"
+msgstr "History"
+
+#: src/views/history.tsx
+msgid "History: {title}"
+msgstr "History: {title}"
+
 #: src/views/icon-picker.tsx
 msgid "Icon"
 msgstr "Icon"
@@ -651,6 +671,7 @@ msgstr "Link copied."
 
 #: src/shell/sidebar-tree.tsx
 #: src/ui/feedback.tsx
+#: src/views/history.tsx
 msgid "Loading…"
 msgstr "Loading…"
 
@@ -732,6 +753,10 @@ msgstr "No one found."
 msgid "No templates yet. A template is a document new ones can start from."
 msgstr "No templates yet. A template is a document new ones can start from."
 
+#: src/views/history.tsx
+msgid "No versions yet: the first is recorded once the document is changed."
+msgstr "No versions yet: the first is recorded once the document is changed."
+
 #: src/views/access/access-editor.tsx
 msgid "Nobody yet."
 msgstr "Nobody yet."
@@ -759,6 +784,10 @@ msgstr "Numbered list"
 #: src/views/editor/docbar.tsx
 msgid "Offline: reconnecting…"
 msgstr "Offline: reconnecting…"
+
+#: src/views/history.tsx
+msgid "Only editors restore a version."
+msgstr "Only editors restore a version."
 
 #: src/views/access/access-dialogs.tsx
 msgid "Only these people and groups"
@@ -893,6 +922,7 @@ msgstr "Remove icon"
 msgid "Remove the tag {name}"
 msgstr "Remove the tag {name}"
 
+#: src/views/history.tsx
 #: src/views/overlaps.tsx
 msgid "Removed"
 msgstr "Removed"
@@ -914,9 +944,23 @@ msgstr "Resolve"
 msgid "Resolve the overlap"
 msgstr "Resolve the overlap"
 
+#: src/views/history.tsx
 #: src/views/lifecycle.tsx
 msgid "Restore"
 msgstr "Restore"
+
+#: src/views/history.tsx
+msgid "Restore version {from}"
+msgstr "Restore version {from}"
+
+#: src/views/history.tsx
+msgid "Restore version {from}? It is recorded as version {next}; every later version stays in the history."
+msgstr "Restore version {from}? It is recorded as version {next}; every later version stays in the history."
+
+#. placeholder {0}: version.restoredFrom
+#: src/views/history.tsx
+msgid "restored from version {0}"
+msgstr "restored from version {0}"
 
 #: src/views/sharing.tsx
 msgid "Revoke"
@@ -1052,6 +1096,10 @@ msgstr "The trash is empty."
 msgid "The two versions were changed since: what is in the text stands."
 msgstr "The two versions were changed since: what is in the text stands."
 
+#: src/views/history.tsx
+msgid "The version could not be restored. Try again."
+msgstr "The version could not be restored. Try again."
+
 #: src/shell/account-menu.tsx
 msgid "Theme"
 msgstr "Theme"
@@ -1130,6 +1178,20 @@ msgstr "Uploading {name}: {percent}%"
 msgid "Use as cover"
 msgstr "Use as cover"
 
+#. placeholder {0}: restored.from
+#. placeholder {1}: restored.as
+#: src/views/history.tsx
+msgid "Version {0} restored as version {1}."
+msgstr "Version {0} restored as version {1}."
+
+#: src/views/history.tsx
+msgid "Version {from} compared with {to}"
+msgstr "Version {from} compared with {to}"
+
+#: src/views/history.tsx
+msgid "Versions"
+msgstr "Versions"
+
 #: src/shell/access.tsx
 msgid "Waiting for an answer"
 msgstr "Waiting for an answer"
@@ -1149,6 +1211,10 @@ msgstr "Who can read and edit {title}"
 #: src/views/new-collection.tsx
 msgid "Who has access"
 msgstr "Who has access"
+
+#: src/views/history.tsx
+msgid "with"
+msgstr "with"
 
 #: src/shell/account-menu.tsx
 msgid "Wrap long titles in the tree"

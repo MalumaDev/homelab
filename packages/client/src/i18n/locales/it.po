@@ -24,6 +24,7 @@ msgid "{left, plural, one {# character left} other {# characters left}}"
 msgstr "{left, plural, one {# carattere rimasto} other {# caratteri rimasti}}"
 
 #: src/views/editor/docbar.tsx
+#: src/views/history.tsx
 msgid "{name} (agent)"
 msgstr "{name} (agente)"
 
@@ -161,6 +162,7 @@ msgstr "Aggiungi qualcuno a ogni elenco che restringi, oppure lascialo come il l
 msgid "Add tags"
 msgstr "Aggiungi etichette"
 
+#: src/views/history.tsx
 #: src/views/overlaps.tsx
 msgid "Added"
 msgstr "Aggiunto"
@@ -240,6 +242,7 @@ msgstr "Può leggere"
 #: src/shell/title-dialog.tsx
 #: src/views/access/access-dialogs.tsx
 #: src/views/description-editor.tsx
+#: src/views/history.tsx
 #: src/views/lifecycle.tsx
 #: src/views/move-confirm.tsx
 #: src/views/sharing.tsx
@@ -264,6 +267,7 @@ msgid "Checking…"
 msgstr "Controllo in corso…"
 
 #: src/views/access/access-dialogs.tsx
+#: src/views/history.tsx
 #: src/views/move-confirm.tsx
 #: src/views/overlaps.tsx
 msgid "Close"
@@ -295,6 +299,10 @@ msgstr "Collezioni"
 msgid "Colour of the tag {name}"
 msgstr "Colore dell’etichetta {name}"
 
+#: src/views/history.tsx
+msgid "Compare"
+msgstr "Confronta"
+
 #: src/views/sharing.tsx
 msgid "Copy"
 msgstr "Copia"
@@ -320,6 +328,10 @@ msgstr "Crea modello"
 #: src/views/sharing.tsx
 msgid "Created {created} · {0}"
 msgstr "Creato il {created} · {0}"
+
+#: src/views/history.tsx
+msgid "Current ({number})"
+msgstr "Attuale ({number})"
 
 #: src/shell/account-menu.tsx
 msgid "Dark"
@@ -500,6 +512,14 @@ msgstr "Titolo 3"
 msgid "Highlight"
 msgstr "Evidenzia"
 
+#: src/shell/document-history.tsx
+msgid "History"
+msgstr "Cronologia"
+
+#: src/views/history.tsx
+msgid "History: {title}"
+msgstr "Cronologia: {title}"
+
 #: src/views/icon-picker.tsx
 msgid "Icon"
 msgstr "Icona"
@@ -651,6 +671,7 @@ msgstr "Link copiato."
 
 #: src/shell/sidebar-tree.tsx
 #: src/ui/feedback.tsx
+#: src/views/history.tsx
 msgid "Loading…"
 msgstr "Caricamento…"
 
@@ -732,6 +753,10 @@ msgstr "Nessuno trovato."
 msgid "No templates yet. A template is a document new ones can start from."
 msgstr "Ancora nessun modello. Un modello è un documento da cui possono partire quelli nuovi."
 
+#: src/views/history.tsx
+msgid "No versions yet: the first is recorded once the document is changed."
+msgstr "Ancora nessuna versione: la prima viene registrata quando il documento cambia."
+
 #: src/views/access/access-editor.tsx
 msgid "Nobody yet."
 msgstr "Ancora nessuno."
@@ -759,6 +784,10 @@ msgstr "Elenco numerato"
 #: src/views/editor/docbar.tsx
 msgid "Offline: reconnecting…"
 msgstr "Offline: riconnessione…"
+
+#: src/views/history.tsx
+msgid "Only editors restore a version."
+msgstr "Solo chi modifica può ripristinare una versione."
 
 #: src/views/access/access-dialogs.tsx
 msgid "Only these people and groups"
@@ -893,6 +922,7 @@ msgstr "Togli l’icona"
 msgid "Remove the tag {name}"
 msgstr "Togli l’etichetta {name}"
 
+#: src/views/history.tsx
 #: src/views/overlaps.tsx
 msgid "Removed"
 msgstr "Tolto"
@@ -914,9 +944,23 @@ msgstr "Risolvi"
 msgid "Resolve the overlap"
 msgstr "Risolvi la sovrapposizione"
 
+#: src/views/history.tsx
 #: src/views/lifecycle.tsx
 msgid "Restore"
 msgstr "Ripristina"
+
+#: src/views/history.tsx
+msgid "Restore version {from}"
+msgstr "Ripristina la versione {from}"
+
+#: src/views/history.tsx
+msgid "Restore version {from}? It is recorded as version {next}; every later version stays in the history."
+msgstr "Ripristinare la versione {from}? Viene registrata come versione {next}; tutte le versioni successive restano nella cronologia."
+
+#. placeholder {0}: version.restoredFrom
+#: src/views/history.tsx
+msgid "restored from version {0}"
+msgstr "ripristinata dalla versione {0}"
 
 #: src/views/sharing.tsx
 msgid "Revoke"
@@ -1052,6 +1096,10 @@ msgstr "Il cestino è vuoto."
 msgid "The two versions were changed since: what is in the text stands."
 msgstr "Le due versioni sono state modificate nel frattempo: resta quello che c’è nel testo."
 
+#: src/views/history.tsx
+msgid "The version could not be restored. Try again."
+msgstr "Non è stato possibile ripristinare la versione. Riprova."
+
 #: src/shell/account-menu.tsx
 msgid "Theme"
 msgstr "Tema"
@@ -1130,6 +1178,20 @@ msgstr "Caricamento di {name}: {percent}%"
 msgid "Use as cover"
 msgstr "Usa come copertina"
 
+#. placeholder {0}: restored.from
+#. placeholder {1}: restored.as
+#: src/views/history.tsx
+msgid "Version {0} restored as version {1}."
+msgstr "Versione {0} ripristinata come versione {1}."
+
+#: src/views/history.tsx
+msgid "Version {from} compared with {to}"
+msgstr "Versione {from} confrontata con {to}"
+
+#: src/views/history.tsx
+msgid "Versions"
+msgstr "Versioni"
+
 #: src/shell/access.tsx
 msgid "Waiting for an answer"
 msgstr "In attesa di risposta"
@@ -1149,6 +1211,10 @@ msgstr "Chi può leggere e modificare {title}"
 #: src/views/new-collection.tsx
 msgid "Who has access"
 msgstr "Chi ha accesso"
+
+#: src/views/history.tsx
+msgid "with"
+msgstr "con"
 
 #: src/shell/account-menu.tsx
 msgid "Wrap long titles in the tree"

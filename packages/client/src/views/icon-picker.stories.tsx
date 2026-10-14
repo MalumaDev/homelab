@@ -61,8 +61,11 @@ export const WithEmoji: Story = {
   play: async ({ args, canvas }) => {
     await userEvent.click(canvas.getByRole('tab', { name: 'Emoji' }))
     await userEvent.type(await canvas.findByRole('searchbox', { name: 'Search emoji' }), 'rocket')
-    const emoji = await canvas.findByRole('group', { name: 'Emoji' })
-    await userEvent.click(await within(emoji).findByRole('button', { name: 'rocket' }))
+    // Emojibase's lists arrive with a dynamic import, past the default second under the whole suite (task-88).
+    const emoji = await canvas.findByRole('group', { name: 'Emoji' }, { timeout: 10_000 })
+    await userEvent.click(
+      await within(emoji).findByRole('button', { name: 'rocket' }, { timeout: 10_000 }),
+    )
     await expect(args.onChoose).toHaveBeenCalledWith({ kind: 'emoji', emoji: '🚀' })
     await expect(canvas.getByRole('link', { name: 'Twemoji' })).toBeVisible()
   },

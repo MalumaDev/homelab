@@ -1,10 +1,10 @@
 ---
 id: TASK-91.5
 title: The history follows the document; every version and export audited
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-14 13:00'
-updated_date: '2026-10-14 19:16'
+updated_date: '2026-10-14 20:02'
 labels: []
 dependencies: []
 parent_task_id: TASK-91

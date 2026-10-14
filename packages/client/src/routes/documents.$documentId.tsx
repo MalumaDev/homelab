@@ -13,6 +13,7 @@ import {
   DocumentTagsBar,
 } from '../shell/document-actions.tsx'
 import { DocumentEditorContainer } from '../shell/document-editor.tsx'
+import { DocumentHistory } from '../shell/document-history.tsx'
 import { useEmojiOn, useIconChoice } from '../shell/icon-choice.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { DocumentPage } from '../views/documents.tsx'
@@ -121,6 +122,7 @@ const DocumentRoute = () => {
           {/* A template is not archived, trashed or shared: it is deleted (FR-B-12). */}
           {document.data.template ? null : <DocumentActions document={document.data} />}
           <DocumentOutputs document={document.data} />
+          <DocumentHistory document={document.data} />
         </div>
       </div>
     </>
