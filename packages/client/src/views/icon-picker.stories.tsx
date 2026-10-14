@@ -75,8 +75,12 @@ export const EmojiInItalian: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('tab', { name: 'Emoji' }))
     await userEvent.type(await canvas.findByRole('searchbox', { name: 'Cerca un’emoji' }), 'razzo')
-    const emoji = await canvas.findByRole('group', { name: 'Emoji' })
-    await expect(await within(emoji).findByRole('button', { name: 'razzo' })).toBeVisible()
+    // The names arrive with a dynamic import of emojibase's lists, slow when the whole suite runs: ten seconds,
+    // as the stories of Lucide's icons wait for theirs (task-88).
+    const emoji = await canvas.findByRole('group', { name: 'Emoji' }, { timeout: 10_000 })
+    await expect(
+      await within(emoji).findByRole('button', { name: 'razzo' }, { timeout: 10_000 }),
+    ).toBeVisible()
   },
 }
 
