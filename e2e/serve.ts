@@ -45,3 +45,17 @@ const db = openDatabase(join(dataDir, 'homelab.db'))
 await migrate(db, migrations)
 const app = await buildApp({ config, release: packageJson.version, db })
 await app.listen({ host: config.host, port: config.port })
+
+// `E2E_PROBE=<file>`: the server's event-loop delay, each second its longest, appended to that file, to find
+// what stops it while the suite runs (task-92, lesson L-023).
+const probe = process.env['E2E_PROBE']
+if (probe !== undefined) {
+  const { monitorEventLoopDelay } = await import('node:perf_hooks')
+  const { appendFileSync } = await import('node:fs')
+  const delay = monitorEventLoopDelay({ resolution: 10 })
+  delay.enable()
+  setInterval(() => {
+    appendFileSync(probe, `${new Date().toISOString()} ${String(Math.round(delay.max / 1e6))}\n`)
+    delay.reset()
+  }, 1000).unref()
+}

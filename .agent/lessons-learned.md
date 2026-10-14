@@ -233,3 +233,13 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
 - **Loop change (owner, 2026-10-14, AGENTS.md §12.1):** a commit of documents and task files only joins
   `make verify-fast` (the documents' checks and every unit, integration and component test); code still joins
   `make check`. Undone when task-92 makes the end-to-end suite steady.
+
+## L-025 A reproduction without the app, then the tool's own tracker (2026-10-14)
+
+- **What happened:** task-92's Firefox failures looked like load (they came under the whole suite). Measured, the
+  server never stalled; the trace showed a page fully loaded whose `goto` never resolved. Cut down step by step
+  (a second page of a context, then a plain HTTP server, then one header with and without) the failure became
+  24 to 29 of 60 against 0 of 60, and that header named the upstream bug at once: playwright#42731, fixed in the
+  next release.
+- **Rule:** once a reproduction no longer needs the app, search the tool's tracker with what it narrowed to, and
+  prove the fix on the reproduction (old and new version, same harness) before upgrading.
