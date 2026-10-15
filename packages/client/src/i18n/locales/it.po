@@ -7,6 +7,10 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: it\n"
 
+#: src/views/audit.tsx
+msgid "(gone)"
+msgstr "(non c’è più)"
+
 #: src/views/overlaps.tsx
 msgid "{count} paragraphs you changed were also changed outside homelab. Both versions are kept in the text, one after the other."
 msgstr "{count} paragrafi che hai modificato sono stati modificati anche fuori da homelab. Nel testo restano entrambe le versioni, una dopo l’altra."
@@ -125,6 +129,10 @@ msgstr "Accetta"
 msgid "Accepted"
 msgstr "Accettato"
 
+#: src/views/audit.tsx
+msgid "Accepted an invitation"
+msgstr "Ha accettato un invito"
+
 #: src/views/access/access-editor.tsx
 msgid "Access for {name}"
 msgstr "Accesso per {name}"
@@ -137,6 +145,10 @@ msgstr "Accesso per chi aggiungi"
 #: src/shell/account-menu.tsx
 msgid "Account: {0}"
 msgstr "Account: {0}"
+
+#: src/views/audit.tsx
+msgid "Action"
+msgstr "Azione"
 
 #: src/shell/sidebar-tree.tsx
 msgid "Actions for {title}"
@@ -167,6 +179,14 @@ msgstr "Aggiungi etichette"
 msgid "Added"
 msgstr "Aggiunto"
 
+#: src/views/audit.tsx
+msgid "Administration"
+msgstr "Amministrazione"
+
+#: src/views/audit.tsx
+msgid "Agent"
+msgstr "Agente"
+
 #: src/views/editor/docbar.tsx
 msgid "Also here: {names}"
 msgstr "Qui anche: {names}"
@@ -174,6 +194,14 @@ msgstr "Qui anche: {names}"
 #: src/views/documents.tsx
 msgid "An empty document"
 msgstr "Un documento vuoto"
+
+#: src/views/audit.tsx
+msgid "Any agent"
+msgstr "Qualsiasi agente"
+
+#: src/views/audit.tsx
+msgid "Any member"
+msgstr "Qualsiasi membro"
 
 #: src/views/sharing.tsx
 msgid "Anyone with the link reads this document, without signing in: not its children, comments or history."
@@ -186,6 +214,10 @@ msgstr "Chiunque abbia il link legge questo documento, senza accedere: non i suo
 msgid "Archive"
 msgstr "Archivio"
 
+#: src/views/audit.tsx
+msgid "Archived a document"
+msgstr "Ha archiviato un documento"
+
 #: src/views/lifecycle.tsx
 msgid "Archived documents are hidden from the tree; they can be unarchived."
 msgstr "I documenti archiviati non compaiono nell’albero; si possono togliere dall’archivio."
@@ -194,9 +226,26 @@ msgstr "I documenti archiviati non compaiono nell’albero; si possono togliere 
 msgid "As the level above"
 msgstr "Come il livello sopra"
 
+#: src/views/audit.tsx
+msgid "Ask an administrator if you need something changed here."
+msgstr "Chiedi a un amministratore se serve cambiare qualcosa qui."
+
 #: src/ui/title-field.tsx
 msgid "At most {documentTitleLimit} characters."
 msgstr "Al massimo {documentTitleLimit} caratteri."
+
+#: src/views/audit.tsx
+msgid "Attached a file"
+msgstr "Ha allegato un file"
+
+#: src/shell/account-menu.tsx
+#: src/views/audit.tsx
+msgid "Audit"
+msgstr "Audit"
+
+#: src/views/audit.tsx
+msgid "Audit entries"
+msgstr "Voci dell’audit"
 
 #: src/views/overlaps.tsx
 msgid "Before"
@@ -254,9 +303,37 @@ msgstr "Annulla"
 msgid "Centre"
 msgstr "Al centro"
 
+#: src/views/audit.tsx
+msgid "Changed a collection's roles"
+msgstr "Ha cambiato i ruoli di una collezione"
+
+#: src/views/audit.tsx
+msgid "Changed a document's cover"
+msgstr "Ha cambiato la copertina di un documento"
+
+#: src/views/audit.tsx
+msgid "Changed a document's permissions"
+msgstr "Ha cambiato i permessi di un documento"
+
+#: src/views/audit.tsx
+msgid "Changed a document's tags"
+msgstr "Ha cambiato i tag di un documento"
+
+#: src/views/audit.tsx
+msgid "Changed a tag's colour"
+msgstr "Ha cambiato il colore di un tag"
+
+#: src/views/audit.tsx
+msgid "Changed an icon"
+msgstr "Ha cambiato un’icona"
+
 #: src/views/overlaps.tsx
 msgid "Changed outside"
 msgstr "Modificato fuori"
+
+#: src/views/audit.tsx
+msgid "Changed the settings"
+msgstr "Ha cambiato le impostazioni"
 
 #: src/views/editor/docbar.tsx
 msgid "Check for updates now"
@@ -265,6 +342,10 @@ msgstr "Controlla aggiornamenti ora"
 #: src/views/editor/docbar.tsx
 msgid "Checking…"
 msgstr "Controllo in corso…"
+
+#: src/views/audit.tsx
+msgid "Clear filters"
+msgstr "Togli i filtri"
 
 #: src/views/access/access-dialogs.tsx
 #: src/views/history.tsx
@@ -329,6 +410,22 @@ msgstr "Crea modello"
 msgid "Created {created} · {0}"
 msgstr "Creato il {created} · {0}"
 
+#: src/views/audit.tsx
+msgid "Created a collection"
+msgstr "Ha creato una collezione"
+
+#: src/views/audit.tsx
+msgid "Created a document"
+msgstr "Ha creato un documento"
+
+#: src/views/audit.tsx
+msgid "Created a public link"
+msgstr "Ha creato un link pubblico"
+
+#: src/views/audit.tsx
+msgid "Created a template"
+msgstr "Ha creato un modello"
+
 #: src/views/history.tsx
 msgid "Current ({number})"
 msgstr "Attuale ({number})"
@@ -344,6 +441,10 @@ msgstr "Database"
 #: src/views/invitations.tsx
 msgid "Decline"
 msgstr "Rifiuta"
+
+#: src/views/audit.tsx
+msgid "Declined an invitation"
+msgstr "Ha rifiutato un invito"
 
 #: src/views/editor/float-bar.tsx
 msgid "Decorative"
@@ -373,9 +474,21 @@ msgstr "Eliminare il modello {title}?"
 msgid "Delete this document and every document under it for good? This cannot be undone."
 msgstr "Eliminare per sempre questo documento e tutti quelli sotto? Non si può annullare."
 
+#: src/views/audit.tsx
+msgid "Deleted a document"
+msgstr "Ha eliminato un documento"
+
+#: src/views/audit.tsx
+msgid "Deleted a template"
+msgstr "Ha eliminato un modello"
+
 #: src/views/editor/float-bar.tsx
 msgid "Describe the image"
 msgstr "Descrivi l'immagine"
+
+#: src/views/audit.tsx
+msgid "Described a collection"
+msgstr "Ha descritto una collezione"
 
 #: src/views/description-editor.tsx
 msgid "Description"
@@ -393,6 +506,11 @@ msgstr "Separatore"
 msgid "Document"
 msgstr "Documento"
 
+#. placeholder {0}: filters.document.title
+#: src/views/audit.tsx
+msgid "Document: {0}"
+msgstr "Documento: {0}"
+
 #: src/views/archive.tsx
 msgid "Documents imported: {count}."
 msgstr "Documenti importati: {count}."
@@ -402,6 +520,7 @@ msgid "Documents in the trash are hidden everywhere until they are restored."
 msgstr "I documenti nel cestino non compaiono da nessuna parte finché non vengono ripristinati."
 
 #: src/views/access/access-dialogs.tsx
+#: src/views/audit.tsx
 #: src/views/tags.tsx
 msgid "Done"
 msgstr "Fatto"
@@ -443,6 +562,10 @@ msgstr "Nomi delle emoji: <0>emojibase-data</0> (MIT), dai dati <1>Unicode CLDR<
 msgid "English"
 msgstr "Inglese"
 
+#: src/views/audit.tsx
+msgid "Every action"
+msgstr "Tutte le azioni"
+
 #: src/views/new-collection.tsx
 msgid "Every document is a markdown file and every version is a commit, readable with git alone. The editor offers what plain markdown writes. It cannot be changed later."
 msgstr "Ogni documento è un file markdown e ogni versione è un commit, leggibili anche solo con git. L’editor offre ciò che il markdown semplice sa scrivere. Non si può cambiare in seguito."
@@ -452,17 +575,45 @@ msgstr "Ogni documento è un file markdown e ogni versione è un commit, leggibi
 msgid "Every member"
 msgstr "Tutti i membri"
 
+#: src/views/audit.tsx
+msgid "Every sign-in and every change: who did it, when, and how it ended. Entries cannot be changed."
+msgstr "Ogni accesso e ogni modifica: chi l’ha fatto, quando e com’è andata. Le voci non si possono modificare."
+
 #: src/views/archive.tsx
 msgid "Export"
 msgstr "Esporta"
+
+#: src/views/audit.tsx
+msgid "Export as CSV"
+msgstr "Esporta in CSV"
 
 #: src/shell/document-actions.tsx
 msgid "Export as HTML"
 msgstr "Esporta come HTML"
 
+#: src/views/audit.tsx
+msgid "Exported a collection"
+msgstr "Ha esportato una collezione"
+
+#: src/views/audit.tsx
+msgid "Exported a document"
+msgstr "Ha esportato un documento"
+
+#: src/views/audit.tsx
+msgid "Exported the audit"
+msgstr "Ha esportato l’audit"
+
+#: src/views/audit.tsx
+msgid "Failed"
+msgstr "Non riuscita"
+
 #: src/views/editor/editor.tsx
 msgid "File"
 msgstr "File"
+
+#: src/views/audit.tsx
+msgid "Filter the audit"
+msgstr "Filtra l’audit"
 
 #: src/views/editor/editor.tsx
 msgid "Footnote"
@@ -471,6 +622,10 @@ msgstr "Nota a piè di pagina"
 #: src/views/editor/float-bar.tsx
 msgid "Formatting"
 msgstr "Formattazione"
+
+#: src/views/audit.tsx
+msgid "From"
+msgstr "Dal"
 
 #: src/ui/git-mark.tsx
 msgid "Git"
@@ -553,6 +708,10 @@ msgstr "Descrizione dell'immagine"
 msgid "Import an archive"
 msgstr "Importa un archivio"
 
+#: src/views/audit.tsx
+msgid "Imported into a collection"
+msgstr "Ha importato in una collezione"
+
 #: src/shell/access.tsx
 msgid "In at once"
 msgstr "Entra subito"
@@ -576,6 +735,10 @@ msgstr "Invita"
 #: src/shell/access.tsx
 msgid "Invite to {name}"
 msgstr "Invita in {name}"
+
+#: src/views/audit.tsx
+msgid "Invited someone"
+msgstr "Ha invitato qualcuno"
 
 #: src/views/move-confirm.tsx
 msgid "It goes into another collection: the people who may read it can change."
@@ -653,6 +816,10 @@ msgstr "Esci da questa collezione"
 msgid "Left"
 msgstr "A sinistra"
 
+#: src/views/audit.tsx
+msgid "Left a collection"
+msgstr "Ha lasciato una collezione"
+
 #: src/shell/account-menu.tsx
 msgid "Light"
 msgstr "Chiaro"
@@ -671,6 +838,7 @@ msgstr "Link copiato."
 
 #: src/shell/sidebar-tree.tsx
 #: src/ui/feedback.tsx
+#: src/views/audit.tsx
 #: src/views/history.tsx
 msgid "Loading…"
 msgstr "Caricamento…"
@@ -703,6 +871,14 @@ msgstr "Sposta nel cestino"
 #: src/shell/sidebar-tree.tsx
 msgid "Move up"
 msgstr "Sposta su"
+
+#: src/views/audit.tsx
+msgid "Moved a document"
+msgstr "Ha spostato un documento"
+
+#: src/views/audit.tsx
+msgid "Moved a document to the trash"
+msgstr "Ha spostato un documento nel cestino"
 
 #: src/views/move-confirm.tsx
 msgid "Moving a document between a git collection and a database collection is not possible yet."
@@ -741,11 +917,20 @@ msgstr "Nessun blocco con questo nome."
 msgid "No colour"
 msgstr "Nessun colore"
 
+#: src/views/audit.tsx
+msgid "No entries match these filters."
+msgstr "Nessuna voce corrisponde a questi filtri."
+
+#: src/views/audit.tsx
+msgid "No entries yet."
+msgstr "Ancora nessuna voce."
+
 #: src/views/icon-picker.tsx
 msgid "No icon matches “{typed}”."
 msgstr "Nessuna icona per “{typed}”."
 
 #: src/views/access/access-editor.tsx
+#: src/views/audit.tsx
 msgid "No one found."
 msgstr "Nessuno trovato."
 
@@ -789,6 +974,11 @@ msgstr "Offline: riconnessione…"
 msgid "Only editors restore a version."
 msgstr "Solo chi modifica può ripristinare una versione."
 
+#. placeholder {0}: entry.target.title
+#: src/views/audit.tsx
+msgid "Only entries about {0}"
+msgstr "Solo le voci su {0}"
+
 #: src/views/access/access-dialogs.tsx
 msgid "Only these people and groups"
 msgstr "Solo queste persone e gruppi"
@@ -812,6 +1002,10 @@ msgstr "Arancione"
 #: src/views/editor/float-bar.tsx
 msgid "Orange text"
 msgstr "Testo arancione"
+
+#: src/views/audit.tsx
+msgid "Outcome"
+msgstr "Esito"
 
 #: src/views/editor/float-bar.tsx
 msgid "Outdent"
@@ -876,6 +1070,10 @@ msgstr "Testo viola"
 msgid "Quote"
 msgstr "Citazione"
 
+#: src/views/audit.tsx
+msgid "Read the audit"
+msgstr "Ha letto l’audit"
+
 #: src/views/editor/docbar.tsx
 msgid "Read-only"
 msgstr "Sola lettura"
@@ -898,6 +1096,10 @@ msgstr "Rosso"
 msgid "Red text"
 msgstr "Testo rosso"
 
+#: src/views/audit.tsx
+msgid "Refused"
+msgstr "Rifiutata"
+
 #: src/ui/reload-prompt.tsx
 msgid "Reload"
 msgstr "Ricarica"
@@ -918,6 +1120,12 @@ msgstr "Togli la copertina"
 msgid "Remove icon"
 msgstr "Togli l’icona"
 
+#. placeholder {0}: filters.document.title
+#. placeholder {0}: filters.member.name
+#: src/views/audit.tsx
+msgid "Remove the filter on {0}"
+msgstr "Togli il filtro su {0}"
+
 #: src/views/tags.tsx
 msgid "Remove the tag {name}"
 msgstr "Togli l’etichetta {name}"
@@ -935,6 +1143,14 @@ msgstr "Rinomina"
 #: src/shell/sidebar.tsx
 msgid "Rename {askedTitle}"
 msgstr "Rinomina {askedTitle}"
+
+#: src/views/audit.tsx
+msgid "Renamed a collection"
+msgstr "Ha rinominato una collezione"
+
+#: src/views/audit.tsx
+msgid "Renamed a document"
+msgstr "Ha rinominato un documento"
 
 #: src/views/overlaps.tsx
 msgid "Resolve"
@@ -957,6 +1173,14 @@ msgstr "Ripristina la versione {from}"
 msgid "Restore version {from}? It is recorded as version {next}; every later version stays in the history."
 msgstr "Ripristinare la versione {from}? Viene registrata come versione {next}; tutte le versioni successive restano nella cronologia."
 
+#: src/views/audit.tsx
+msgid "Restored a document"
+msgstr "Ha ripristinato un documento"
+
+#: src/views/audit.tsx
+msgid "Restored a version"
+msgstr "Ha ripristinato una versione"
+
 #. placeholder {0}: version.restoredFrom
 #: src/views/history.tsx
 msgid "restored from version {0}"
@@ -978,6 +1202,10 @@ msgstr "Revoca il link a {title}"
 msgid "Revoke the link? It stops working at once, and whoever opens it is told the share no longer exists."
 msgstr "Revocare il link? Smette subito di funzionare, e a chi lo apre viene detto che la condivisione non esiste più."
 
+#: src/views/audit.tsx
+msgid "Revoked a public link"
+msgstr "Ha revocato un link pubblico"
+
 #: src/views/editor/float-bar.tsx
 msgid "Right"
 msgstr "A destra"
@@ -993,6 +1221,10 @@ msgstr "Salva la descrizione"
 #: src/views/editor/docbar.tsx
 msgid "Saved"
 msgstr "Salvato"
+
+#: src/views/audit.tsx
+msgid "Saved a version"
+msgstr "Ha salvato una versione"
 
 #: src/views/editor/docbar.tsx
 msgid "Saving…"
@@ -1016,9 +1248,21 @@ msgstr "Condivisa"
 msgid "Shared with you to read, without signing in"
 msgstr "Condiviso con te da leggere, senza accedere"
 
+#: src/views/audit.tsx
+msgid "Show older entries"
+msgstr "Mostra le voci più vecchie"
+
 #: src/shell/account-menu.tsx
 msgid "Sign out"
 msgstr "Esci"
+
+#: src/views/audit.tsx
+msgid "Signed in"
+msgstr "Ha effettuato l’accesso"
+
+#: src/views/audit.tsx
+msgid "Signed out"
+msgstr "È uscito"
 
 #: src/ui/feedback.tsx
 msgid "Something went wrong."
@@ -1051,6 +1295,10 @@ msgstr "Tabella"
 #: src/views/tags.tsx
 msgid "Tags"
 msgstr "Etichette"
+
+#: src/views/audit.tsx
+msgid "Target"
+msgstr "Oggetto"
 
 #: src/views/editor/editor.tsx
 msgid "Task list"
@@ -1112,6 +1360,10 @@ msgstr "Opere di terzi"
 msgid "This archive is {archive} MB; an import may be at most {most} MB. Split it, or ask an administrator to raise the limit."
 msgstr "Questo archivio è di {archive} MB; un’importazione può essere al massimo di {most} MB. Dividilo, o chiedi a un amministratore di alzare il limite."
 
+#: src/views/audit.tsx
+msgid "This area is for administrators"
+msgstr "Quest’area è per gli amministratori"
+
 #: src/views/documents.tsx
 msgid "This collection has no documents yet."
 msgstr "Questa collezione non ha ancora documenti."
@@ -1145,9 +1397,18 @@ msgstr "Questo link non funziona più"
 msgid "This would give someone more than the level above gives them."
 msgstr "Così qualcuno avrebbe più di quanto gli dà il livello sopra."
 
+#. placeholder {0}: entry.agent
+#: src/views/audit.tsx
+msgid "through agent {0}"
+msgstr "tramite l’agente {0}"
+
 #: src/ui/title-field.tsx
 msgid "Title"
 msgstr "Titolo"
+
+#: src/views/audit.tsx
+msgid "To"
+msgstr "Al"
 
 #: src/views/archive.tsx
 msgid "Too many imports from here in the last minute. Try again in a minute."
@@ -1196,6 +1457,14 @@ msgstr "Versioni"
 msgid "Waiting for an answer"
 msgstr "In attesa di risposta"
 
+#: src/views/audit.tsx
+msgid "When"
+msgstr "Quando"
+
+#: src/views/audit.tsx
+msgid "Who"
+msgstr "Chi"
+
 #: src/views/access/access-dialogs.tsx
 msgid "Who can edit"
 msgstr "Chi può modificare"
@@ -1212,9 +1481,18 @@ msgstr "Chi può leggere e modificare {title}"
 msgid "Who has access"
 msgstr "Chi ha accesso"
 
+#. placeholder {0}: filters.member.name
+#: src/views/audit.tsx
+msgid "Who: {0}"
+msgstr "Chi: {0}"
+
 #: src/views/history.tsx
 msgid "with"
 msgstr "con"
+
+#: src/views/audit.tsx
+msgid "Withdrew an invitation"
+msgstr "Ha ritirato un invito"
 
 #: src/shell/account-menu.tsx
 msgid "Wrap long titles in the tree"

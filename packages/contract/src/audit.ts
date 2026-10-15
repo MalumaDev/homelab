@@ -24,7 +24,8 @@ export const auditEntry = z
     actor: z.object({ id: z.string(), name: z.string() }).readonly(),
     agent: z.string().nullable(),
     action: z.string(),
-    target: z.object({ kind: z.string(), id: z.string() }).readonly(),
+    // A document's title or a collection's name while it exists; nothing once it is gone.
+    target: z.object({ kind: z.string(), id: z.string(), title: z.string().nullable() }).readonly(),
     outcome: z.string(),
   })
   .readonly()

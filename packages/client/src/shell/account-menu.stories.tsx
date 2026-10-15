@@ -78,7 +78,7 @@ export const WrappingTitles: Story = {
 }
 
 export const ForAnAdministrator: Story = {
-  name: 'An administrator turns emoji icons on; other members are offered no such switch',
+  name: 'An administrator turns emoji icons on and finds the audit; other members are offered neither',
   args: {
     me: { ...meta.args.me, isAdmin: true },
     emoji: false,
@@ -88,6 +88,10 @@ export const ForAnAdministrator: Story = {
     await userEvent.click(canvas.getByRole('button', { name: /Ada Example/ }))
     await userEvent.click(await screen.findByRole('switch', { name: 'Emoji icons for everyone' }))
     await expect(args.onEmoji).toHaveBeenCalledWith(true)
+    await expect(screen.getByRole('link', { name: 'Audit' })).toHaveAttribute(
+      'href',
+      '/admin/audit',
+    )
     await expect(screen.getByRole('link', { name: 'About' })).toBeVisible()
   },
 }
@@ -97,5 +101,6 @@ export const NoSwitchForAMember: Story = {
     await userEvent.click(canvas.getByRole('button', { name: /Ada Example/ }))
     await expect(await screen.findByRole('link', { name: 'About' })).toBeVisible()
     await expect(screen.queryByRole('switch', { name: 'Emoji icons for everyone' })).toBeNull()
+    await expect(screen.queryByRole('link', { name: 'Audit' })).toBeNull()
   },
 }

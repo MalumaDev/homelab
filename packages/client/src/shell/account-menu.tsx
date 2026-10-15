@@ -1,6 +1,6 @@
 // The member's own menu: who they are, their language, theme and long titles, their public links, the
 // About page, and signing out (FR-G-13, FR-F-11, FR-F-12, FR-A-18, FR-A-05); for administrators, the
-// workspace's emoji icons (FR-B-20), until administration has a page of its own (S9).
+// workspace's emoji icons (FR-B-20) and the audit (FR-D-11), until administration has a page of its own (S9).
 // A view: it receives the member and reports choices; the shell route talks to the server.
 import {
   theme as themes,
@@ -23,7 +23,7 @@ import {
   ToggleButton,
   ToggleButtonGroup,
 } from 'react-aria-components'
-import { Globe, Info } from 'lucide-react'
+import { Globe, Info, ScrollText } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 
 interface AccountMenuProps {
@@ -162,6 +162,15 @@ export const AccountMenu = ({
               <Globe size={16} aria-hidden />
               <Trans>Your public links</Trans>
             </Link>
+            {me.isAdmin ? (
+              <Link
+                href="/admin/audit"
+                className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <ScrollText size={16} aria-hidden />
+                <Trans>Audit</Trans>
+              </Link>
+            ) : null}
             <Link
               href="/about"
               className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"

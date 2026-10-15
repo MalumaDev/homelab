@@ -23,6 +23,23 @@ const entries = async (
   let query = db
     .selectFrom('audit')
     .leftJoin('members', 'members.id', 'audit.actor_member')
+    // The target named while it exists: a document's title, a collection's name, a member's; never what
+    // a personal collection holds, which stays its owner's (FR-B-16).
+    .leftJoin('documents', (join) =>
+      join.onRef('documents.id', '=', 'audit.target_id').on('audit.target_kind', '=', 'document'),
+    )
+    .leftJoin('collections as held', (join) =>
+      join.onRef('held.id', '=', 'documents.collection_id').on('held.kind', '=', 'shared'),
+    )
+    .leftJoin('collections', (join) =>
+      join
+        .onRef('collections.id', '=', 'audit.target_id')
+        .on('audit.target_kind', '=', 'collection')
+        .on('collections.kind', '=', 'shared'),
+    )
+    .leftJoin('members as named', (join) =>
+      join.onRef('named.id', '=', 'audit.target_id').on('audit.target_kind', '=', 'member'),
+    )
     .select([
       'audit.id',
       'audit.at',
@@ -33,6 +50,14 @@ const entries = async (
       'audit.target_kind',
       'audit.target_id',
       'audit.outcome',
+      (row) =>
+        row.fn
+          .coalesce(
+            row.case().when('held.id', 'is not', null).then(row.ref('documents.title')).end(),
+            'collections.name',
+            'named.display_name',
+          )
+          .as('target_title'),
     ])
   if (filters.member !== undefined) query = query.where('audit.actor_member', '=', filters.member)
   if (filters.agent !== undefined) query = query.where('audit.actor_agent', '=', filters.agent)
@@ -115,7 +140,7 @@ export const registerAuditRead = (
           actor: { id: row.actor_member, name: row.display_name ?? '' },
           agent: row.actor_agent,
           action: row.action,
-          target: { kind: row.target_kind, id: row.target_id },
+          target: { kind: row.target_kind, id: row.target_id, title: row.target_title },
           outcome: row.outcome,
         })),
         next: rows.length > limit ? (shown.at(-1)?.id ?? null) : null,

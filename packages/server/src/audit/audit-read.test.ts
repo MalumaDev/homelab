@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { field } from '../test/app.ts'
-import { team } from '../test/team.ts'
+import { idOf, team } from '../test/team.ts'
 
 // An audit entry as the writer stores it, about a document.
 const entry = (at: string, member: string, action: string, target: string, agent?: string) => ({
@@ -58,7 +58,7 @@ describe('the audit read by administrators', () => {
           actor: { id: writer, name: 'Writer' },
           agent: 'token-1',
           action: 'document.version',
-          target: { kind: 'document', id: 'doc-b' },
+          target: { kind: 'document', id: 'doc-b', title: null },
           outcome: 'done',
         },
       ],
@@ -163,5 +163,45 @@ describe('the audit exported as CSV', () => {
       'action=document.rename&from=2026-10-03T00:00:00.000Z',
     )
     expect(answer.body).toContain(`,"'=HYPERLINK(""x"")",`)
+  })
+
+  test('each entry names its target while it exists: a document’s title, a collection’s name, a member’s', async () => {
+    const { read, db, open, team: collection, writer, as, call } = await setUp()
+    // A personal collection and its document: named to no one but their owner (FR-B-16).
+    const notes = idOf(
+      await call(as('sub-writer'), 'POST', '/api/collections', { name: 'Diary', kind: 'personal' }),
+    )
+    const plans = idOf(
+      await call(as('sub-writer'), 'POST', `/api/collections/${notes}/documents`, {
+        title: 'Secret plans',
+      }),
+    )
+    await db
+      .insertInto('audit')
+      .values(
+        [
+          ['document', open],
+          ['collection', collection],
+          ['member', writer],
+          ['collection', notes],
+          ['document', plans],
+        ].map(([kind, id]) => ({
+          at: '2026-09-01T09:00:00.000Z',
+          actor_member: writer,
+          actor_agent: null,
+          action: 'named',
+          target_kind: kind ?? '',
+          target_id: id ?? '',
+          outcome: 'done',
+        })),
+      )
+      .execute()
+    expect(field((await read('sub-admin', 'action=named')).json(), 'entries')).toMatchObject([
+      { target: { kind: 'document', title: null } },
+      { target: { kind: 'collection', title: null } },
+      { target: { kind: 'member', title: 'Writer' } },
+      { target: { kind: 'collection', title: 'Team' } },
+      { target: { kind: 'document', title: 'Open' } },
+    ])
   })
 })
