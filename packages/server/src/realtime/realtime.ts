@@ -95,6 +95,8 @@ export const registerRealtime = (
   readonly mergeInto: MergeInto
   readonly versionNow: (documentId: string, member: string) => Promise<void>
   readonly restore: Restore
+  // A short message to every page open on a document (decision-26 point 5).
+  readonly tell: (documentId: string, message: Readonly<Record<string, unknown>>) => void
 } => {
   // ponytail: tickets in this process's memory; in the database when NFR-004 needs a second process.
   const tickets = new Map<string, { member: Member; documentId: string; until: number }>()
@@ -406,6 +408,9 @@ export const registerRealtime = (
       return open === undefined ? undefined : fromYDoc(open, profileOf(open))
     },
     mergeInto,
+    tell: (documentId, message) => {
+      hocuspocus.documents.get(documentId)?.broadcastStateless(JSON.stringify(message))
+    },
     // A version's content made the document's (FR-D-05, AC-D-05-1): what was typed since the last version kept
     // as one first; the restore recorded as a new version by the member, with its audit entry, before the
     // document changes (FR-D-09); then applied as one change everyone sees, or to the stored state; in a git

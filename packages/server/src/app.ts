@@ -35,6 +35,7 @@ import { registerAuditRead } from './audit/audit-read.ts'
 import { removeExpired } from './audit/audit.ts'
 import { registerExportImport } from './content/export-import.ts'
 import { registerHistory } from './content/history.ts'
+import { registerComments } from './content/comments.ts'
 import { registerRealtime } from './realtime/realtime.ts'
 import { registerAttachments } from './content/attachments.ts'
 import { registerExportHtml } from './content/export-html.ts'
@@ -353,7 +354,7 @@ export const buildApp = async ({
     new URL(config.publicUrl).origin,
   )
   // What reads a document as it is now, for the routes below that copy or draw one; and merges into it.
-  const { live, mergeInto, versionNow, restore } = registerRealtime(
+  const { live, mergeInto, versionNow, restore, tell } = registerRealtime(
     app,
     db,
     authenticator(db, config, now),
@@ -387,6 +388,9 @@ export const buildApp = async ({
   })
   registerExportImport(app, db, authenticator(db, config, now), config, now, git)
   registerHistory(app, db, authenticator(db, config, now), restore)
+  registerComments(app, db, authenticator(db, config, now), now, (documentId) => {
+    tell(documentId, { type: 'comments' })
+  })
   registerAttachments(app, db, authenticator(db, config, now), config, now)
   registerExportHtml(app, db, authenticator(db, config, now), config, now, live)
   registerRoles(app, db, authenticator(db, config, now), now)

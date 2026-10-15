@@ -60,6 +60,32 @@ export interface Collections {
   storage: string;
 }
 
+export interface CommentReactions {
+  comment_id: string;
+  created_at: string;
+  kind: string;
+  member_id: string;
+}
+
+export interface Comments {
+  author_member: string;
+  created_at: string;
+  id: string;
+  text: string | null;
+  thread_id: string;
+}
+
+export interface CommentThreads {
+  created_at: string;
+  document_id: string;
+  id: string;
+  passage_end: string | null;
+  passage_start: string | null;
+  quote: string | null;
+  resolved_at: string | null;
+  resolved_by: string | null;
+}
+
 export interface Documents {
   body: Generated<string>;
   collection_id: string;
@@ -197,6 +223,9 @@ export interface DB {
   audit_purge: AuditPurge;
   collection_order: CollectionOrder;
   collections: Collections;
+  comment_reactions: CommentReactions;
+  comment_threads: CommentThreads;
+  comments: Comments;
   document_tags: DocumentTags;
   documents: Documents;
   invitation_leaves: InvitationLeaves;
