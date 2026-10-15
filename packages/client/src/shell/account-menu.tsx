@@ -93,98 +93,108 @@ export const AccountMenu = ({
         className="w-[min(20rem,calc(100vw-32px))] rounded-panel border border-line bg-raised text-ink shadow-raise"
       >
         <Dialog className="outline-none">
-          <div className="grid border-b border-line p-3">
-            <Heading slot="title" className="text-[15px] font-semibold">
-              {me.name}
-            </Heading>
-            {me.email === null ? null : <span className="text-[13px] text-muted">{me.email}</span>}
-          </div>
-          <div className="grid gap-3.5 p-3">
-            <label className="grid gap-1 text-[13px] font-semibold">
-              <Trans>Language</Trans>
-              <select
-                value={me.language}
-                onChange={(event) => {
-                  onLanguage(event.currentTarget.value === 'it' ? 'it' : 'en')
-                }}
-                className="min-h-8 w-full rounded-control border border-control bg-raised px-2 text-sm font-normal text-ink"
-              >
-                <option value="en">{t`English`}</option>
-                <option value="it">{t`Italian`}</option>
-              </select>
-            </label>
-            <div className="grid gap-1">
-              <span id={themeLabelId} className="text-[13px] font-semibold">
-                <Trans>Theme</Trans>
-              </span>
-              <ToggleButtonGroup
-                aria-labelledby={themeLabelId}
-                selectionMode="single"
-                disallowEmptySelection
-                selectedKeys={[me.theme]}
-                onSelectionChange={(keys) => {
-                  const [chosen] = [...keys]
-                  const theme = themes.safeParse(chosen).data
-                  if (theme !== undefined) onTheme(theme)
-                }}
-                className="flex rounded-control border border-control p-0.5"
-              >
-                {themes.options.map((key) => (
-                  <ToggleButton
-                    key={key}
-                    id={key}
-                    className="min-h-7 flex-1 rounded-[calc(var(--radius)-2px)] px-1.5 text-[13px] text-ink data-selected:bg-selection data-selected:font-semibold"
+          {({ close }) => (
+            <>
+              <div className="grid border-b border-line p-3">
+                <Heading slot="title" className="text-[15px] font-semibold">
+                  {me.name}
+                </Heading>
+                {me.email === null ? null : (
+                  <span className="text-[13px] text-muted">{me.email}</span>
+                )}
+              </div>
+              <div className="grid gap-3.5 p-3">
+                <label className="grid gap-1 text-[13px] font-semibold">
+                  <Trans>Language</Trans>
+                  <select
+                    value={me.language}
+                    onChange={(event) => {
+                      onLanguage(event.currentTarget.value === 'it' ? 'it' : 'en')
+                    }}
+                    className="min-h-8 w-full rounded-control border border-control bg-raised px-2 text-sm font-normal text-ink"
                   >
-                    {themeLabel[key]}
-                  </ToggleButton>
-                ))}
-              </ToggleButtonGroup>
-            </div>
-            <Toggle
-              isSelected={me.titles === 'wrap'}
-              onChange={(wrap) => {
-                onTitles(wrap ? titleChoices.enum.wrap : titleChoices.enum.cut)
-              }}
-            >
-              <Trans>Wrap long titles in the tree</Trans>
-            </Toggle>
-            {me.isAdmin && onEmoji !== undefined ? (
-              <Toggle isSelected={emoji} onChange={onEmoji}>
-                <Trans>Emoji icons for everyone</Trans>
-              </Toggle>
-            ) : null}
-          </div>
-          <div className="grid gap-2 border-t border-line px-3 py-2">
-            <Link
-              href="/links"
-              className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              <Globe size={16} aria-hidden />
-              <Trans>Your public links</Trans>
-            </Link>
-            {me.isAdmin ? (
-              <Link
-                href="/admin/audit"
-                className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                <ScrollText size={16} aria-hidden />
-                <Trans>Audit</Trans>
-              </Link>
-            ) : null}
-            <Link
-              href="/about"
-              className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              <Info size={16} aria-hidden />
-              <Trans>About</Trans>
-            </Link>
-            <Button
-              onPress={onSignOut}
-              className="min-h-9 w-full rounded-control border border-control bg-transparent text-sm font-medium text-ink hover:bg-sunken"
-            >
-              <Trans>Sign out</Trans>
-            </Button>
-          </div>
+                    <option value="en">{t`English`}</option>
+                    <option value="it">{t`Italian`}</option>
+                  </select>
+                </label>
+                <div className="grid gap-1">
+                  <span id={themeLabelId} className="text-[13px] font-semibold">
+                    <Trans>Theme</Trans>
+                  </span>
+                  <ToggleButtonGroup
+                    aria-labelledby={themeLabelId}
+                    selectionMode="single"
+                    disallowEmptySelection
+                    selectedKeys={[me.theme]}
+                    onSelectionChange={(keys) => {
+                      const [chosen] = [...keys]
+                      const theme = themes.safeParse(chosen).data
+                      if (theme !== undefined) onTheme(theme)
+                    }}
+                    className="flex rounded-control border border-control p-0.5"
+                  >
+                    {themes.options.map((key) => (
+                      <ToggleButton
+                        key={key}
+                        id={key}
+                        className="min-h-7 flex-1 rounded-[calc(var(--radius)-2px)] px-1.5 text-[13px] text-ink data-selected:bg-selection data-selected:font-semibold"
+                      >
+                        {themeLabel[key]}
+                      </ToggleButton>
+                    ))}
+                  </ToggleButtonGroup>
+                </div>
+                <Toggle
+                  isSelected={me.titles === 'wrap'}
+                  onChange={(wrap) => {
+                    onTitles(wrap ? titleChoices.enum.wrap : titleChoices.enum.cut)
+                  }}
+                >
+                  <Trans>Wrap long titles in the tree</Trans>
+                </Toggle>
+                {me.isAdmin && onEmoji !== undefined ? (
+                  <Toggle isSelected={emoji} onChange={onEmoji}>
+                    <Trans>Emoji icons for everyone</Trans>
+                  </Toggle>
+                ) : null}
+              </div>
+              <div className="grid gap-2 border-t border-line px-3 py-2">
+                <Link
+                  // Chosen, the menu closes: open, it would cover the page it leads to.
+                  onPress={close}
+                  href="/links"
+                  className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <Globe size={16} aria-hidden />
+                  <Trans>Your public links</Trans>
+                </Link>
+                {me.isAdmin ? (
+                  <Link
+                    onPress={close}
+                    href="/admin/audit"
+                    className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <ScrollText size={16} aria-hidden />
+                    <Trans>Audit</Trans>
+                  </Link>
+                ) : null}
+                <Link
+                  onPress={close}
+                  href="/about"
+                  className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <Info size={16} aria-hidden />
+                  <Trans>About</Trans>
+                </Link>
+                <Button
+                  onPress={onSignOut}
+                  className="min-h-9 w-full rounded-control border border-control bg-transparent text-sm font-medium text-ink hover:bg-sunken"
+                >
+                  <Trans>Sign out</Trans>
+                </Button>
+              </div>
+            </>
+          )}
         </Dialog>
       </Popover>
     </DialogTrigger>

@@ -245,3 +245,13 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   next release.
 - **Rule:** once a reproduction no longer needs the app, search the tool's tracker with what it narrowed to, and
   prove the fix on the reproduction (old and new version, same harness) before upgrading.
+
+## L-026 What a story cannot see, the exit test finds: a page reached, not a component alone (2026-10-15)
+
+- **What happened:** S4's exit test found three defects every story had passed: the account menu stayed open
+  over the page its link led to (a story stops at the link); focus fell out of the history dialog once the
+  restore's question went (a story's arguments never change); and a git document said Read-only for seconds
+  while its ticket brought in outside changes (only a real server is slow there).
+- **Rule:** a control that disappears hands focus to what replaced it, and a popover's link closes the popover;
+  a component's story that ends a flow asserts where focus is and that what was open is closed.
+
