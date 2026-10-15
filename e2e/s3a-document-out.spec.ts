@@ -25,7 +25,7 @@ const written = async (page: Page, name: string) => {
   await page.getByLabel('Title').fill('Handbook')
   await page.getByRole('button', { name: 'Create document' }).click()
   // Connected first: the editor is made again when its connection arrives, and the focus with it (task-82).
-  await expect(page.getByText('Saved')).toBeVisible()
+  await expect(page.getByText('Saved')).toBeVisible({ timeout: 15_000 })
   const text = page.getByRole('textbox', { name: 'Document' })
   await text.click()
   await page.keyboard.type('Arrival 🚀')

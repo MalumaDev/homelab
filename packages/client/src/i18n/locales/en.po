@@ -995,6 +995,10 @@ msgstr "Only you can see a personal collection, and those you invite. It is priv
 msgid "Open navigation"
 msgstr "Open navigation"
 
+#: src/views/editor/docbar.tsx
+msgid "Opening…"
+msgstr "Opening…"
+
 #: src/views/tags.tsx
 msgid "Orange"
 msgstr "Orange"

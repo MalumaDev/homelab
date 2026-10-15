@@ -46,7 +46,7 @@ test('AC-C-10-1 AC-C-10-2 an image attached shows, is described and becomes the 
   await page.getByRole('link', { name }).click()
   await page.getByLabel('Title').fill('Report')
   await page.getByRole('button', { name: 'Create document' }).click()
-  await expect(page.getByText('Saved')).toBeVisible()
+  await expect(page.getByText('Saved')).toBeVisible({ timeout: 15_000 })
 
   await attach(page, 'Image', { name: 'chart.png', mimeType: 'image/png', buffer: pixel })
   const image = page.getByRole('textbox', { name: 'Document' }).locator('img.attached-image')

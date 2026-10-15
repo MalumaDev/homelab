@@ -27,7 +27,7 @@ test('AC-B-11-2 AC-B-11-3 a template written in the editor, listed apart, and a 
   await page.getByRole('textbox', { name: 'New template' }).fill('Weekly report')
   await page.getByRole('button', { name: 'Create template' }).click()
   await expect(page.getByText(/A template: new documents/)).toBeVisible()
-  await expect(page.getByText('Saved')).toBeVisible()
+  await expect(page.getByText('Saved')).toBeVisible({ timeout: 15_000 })
   const text = page.getByRole('textbox', { name: 'Document' })
   await text.click()
   await page.keyboard.type('Done this week')

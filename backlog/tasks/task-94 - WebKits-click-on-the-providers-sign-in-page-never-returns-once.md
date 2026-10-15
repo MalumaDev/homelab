@@ -1,9 +1,10 @@
 ---
 id: TASK-94
 title: 'WebKit''s click on the provider''s sign-in page never returns, once'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-14 19:22'
+updated_date: '2026-10-15 13:08'
 labels:
   - bug
 dependencies: []
@@ -18,5 +19,15 @@ Seen once, 2026-10-14, make check on feature/s4-5-history-audit (which touches n
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The cause is found and written here, or the failure is not seen again in 20 full runs
+- [x] #1 The cause is found and written here, or the failure is not seen again in 20 full runs
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-10-15: seen again, make check on fix/task-95-opening (which changes the document page's opening only): s1.spec.ts AC-G-13-1 on webkit-desktop. Twice now; the next step is the reproduction this task names.
+
+2026-10-15, measured: a reproduction of the sign-in's way back (an app with COOP same-origin, its /login 302 to a provider on another origin, the provider's /auth 303 to its form, the form's POST 303 to the app's /callback, 302 to /) on WebKit, 20 rounds by 6 workers, under the e2e suite's load: 0 of 60 stuck with COOP and 0 of 60 without. Playwright#33528 (WebKit and COOP navigations back) is not this, as far as it reproduces. Next: a real failure's trace, from many full runs.
+
+2026-10-15, measured: 15 full end-to-end runs in a row, nothing else running (12:00 to 13:07 UTC), after 3 earlier the same day and task-92's 5: 23 full runs on Playwright 1.64.0 without this failure. One other failure in the 15 (AC-B-24-2 on firefox-desktop: the first Saved after creating a document within 5 s), a wait below the 15 s the owner set for a first Saved on opening (2026-10-14, task-90); six such waits given 15 s. Criterion met by its second branch: not seen in 20 full runs. Reopen with its trace if it comes back.
+<!-- SECTION:NOTES:END -->

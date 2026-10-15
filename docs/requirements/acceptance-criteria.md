@@ -367,6 +367,11 @@ offline, then the interface shows which, in the interface's language.
 the interface shows it as being sent, not saved; once the server has stored it, saved. (Owner, 2026-10-13,
 OQ-037.)
 
+**AC-C-09-3 (FR-C-09)** Given an editor opening a document whose real-time ticket takes seconds (a git
+collection bringing in what changed outside), then the interface shows it as opening, never as read-only, and
+takes no typing; once the ticket is known, an editor's document is saved and editable, a reader's read-only.
+(Owner, 2026-10-15, task-95.)
+
 **AC-C-10-1 (FR-C-10)** Given an image and a PDF within the size limit, when an editor attaches
 them, then the image is shown in the document and the PDF is offered for download; given a file
 larger than the limit, then it is refused with the reason.

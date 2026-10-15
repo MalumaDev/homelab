@@ -44,8 +44,8 @@ const written = async (text: Locator): Promise<string> =>
     return copy.textContent
   })
 
-// A document opened by an editor: ready once it says Saved. Before its ticket arrives the bar says Read-only, for
-// seconds in a git collection while what changed outside is brought in (task-95); typed then, the words are lost.
+// A document opened by an editor: ready once it says Saved. Until its ticket arrives, for seconds in a git
+// collection while what changed outside is brought in, it says Opening… and takes no typing (AC-C-09-3).
 const opened = async (page: Page, address: string) => {
   await page.goto(address)
   // Fifteen seconds under the whole suite (task-90).

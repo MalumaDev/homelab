@@ -7,7 +7,8 @@ import { Button } from 'react-aria-components'
 import { quiet } from '../../ui/styles.ts'
 import type { ReactNode } from 'react'
 
-export type SaveStatus = 'saved' | 'saving' | 'offline' | 'read-only' | 'no-longer-editable'
+export type SaveStatus =
+  'opening' | 'saved' | 'saving' | 'offline' | 'read-only' | 'no-longer-editable'
 
 export interface Other {
   // The connection's own number (its Yjs client), the same person being here twice in two tabs.
@@ -33,6 +34,12 @@ const initials = (name: string): string =>
 export const DocBar = ({ status, others, check }: DocBarProps) => {
   const { t } = useLingui()
   const said: Readonly<Record<SaveStatus, ReactNode>> = {
+    opening: (
+      <>
+        <LoaderCircle size={14} aria-hidden />
+        <Trans>Opening…</Trans>
+      </>
+    ),
     saved: (
       <>
         <Check size={14} aria-hidden className="text-success" />
