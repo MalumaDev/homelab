@@ -33,12 +33,35 @@ mention since S3a) found seven points only the owner can settle. Each has a prop
 | Question | Proposal | What it changes |
 |---|---|---|
 | S5 holds 18 requirements, more than any slice so far | **Two plans, as S2 and S3**: **S5a**, comments, reactions, mentions, notifications, following and people's cards (this plan's steps); **S5b**, the home, access requests and a personal collection made shared, planned once S5a is done, its missing screens designed first | implementation-plan.md's S5 row in two |
-| Where a comment, and the passage it is on, are kept. A comment is not part of the document: it must not enter its text, versions, git file or exports, and its passage must follow the text as others type (FR-E-04) | **In the database, beside the document**: a comment's passage held as two Yjs relative positions (its start and end in the shared text), which follow every insertion and deletion; the editor draws the passage from them; a passage whose two positions meet, its text removed, is detached. Yjs and its ProseMirror binding (`@tiptap/y-tiptap`) are already in the product: no new library. A decision records it, checked at sources | A decision; data-model.md (`comments`, `comment_reactions`) |
+| Where a comment, and the passage it is on, are kept. A comment is not part of the document: it must not enter its text, versions, git file or exports, and its passage must follow the text as others type (FR-E-04) | **In the database, beside the document**, with its quoted words: a comment's passage held as two Yjs relative positions (its start and end in the shared text), which follow every insertion and deletion; the editor draws the passage from them; a passage whose two positions meet, its text removed, is detached. Yjs and its ProseMirror binding (`@tiptap/y-tiptap`) are already in the product: no new library. A decision records it, checked at sources | A decision; data-model.md (`comments`, `comment_reactions`) |
 | How a comment is written: plain text, or the editor's rich text | **Plain text with mentions and line breaks**, as the prototype's text fields; emoji drawn as everywhere (FR-C-15); at most 4,000 characters | A criterion for FR-E-01 (step 1) |
 | Deleting a comment others replied to. The prototype has no delete (FR-E-03) | **A comment with replies is shown as "This comment was deleted", its replies kept**; one without is gone; a thread whose comments are all deleted is gone. Delete sits in a comment's own menu, asked before, for its author and administrators | A criterion for FR-E-03 (step 1); designed in step 5 |
 | How a group is mentioned in a document's text, which since S3b is also a git file, where a member's mention is a link to `mention:` and their identifier | **`[@Platform team](mention:group:Platform team)`**: the same link with `group:` before the group's name, read back as a group mention; members mentioned keep their identifier | FR-C-01's markdown table (step 1) |
 | How an open page learns of new comments and notifications. The legacy polled; nothing pushes outside a document's real-time connection | **Comments**: a short message on the document's existing real-time connection, after which every page open on it reads the comments again. **Notifications**: the unread count read when a page opens, when its window comes back into focus and every 60 s; push can follow if the owner wants it sooner | NFR (none changed); interfaces.md |
 | Comments in exports and git collections | **Not exported and not in the repository**: an archive and a git file hold documents only (FR-B-13, decision-25); comments stay in the system with their document, and go with it to the trash and back, deleted with it | A criterion for FR-E-01 (step 1) |
+
+### What others do (owner's request, 2026-10-15)
+
+- **A comment's passage.** Two designs are in use. A *mark* in the document's text, carrying the thread's
+  identifier: Tiptap's own Comments extension ([docs](https://tiptap.dev/docs/editor/extensions/functionality/comments)),
+  Outline (its `comment` mark, [source](https://github.com/outline/outline/blob/main/shared/editor/marks/Comment.ts),
+  written to markdown as nothing, so the passage is lost on the way through markdown), BlockNote (a mark, its threads
+  in the same Yjs document, which [its documentation](https://www.blocknotejs.org/docs/features/collaboration/comments)
+  says requires write access to comment), and the legacy (`legacy:shared/content-extensions.ts:46-67`, written into
+  its markdown files as `{anchor:id}…{/anchor}`, `legacy:shared/markdown-io.ts:330-333`, orphaned marks left in the
+  text). Or data *beside* the document, anchored by Yjs relative positions, which y-prosemirror recommends for
+  "cursors, comments, annotations" ([README](https://github.com/yjs/y-prosemirror)), resolved to `null` once their
+  text is gone. For this system the mark fails three ways: a reader, who comments (FR-A-10), has a read-only
+  connection and cannot write a mark into the text; a mark changes the text, so commenting would record versions,
+  show in differences and travel with a restore; and a git file has no place for it (decision-25: the file is the
+  document), so a git document opened from its file would lose every passage. The proposal above stands; it also
+  keeps each comment's quoted words, shown in its thread and kept when it is detached.
+- **Deleting a comment others replied to.** Slack keeps the replies under "This message was deleted"; the Google
+  Drive API keeps a deleted reply as an empty one. The proposal follows them.
+- **Telling an open page.** Products push events over a socket per document and per member (comments to the
+  document's room, notifications to the member's). The proposal pushes comments on the document's existing
+  connection and reads the notification count on opening, on focus and every 60 s; a member's own push channel can
+  follow without changing who is notified (FR-E-11).
 
 Left for S8, each with its agent: AC-E-07-1's agent (a version recorded by an agent) and AC-E-15-1's agent card.
 
