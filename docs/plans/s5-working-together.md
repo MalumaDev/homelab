@@ -1,6 +1,6 @@
 # S5: working together
 
-Status: Proposed to the owner, 2026-10-15. Task: task-97.
+Status: Approved by the owner, 2026-10-15, with the seven proposals as written, after the research the owner asked for. Task: task-97 (S5a: subtasks task-97.1 to task-97.10).
 
 The fifth slice of [implementation-plan.md](implementation-plan.md): members work on documents together beyond
 typing at once. They comment on a passage or a whole document, reply and react; mention members and groups in
