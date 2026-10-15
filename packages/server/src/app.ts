@@ -31,6 +31,7 @@ import { registerLifecycle } from './content/lifecycle.ts'
 import { registerTags } from './content/tags.ts'
 import { registerIcons } from './content/icons.ts'
 import { registerSettings } from './admin/settings.ts'
+import { registerAuditRead } from './audit/audit-read.ts'
 import { registerExportImport } from './content/export-import.ts'
 import { registerHistory } from './content/history.ts'
 import { registerRealtime } from './realtime/realtime.ts'
@@ -366,6 +367,7 @@ export const buildApp = async ({
   registerTags(app, db, authenticator(db, config, now), now)
   registerIcons(app, db, authenticator(db, config, now), now)
   registerSettings(app, db, authenticator(db, config, now), config.importLimit, now)
+  registerAuditRead(app, db, authenticator(db, config, now), now)
   registerExportImport(app, db, authenticator(db, config, now), config, now, git)
   registerHistory(app, db, authenticator(db, config, now), restore)
   registerAttachments(app, db, authenticator(db, config, now), config, now)

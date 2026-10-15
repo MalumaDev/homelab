@@ -1,10 +1,10 @@
 ---
 id: TASK-91.6
 title: The history dialog as the prototype
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-14 13:01'
-updated_date: '2026-10-14 20:23'
+updated_date: '2026-10-14 21:16'
 labels: []
 dependencies: []
 parent_task_id: TASK-91

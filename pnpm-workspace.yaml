@@ -4,13 +4,7 @@ packages:
 # Supply-chain settings (decision-9 point 4, decision-16).
 minimumReleaseAge: 10080 # 7 days, in minutes
 # Named exceptions for security fixes only (decision-9 point 4), each removed once 7 days old.
-minimumReleaseAgeExclude:
-  # Playwright 1.64.0 fixes Firefox navigations never resolving on a page that sends COOP (playwright#42731,
-  # task-92); an exception the owner granted on 2026-10-14, a few hours before it was 7 days old. Removed from
-  # 2026-10-14 20:44 UTC on.
-  - '@playwright/test@1.64.0'
-  - 'playwright@1.64.0'
-  - 'playwright-core@1.64.0'
+minimumReleaseAgeExclude: []
 strictDepBuilds: true
 blockExoticSubdeps: true
 # esbuild comes with Storybook; its install script is not run, as it works from its platform package
