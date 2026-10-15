@@ -3,9 +3,10 @@ id: TASK-91.11
 title: >-
   An audit entry can be overwritten with INSERT OR REPLACE, past the append-only
   triggers
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-15 06:51'
+updated_date: '2026-10-15 07:15'
 labels:
   - bug
 dependencies: []
@@ -21,5 +22,5 @@ Found 2026-10-15 while designing S4 step 8: SQLite does not fire delete triggers
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AC-D-10-1: an INSERT OR REPLACE of an existing audit entry is refused, tried directly with SQL
+- [x] #1 AC-D-10-1: an INSERT OR REPLACE of an existing audit entry is refused, tried directly with SQL
 <!-- AC:END -->

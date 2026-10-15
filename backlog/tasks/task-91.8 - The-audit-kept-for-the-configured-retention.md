@@ -1,10 +1,10 @@
 ---
 id: TASK-91.8
 title: The audit kept for the configured retention
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-14 13:01'
-updated_date: '2026-10-15 06:54'
+updated_date: '2026-10-15 07:15'
 labels: []
 dependencies: []
 parent_task_id: TASK-91

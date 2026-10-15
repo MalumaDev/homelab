@@ -31,6 +31,8 @@ describe('the api module', () => {
     const api = createApi({ release: '1.0.0', fetcher: recording([]).fetcher })
     expect(Object.keys(api).toSorted()).toEqual([
       'answerInvitation',
+      'audit',
+      'auditExportAddress',
       'checkCollection',
       'children',
       'collab',

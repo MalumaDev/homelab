@@ -33,6 +33,7 @@ import type { ImportResult } from '@homelab/contract/archive'
 import type { Attachment } from '@homelab/contract/attachments'
 import type { Overlap } from '@homelab/contract/overlaps'
 import type { Version, VersionList, VersionSummary } from '@homelab/contract/history'
+import type { AuditFilters, AuditList } from '@homelab/contract/audit'
 
 type Fetcher = (path: string, init: RequestInit) => Promise<Response>
 
@@ -111,6 +112,15 @@ const sent = async (
     parsed: xhr.responseText === '' ? undefined : JSON.parse(xhr.responseText),
   }
 }
+
+// The audit's filters as a query, those not set left out.
+const auditQuery = (filters: AuditFilters, more: Readonly<Record<string, string>>): string =>
+  new URLSearchParams({
+    ...Object.fromEntries(
+      Object.entries(filters).filter((entry): entry is [string, string] => entry[1] !== undefined),
+    ),
+    ...more,
+  }).toString()
 
 export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => {
   let stale = false
@@ -223,6 +233,14 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
         file,
         onProgress,
       ),
+    // The audit, for administrators (FR-D-11): a page of entries before a number, and the address of what the
+    // same filters export as CSV.
+    audit: async (filters: AuditFilters, before?: number) =>
+      request<AuditList>(
+        'GET',
+        `/api/audit?${auditQuery(filters, before === undefined ? {} : { before: String(before) })}`,
+      ),
+    auditExportAddress: (filters: AuditFilters) => `/api/audit/export?${auditQuery(filters, {})}`,
     // A document's history (FR-D-03 to FR-D-05): its newest versions, one version's content, one restored.
     versions: async (documentId: string) =>
       request<VersionList>('GET', `/api/documents/${id(documentId)}/versions?limit=200`),

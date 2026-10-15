@@ -36,3 +36,11 @@ export const suggestionBox =
   'fixed z-50 grid max-h-64 w-56 overflow-y-auto rounded-panel border border-line bg-raised p-1 text-[14px] text-ink shadow-raise outline-none'
 export const suggestionItem =
   'flex min-h-8 cursor-default items-center gap-2 rounded-control px-2 outline-none data-selected:bg-sunken'
+
+// A table's header cell and cell, as the prototype's administration tables (admin.css).
+export const tableHead =
+  'border-b border-line bg-sunken px-3 py-2.5 text-start text-[12px] font-semibold uppercase tracking-wide text-muted'
+export const tableCell = 'border-b border-line px-3 py-2.5 align-middle'
+
+// Text that says less than its neighbours: a value no longer there.
+export const mutedText = 'text-muted'

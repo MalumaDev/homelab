@@ -7,6 +7,10 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#: src/views/audit.tsx
+msgid "(gone)"
+msgstr "(gone)"
+
 #: src/views/overlaps.tsx
 msgid "{count} paragraphs you changed were also changed outside homelab. Both versions are kept in the text, one after the other."
 msgstr "{count} paragraphs you changed were also changed outside homelab. Both versions are kept in the text, one after the other."
@@ -125,6 +129,10 @@ msgstr "Accept"
 msgid "Accepted"
 msgstr "Accepted"
 
+#: src/views/audit.tsx
+msgid "Accepted an invitation"
+msgstr "Accepted an invitation"
+
 #: src/views/access/access-editor.tsx
 msgid "Access for {name}"
 msgstr "Access for {name}"
@@ -137,6 +145,10 @@ msgstr "Access for people added"
 #: src/shell/account-menu.tsx
 msgid "Account: {0}"
 msgstr "Account: {0}"
+
+#: src/views/audit.tsx
+msgid "Action"
+msgstr "Action"
 
 #: src/shell/sidebar-tree.tsx
 msgid "Actions for {title}"
@@ -167,6 +179,14 @@ msgstr "Add tags"
 msgid "Added"
 msgstr "Added"
 
+#: src/views/audit.tsx
+msgid "Administration"
+msgstr "Administration"
+
+#: src/views/audit.tsx
+msgid "Agent"
+msgstr "Agent"
+
 #: src/views/editor/docbar.tsx
 msgid "Also here: {names}"
 msgstr "Also here: {names}"
@@ -174,6 +194,14 @@ msgstr "Also here: {names}"
 #: src/views/documents.tsx
 msgid "An empty document"
 msgstr "An empty document"
+
+#: src/views/audit.tsx
+msgid "Any agent"
+msgstr "Any agent"
+
+#: src/views/audit.tsx
+msgid "Any member"
+msgstr "Any member"
 
 #: src/views/sharing.tsx
 msgid "Anyone with the link reads this document, without signing in: not its children, comments or history."
@@ -186,6 +214,10 @@ msgstr "Anyone with the link reads this document, without signing in: not its ch
 msgid "Archive"
 msgstr "Archive"
 
+#: src/views/audit.tsx
+msgid "Archived a document"
+msgstr "Archived a document"
+
 #: src/views/lifecycle.tsx
 msgid "Archived documents are hidden from the tree; they can be unarchived."
 msgstr "Archived documents are hidden from the tree; they can be unarchived."
@@ -194,9 +226,26 @@ msgstr "Archived documents are hidden from the tree; they can be unarchived."
 msgid "As the level above"
 msgstr "As the level above"
 
+#: src/views/audit.tsx
+msgid "Ask an administrator if you need something changed here."
+msgstr "Ask an administrator if you need something changed here."
+
 #: src/ui/title-field.tsx
 msgid "At most {documentTitleLimit} characters."
 msgstr "At most {documentTitleLimit} characters."
+
+#: src/views/audit.tsx
+msgid "Attached a file"
+msgstr "Attached a file"
+
+#: src/shell/account-menu.tsx
+#: src/views/audit.tsx
+msgid "Audit"
+msgstr "Audit"
+
+#: src/views/audit.tsx
+msgid "Audit entries"
+msgstr "Audit entries"
 
 #: src/views/overlaps.tsx
 msgid "Before"
@@ -254,9 +303,37 @@ msgstr "Cancel"
 msgid "Centre"
 msgstr "Centre"
 
+#: src/views/audit.tsx
+msgid "Changed a collection's roles"
+msgstr "Changed a collection's roles"
+
+#: src/views/audit.tsx
+msgid "Changed a document's cover"
+msgstr "Changed a document's cover"
+
+#: src/views/audit.tsx
+msgid "Changed a document's permissions"
+msgstr "Changed a document's permissions"
+
+#: src/views/audit.tsx
+msgid "Changed a document's tags"
+msgstr "Changed a document's tags"
+
+#: src/views/audit.tsx
+msgid "Changed a tag's colour"
+msgstr "Changed a tag's colour"
+
+#: src/views/audit.tsx
+msgid "Changed an icon"
+msgstr "Changed an icon"
+
 #: src/views/overlaps.tsx
 msgid "Changed outside"
 msgstr "Changed outside"
+
+#: src/views/audit.tsx
+msgid "Changed the settings"
+msgstr "Changed the settings"
 
 #: src/views/editor/docbar.tsx
 msgid "Check for updates now"
@@ -265,6 +342,10 @@ msgstr "Check for updates now"
 #: src/views/editor/docbar.tsx
 msgid "Checking…"
 msgstr "Checking…"
+
+#: src/views/audit.tsx
+msgid "Clear filters"
+msgstr "Clear filters"
 
 #: src/views/access/access-dialogs.tsx
 #: src/views/history.tsx
@@ -329,6 +410,22 @@ msgstr "Create template"
 msgid "Created {created} · {0}"
 msgstr "Created {created} · {0}"
 
+#: src/views/audit.tsx
+msgid "Created a collection"
+msgstr "Created a collection"
+
+#: src/views/audit.tsx
+msgid "Created a document"
+msgstr "Created a document"
+
+#: src/views/audit.tsx
+msgid "Created a public link"
+msgstr "Created a public link"
+
+#: src/views/audit.tsx
+msgid "Created a template"
+msgstr "Created a template"
+
 #: src/views/history.tsx
 msgid "Current ({number})"
 msgstr "Current ({number})"
@@ -344,6 +441,10 @@ msgstr "Database"
 #: src/views/invitations.tsx
 msgid "Decline"
 msgstr "Decline"
+
+#: src/views/audit.tsx
+msgid "Declined an invitation"
+msgstr "Declined an invitation"
 
 #: src/views/editor/float-bar.tsx
 msgid "Decorative"
@@ -373,9 +474,21 @@ msgstr "Delete the template {title}?"
 msgid "Delete this document and every document under it for good? This cannot be undone."
 msgstr "Delete this document and every document under it for good? This cannot be undone."
 
+#: src/views/audit.tsx
+msgid "Deleted a document"
+msgstr "Deleted a document"
+
+#: src/views/audit.tsx
+msgid "Deleted a template"
+msgstr "Deleted a template"
+
 #: src/views/editor/float-bar.tsx
 msgid "Describe the image"
 msgstr "Describe the image"
+
+#: src/views/audit.tsx
+msgid "Described a collection"
+msgstr "Described a collection"
 
 #: src/views/description-editor.tsx
 msgid "Description"
@@ -393,6 +506,11 @@ msgstr "Divider"
 msgid "Document"
 msgstr "Document"
 
+#. placeholder {0}: filters.document.title
+#: src/views/audit.tsx
+msgid "Document: {0}"
+msgstr "Document: {0}"
+
 #: src/views/archive.tsx
 msgid "Documents imported: {count}."
 msgstr "Documents imported: {count}."
@@ -402,6 +520,7 @@ msgid "Documents in the trash are hidden everywhere until they are restored."
 msgstr "Documents in the trash are hidden everywhere until they are restored."
 
 #: src/views/access/access-dialogs.tsx
+#: src/views/audit.tsx
 #: src/views/tags.tsx
 msgid "Done"
 msgstr "Done"
@@ -443,6 +562,10 @@ msgstr "Emoji names: <0>emojibase-data</0> (MIT), from the <1>Unicode CLDR</1> d
 msgid "English"
 msgstr "English"
 
+#: src/views/audit.tsx
+msgid "Every action"
+msgstr "Every action"
+
 #: src/views/new-collection.tsx
 msgid "Every document is a markdown file and every version is a commit, readable with git alone. The editor offers what plain markdown writes. It cannot be changed later."
 msgstr "Every document is a markdown file and every version is a commit, readable with git alone. The editor offers what plain markdown writes. It cannot be changed later."
@@ -452,17 +575,45 @@ msgstr "Every document is a markdown file and every version is a commit, readabl
 msgid "Every member"
 msgstr "Every member"
 
+#: src/views/audit.tsx
+msgid "Every sign-in and every change: who did it, when, and how it ended. Entries cannot be changed."
+msgstr "Every sign-in and every change: who did it, when, and how it ended. Entries cannot be changed."
+
 #: src/views/archive.tsx
 msgid "Export"
 msgstr "Export"
+
+#: src/views/audit.tsx
+msgid "Export as CSV"
+msgstr "Export as CSV"
 
 #: src/shell/document-actions.tsx
 msgid "Export as HTML"
 msgstr "Export as HTML"
 
+#: src/views/audit.tsx
+msgid "Exported a collection"
+msgstr "Exported a collection"
+
+#: src/views/audit.tsx
+msgid "Exported a document"
+msgstr "Exported a document"
+
+#: src/views/audit.tsx
+msgid "Exported the audit"
+msgstr "Exported the audit"
+
+#: src/views/audit.tsx
+msgid "Failed"
+msgstr "Failed"
+
 #: src/views/editor/editor.tsx
 msgid "File"
 msgstr "File"
+
+#: src/views/audit.tsx
+msgid "Filter the audit"
+msgstr "Filter the audit"
 
 #: src/views/editor/editor.tsx
 msgid "Footnote"
@@ -471,6 +622,10 @@ msgstr "Footnote"
 #: src/views/editor/float-bar.tsx
 msgid "Formatting"
 msgstr "Formatting"
+
+#: src/views/audit.tsx
+msgid "From"
+msgstr "From"
 
 #: src/ui/git-mark.tsx
 msgid "Git"
@@ -553,6 +708,10 @@ msgstr "Image description"
 msgid "Import an archive"
 msgstr "Import an archive"
 
+#: src/views/audit.tsx
+msgid "Imported into a collection"
+msgstr "Imported into a collection"
+
 #: src/shell/access.tsx
 msgid "In at once"
 msgstr "In at once"
@@ -576,6 +735,10 @@ msgstr "Invite"
 #: src/shell/access.tsx
 msgid "Invite to {name}"
 msgstr "Invite to {name}"
+
+#: src/views/audit.tsx
+msgid "Invited someone"
+msgstr "Invited someone"
 
 #: src/views/move-confirm.tsx
 msgid "It goes into another collection: the people who may read it can change."
@@ -653,6 +816,10 @@ msgstr "Leave this collection"
 msgid "Left"
 msgstr "Left"
 
+#: src/views/audit.tsx
+msgid "Left a collection"
+msgstr "Left a collection"
+
 #: src/shell/account-menu.tsx
 msgid "Light"
 msgstr "Light"
@@ -671,6 +838,7 @@ msgstr "Link copied."
 
 #: src/shell/sidebar-tree.tsx
 #: src/ui/feedback.tsx
+#: src/views/audit.tsx
 #: src/views/history.tsx
 msgid "Loading…"
 msgstr "Loading…"
@@ -703,6 +871,14 @@ msgstr "Move to trash"
 #: src/shell/sidebar-tree.tsx
 msgid "Move up"
 msgstr "Move up"
+
+#: src/views/audit.tsx
+msgid "Moved a document"
+msgstr "Moved a document"
+
+#: src/views/audit.tsx
+msgid "Moved a document to the trash"
+msgstr "Moved a document to the trash"
 
 #: src/views/move-confirm.tsx
 msgid "Moving a document between a git collection and a database collection is not possible yet."
@@ -741,11 +917,20 @@ msgstr "No block of that name."
 msgid "No colour"
 msgstr "No colour"
 
+#: src/views/audit.tsx
+msgid "No entries match these filters."
+msgstr "No entries match these filters."
+
+#: src/views/audit.tsx
+msgid "No entries yet."
+msgstr "No entries yet."
+
 #: src/views/icon-picker.tsx
 msgid "No icon matches “{typed}”."
 msgstr "No icon matches “{typed}”."
 
 #: src/views/access/access-editor.tsx
+#: src/views/audit.tsx
 msgid "No one found."
 msgstr "No one found."
 
@@ -789,6 +974,11 @@ msgstr "Offline: reconnecting…"
 msgid "Only editors restore a version."
 msgstr "Only editors restore a version."
 
+#. placeholder {0}: entry.target.title
+#: src/views/audit.tsx
+msgid "Only entries about {0}"
+msgstr "Only entries about {0}"
+
 #: src/views/access/access-dialogs.tsx
 msgid "Only these people and groups"
 msgstr "Only these people and groups"
@@ -812,6 +1002,10 @@ msgstr "Orange"
 #: src/views/editor/float-bar.tsx
 msgid "Orange text"
 msgstr "Orange text"
+
+#: src/views/audit.tsx
+msgid "Outcome"
+msgstr "Outcome"
 
 #: src/views/editor/float-bar.tsx
 msgid "Outdent"
@@ -876,6 +1070,10 @@ msgstr "Purple text"
 msgid "Quote"
 msgstr "Quote"
 
+#: src/views/audit.tsx
+msgid "Read the audit"
+msgstr "Read the audit"
+
 #: src/views/editor/docbar.tsx
 msgid "Read-only"
 msgstr "Read-only"
@@ -898,6 +1096,10 @@ msgstr "Red"
 msgid "Red text"
 msgstr "Red text"
 
+#: src/views/audit.tsx
+msgid "Refused"
+msgstr "Refused"
+
 #: src/ui/reload-prompt.tsx
 msgid "Reload"
 msgstr "Reload"
@@ -918,6 +1120,12 @@ msgstr "Remove cover"
 msgid "Remove icon"
 msgstr "Remove icon"
 
+#. placeholder {0}: filters.document.title
+#. placeholder {0}: filters.member.name
+#: src/views/audit.tsx
+msgid "Remove the filter on {0}"
+msgstr "Remove the filter on {0}"
+
 #: src/views/tags.tsx
 msgid "Remove the tag {name}"
 msgstr "Remove the tag {name}"
@@ -935,6 +1143,14 @@ msgstr "Rename"
 #: src/shell/sidebar.tsx
 msgid "Rename {askedTitle}"
 msgstr "Rename {askedTitle}"
+
+#: src/views/audit.tsx
+msgid "Renamed a collection"
+msgstr "Renamed a collection"
+
+#: src/views/audit.tsx
+msgid "Renamed a document"
+msgstr "Renamed a document"
 
 #: src/views/overlaps.tsx
 msgid "Resolve"
@@ -957,6 +1173,14 @@ msgstr "Restore version {from}"
 msgid "Restore version {from}? It is recorded as version {next}; every later version stays in the history."
 msgstr "Restore version {from}? It is recorded as version {next}; every later version stays in the history."
 
+#: src/views/audit.tsx
+msgid "Restored a document"
+msgstr "Restored a document"
+
+#: src/views/audit.tsx
+msgid "Restored a version"
+msgstr "Restored a version"
+
 #. placeholder {0}: version.restoredFrom
 #: src/views/history.tsx
 msgid "restored from version {0}"
@@ -978,6 +1202,10 @@ msgstr "Revoke the link to {title}"
 msgid "Revoke the link? It stops working at once, and whoever opens it is told the share no longer exists."
 msgstr "Revoke the link? It stops working at once, and whoever opens it is told the share no longer exists."
 
+#: src/views/audit.tsx
+msgid "Revoked a public link"
+msgstr "Revoked a public link"
+
 #: src/views/editor/float-bar.tsx
 msgid "Right"
 msgstr "Right"
@@ -993,6 +1221,10 @@ msgstr "Save description"
 #: src/views/editor/docbar.tsx
 msgid "Saved"
 msgstr "Saved"
+
+#: src/views/audit.tsx
+msgid "Saved a version"
+msgstr "Saved a version"
 
 #: src/views/editor/docbar.tsx
 msgid "Saving…"
@@ -1016,9 +1248,21 @@ msgstr "Shared"
 msgid "Shared with you to read, without signing in"
 msgstr "Shared with you to read, without signing in"
 
+#: src/views/audit.tsx
+msgid "Show older entries"
+msgstr "Show older entries"
+
 #: src/shell/account-menu.tsx
 msgid "Sign out"
 msgstr "Sign out"
+
+#: src/views/audit.tsx
+msgid "Signed in"
+msgstr "Signed in"
+
+#: src/views/audit.tsx
+msgid "Signed out"
+msgstr "Signed out"
 
 #: src/ui/feedback.tsx
 msgid "Something went wrong."
@@ -1051,6 +1295,10 @@ msgstr "Table"
 #: src/views/tags.tsx
 msgid "Tags"
 msgstr "Tags"
+
+#: src/views/audit.tsx
+msgid "Target"
+msgstr "Target"
 
 #: src/views/editor/editor.tsx
 msgid "Task list"
@@ -1112,6 +1360,10 @@ msgstr "Third-party works"
 msgid "This archive is {archive} MB; an import may be at most {most} MB. Split it, or ask an administrator to raise the limit."
 msgstr "This archive is {archive} MB; an import may be at most {most} MB. Split it, or ask an administrator to raise the limit."
 
+#: src/views/audit.tsx
+msgid "This area is for administrators"
+msgstr "This area is for administrators"
+
 #: src/views/documents.tsx
 msgid "This collection has no documents yet."
 msgstr "This collection has no documents yet."
@@ -1145,9 +1397,18 @@ msgstr "This link no longer works"
 msgid "This would give someone more than the level above gives them."
 msgstr "This would give someone more than the level above gives them."
 
+#. placeholder {0}: entry.agent
+#: src/views/audit.tsx
+msgid "through agent {0}"
+msgstr "through agent {0}"
+
 #: src/ui/title-field.tsx
 msgid "Title"
 msgstr "Title"
+
+#: src/views/audit.tsx
+msgid "To"
+msgstr "To"
 
 #: src/views/archive.tsx
 msgid "Too many imports from here in the last minute. Try again in a minute."
@@ -1196,6 +1457,14 @@ msgstr "Versions"
 msgid "Waiting for an answer"
 msgstr "Waiting for an answer"
 
+#: src/views/audit.tsx
+msgid "When"
+msgstr "When"
+
+#: src/views/audit.tsx
+msgid "Who"
+msgstr "Who"
+
 #: src/views/access/access-dialogs.tsx
 msgid "Who can edit"
 msgstr "Who can edit"
@@ -1212,9 +1481,18 @@ msgstr "Who can read and edit {title}"
 msgid "Who has access"
 msgstr "Who has access"
 
+#. placeholder {0}: filters.member.name
+#: src/views/audit.tsx
+msgid "Who: {0}"
+msgstr "Who: {0}"
+
 #: src/views/history.tsx
 msgid "with"
 msgstr "with"
+
+#: src/views/audit.tsx
+msgid "Withdrew an invitation"
+msgstr "Withdrew an invitation"
 
 #: src/shell/account-menu.tsx
 msgid "Wrap long titles in the tree"
