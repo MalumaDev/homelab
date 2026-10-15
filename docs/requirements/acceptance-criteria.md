@@ -440,7 +440,7 @@ or delete one through the system, then there is no way to do so.
 
 **AC-D-10-2 (FR-D-10)** Given a retention of 30 days and audit entries 40 and 20 days old, when the daily
 removal runs, then the 40-day-old entries are gone and the 20-day-old ones kept; given no retention set, then
-every entry is kept; and a removal of any entry within the retention is still refused.
+every entry is kept; given a retention under 30 days, then the server refuses to start; and a removal of any entry within the retention is still refused.
 
 **AC-D-11-1 (FR-D-11)** Given audit entries from two members and an agent, when an administrator
 filters by the agent and a date range, then only that agent's entries in that range are shown, and

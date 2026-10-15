@@ -97,7 +97,7 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-D-07 | The audit records every sign-in and sign-out, every change to documents (create, new version, rename, move, archive, trash, restore, delete), to permissions, share links, attachments, templates and collections, every access request, export and import, and every administration action (git sync, SSH hosts, MCP tokens). | D2 | LD-013 |
 | FR-D-08 | Each audit entry holds the time, the actor (a member, or an agent with the member it acts for), the action, its target and its outcome. It holds no document content, secret or token. | D2 | LD-013, CON-009, AGENTS.md §9 |
 | FR-D-09 | An action that changes content or permissions is not carried out if its audit entry cannot be written. | D2 | owner (OQ-021) |
-| FR-D-10 | Audit entries cannot be changed or deleted from the system. They are kept for a configured time (forever by default); once a day the system removes the entries older than that time, and no other. | D2 | owner (OQ-022); removal once a day, owner 2026-10-14 (S4 plan) |
+| FR-D-10 | Audit entries cannot be changed or deleted from the system. They are kept for a configured time, at least 30 days (forever by default); once a day the system removes the entries older than that time, and no other. | D2 | owner (OQ-022); removal once a day, owner 2026-10-14 (S4 plan); at least 30 days, owner 2026-10-15 (S4 step 8) |
 | FR-D-11 | Administrators view the audit, filter it by actor (member or agent), document, action and date, and export what the filters show as a CSV file. | D2 | stakeholders.md, administrator; CSV, owner 2026-10-14 (S4 plan) |
 
 ## E. Working together

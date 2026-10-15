@@ -66,4 +66,17 @@ describe('configuration', () => {
     )
     expect(config.oidc.clientSecret).toBe('from-file')
   })
+
+  test('AC-D-10-2 the audit kept forever unless a retention of at least 30 days is set', () => {
+    expect(loadConfig(complete, noFiles).auditRetentionDays).toBeUndefined()
+    expect(
+      loadConfig({ ...complete, HOMELAB_AUDIT_RETENTION_DAYS: '' }, noFiles).auditRetentionDays,
+    ).toBeUndefined()
+    expect(
+      loadConfig({ ...complete, HOMELAB_AUDIT_RETENTION_DAYS: '30' }, noFiles).auditRetentionDays,
+    ).toBe(30)
+    expect(problemsOf({ ...complete, HOMELAB_AUDIT_RETENTION_DAYS: '29' })).toEqual([
+      'HOMELAB_AUDIT_RETENTION_DAYS: missing or not valid',
+    ])
+  })
 })

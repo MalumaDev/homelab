@@ -37,6 +37,11 @@ export interface Audit {
   target_kind: string;
 }
 
+export interface AuditPurge {
+  cutoff: string | null;
+  id: Generated<number | null>;
+}
+
 export interface CollectionOrder {
   collection_id: string;
   member_id: string;
@@ -189,6 +194,7 @@ export interface DB {
   attachment_refs: AttachmentRefs;
   attachments: Attachments;
   audit: Audit;
+  audit_purge: AuditPurge;
   collection_order: CollectionOrder;
   collections: Collections;
   document_tags: DocumentTags;
