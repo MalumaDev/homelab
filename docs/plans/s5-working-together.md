@@ -1,0 +1,122 @@
+# S5: working together
+
+Status: Approved by the owner, 2026-10-15, with the seven proposals as written, after the research the owner asked for. Task: task-97 (S5a: subtasks task-97.1 to task-97.10).
+
+The fifth slice of [implementation-plan.md](implementation-plan.md): members work on documents together beyond
+typing at once. They comment on a passage or a whole document, reply and react; mention members and groups in
+comments and in documents; follow documents; are told in the system of what concerns them; and see who someone
+is from their name. Then the home gathers a member's pinned, recent and own documents under a greeting; a
+member asks for access to a document they cannot read; and the owner of a personal collection asks to make it
+shared. Every step that changes how the interface looks updates its stories and republishes the review
+catalogue (`frontend.md`).
+
+**Exit:** a reader comments on a passage and on the whole document, another replies and reacts, and the
+comment stays on its passage while the text around it changes, or stays on the document, marked detached, once
+the passage is gone; its author or an administrator deletes it, nobody else; `@` in a comment or a document
+offers members and groups, and a mention notifies them once, in a document only when it is added; a member
+following a document is told of a new version by someone else; notifications reach only members who may read
+the document, are listed newest first with the unread count, and are marked read; a name shows its card; the
+home greets the member and shows their pins, recent and created documents; a member asks for access and every
+administrator is told; an owner asks to make a personal collection shared and an administrator approves it; all
+of it in the agreed design, in Italian and English, by keyboard, at 360 px.
+
+How each step is done: [`workflow.md`](../engineering/workflow.md) §2; how code is written:
+[`backend.md`](../engineering/backend.md), [`frontend.md`](../engineering/frontend.md); how tests are
+written: [`testing.md`](../engineering/testing.md).
+
+## What the owner decides before the plan
+
+The research for this plan (FR-A-14, FR-B-21, FR-C-15, FR-E-01 to FR-E-15 and their criteria; the prototype's
+comments rail, mention list, notifications, follow and pin, home, person card and access screen; the editor's
+mention since S3a) found seven points only the owner can settle. Each has a proposal.
+
+| Question | Proposal | What it changes |
+|---|---|---|
+| S5 holds 18 requirements, more than any slice so far | **Two plans, as S2 and S3**: **S5a**, comments, reactions, mentions, notifications, following and people's cards (this plan's steps); **S5b**, the home, access requests and a personal collection made shared, planned once S5a is done, its missing screens designed first | implementation-plan.md's S5 row in two |
+| Where a comment, and the passage it is on, are kept. A comment is not part of the document: it must not enter its text, versions, git file or exports, and its passage must follow the text as others type (FR-E-04) | **In the database, beside the document**, with its quoted words: a comment's passage held as two Yjs relative positions (its start and end in the shared text), which follow every insertion and deletion; the editor draws the passage from them; a passage whose two positions meet, its text removed, is detached. Yjs and its ProseMirror binding (`@tiptap/y-tiptap`) are already in the product: no new library. A decision records it, checked at sources | A decision; data-model.md (`comments`, `comment_reactions`) |
+| How a comment is written: plain text, or the editor's rich text | **Plain text with mentions and line breaks**, as the prototype's text fields; emoji drawn as everywhere (FR-C-15); at most 4,000 characters | A criterion for FR-E-01 (step 1) |
+| Deleting a comment others replied to. The prototype has no delete (FR-E-03) | **A comment with replies is shown as "This comment was deleted", its replies kept**; one without is gone; a thread whose comments are all deleted is gone. Delete sits in a comment's own menu, asked before, for its author and administrators | A criterion for FR-E-03 (step 1); designed in step 5 |
+| How a group is mentioned in a document's text, which since S3b is also a git file, where a member's mention is a link to `mention:` and their identifier | **`[@Platform team](mention:group:Platform team)`**: the same link with `group:` before the group's name, read back as a group mention; members mentioned keep their identifier | FR-C-01's markdown table (step 1) |
+| How an open page learns of new comments and notifications. The legacy polled; nothing pushes outside a document's real-time connection | **Comments**: a short message on the document's existing real-time connection, after which every page open on it reads the comments again. **Notifications**: the unread count read when a page opens, when its window comes back into focus and every 60 s; push can follow if the owner wants it sooner | NFR (none changed); interfaces.md |
+| Comments in exports and git collections | **Not exported and not in the repository**: an archive and a git file hold documents only (FR-B-13, decision-25); comments stay in the system with their document, and go with it to the trash and back, deleted with it | A criterion for FR-E-01 (step 1) |
+
+### What others do (owner's request, 2026-10-15)
+
+- **A comment's passage.** Two designs are in use. A *mark* in the document's text, carrying the thread's
+  identifier: Tiptap's own Comments extension ([docs](https://tiptap.dev/docs/editor/extensions/functionality/comments)),
+  Outline (its `comment` mark, [source](https://github.com/outline/outline/blob/main/shared/editor/marks/Comment.ts),
+  written to markdown as nothing, so the passage is lost on the way through markdown), BlockNote (a mark, its threads
+  in the same Yjs document, which [its documentation](https://www.blocknotejs.org/docs/features/collaboration/comments)
+  says requires write access to comment), and the legacy (`legacy:shared/content-extensions.ts:46-67`, written into
+  its markdown files as `{anchor:id}…{/anchor}`, `legacy:shared/markdown-io.ts:330-333`, orphaned marks left in the
+  text). Or data *beside* the document, anchored by Yjs relative positions, which y-prosemirror recommends for
+  "cursors, comments, annotations" ([README](https://github.com/yjs/y-prosemirror)), resolved to `null` once their
+  text is gone. For this system the mark fails three ways: a reader, who comments (FR-A-10), has a read-only
+  connection and cannot write a mark into the text; a mark changes the text, so commenting would record versions,
+  show in differences and travel with a restore; and a git file has no place for it (decision-25: the file is the
+  document), so a git document opened from its file would lose every passage. The proposal above stands; it also
+  keeps each comment's quoted words, shown in its thread and kept when it is detached.
+- **Deleting a comment others replied to.** Slack keeps the replies under "This message was deleted"; the Google
+  Drive API keeps a deleted reply as an empty one. The proposal follows them.
+- **Telling an open page.** Products push events over a socket per document and per member (comments to the
+  document's room, notifications to the member's). The proposal pushes comments on the document's existing
+  connection and reads the notification count on opening, on focus and every 60 s; a member's own push channel can
+  follow without changing who is notified (FR-E-11).
+
+Left for S8, each with its agent: AC-E-07-1's agent (a version recorded by an agent) and AC-E-15-1's agent card.
+
+## Criteria
+
+Closed in S5a: AC-E-01-1, AC-E-02-1, AC-E-03-1, AC-E-04-1, AC-E-05-1, AC-E-06-1, AC-E-06-2, AC-E-07-1 (members),
+AC-E-08-1, AC-E-09-1, AC-E-10-1, AC-E-11-1, AC-E-11-2, AC-E-15-1 (members), AC-C-15-1 (comments and reactions),
+and the criteria step 1 adds.
+
+In S5b: AC-A-14-1, AC-A-14-2, AC-B-21-1, AC-B-21-2, AC-E-12-1, AC-E-13-1, AC-E-14-1.
+
+Every new endpoint joins the authorisation matrix (NFR-015) with the roles of S2a; a reader comments (FR-A-10).
+
+## Steps (S5a)
+
+Each step is one subtask of task-97 and one branch (`feature/s5a-<n>-<slug>`). "Starts from" is the first
+failing test; "Verification" is what closes the step besides `make verify`.
+
+| # | Step | Starts from | Closes | Verification |
+|---|---|---|---|---|
+| 1 | **Requirements changed first** (AGENTS.md §8), as the owner settles them above: a comment's text, length and where it is kept; a deleted comment with replies; a group's mention in markdown | (documents) | — | Approved by the owner; `tools/doclint.py trace` |
+| 2 | **A decision**: comments kept beside the document, their passage as Yjs relative positions, checked at sources (Yjs, `@tiptap/y-tiptap`, alternatives such as comment marks in the text) | (decision) | — | Accepted by the owner |
+| 3 | **Comments on the server**: `comments` and `comment_reactions` (a migration); list a document's threads, comment on a passage (its two positions) or the whole document, reply, react from the fixed set and take it back, delete as its author or an administrator; for whoever reads the document; gone with it, kept through the trash; a message on the document's connection when they change | `comments.test.ts` AC-E-01-1, AC-E-02-1, AC-E-03-1 | AC-E-01-1, AC-E-02-1, AC-E-03-1 | The matrix |
+| 4 | **A passage that follows the text**: the positions made from a selection and resolved back in the shared document, detached when they meet; in `editor-schema`, tested with Yjs alone | `anchor.test.ts` AC-E-04-1: words added before, the passage deleted | AC-E-04-1 | Property-style: random edits around a passage never move it onto other words |
+| 5 | **The comments rail** as the prototype: the docbar's toggle with the count, the new comment on a selection from the floating bar (a reader's only button) or on the whole document, threads and replies, reactions with who gave them, the passage marked in the text and reached from it, detached, delete with its question, at 360 px a bottom sheet; by keyboard | Stories of each state (empty, threads, reply, reactions, detached, delete asked, deleted with replies, a reader) | AC-E-01-1 to AC-E-04-1 (interface), AC-C-15-1 (comments) | Stories with axe; the catalogue republished |
+| 6 | **Mentions of groups**: the `@` list of members and groups in a comment and in a document (the directory), a group's mention node and its markdown, the people the mention names (a group's members as of their last sign-in) | `mention.test.ts` (markdown both ways); a story AC-E-05-1 | AC-E-05-1 | The git file of a document mentioning a group, read with git |
+| 7 | **Notifications on the server**: `notifications`, `subscriptions` (migrations); one writer, its channels behind it (the system's list first, FR-E-11), each notification checked against who may read its document when sent, with the title and at most 200 characters; from a mention in a comment, a comment on a document the member commented on, a version of a followed document by someone else, a mention added to a document between two versions; the newest 200 kept; list, unread count, mark one or all read; follow and stop following | `notifications.test.ts` AC-E-06-1, AC-E-06-2, AC-E-07-1 (members), AC-E-08-1, AC-E-09-1, AC-E-10-1, AC-E-11-1, AC-E-11-2 | Those | The matrix; a channel for the test receiving exactly what the list shows |
+| 8 | **Notifications in the interface** as the prototype: the bell with its count, the panel with each notification's sentence, link and time, mark one or all read, the empty state; follow and stop following in the document's More menu; the count read on opening, on focus and every 60 s | Stories (none, unread, read, many); the menu's follow | AC-E-09-1, AC-E-10-1 (interface) | Stories with axe; the catalogue republished |
+| 9 | **People's cards** (FR-E-15): `GET /api/people/{id}?collection=` (name, e-mail, groups, role in the collection, nothing of what the viewer may not read); the card as the prototype from the faces of those present, a comment's author, a mention and a list of people | `people.test.ts` AC-E-15-1 (members); stories | AC-E-15-1 (members) | The matrix; stories with axe |
+| 10 | **End to end and closure**: a reader comments on a passage, a writer replies, reacts and edits around it, then deletes the passage; a mention in a comment and in a document; the bell, read and marked; a card; desktop and 360 px; the plan closed | The end-to-end test of the exit (S5a's part) | The exit's S5a criteria end to end | `make verify`; the plan closed (AGENTS.md §12.2) |
+
+## S5b, planned after S5a
+
+The home (FR-E-12 to FR-E-14: pins, the 30 recent views, created documents, the greeting the prototype already
+designs); access requests (FR-A-14: the requester's screen is designed, the administrator's side is not); a
+personal collection made shared (FR-B-21: not designed). Both missing screens are designed first and shown to the
+owner in the catalogue, as the audit page was in S4.
+
+## Decisions and questions
+
+- Step 2's decision is the only one; no new library.
+- The seven points above are the owner's; step 1 writes them into the requirements before any code.
+- Still open, outside S5: task-87, task-88, task-90, task-93; OQ-034, OQ-035, OQ-036.
+
+## Risks
+
+| Risk | Effect | What reduces it |
+|---|---|---|
+| A passage's positions resolved against a document state that lacks the items they point to (a page not yet synced) | The passage drawn in the wrong place, or detached when it is not | Resolved only once the document is synced; property-style tests on random edits (step 4) |
+| A git document's text replaced from outside (an outside change merged as one Yjs change) | Passages inside a rewritten paragraph detach | Expected and shown as detached (FR-E-04); the merge keeps unchanged blocks, so other passages hold |
+| Notifications for every version of a busy followed document | A flood | A version is recorded at most every 5 minutes while edited (FR-D-02); one notification per version, by its authors |
+| A group mention reaching members who lost access | Content leaked (KP-007) | Each recipient checked against who may read the document when sent (FR-E-08) |
+| Polling every 60 s with many members | Load | One small count query per page; push left for later if needed |
+
+## Evidence
+
+| # | RED | GREEN |
+|---|---|---|
