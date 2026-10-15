@@ -475,6 +475,14 @@ then it is refused; when its author or an administrator deletes it, then it is g
 **AC-E-03-2 (FR-E-03)** Given a comment with a reply, when its author deletes it, then it is shown as
 deleted and the reply is kept; when the reply is deleted too, then the thread is gone.
 
+**AC-E-03-3 (FR-E-03)** Given a thread of a comment and two replies by others, when the first comment's author
+or an administrator deletes the thread, then it is asked first, and then the thread and its replies are gone;
+when the author of a reply tries it, then it is refused.
+
+**AC-E-16-1 (FR-E-16)** Given a thread on a passage, when a reader resolves it, then it is no longer among the
+comments shown and its passage is no longer marked; when the member shows resolved threads, then it is there
+with its replies; when it is reopened, then it is shown and its passage marked again.
+
 **AC-E-04-1 (FR-E-04)** Given a comment on a passage, when words are added before the passage, then
 the comment is still on the passage; when the passage is deleted, then the comment is on the
 document, marked as detached, showing the words it was made on.
