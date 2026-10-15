@@ -2,7 +2,7 @@
 id: decision-26
 title: 'Comments kept beside the document, their passage as Yjs relative positions'
 date: '2026-10-15 15:37'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -39,6 +39,8 @@ relative position (`absolutePositionToRelativePosition`, `relativePositionToAbso
 (`@y/prosemirror` 2.0.0-0) is a pre-release and renames these functions.
 
 ## Decision
+
+Accepted by the owner on 2026-10-15.
 
 1. A comment is a row of `comments` beside its document (document, thread, author, text, the words it was made
    on, its passage, created, deleted, resolved), its reactions rows of `comment_reactions`. Nothing of a comment
