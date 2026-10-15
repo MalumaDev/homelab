@@ -460,6 +460,11 @@ a comma, a quote or a line break quoted as RFC 4180 says, and nothing the filter
 **AC-E-01-1 (FR-E-01)** Given a member who may only read a document, when they comment on a passage
 and on the whole document, and reply to a comment, then all three are shown, the reply in its thread.
 
+**AC-E-01-2 (FR-E-01)** Given a comment of 4,001 characters, when it is posted, then it is refused. Given
+comments on a document of a git collection, when its file is read and the collection exported, then neither
+holds them, and the document's versions are those it had before; when the document is trashed and restored,
+then its comments are back; when it is deleted, then they are gone.
+
 **AC-E-02-1 (FR-E-02)** Given a comment, when a member reacts with "celebrate" and then takes it back,
 then the reaction is shown with their name, and then no longer; a reaction outside the fixed set is
 refused.
@@ -467,12 +472,19 @@ refused.
 **AC-E-03-1 (FR-E-03)** Given a comment, when another member who is not an administrator deletes it,
 then it is refused; when its author or an administrator deletes it, then it is gone.
 
+**AC-E-03-2 (FR-E-03)** Given a comment with a reply, when its author deletes it, then it is shown as
+deleted and the reply is kept; when the reply is deleted too, then the thread is gone.
+
 **AC-E-04-1 (FR-E-04)** Given a comment on a passage, when words are added before the passage, then
 the comment is still on the passage; when the passage is deleted, then the comment is on the
-document, marked as detached.
+document, marked as detached, showing the words it was made on.
 
 **AC-E-05-1 (FR-E-05)** Given members and groups, when a member types `@` and part of a name in a
 comment or a document, then the matching members and groups are offered.
+
+**AC-E-05-2 (FR-E-05, FR-C-01)** Given a document mentioning a group, then the mention names the group in the
+system; given a document of a git collection mentioning a group, when its file is read with a text editor,
+then the mention is the text `@` and the group's name.
 
 **AC-E-06-1 (FR-E-06)** Given a group of three members, when one of them is mentioned in a comment by
 another and the group is mentioned too, then the third is notified once.
