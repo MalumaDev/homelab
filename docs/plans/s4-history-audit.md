@@ -1,6 +1,6 @@
 # S4: history and audit
 
-Status: Done, 2026-10-15 (approved by the owner 2026-10-14, with the four proposals as written; the audit's retention and the audit page settled by the owner 2026-10-15). Task: task-91. Open from it, as tasks: task-93 (Chromium's ERR_NO_BUFFER_SPACE, once), task-94 (a WebKit click past sign-out, once), task-95 (Read-only told to an editor while a document opens); earlier: task-87, task-88, task-90; left for their slices: an agent's versions and entries (S8), access requests' entries (S5), git sync's and SSH hosts' (S9), administration's other panels (S9); the history read past its newest 200 versions when a document has more.
+Status: Done, 2026-10-15 (approved by the owner 2026-10-14, with the four proposals as written; the audit's retention and the audit page settled by the owner 2026-10-15). Task: task-91. Open from it, as tasks: task-93 (Chromium's ERR_NO_BUFFER_SPACE, once), task-94 (a WebKit click past sign-out, once), task-95 (Read-only told to an editor while a document opens, fixed 2026-10-15 after S4); earlier: task-87, task-88, task-90; left for their slices: an agent's versions and entries (S8), access requests' entries (S5), git sync's and SSH hosts' (S9), administration's other panels (S9); the history read past its newest 200 versions when a document has more.
 
 The fourth slice of [implementation-plan.md](implementation-plan.md): a document's versions, recorded since S3a
 (FR-D-01, FR-D-02) and, in a git collection, committed since S3b, become something a member reads: the list of

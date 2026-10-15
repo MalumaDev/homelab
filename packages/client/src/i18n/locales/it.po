@@ -995,6 +995,10 @@ msgstr "Una collezione personale la vedi solo tu, insieme a chi inviti. È priva
 msgid "Open navigation"
 msgstr "Apri la navigazione"
 
+#: src/views/editor/docbar.tsx
+msgid "Opening…"
+msgstr "Apertura…"
+
 #: src/views/tags.tsx
 msgid "Orange"
 msgstr "Arancione"

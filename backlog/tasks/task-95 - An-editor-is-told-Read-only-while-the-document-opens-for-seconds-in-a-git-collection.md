@@ -3,9 +3,10 @@ id: TASK-95
 title: >-
   An editor is told Read-only while the document opens, for seconds in a git
   collection
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-15 10:19'
+updated_date: '2026-10-15 10:45'
 labels:
   - bug
 dependencies: []
@@ -20,5 +21,5 @@ Found 2026-10-15 in S4 step 10's exit test. The client's real-time hook starts w
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 While a document opens, an editor is never told Read-only, and nothing typed is lost
+- [x] #1 While a document opens, an editor is never told Read-only, and nothing typed is lost
 <!-- AC:END -->

@@ -39,7 +39,8 @@ export const useCollab = (
   const [provider, setProvider] = useState<HocuspocusProvider>()
   const [connected, setConnected] = useState(false)
   const [unsynced, setUnsynced] = useState(0)
-  const [readOnly, setReadOnly] = useState(true)
+  // Unknown until a ticket says: the document is opening, and takes no typing meanwhile (AC-C-09-3).
+  const [readOnly, setReadOnly] = useState<boolean>()
   const [lostEdit, setLostEdit] = useState(false)
   const [others, setOthers] = useState<readonly Other[]>([])
   const [outsideChanges, setOutsideChanges] = useState(0)
@@ -112,13 +113,14 @@ export const useCollab = (
 
   const status: SaveStatus = saveStatus({
     lostEdit,
+    known: readOnly !== undefined,
     connected,
-    readOnly,
+    readOnly: readOnly ?? true,
     unsynced,
     own: Y.decodeStateVector(Y.encodeStateVector(document)).get(document.clientID) ?? 0,
     stored,
   })
-  return { document, provider, status, readOnly, others, outsideChanges }
+  return { document, provider, status, readOnly: readOnly ?? true, others, outsideChanges }
 }
 
 // A member's colour for their cursor and name in others' editors: dark enough for white text (4.5:1), the same

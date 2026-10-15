@@ -24,6 +24,14 @@ export const Saving: Story = {
   },
 }
 
+export const Opening: Story = {
+  name: 'AC-C-09-3 while the document opens, the bar says so, not read-only',
+  args: { status: 'opening' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('status')).toHaveTextContent('Opening…')
+  },
+}
+
 export const ReadOnly: Story = {
   args: { status: 'read-only' },
   play: async ({ canvas }) => {

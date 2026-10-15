@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { saveStatus } from './save-status.ts'
 
-const connected = { lostEdit: false, connected: true, readOnly: false, unsynced: 0 }
+const connected = { lostEdit: false, known: true, connected: true, readOnly: false, unsynced: 0 }
 
 // What the document's bar says (FR-C-09, AC-C-09-2; NFR-030): saved only once the server has stored the change.
 describe('the save status', () => {
@@ -20,5 +20,24 @@ describe('the save status', () => {
     expect(saveStatus({ ...connected, lostEdit: true, own: 3, stored: 0 })).toBe(
       'no-longer-editable',
     )
+  })
+
+  test('AC-C-09-3 until the ticket says whether the member may write, the document is opening, not read-only', () => {
+    expect(saveStatus({ ...connected, known: false, readOnly: true, own: 0, stored: 0 })).toBe(
+      'opening',
+    )
+    expect(
+      saveStatus({
+        ...connected,
+        known: false,
+        connected: false,
+        readOnly: true,
+        own: 0,
+        stored: 0,
+      }),
+    ).toBe('opening')
+    // Known, a reader's document is read-only; once known, a connection lost later is offline.
+    expect(saveStatus({ ...connected, readOnly: true, own: 0, stored: 0 })).toBe('read-only')
+    expect(saveStatus({ ...connected, connected: false, own: 0, stored: 0 })).toBe('offline')
   })
 })

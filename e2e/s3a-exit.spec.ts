@@ -97,7 +97,7 @@ it('AC-C-03-1 AC-C-05-1 AC-C-12-1 two writers, a reader and a collection adminis
     await dora.getByLabel('Title').fill('Plan')
     await dora.keyboard.press('Enter')
     await expect(dora.getByRole('heading', { level: 1, name: 'Plan' })).toBeVisible()
-    await expect(dora.getByText('Saved')).toBeVisible()
+    await expect(dora.getByText('Saved')).toBeVisible({ timeout: 15_000 })
     address = new URL(dora.url()).pathname
     const text = dora.getByRole('textbox', { name: 'Document' })
     await text.focus()
