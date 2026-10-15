@@ -3,10 +3,10 @@ id: TASK-95
 title: >-
   An editor is told Read-only while the document opens, for seconds in a git
   collection
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-15 10:19'
-updated_date: '2026-10-15 10:45'
+updated_date: '2026-10-15 13:19'
 labels:
   - bug
 dependencies: []
