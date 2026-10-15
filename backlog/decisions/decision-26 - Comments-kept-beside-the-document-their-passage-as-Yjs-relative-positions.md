@@ -50,7 +50,10 @@ relative position (`absolutePositionToRelativePosition`, `relativePositionToAbso
 3. Where the comment is drawn, the browser resolves both positions in the synced document on every change and
    marks the passage with an editor decoration, not a mark. A passage whose positions resolve to nothing, or to
    the same place, is detached (FR-E-04), and shown on the document with the words it was made on, at most 500
-   characters of them.
+   characters of them. Detached is what the browser sees, never stored: measured on 2026-10-15 with
+   Yjs 13.6.33, the whole passage deleted, its two positions meet (detached); the deletion undone, they come back
+   to its words, as Yjs follows restored text; part of it deleted, the passage is what is left; all the text
+   replaced, detached; a whole paragraph removed resolves to nothing (y-prosemirror's README), detached.
 4. A passage holds while its text's Yjs items do: typing around it, a merge of an outside change and a restore
    (which keep unchanged blocks) leave it. When a document's Yjs state is made anew, a git document opened from
    its file with none kept or an archive imported, its passages detach; they are not searched for again.
