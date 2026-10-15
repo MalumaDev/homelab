@@ -157,6 +157,8 @@ export const Done: Story = {
     await expect(within(dialog).getByRole('status')).toHaveTextContent(
       'Version 1 restored as version 4.',
     )
+    // The question's button gone, focus stays in the dialog, on what was done (as the prototype does).
+    await expect(within(dialog).getByRole('status')).toHaveFocus()
     await expect(within(dialog).getByRole('radiogroup')).toHaveTextContent(
       'restored from version 1',
     )

@@ -2,6 +2,7 @@
 import type { Language, Theme, Titles } from '@homelab/contract/identity'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, screen, userEvent } from 'storybook/test'
+import { RouterProvider } from 'react-aria-components'
 import { AccountMenu } from './account-menu.tsx'
 
 const meta = {
@@ -77,7 +78,17 @@ export const WrappingTitles: Story = {
   },
 }
 
+// Where a link would take the member, kept here: the catalogue has no pages to go to.
+const navigate = fn<(path: string, options: unknown) => void>()
+
 export const ForAnAdministrator: Story = {
+  decorators: [
+    (Story) => (
+      <RouterProvider navigate={navigate}>
+        <Story />
+      </RouterProvider>
+    ),
+  ],
   name: 'An administrator turns emoji icons on and finds the audit; other members are offered neither',
   args: {
     me: { ...meta.args.me, isAdmin: true },
@@ -93,6 +104,10 @@ export const ForAnAdministrator: Story = {
       '/admin/audit',
     )
     await expect(screen.getByRole('link', { name: 'About' })).toBeVisible()
+    // Chosen, the menu closes: left open, it covered the page it led to (S4 step 10).
+    await userEvent.click(screen.getByRole('link', { name: 'Audit' }))
+    await expect(navigate).toHaveBeenCalledWith('/admin/audit', undefined)
+    await expect(screen.queryByRole('dialog')).toBeNull()
   },
 }
 

@@ -86,6 +86,11 @@ export const HistoryDialog = ({
   useEffect(() => {
     if (asking) confirm.current?.focus()
   }, [asking])
+  // The question's button gone once a restore is done, focus stays in the dialog, on what was done.
+  const done = useRef<HTMLOutputElement>(null)
+  useEffect(() => {
+    if (restored !== undefined) done.current?.focus()
+  }, [restored])
   const current = versions[0]?.number
   const label = (number: number) => (number === current ? t`Current (${number})` : String(number))
   const who = (version: VersionSummary) =>
@@ -242,7 +247,11 @@ export const HistoryDialog = ({
                   </div>
                 ) : null}
                 {restored === undefined ? null : (
-                  <output className="mx-4 mt-3 flex gap-3 rounded-panel bg-success/10 p-3 text-[14px]">
+                  <output
+                    ref={done}
+                    tabIndex={-1}
+                    className="mx-4 mt-3 flex gap-3 rounded-panel bg-success/10 p-3 text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  >
                     <Check size={18} aria-hidden className="mt-0.5 shrink-0 text-success" />
                     {t`Version ${restored.from} restored as version ${restored.as}.`}
                   </output>
