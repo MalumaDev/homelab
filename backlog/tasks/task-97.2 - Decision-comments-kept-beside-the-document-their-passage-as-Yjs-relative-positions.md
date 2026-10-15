@@ -3,9 +3,10 @@ id: TASK-97.2
 title: >-
   Decision: comments kept beside the document, their passage as Yjs relative
   positions
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-15 13:46'
+updated_date: '2026-10-15 15:37'
 labels: []
 dependencies: []
 parent_task_id: TASK-97

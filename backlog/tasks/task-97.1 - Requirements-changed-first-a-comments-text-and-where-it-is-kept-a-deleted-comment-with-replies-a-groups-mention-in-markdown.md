@@ -3,10 +3,10 @@ id: TASK-97.1
 title: >-
   Requirements changed first: a comment's text and where it is kept, a deleted
   comment with replies, a group's mention in markdown
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-15 13:46'
-updated_date: '2026-10-15 13:53'
+updated_date: '2026-10-15 15:37'
 labels: []
 dependencies: []
 parent_task_id: TASK-97
