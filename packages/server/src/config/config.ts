@@ -69,6 +69,11 @@ const schema = z
     HOMELAB_VERSION_MINUTES: z.coerce.number().positive().default(5),
     // How long after a change real-time editing stores the document, in milliseconds (decision-21 point 5).
     HOMELAB_COLLAB_DEBOUNCE_MS: z.coerce.number().int().positive().default(2000),
+    // How long audit entries are kept, in days, at least 30; empty or unset, forever (FR-D-10).
+    HOMELAB_AUDIT_RETENTION_DAYS: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.coerce.number().int().min(30).optional(),
+    ),
     // Imports per address and minute (NFR-012).
     HOMELAB_IMPORT_RATE: z.coerce.number().int().positive().default(10),
     HOMELAB_OIDC_ISSUER: issuerUrl,
@@ -130,6 +135,7 @@ export const loadConfig = (env: Env, readFile: ReadFile) => {
     },
     uploadRate: settings.HOMELAB_UPLOAD_RATE,
     collabDebounce: settings.HOMELAB_COLLAB_DEBOUNCE_MS,
+    auditRetentionDays: settings.HOMELAB_AUDIT_RETENTION_DAYS,
     oidc: {
       issuer: settings.HOMELAB_OIDC_ISSUER,
       clientId: settings.HOMELAB_OIDC_CLIENT_ID,

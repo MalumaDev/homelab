@@ -25,6 +25,7 @@ import { gitPaths } from './0022-git-paths.ts'
 import { gitAssets } from './0023-git-assets.ts'
 import { outsideChanges } from './0024-outside-changes.ts'
 import { restoredVersions } from './0025-restored-versions.ts'
+import { auditRetention } from './0026-audit-retention.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -52,4 +53,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0023-git-assets': gitAssets,
   '0024-outside-changes': outsideChanges,
   '0025-restored-versions': restoredVersions,
+  '0026-audit-retention': auditRetention,
 }

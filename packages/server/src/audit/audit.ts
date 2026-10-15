@@ -11,6 +11,24 @@ export interface AuditEntry {
   readonly outcome: 'done' | 'refused' | 'failed'
 }
 
+// The entries older than the retention removed, the only removal the audit's triggers let through (FR-D-10,
+// AC-D-10-2): the gate opened to the cutoff, the entries before it deleted and the gate closed, in one
+// transaction. With no retention set, nothing is removed. How many went.
+export const removeExpired = async (
+  db: Kysely<DB>,
+  days: number | undefined,
+  now: () => Date,
+): Promise<number> => {
+  if (days === undefined) return 0
+  const cutoff = new Date(now().getTime() - days * 86_400_000).toISOString()
+  return db.transaction().execute(async (trx) => {
+    await trx.updateTable('audit_purge').set({ cutoff }).where('id', '=', 1).execute()
+    const removed = await trx.deleteFrom('audit').where('at', '<', cutoff).executeTakeFirst()
+    await trx.updateTable('audit_purge').set({ cutoff: null }).where('id', '=', 1).execute()
+    return Number(removed.numDeletedRows)
+  })
+}
+
 // Identifiers and names only, by construction: no content, secret or token value (FR-D-08).
 export const withAudit = async <Result>(
   db: Kysely<DB>,

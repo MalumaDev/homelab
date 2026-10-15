@@ -1,10 +1,10 @@
 ---
 id: TASK-91.7
 title: The audit read and exported as CSV by administrators
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-14 13:01'
-updated_date: '2026-10-14 22:18'
+updated_date: '2026-10-15 06:38'
 labels: []
 dependencies: []
 parent_task_id: TASK-91
