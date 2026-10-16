@@ -5,6 +5,14 @@ import type { ReactionKind } from '@homelab/contract/comments'
 // The fixed set, in the order it is shown (FR-E-02).
 export const reactionKinds: readonly ReactionKind[] = ['like', 'heart', 'celebrate', 'question']
 
+// Each drawn by Twemoji, as every emoji is (decision-20).
+export const reactionEmoji: Readonly<Record<ReactionKind, string>> = {
+  like: '👍',
+  heart: '❤️',
+  celebrate: '🎉',
+  question: '❓',
+}
+
 // When a comment was made, as the member's language writes it.
 export const commentTime = (iso: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))

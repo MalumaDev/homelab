@@ -6,23 +6,18 @@
 // screen, a bottom sheet on a narrow one. A view.
 import type { Comment, ReactionKind, Thread } from '@homelab/contract/comments'
 import { Trans, useLingui } from '@lingui/react/macro'
-import {
-  CircleCheck,
-  CircleHelp,
-  FileText,
-  Heart,
-  type LucideIcon,
-  PartyPopper,
-  RotateCcw,
-  ThumbsUp,
-  Trash2,
-  Unlink,
-  X,
-} from 'lucide-react'
+import { CircleCheck, FileText, RotateCcw, Trash2, Unlink, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button, Form, TextArea, TextField, ToggleButton } from 'react-aria-components'
 import { danger, iconButton, primary, quiet, secondary, textArea } from '../ui/styles.ts'
-import { commentTime, initials, reactionKinds, threadElementId } from './comments-data.ts'
+import { EmojiImage } from '../ui/emoji-text.tsx'
+import {
+  commentTime,
+  initials,
+  reactionEmoji,
+  reactionKinds,
+  threadElementId,
+} from './comments-data.ts'
 
 export interface CommentsRailProps {
   readonly threads: readonly Thread[]
@@ -42,13 +37,6 @@ export interface CommentsRailProps {
   // The passage of a thread shown and selected in the text.
   readonly onGo: (threadId: string) => void
   readonly onClose: () => void
-}
-
-const reactionIcons: Readonly<Record<ReactionKind, LucideIcon>> = {
-  like: ThumbsUp,
-  heart: Heart,
-  celebrate: PartyPopper,
-  question: CircleHelp,
 }
 
 // A text field and its button: a new comment or a reply, emptied once sent.
@@ -185,7 +173,6 @@ const CommentBox = ({
         <div className="flex flex-wrap gap-1">
           {reactionKinds.map((kind) => {
             const by = comment.reactions.find((reaction) => reaction.kind === kind)?.by ?? []
-            const Icon = reactionIcons[kind]
             const name = names[kind]
             const count = by.length
             const who = by.map((person) => person.name).join(', ')
@@ -199,7 +186,9 @@ const CommentBox = ({
                 aria-label={count === 0 ? name : t`${name}, ${count}: ${who}`}
                 className="inline-flex min-h-6 items-center gap-1 rounded-full border border-line bg-raised px-1.5 text-[12px] text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent aria-pressed:border-accent aria-pressed:bg-selection"
               >
-                <Icon size={13} aria-hidden />
+                <span aria-hidden className="text-[14px]">
+                  <EmojiImage emoji={reactionEmoji[kind]} />
+                </span>
                 {count === 0 ? null : <span aria-hidden>{count}</span>}
               </ToggleButton>
             )
@@ -208,12 +197,12 @@ const CommentBox = ({
       )}
       {comment.text === null || comment.reactions.length === 0 ? null : (
         <p className="m-0 text-[12px] text-muted">
-          {comment.reactions
-            .map(
-              (reaction) =>
-                `${names[reaction.kind]}: ${reaction.by.map((person) => person.name).join(', ')}`,
-            )
-            .join(' · ')}
+          {comment.reactions.map((reaction) => (
+            <span key={reaction.kind} className="me-2 inline-block">
+              <EmojiImage emoji={reactionEmoji[reaction.kind]} />{' '}
+              {reaction.by.map((person) => person.name).join(', ')}
+            </span>
+          ))}
         </p>
       )}
     </div>

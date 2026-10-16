@@ -26,9 +26,16 @@ const linguiConfig = { configPath: here('./lingui.config.ts') }
 const emojiDir = here('./node_modules/twemoji/assets/svg')
 // The published review catalogue holds only the drawings its stories show, to stay within what one publish
 // holds; the product holds them all.
-const catalogueEmoji = ['1f680', '1f44b-1f3fd', '1f1ee-1f1f9', '1f469-200d-1f4bb', '2764'].map(
-  (name) => `${name}.svg`,
-)
+const catalogueEmoji = [
+  '1f680',
+  '1f44b-1f3fd',
+  '1f1ee-1f1f9',
+  '1f469-200d-1f4bb',
+  '2764',
+  '1f44d',
+  '1f389',
+  '2753',
+].map((name) => `${name}.svg`)
 const emojiName = /^\/([0-9a-f]+(-[0-9a-f]+)*\.svg)$/
 const twemoji = (): Plugin => ({
   name: 'twemoji',

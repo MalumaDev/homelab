@@ -113,7 +113,8 @@ export const Reactions: Story = {
   play: async ({ canvas, args }) => {
     const like = canvas.getByRole('button', { name: 'Like, 2: Ada Example, Grace Example' })
     await expect(like).toHaveAttribute('aria-pressed', 'true')
-    await expect(canvas.getByText('Like: Ada Example, Grace Example')).toBeVisible()
+    await expect(canvas.getByRole('img', { name: '👍' })).toBeVisible()
+    await expect(canvas.getByText('Ada Example, Grace Example')).toBeVisible()
     await userEvent.click(like)
     await expect(args.onReact).toHaveBeenCalledWith('c1', 'like', false)
     await userEvent.click(canvas.getAllByRole('button', { name: 'Heart' })[0] ?? like)
