@@ -25,6 +25,7 @@ import {
 } from './blocks.ts'
 import { ShownFile, ShownImage, uploadFiles, uploads, type Uploading } from './attachments.ts'
 import { FloatBar } from './float-bar.tsx'
+import { drawPerson } from './person-name.tsx'
 import { passages as passageMarks, type PassageEvents } from './passages.ts'
 import { suggestionMenu, type Picking } from './suggestion.ts'
 import { SuggestionList } from './suggestion-list.tsx'
@@ -214,8 +215,8 @@ export const DocumentEditor = ({
           label={t`People`}
           picking={mentions}
           owner={editor.view.dom}
-          empty={t`Type a name to find someone.`}
-          draw={(person) => ({ key: person.id, label: person.label })}
+          empty={t`Type a name to find someone or a group.`}
+          draw={drawPerson}
         />
       )}
     </div>

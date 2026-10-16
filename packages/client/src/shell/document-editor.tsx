@@ -5,6 +5,7 @@
 // (FR-E-01 to FR-E-04, FR-E-16). A container (frontend.md §2).
 import type { Passage, ReactionKind } from '@homelab/contract/comments'
 import type { Me } from '@homelab/contract/identity'
+import { groupMention } from '@homelab/editor-schema/mention'
 import { gitProfile, type Profile } from '@homelab/editor-schema/profiles'
 import type { HocuspocusProvider } from '@hocuspocus/provider'
 import { useLingui } from '@lingui/react/macro'
@@ -29,9 +30,14 @@ import {
 } from '../views/editor/passages.ts'
 import { cursorColour, useCollab } from './collab.ts'
 
-// Members found by name for a mention (FR-C-01); groups are not mentioned.
-const findPeople = async (query: string): Promise<readonly Person[]> =>
-  (await api.directory(query)).members.map((member) => ({ id: member.id, label: member.name }))
+// Members and groups found by name for a mention (FR-C-01, FR-E-05), in the text and in a comment.
+const findPeople = async (query: string): Promise<readonly Person[]> => {
+  const found = await api.directory(query)
+  return [
+    ...found.members.map((member) => ({ id: member.id, label: member.name })),
+    ...found.groups.map((name) => ({ id: groupMention(name), label: name })),
+  ]
+}
 
 // Once what was typed has reached the server, or after two seconds.
 const sent = async (provider: HocuspocusProvider | undefined): Promise<void> => {
@@ -288,6 +294,7 @@ export const DocumentEditorContainer = ({
             onClose={() => {
               setRailOpen(false)
             }}
+            findPeople={findPeople}
           />
         )}
         {!resolving || open === undefined ? null : (

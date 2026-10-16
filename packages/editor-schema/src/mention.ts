@@ -6,6 +6,13 @@ const link = /^\[@([^\]\n]+)\]\(mention:([^)\s]+)\)/
 
 const textOf = (value: unknown): string => (typeof value === 'string' ? value : '')
 
+// A group's mention is the same node, the group named in its identifier (FR-E-05, AC-E-05-2): groups are known by
+// name from sign-in, and have no identifier of their own.
+const groupPrefix = 'group:'
+export const groupMention = (name: string): string => `${groupPrefix}${name}`
+export const mentionedGroup = (id: string): string | undefined =>
+  id.startsWith(groupPrefix) ? id.slice(groupPrefix.length) : undefined
+
 export const MentionLink = Mention.extend({
   markdownTokenName: 'mentionLink',
 

@@ -10,10 +10,16 @@ import { CircleCheck, FileText, RotateCcw, Trash2, Unlink, X } from 'lucide-reac
 import { useEffect, useRef, useState } from 'react'
 import { Button, Form, TextArea, TextField, ToggleButton } from 'react-aria-components'
 import { danger, iconButton, primary, quiet, secondary, textArea } from '../ui/styles.ts'
-import { EmojiImage } from '../ui/emoji-text.tsx'
+import { EmojiImage, EmojiText } from '../ui/emoji-text.tsx'
+import type { Person } from './editor/editor.tsx'
+import { drawPerson } from './editor/person-name.tsx'
+import { SuggestionList } from './editor/suggestion-list.tsx'
 import {
+  commentRuns,
   commentTime,
   initials,
+  mentionQuery,
+  storedText,
   reactionEmoji,
   reactionKinds,
   threadElementId,
@@ -37,41 +43,116 @@ export interface CommentsRailProps {
   // The passage of a thread shown and selected in the text.
   readonly onGo: (threadId: string) => void
   readonly onClose: () => void
+  // Members and groups by name, for `@` (FR-E-05).
+  readonly findPeople: (query: string) => Promise<readonly Person[]>
 }
 
 // A text field and its button: a new comment or a reply, emptied once sent.
+// A text field and its button: a new comment or a reply, emptied once sent. `@` and part of a name offers the
+// members and groups (FR-E-05); those chosen are kept as mentions.
 const Compose = ({
   label,
   button,
   rows,
   onSend,
+  findPeople,
   takeFocus = false,
 }: {
   readonly label: string
   readonly button: string
   readonly rows: number
   readonly onSend: (text: string) => void
+  readonly findPeople: (query: string) => Promise<readonly Person[]>
   readonly takeFocus?: boolean
 }) => {
+  const { t } = useLingui()
   const [text, setText] = useState('')
+  const [chosen, setChosen] = useState<ReadonlyMap<string, string>>(new Map())
+  const [offered, setOffered] = useState<{
+    query: string
+    items: readonly Person[]
+    index: number
+    at: { left: number; bottom: number }
+  }>()
+  const asked = useRef(0)
+  // Kept as state: the list is drawn under it, and owned by it for assistive technology.
+  const [area, setArea] = useState<HTMLTextAreaElement | null>(null)
   // A new comment on a selection: its field takes the focus.
-  const field = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
-    if (takeFocus) field.current?.focus()
-  }, [takeFocus])
+    if (takeFocus) area?.focus()
+  }, [takeFocus, area])
+  const write = (value: string) => {
+    setText(value)
+    const caret = area?.selectionStart ?? value.length
+    const query = mentionQuery(value.slice(0, caret))
+    asked.current += 1
+    const ask = asked.current
+    if (query === undefined || query === '') {
+      setOffered(undefined)
+      return
+    }
+    const box = area?.getBoundingClientRect()
+    const at = { left: box?.left ?? 0, bottom: box?.bottom ?? 0 }
+    void findPeople(query).then((items) => {
+      if (ask === asked.current) setOffered({ query, items, index: 0, at })
+    })
+  }
+  const choose = (person: Person) => {
+    if (area === null || offered === undefined) return
+    const caret = area.selectionStart
+    const start = caret - offered.query.length - 1
+    setText(`${text.slice(0, start)}@${person.label} ${text.slice(caret)}`)
+    setChosen(new Map([...chosen, [person.label, person.id]]))
+    setOffered(undefined)
+    const after = start + person.label.length + 2
+    requestAnimationFrame(() => {
+      area.focus()
+      area.setSelectionRange(after, after)
+    })
+  }
   return (
     <Form
       className="grid gap-1.5"
       onSubmit={(event) => {
         event.preventDefault()
         if (text.trim() === '') return
-        onSend(text.trim())
+        onSend(storedText(text.trim(), chosen))
         setText('')
+        setChosen(new Map())
       }}
     >
-      <TextField value={text} onChange={setText} aria-label={label} maxLength={4000}>
-        <TextArea rows={rows} placeholder={label} className={textArea} ref={field} />
+      <TextField value={text} onChange={write} aria-label={label} maxLength={4000}>
+        <TextArea
+          rows={rows}
+          placeholder={label}
+          className={textArea}
+          ref={setArea}
+          onKeyDown={(event) => {
+            if (offered === undefined) return
+            const count = offered.items.length
+            if (event.key === 'Escape') setOffered(undefined)
+            else if (count > 0 && (event.key === 'ArrowDown' || event.key === 'ArrowUp'))
+              setOffered({
+                ...offered,
+                index: (offered.index + (event.key === 'ArrowDown' ? 1 : count - 1)) % count,
+              })
+            else if (count > 0 && (event.key === 'Enter' || event.key === 'Tab')) {
+              const person = offered.items[offered.index]
+              if (person !== undefined) choose(person)
+            } else return
+            event.preventDefault()
+          }}
+        />
       </TextField>
+      {offered === undefined ? null : (
+        <SuggestionList
+          label={t`People and groups`}
+          picking={{ items: offered.items, index: offered.index, at: offered.at, choose }}
+          owner={area}
+          empty={t`No one of that name.`}
+          draw={drawPerson}
+        />
+      )}
       <div className="flex justify-end">
         <Button type="submit" className={primary} isDisabled={text.trim() === ''}>
           {button}
@@ -155,7 +236,19 @@ const CommentBox = ({
           <Trans>This comment was deleted.</Trans>
         </p>
       ) : (
-        <p className="m-0 text-[14px] whitespace-pre-wrap">{comment.text}</p>
+        <p className="m-0 text-[14px] whitespace-pre-wrap">
+          {commentRuns(comment.text).map((run, index) =>
+            run.mention === undefined ? (
+              // oxlint-disable-next-line react/no-array-index-key -- runs have no identity of their own
+              <EmojiText key={index} text={run.text} />
+            ) : (
+              // oxlint-disable-next-line react/no-array-index-key -- the same person may be mentioned twice
+              <span key={index} className="font-semibold text-accent">
+                {run.text}
+              </span>
+            ),
+          )}
+        </p>
       )}
       {asking ? (
         <Asking
@@ -220,9 +313,17 @@ const ThreadBox = ({
   onDeleteThread,
   onResolve,
   onGo,
+  findPeople,
 }: Pick<
   CommentsRailProps,
-  'me' | 'onReply' | 'onReact' | 'onDeleteComment' | 'onDeleteThread' | 'onResolve' | 'onGo'
+  | 'me'
+  | 'onReply'
+  | 'onReact'
+  | 'onDeleteComment'
+  | 'onDeleteThread'
+  | 'onResolve'
+  | 'onGo'
+  | 'findPeople'
 > & {
   readonly thread: Thread
   readonly detached: boolean
@@ -302,6 +403,7 @@ const ThreadBox = ({
       ) : null}
       {thread.resolved === null ? (
         <Compose
+          findPeople={findPeople}
           label={t`Reply to ${firstAuthor}`}
           button={t`Reply`}
           rows={1}
@@ -396,6 +498,7 @@ export const CommentsRail = ({
           </div>
         )}
         <Compose
+          findPeople={actions.findPeople}
           key={selection ?? ''}
           takeFocus={selection !== undefined}
           label={

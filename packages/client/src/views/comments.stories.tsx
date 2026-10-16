@@ -4,7 +4,7 @@
 // request, and a reader, who comments like anyone who reads; each story is also a test, with axe (decision-18).
 import type { ReactionKind, Thread } from '@homelab/contract/comments'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, fn, userEvent, within } from 'storybook/test'
+import { expect, fn, screen, userEvent, within } from 'storybook/test'
 import { CommentsRail } from './comments.tsx'
 
 const ada = { id: 'm-ada', name: 'Ada Example' }
@@ -54,6 +54,14 @@ const meta = {
     onResolve: fn<(threadId: string, resolved: boolean) => void>(),
     onGo: fn<(threadId: string) => void>(),
     onClose: fn<() => void>(),
+    findPeople: fn(async (query: string) =>
+      Promise.resolve(
+        [
+          { id: 'm-grace', label: 'Grace Example' },
+          { id: 'group:Platform team', label: 'Platform team' },
+        ].filter((each) => each.label.toLowerCase().includes(query.toLowerCase())),
+      ),
+    ),
   },
 } satisfies Meta<typeof CommentsRail>
 export default meta
@@ -95,6 +103,51 @@ export const OnTheSelection: Story = {
     await userEvent.type(field, 'Ten is too short.')
     await userEvent.click(canvas.getByRole('button', { name: 'Comment' }))
     await expect(args.onStart).toHaveBeenCalledWith('Ten is too short.')
+  },
+}
+
+export const Mentions: Story = {
+  name: 'AC-E-05-1 "@" in a comment offers members and groups; those chosen are kept as mentions',
+  args: { threads: [] },
+  play: async ({ canvas, args }) => {
+    const field = canvas.getByRole('textbox', { name: 'Comment on the whole document' })
+    await userEvent.type(field, 'Ask @pla')
+    const list = await screen.findByRole('listbox', { name: 'People and groups' })
+    await expect(within(list).getByRole('option', { name: 'Platform team group' })).toBeVisible()
+    await userEvent.keyboard('{Enter}')
+    await expect(field).toHaveValue('Ask @Platform team ')
+    await userEvent.type(field, 'and @gr')
+    await userEvent.click(await screen.findByRole('option', { name: 'Grace Example' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'Comment' }))
+    await expect(args.onStart).toHaveBeenCalledWith(
+      'Ask [@Platform team](mention:group%3APlatform%20team) and [@Grace Example](mention:m-grace)',
+    )
+  },
+}
+
+export const MentionShown: Story = {
+  name: 'AC-E-05-1 a kept comment shows its mentions by name',
+  args: {
+    threads: [
+      {
+        ...onDocument,
+        comments: [
+          {
+            ...onDocument.comments[0],
+            id: 'c9',
+            author: grace,
+            text: 'Ask [@Platform team](mention:group%3APlatform%20team) 🚀',
+            createdAt: at,
+            reactions: [],
+          },
+        ],
+      },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('@Platform team')).toBeVisible()
+    await expect(canvas.queryByText(/mention:/)).toBeNull()
+    await expect(canvas.getByRole('img', { name: '🚀' })).toBeVisible()
   },
 }
 
