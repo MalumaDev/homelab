@@ -1,10 +1,10 @@
 ---
 id: TASK-97.8
 title: 'Notifications in the interface: the bell, the panel, following a document'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-15 13:46'
-updated_date: '2026-10-16 14:00'
+updated_date: '2026-10-16 14:38'
 labels: []
 dependencies: []
 parent_task_id: TASK-97
