@@ -21,7 +21,8 @@ no plan (KP-004).
 5. **One editor schema** (decision-1, decision-6, decision-21). The `editor-schema` module is shared by the
    client and the server: markdown conversion, agent writes and indexing all use it. It holds two profiles,
    the full one and a git collection's (FR-C-01), and the stored form: the Yjs state and the editor's JSON
-   made from it, markdown made from that (FR-C-02).
+   made from it, markdown made from that (FR-C-02); and a comment's passage, two Yjs relative positions made
+   from a selection and resolved back, detached when they meet (FR-E-04, decision-26).
 6. **Transport adapters are thin.** HTTP routes, Hocuspocus hooks and MCP tools only translate
    requests into calls to modules; they hold no rules of their own, so the same rule cannot differ by
    way in.

@@ -3,10 +3,10 @@ id: TASK-97.3
 title: >-
   Comments on the server: threads, replies, reactions, delete, for whoever reads
   the document
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-15 13:46'
-updated_date: '2026-10-15 16:26'
+updated_date: '2026-10-15 16:42'
 labels: []
 dependencies: []
 parent_task_id: TASK-97
