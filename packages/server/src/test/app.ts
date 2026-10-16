@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach } from 'vitest'
 import { buildApp } from '../app.ts'
+import type { Channel } from '../content/notifications.ts'
 import { loadConfig } from '../config/config.ts'
 import { migrate, openDatabase } from '../storage/database.ts'
 import { migrations } from '../storage/migrations/index.ts'
@@ -43,6 +44,7 @@ export const start = async (
   issuer = unreachable,
   settings: Readonly<Record<string, string>> = {},
   now: () => Date = () => new Date(),
+  channels: readonly Channel[] = [],
 ) => {
   const logs: string[] = []
   const dir = dataDir()
@@ -63,6 +65,7 @@ export const start = async (
       () => '',
     ),
     release: '9.9.9-test',
+    channels,
     logStream: {
       write: (line) => {
         logs.push(line)

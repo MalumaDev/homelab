@@ -234,12 +234,15 @@ export const registerIdentity = (
               email,
               created_at: signedInAt.toISOString(),
               last_sign_in_at: signedInAt.toISOString(),
+              // Kept past the session, for a group's mention (FR-E-06).
+              groups: JSON.stringify(groups),
             })
             .onConflict((conflict) =>
               conflict.column('subject').doUpdateSet({
                 display_name: name,
                 email,
                 last_sign_in_at: signedInAt.toISOString(),
+                groups: JSON.stringify(groups),
               }),
             )
             .returning('id')

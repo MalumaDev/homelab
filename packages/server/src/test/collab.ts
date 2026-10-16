@@ -1,5 +1,6 @@
 // Real-time clients for the server's tests (decision-2): members' browsers connected through Hocuspocus's
 // own provider, and what they type, as the editor's binding would.
+import type { Channel } from '../content/notifications.ts'
 import { HocuspocusProvider } from '@hocuspocus/provider'
 import * as Y from 'yjs'
 import { field, onCleanup } from './app.ts'
@@ -39,8 +40,9 @@ export const holds = (doc: Y.Doc, words: string): boolean =>
 export const collab = async (
   settings: Readonly<Record<string, string>> = {},
   now: () => Date = () => new Date(),
+  channels: readonly Channel[] = [],
 ) => {
-  const context = await team(settings, now)
+  const context = await team(settings, now, channels)
   const { as, call, server } = context
   const address = await server.listen({ host: '127.0.0.1', port: 0 })
   // Clients gone and the server closed before the test's database is: Vitest runs `afterEach`, where the

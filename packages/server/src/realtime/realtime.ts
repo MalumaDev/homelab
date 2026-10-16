@@ -90,6 +90,8 @@ export const registerRealtime = (
   config: Pick<Config, 'collabRate' | 'versionMinutes' | 'collabDebounce'>,
   now: () => Date,
   git: GitDocuments,
+  // A version recorded while the document was edited, told to whoever follows it (FR-E-07).
+  onVersion: (documentId: string, authors: readonly string[]) => Promise<void>,
 ): {
   readonly live: LiveContent
   readonly mergeInto: MergeInto
@@ -131,6 +133,7 @@ export const registerRealtime = (
     const content = fromYDoc(document, profileOf(document))
     const recorded = await recordVersion(db, documentName, content, by, now().toISOString())
     if (recorded && profileOf(document) === gitProfile) git.version(documentName, content, by)
+    if (recorded) await onVersion(documentName, by)
     return recorded
   }
 
