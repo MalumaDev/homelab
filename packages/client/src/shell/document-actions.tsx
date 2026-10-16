@@ -6,7 +6,7 @@ import type { Hue } from '@homelab/contract/tags'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { Archive, Download, Ellipsis, Globe, Printer, Trash2 } from 'lucide-react'
+import { Archive, Bell, BellOff, Download, Ellipsis, Globe, Printer, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components'
 import { api } from '../api/client.ts'
@@ -16,6 +16,7 @@ import { AccessDialog } from '../views/access/access-dialogs.tsx'
 import { StatusNotice } from '../views/lifecycle.tsx'
 import { PublicLinkPanel } from '../views/sharing.tsx'
 import { DocumentTags } from '../views/tags.tsx'
+import { subscriptionKey } from '../views/notifications-data.ts'
 import { lifecycleKeys, shareKey, statuses } from './tree-data.ts'
 
 const PublicLinkDialog = ({
@@ -82,11 +83,22 @@ const PublicLinkDialog = ({
   )
 }
 
-// The editor's actions on a document: its public link, and a menu to archive it or move it to the trash.
+// The actions on a document: for whoever reads it, following it (FR-E-10); for an editor, its public link, and
+// archiving it or moving it to the trash.
 export const DocumentActions = ({ document }: { readonly document: DocumentView }) => {
   const { t } = useLingui()
   const queryClient = useQueryClient()
   const [linkOpen, setLinkOpen] = useState(false)
+  const followKey = subscriptionKey(document.id)
+  const followed = useQuery({
+    queryKey: followKey,
+    queryFn: async () => api.subscription(document.id),
+  })
+  const follow = useMutation({
+    mutationFn: async (following: boolean) => api.follow(document.id, following),
+    onSuccess: async () => queryClient.invalidateQueries({ queryKey: followKey }),
+  })
+  const following = followed.data?.subscribed === true
   const change = useMutation({
     mutationFn: async (status: DocumentStatus) => api.setStatus(document.id, status),
     onSuccess: async () => {
@@ -94,18 +106,21 @@ export const DocumentActions = ({ document }: { readonly document: DocumentView 
         await queryClient.invalidateQueries({ queryKey })
     },
   })
-  if (!document.editable || document.status !== statuses.active) return null
+  if (document.status !== statuses.active) return null
+  const editing = document.editable
   return (
     <>
-      <Button
-        onPress={() => {
-          setLinkOpen(true)
-        }}
-        className={action}
-      >
-        <Globe size={16} aria-hidden />
-        <Trans>Public link</Trans>
-      </Button>
+      {editing ? (
+        <Button
+          onPress={() => {
+            setLinkOpen(true)
+          }}
+          className={action}
+        >
+          <Globe size={16} aria-hidden />
+          <Trans>Public link</Trans>
+        </Button>
+      ) : null}
       <MenuTrigger>
         <Button aria-label={t`More actions`} className={iconButton}>
           <Ellipsis size={18} aria-hidden />
@@ -114,29 +129,41 @@ export const DocumentActions = ({ document }: { readonly document: DocumentView 
           <Menu
             className="outline-none"
             onAction={(key) => {
-              change.mutate(key === 'trash' ? statuses.trashed : statuses.archived)
+              if (key === 'follow') follow.mutate(!following)
+              else change.mutate(key === 'trash' ? statuses.trashed : statuses.archived)
             }}
           >
             <MenuItem
-              id="archive"
+              id="follow"
               className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[14px] outline-none data-[focused]:bg-sunken"
             >
-              <Archive size={16} aria-hidden />
-              <Trans>Archive</Trans>
+              {following ? <BellOff size={16} aria-hidden /> : <Bell size={16} aria-hidden />}
+              {following ? <Trans>Stop following</Trans> : <Trans>Follow changes</Trans>}
             </MenuItem>
-            <MenuItem
-              id="trash"
-              className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[14px] text-danger outline-none data-[focused]:bg-sunken"
-            >
-              <Trash2 size={16} aria-hidden />
-              <Trans>Move to trash</Trans>
-            </MenuItem>
+            {editing ? (
+              <MenuItem
+                id="archive"
+                className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[14px] outline-none data-[focused]:bg-sunken"
+              >
+                <Archive size={16} aria-hidden />
+                <Trans>Archive</Trans>
+              </MenuItem>
+            ) : null}
+            {editing ? (
+              <MenuItem
+                id="trash"
+                className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[14px] text-danger outline-none data-[focused]:bg-sunken"
+              >
+                <Trash2 size={16} aria-hidden />
+                <Trans>Move to trash</Trans>
+              </MenuItem>
+            ) : null}
           </Menu>
         </Popover>
       </MenuTrigger>
       <PublicLinkDialog
         document={document}
-        isOpen={linkOpen}
+        isOpen={editing && linkOpen}
         onClose={() => {
           setLinkOpen(false)
         }}

@@ -120,7 +120,7 @@ it('an editor, a reader and someone with no session through S2b, by keyboard', a
       await expect(ada.getByRole('heading', { name: 'Restart', exact: true })).toBeVisible()
       await expect(ada.getByText('ops', { exact: true })).toBeVisible()
       await expect(ada.getByRole('main').locator('svg.lucide-rocket')).toBeVisible()
-      for (const control of ['Icon', 'Add tags', 'Edit tags', 'Public link', 'More actions']) {
+      for (const control of ['Icon', 'Add tags', 'Edit tags', 'Public link']) {
         await expect(ada.getByRole('button', { name: control, exact: true })).toHaveCount(0)
       }
       await accessible(ada)

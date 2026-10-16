@@ -84,6 +84,18 @@ msgstr "{title} cannot move into {destination}"
 msgid "{views, plural, one {# view} other {# views}}"
 msgstr "{views, plural, one {# view} other {# views}}"
 
+#: src/views/notifications.tsx
+msgid "{who} changed {link}"
+msgstr "{who} changed {link}"
+
+#: src/views/notifications.tsx
+msgid "{who} commented on {link}"
+msgstr "{who} commented on {link}"
+
+#: src/views/notifications.tsx
+msgid "{who} mentioned you in {link}"
+msgstr "{who} mentioned you in {link}"
+
 #: src/views/access/access-dialogs.tsx
 msgid "A document never gives more than the level above it."
 msgstr "A document never gives more than the level above it."
@@ -672,6 +684,10 @@ msgstr "File"
 msgid "Filter the audit"
 msgstr "Filter the audit"
 
+#: src/shell/document-actions.tsx
+msgid "Follow changes"
+msgstr "Follow changes"
+
 #: src/views/editor/editor.tsx
 msgid "Footnote"
 msgstr "Footnote"
@@ -913,6 +929,10 @@ msgstr "Link copied."
 msgid "Loading…"
 msgstr "Loading…"
 
+#: src/views/notifications.tsx
+msgid "Mark all as read"
+msgstr "Mark all as read"
+
 #: src/shell/document-actions.tsx
 msgid "More actions"
 msgstr "More actions"
@@ -1003,6 +1023,10 @@ msgstr "No entries yet."
 msgid "No icon matches “{typed}”."
 msgstr "No icon matches “{typed}”."
 
+#: src/views/notifications.tsx
+msgid "No notifications. Mentions, comments and changes to documents you follow appear here."
+msgstr "No notifications. Mentions, comments and changes to documents you follow appear here."
+
 #: src/views/access/access-editor.tsx
 #: src/views/audit.tsx
 msgid "No one found."
@@ -1039,6 +1063,14 @@ msgstr "Nothing here yet."
 #: src/views/lifecycle.tsx
 msgid "Nothing is archived."
 msgstr "Nothing is archived."
+
+#: src/views/notifications.tsx
+msgid "Notifications"
+msgstr "Notifications"
+
+#: src/views/notifications.tsx
+msgid "Notifications, {unread} unread"
+msgstr "Notifications, {unread} unread"
 
 #: src/views/editor/editor.tsx
 msgid "Numbered list"
@@ -1392,6 +1424,10 @@ msgstr "Signed in"
 msgid "Signed out"
 msgstr "Signed out"
 
+#: src/views/notifications.tsx
+msgid "Someone"
+msgstr "Someone"
+
 #: src/ui/feedback.tsx
 msgid "Something went wrong."
 msgstr "Something went wrong."
@@ -1399,6 +1435,10 @@ msgstr "Something went wrong."
 #: src/views/documents.tsx
 msgid "Start from"
 msgstr "Start from"
+
+#: src/shell/document-actions.tsx
+msgid "Stop following"
+msgstr "Stop following"
 
 #: src/views/new-collection.tsx
 msgid "Storage"
@@ -1574,6 +1614,10 @@ msgstr "Unarchive"
 #: src/views/editor/float-bar.tsx
 msgid "Underline"
 msgstr "Underline"
+
+#: src/views/notifications.tsx
+msgid "Unread"
+msgstr "Unread"
 
 #: src/shell/document-editor.tsx
 msgid "Uploading {name}: {percent}%"

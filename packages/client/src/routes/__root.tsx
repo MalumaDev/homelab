@@ -10,6 +10,7 @@ import { I18nProvider, RouterProvider } from 'react-aria-components'
 import { api, useStaleRelease } from '../api/client.ts'
 import { activate, browserLanguage } from '../i18n/i18n.ts'
 import { AccountMenu } from '../shell/account-menu.tsx'
+import { Notifications } from '../shell/notifications.tsx'
 import { settingsKey, useEmojiOn } from '../shell/icon-choice.ts'
 import { MenuButton, NavDrawer } from '../shell/nav-drawer.tsx'
 import { useNarrow } from '../shell/narrow.ts'
@@ -95,6 +96,7 @@ const Shell = () => {
           <span className="flex-1 font-display text-xl">
             <Trans>Knowledge base</Trans>
           </span>
+          {me.data === undefined ? null : <Notifications />}
           {me.data === undefined ? null : (
             <AccountMenu
               me={me.data}
