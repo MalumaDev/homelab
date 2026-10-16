@@ -3,9 +3,10 @@ id: TASK-97.4
 title: >-
   A passage that follows the text: relative positions made and resolved,
   detached once gone
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-15 13:46'
+updated_date: '2026-10-16 08:30'
 labels: []
 dependencies: []
 parent_task_id: TASK-97
