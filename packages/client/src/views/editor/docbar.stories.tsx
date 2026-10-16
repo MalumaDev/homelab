@@ -3,6 +3,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent } from 'storybook/test'
 import { DocBar } from './docbar.tsx'
+import { PeopleProvider, type ShowPerson } from '../person-card.tsx'
 
 const meta = {
   component: DocBar,
@@ -60,12 +61,34 @@ export const Others: Story = {
   name: 'AC-C-04-1 who else is here, an agent marked as one',
   args: {
     others: [
-      { id: 1, name: 'Grace Example', agent: false },
-      { id: 2, name: 'Release bot', agent: true },
+      { id: 1, memberId: 'm-grace', name: 'Grace Example', agent: false },
+      { id: 2, memberId: 'm-bot', name: 'Release bot', agent: true },
     ],
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Also here: Grace Example, Release bot (agent)')).toBeVisible()
+  },
+}
+
+const showPerson = fn<ShowPerson>()
+
+export const OthersCards: Story = {
+  name: 'AC-E-15-1 each face of those present opens their card, each a target of its own',
+  args: {
+    others: [
+      { id: 1, memberId: 'm-grace', name: 'Grace Example', agent: false },
+      { id: 2, memberId: 'm-bot', name: 'Release bot', agent: true },
+    ],
+  },
+  render: (args) => (
+    <PeopleProvider value={showPerson}>
+      <DocBar {...args} />
+    </PeopleProvider>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Details: Grace Example' }))
+    await expect(showPerson).toHaveBeenLastCalledWith('m-grace', expect.anything())
+    await expect(canvas.getByRole('button', { name: 'Details: Release bot' })).toBeVisible()
   },
 }
 

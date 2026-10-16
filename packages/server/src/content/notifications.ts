@@ -19,7 +19,7 @@ import { sql, type Kysely } from 'kysely'
 import { z } from 'zod'
 import { documentAt } from '../access/places.ts'
 import { httpError, type App } from '../app.ts'
-import type { Member } from '../identity/identity.ts'
+import { storedGroups, type Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
 
 // A notification as a channel receives it: to whom, and what the system lists.
@@ -42,13 +42,6 @@ const kept = 200
 const textLimit = 200
 const byId = z.object({ id: z.string() })
 const mentionLink = /\[@([^\]\n]+)\]\(mention:([^)\s]+)\)/g
-
-const stringsOf = (json: string): string[] => {
-  const parsed: unknown = JSON.parse(json)
-  return Array.isArray(parsed)
-    ? parsed.filter((each): each is string => typeof each === 'string')
-    : []
-}
 
 // The identifiers a comment's text mentions, and the text as it reads, its mentions by name.
 const commentMentions = (text: string): { ids: string[]; plain: string } => ({
@@ -126,7 +119,7 @@ export const registerNotifications = (
         .where('id', '=', memberId)
         .executeTakeFirst()
       if (member === undefined) continue
-      const groups = stringsOf(member.groups)
+      const groups = storedGroups(member.groups)
       const who = { id: member.id, groups, isAdmin: groups.includes(adminGroup) }
       if ((await documentAt(db, who, documentId)) === undefined) continue
       const notification: Notification = {

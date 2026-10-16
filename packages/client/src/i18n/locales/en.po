@@ -372,6 +372,7 @@ msgstr "Clear filters"
 #: src/views/history.tsx
 #: src/views/move-confirm.tsx
 #: src/views/overlaps.tsx
+#: src/views/person-card.tsx
 msgid "Close"
 msgstr "Close"
 
@@ -394,6 +395,7 @@ msgstr "Code block"
 #: src/views/access/access-dialogs.tsx
 #: src/views/documents.tsx
 #: src/views/new-collection.tsx
+#: src/views/person-card.tsx
 msgid "Collection administrator"
 msgstr "Collection administrator"
 
@@ -563,6 +565,19 @@ msgstr "Described a collection"
 msgid "Description"
 msgstr "Description"
 
+#: src/shell/person-cards.tsx
+msgid "Details"
+msgstr "Details"
+
+#. placeholder {0}: card.data.name
+#: src/shell/person-cards.tsx
+msgid "Details: {0}"
+msgstr "Details: {0}"
+
+#: src/views/person-card.tsx
+msgid "Details: {name}"
+msgstr "Details: {name}"
+
 #: src/shell/account-menu.tsx
 msgid "Device"
 msgstr "Device"
@@ -598,6 +613,10 @@ msgstr "Done"
 #: src/shell/sidebar-tree.tsx
 msgid "Drag {0}"
 msgstr "Drag {0}"
+
+#: src/views/person-card.tsx
+msgid "E-mail"
+msgstr "E-mail"
 
 #: src/views/collection-description.tsx
 msgid "Edit description"
@@ -724,6 +743,10 @@ msgstr "Green text"
 #: src/views/editor/person-name.tsx
 msgid "group"
 msgstr "group"
+
+#: src/views/person-card.tsx
+msgid "Groups"
+msgstr "Groups"
 
 #: src/views/editor/editor.tsx
 msgid "Heading 1"
@@ -926,6 +949,7 @@ msgstr "Link copied."
 #: src/ui/feedback.tsx
 #: src/views/audit.tsx
 #: src/views/history.tsx
+#: src/views/person-card.tsx
 msgid "Loading…"
 msgstr "Loading…"
 
@@ -1134,6 +1158,7 @@ msgid "Outdent"
 msgstr "Outdent"
 
 #: src/views/documents.tsx
+#: src/views/person-card.tsx
 msgid "Owner"
 msgstr "Owner"
 
@@ -1211,6 +1236,7 @@ msgstr "Read-only"
 #: src/views/access/access-dialogs.tsx
 #: src/views/documents.tsx
 #: src/views/new-collection.tsx
+#: src/views/person-card.tsx
 msgid "Reader"
 msgstr "Reader"
 
@@ -1356,6 +1382,10 @@ msgstr "Revoked a public link"
 #: src/views/editor/float-bar.tsx
 msgid "Right"
 msgstr "Right"
+
+#: src/views/person-card.tsx
+msgid "Role in this collection"
+msgstr "Role in this collection"
 
 #: src/views/access/access-dialogs.tsx
 msgid "Save"
@@ -1689,6 +1719,7 @@ msgstr "Wrap long titles in the tree"
 #: src/views/access/access-dialogs.tsx
 #: src/views/documents.tsx
 #: src/views/new-collection.tsx
+#: src/views/person-card.tsx
 msgid "Writer"
 msgstr "Writer"
 

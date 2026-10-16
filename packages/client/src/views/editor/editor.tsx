@@ -27,6 +27,8 @@ import { ShownFile, ShownImage, uploadFiles, uploads, type Uploading } from './a
 import { FloatBar } from './float-bar.tsx'
 import { drawPerson } from './person-name.tsx'
 import { passages as passageMarks, type PassageEvents } from './passages.ts'
+import { mentionCards } from './mention-cards.ts'
+import { usePeople } from '../person-card.tsx'
 import { suggestionMenu, type Picking } from './suggestion.ts'
 import { SuggestionList } from './suggestion-list.tsx'
 import { Twemoji } from './twemoji.ts'
@@ -76,6 +78,7 @@ export const DocumentEditor = ({
   onComment,
 }: DocumentEditorProps) => {
   const { t } = useLingui()
+  const showPerson = usePeople()
   const [blocks, setBlocks] = useState<Picking<MenuId>>()
   const [mentions, setMentions] = useState<Picking<Person>>()
   const blockNames = useMemo<Readonly<Record<MenuId, string>>>(
@@ -120,6 +123,7 @@ export const DocumentEditor = ({
           ]),
       Twemoji,
       ...(passages === undefined ? [] : [passageMarks(passages)]),
+      ...(showPerson === undefined ? [] : [mentionCards(showPerson)]),
       suggestionMenu<MenuId>({
         ...blockMenu,
         find: (query) =>
@@ -146,7 +150,7 @@ export const DocumentEditor = ({
         onChange: setMentions,
       }),
     ],
-    [document, collaboration, blockNames, findPeople, uploading, profile, passages],
+    [document, collaboration, blockNames, findPeople, uploading, profile, passages, showPerson],
   )
 
   const label = named ?? t`Document`

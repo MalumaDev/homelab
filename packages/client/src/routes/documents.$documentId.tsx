@@ -13,6 +13,7 @@ import {
   DocumentTagsBar,
 } from '../shell/document-actions.tsx'
 import { DocumentEditorContainer } from '../shell/document-editor.tsx'
+import { PersonCards } from '../shell/person-cards.tsx'
 import { DocumentHistory } from '../shell/document-history.tsx'
 import { useEmojiOn, useIconChoice } from '../shell/icon-choice.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
@@ -76,20 +77,22 @@ const DocumentRoute = () => {
           ? {}
           : {
               body: (
-                <DocumentEditorContainer
-                  key={documentId}
-                  documentId={documentId}
-                  collectionId={document.data.collectionId}
-                  me={me.data}
-                  profile={collection?.storage === gitStorage ? gitProfile : fullProfile}
-                  {...(document.data.editable
-                    ? {
-                        onCover: (attachmentId: string) => {
-                          cover.mutate(attachmentId)
-                        },
-                      }
-                    : {})}
-                />
+                <PersonCards collectionId={document.data.collectionId}>
+                  <DocumentEditorContainer
+                    key={documentId}
+                    documentId={documentId}
+                    collectionId={document.data.collectionId}
+                    me={me.data}
+                    profile={collection?.storage === gitStorage ? gitProfile : fullProfile}
+                    {...(document.data.editable
+                      ? {
+                          onCover: (attachmentId: string) => {
+                            cover.mutate(attachmentId)
+                          },
+                        }
+                      : {})}
+                  />
+                </PersonCards>
               ),
             })}
         {...(document.data.editable

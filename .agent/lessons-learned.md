@@ -255,3 +255,11 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
 - **Rule:** a control that disappears hands focus to what replaced it, and a popover's link closes the popover;
   a component's story that ends a flow asserts where focus is and that what was open is closed.
 
+
+## L-027 Lingui's `t` works only where `useLingui()` gives it (2026-10-16)
+
+- **What happened:** S5a step 9's card named roles from a helper that took `t` as a parameter; the macro does not
+  transform a `t` it did not see come from `useLingui()`, so every role came out empty, with no type error, no
+  lint and no missing translation. A story's assertion on the role's word found it.
+- **Rule:** words are made where `useLingui()` is called, in the component itself; a helper takes the words, never
+  `t`.

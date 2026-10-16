@@ -90,7 +90,7 @@ describe('real time', () => {
   })
 
   test('AC-C-04-1 who is here is told by the server, by the name of their session, never the one they claim', async () => {
-    const { open, connect } = await setUp()
+    const { open, connect, memberId } = await setUp()
     const writer = await connect('sub-writer', open)
     const reader = await connect('sub-reader', open)
     writer.provider.setAwarenessField('user', {
@@ -104,7 +104,10 @@ describe('real time', () => {
       )
     await eventually(() => users().some((user) => field(user, 'name') === 'Writer'))
     expect(users().map((user) => field(user, 'name'))).not.toContain('Someone else')
-    expect(users().find((user) => field(user, 'name') === 'Writer')).toMatchObject({ agent: false })
+    expect(users().find((user) => field(user, 'name') === 'Writer')).toMatchObject({
+      id: await memberId('sub-writer'),
+      agent: false,
+    })
   })
 
   test('a ticket opens one document once, for a short time, and nothing else', async () => {
