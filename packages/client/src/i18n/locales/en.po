@@ -705,6 +705,7 @@ msgid "Green text"
 msgstr "Green text"
 
 #: src/views/access/access-editor.tsx
+#: src/views/editor/person-name.tsx
 msgid "group"
 msgstr "group"
 
@@ -1007,6 +1008,10 @@ msgstr "No icon matches “{typed}”."
 msgid "No one found."
 msgstr "No one found."
 
+#: src/views/comments.tsx
+msgid "No one of that name."
+msgstr "No one of that name."
+
 #: src/views/templates.tsx
 msgid "No templates yet. A template is a document new ones can start from."
 msgstr "No templates yet. A template is a document new ones can start from."
@@ -1104,6 +1109,10 @@ msgstr "Owner"
 #: src/views/editor/editor.tsx
 msgid "People"
 msgstr "People"
+
+#: src/views/comments.tsx
+msgid "People and groups"
+msgstr "People and groups"
 
 #: src/shell/access.tsx
 msgid "People in {name}"
@@ -1555,8 +1564,8 @@ msgid "Trash"
 msgstr "Trash"
 
 #: src/views/editor/editor.tsx
-msgid "Type a name to find someone."
-msgstr "Type a name to find someone."
+msgid "Type a name to find someone or a group."
+msgstr "Type a name to find someone or a group."
 
 #: src/views/lifecycle.tsx
 msgid "Unarchive"

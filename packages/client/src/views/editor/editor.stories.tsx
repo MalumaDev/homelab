@@ -18,6 +18,7 @@ const Fresh = (props: Parameters<typeof DocumentEditor>[0]) => {
 const people = [
   { id: 'm-grace', label: 'Grace Example' },
   { id: 'm-ada', label: 'Ada Example' },
+  { id: 'group:Platform team', label: 'Platform team' },
 ]
 
 const meta = {
@@ -179,6 +180,19 @@ export const Mention: Story = {
     await expect(args.findPeople).toHaveBeenCalledWith('gra')
     await expect(
       (await body(canvas)).querySelector('[data-type="mention"][data-id="m-grace"]'),
+    ).not.toBeNull()
+  },
+}
+
+export const GroupMention: Story = {
+  name: 'AC-E-05-1 a group offered with "@" in a document, and mentioned',
+  play: async ({ canvas }) => {
+    await userEvent.click(await body(canvas))
+    await userEvent.keyboard('Ask @pla')
+    const list = await screen.findByRole('listbox', { name: 'People' })
+    await userEvent.click(await within(list).findByRole('option', { name: 'Platform team group' }))
+    await expect(
+      (await body(canvas)).querySelector('[data-type="mention"][data-id="group:Platform team"]'),
     ).not.toBeNull()
   },
 }

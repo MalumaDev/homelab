@@ -103,6 +103,27 @@ describe('a git collection, as a database one', { timeout: 20_000 }, () => {
     )
   })
 
+  test('AC-E-05-2 a group mentioned in a git document is the text @ and its name in the file read with git', async () => {
+    const { as, call, connect, collection, committed, repository } = await setUp()
+    const writer = as('sub-writer')
+    const runbook = idOf(
+      await call(writer, 'POST', `/api/collections/${collection}/documents`, { title: 'Runbook' }),
+    )
+    const editing = await connect('sub-writer', runbook)
+    const asked = new Y.XmlElement('paragraph')
+    const mention = new Y.XmlElement('mention')
+    mention.setAttribute('id', 'group:Platform team')
+    mention.setAttribute('label', 'Platform team')
+    asked.insert(0, [new Y.XmlText('Ask '), mention])
+    editing.doc.getXmlFragment('default').push([asked])
+    await eventually(() => editing.provider.unsyncedChanges === 0)
+    editing.provider.destroy()
+    await committed('Edit: Runbook')
+    expect(readFileSync(join(repository, 'docs', 'Runbook.md'), 'utf8')).toMatch(
+      /\n---\n\nAsk @Platform team$/,
+    )
+  })
+
   test('every role is answered as in a database collection (NFR-015)', async () => {
     const { as, call, collection: git } = await setUp()
     const admin = as('sub-admin')
