@@ -35,6 +35,7 @@ import type { Overlap } from '@homelab/contract/overlaps'
 import type { Version, VersionList, VersionSummary } from '@homelab/contract/history'
 import type { AuditFilters, AuditList } from '@homelab/contract/audit'
 import type { Passage, ReactionKind, Thread, ThreadList } from '@homelab/contract/comments'
+import type { NotificationList, Subscription } from '@homelab/contract/notifications'
 
 type Fetcher = (path: string, init: RequestInit) => Promise<Response>
 
@@ -271,6 +272,18 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<undefined>('DELETE', `/api/threads/${id(threadId)}`),
     resolveThread: async (threadId: string, resolved: boolean) =>
       request<undefined>('PUT', `/api/threads/${id(threadId)}/resolved`, { resolved }),
+    // The member's notifications, one or all marked read (FR-E-09); following a document (FR-E-10).
+    notifications: async () => request<NotificationList>('GET', '/api/notifications'),
+    readNotification: async (notificationId: string) =>
+      request<undefined>('PUT', `/api/notifications/${id(notificationId)}/read`),
+    readAllNotifications: async () => request<undefined>('PUT', '/api/notifications/read'),
+    subscription: async (documentId: string) =>
+      request<Subscription>('GET', `/api/documents/${id(documentId)}/subscription`),
+    follow: async (documentId: string, following: boolean) =>
+      request<undefined>(
+        following ? 'PUT' : 'DELETE',
+        `/api/documents/${id(documentId)}/subscription`,
+      ),
     // A git document's overlaps with changes from outside, one resolved, and a collection checked for those
     // changes now (FR-C-06, decision-25 points 9 and 11).
     overlaps: async (documentId: string) =>
