@@ -10,6 +10,7 @@ import {
   Highlighter,
   Italic,
   Link as LinkIcon,
+  MessageSquare,
   Strikethrough,
   Underline,
   type LucideIcon,
@@ -50,6 +51,8 @@ interface FloatBarProps {
   readonly editor: Editor
   readonly at: { readonly left: number; readonly top: number }
   readonly onCover?: (attachmentId: string) => void
+  // A comment on the selection (FR-E-01): a reader's only button.
+  readonly onComment?: () => void
 }
 
 // An image's bar: its description, asked for as soon as it is in but never required; or decorative, with no
@@ -152,9 +155,24 @@ const LinkField = ({ editor }: { readonly editor: Editor }) => {
   )
 }
 
-export const FloatBar = ({ editor, at, onCover }: FloatBarProps) => {
+const CommentButton = ({ onComment }: { readonly onComment: () => void }) => {
+  const { t } = useLingui()
+  return (
+    <Button aria-label={t`Comment`} onPress={onComment} className={barButton}>
+      <MessageSquare size={16} aria-hidden />
+    </Button>
+  )
+}
+
+export const FloatBar = ({ editor, at, onCover, onComment }: FloatBarProps) => {
   const { t } = useLingui()
   const image = selectedImage(editor)
+  if (!editor.isEditable)
+    return onComment === undefined ? null : (
+      <div role="toolbar" aria-label={t`Selection`} className={floating} style={at}>
+        <CommentButton onComment={onComment} />
+      </div>
+    )
   const markNames: Readonly<Record<MarkId, string>> = {
     bold: t`Bold`,
     italic: t`Italic`,
@@ -212,6 +230,7 @@ export const FloatBar = ({ editor, at, onCover }: FloatBarProps) => {
       {marks.filter((id) => id !== 'highlight').map(mark)}
       <LinkField editor={editor} />
       {marks.filter((id) => id === 'highlight').map(mark)}
+      {onComment === undefined ? null : <CommentButton onComment={onComment} />}
       {formats.length === 0 ? null : (
         <MenuTrigger>
           <Button aria-label={t`More formatting`} className={barButton}>

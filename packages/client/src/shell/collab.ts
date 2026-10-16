@@ -20,6 +20,11 @@ export interface Collab {
   readonly others: readonly Other[]
   // How many times the server said a change from outside was merged in (FR-C-06).
   readonly outsideChanges: number
+  // Whether the document has its whole state from the server: comments' passages are resolved only then
+  // (decision-26 point 6).
+  readonly synced: boolean
+  // How many times the server said the document's comments changed (decision-26 point 5).
+  readonly commentChanges: number
 }
 
 const userOf = (state: unknown): { name: string; agent: boolean } | undefined => {
@@ -44,6 +49,8 @@ export const useCollab = (
   const [lostEdit, setLostEdit] = useState(false)
   const [others, setOthers] = useState<readonly Other[]>([])
   const [outsideChanges, setOutsideChanges] = useState(0)
+  const [synced, setSynced] = useState(false)
+  const [commentChanges, setCommentChanges] = useState(0)
   // How far the server has stored this client's changes (AC-C-09-2).
   const [stored, setStored] = useState(0)
 
@@ -68,6 +75,9 @@ export const useCollab = (
         setConnected(status === WebSocketStatus.Connected)
         setProvider(opened)
       },
+      onSynced: () => {
+        setSynced(true)
+      },
       onUnsyncedChanges: ({ number }) => {
         setUnsynced(number)
       },
@@ -78,6 +88,7 @@ export const useCollab = (
           setLostEdit(true)
         }
         if (payload.includes('outside-change')) setOutsideChanges((count) => count + 1)
+        if (payload.includes('"comments"')) setCommentChanges((count) => count + 1)
         if (payload.includes('"stored"')) {
           const clocks: unknown = Reflect.get(Object(JSON.parse(payload)), 'clocks')
           const clock: unknown = Reflect.get(Object(clocks), String(document.clientID))
@@ -120,7 +131,16 @@ export const useCollab = (
     own: Y.decodeStateVector(Y.encodeStateVector(document)).get(document.clientID) ?? 0,
     stored,
   })
-  return { document, provider, status, readOnly: readOnly ?? true, others, outsideChanges }
+  return {
+    document,
+    provider,
+    status,
+    readOnly: readOnly ?? true,
+    others,
+    outsideChanges,
+    synced,
+    commentChanges,
+  }
 }
 
 // A member's colour for their cursor and name in others' editors: dark enough for white text (4.5:1), the same

@@ -1,9 +1,20 @@
 // The bar above a document, as in the agreed prototype: whether what was typed is saved (FR-C-05), whether
 // the member may no longer write (FR-C-12), and who else is here, agents marked as such (FR-C-04); in a git
-// collection, a check for changes made outside now (FR-C-06, decision-25 point 9). A view.
+// collection, a check for changes made outside now (FR-C-06, decision-25 point 9); the comments rail opened
+// and closed, with how many open threads there are (FR-E-01). A view.
 import { Trans, useLingui } from '@lingui/react/macro'
-import { Bot, Check, CloudOff, Lock, LoaderCircle, RefreshCw, TriangleAlert } from 'lucide-react'
-import { Button } from 'react-aria-components'
+import {
+  Bot,
+  Check,
+  CloudOff,
+  Lock,
+  LoaderCircle,
+  MessageSquare,
+  RefreshCw,
+  TriangleAlert,
+} from 'lucide-react'
+import { Button, ToggleButton } from 'react-aria-components'
+import { initials } from '../comments-data.ts'
 import { quiet } from '../../ui/styles.ts'
 import type { ReactNode } from 'react'
 
@@ -21,17 +32,14 @@ interface DocBarProps {
   readonly status: SaveStatus
   readonly others: readonly Other[]
   readonly check?: { readonly onCheck: () => void; readonly checking: boolean }
+  readonly comments?: {
+    readonly count: number
+    readonly open: boolean
+    readonly onToggle: (open: boolean) => void
+  }
 }
 
-const initials = (name: string): string =>
-  name
-    .split(/\s+/)
-    .map((part) => part.charAt(0))
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
-
-export const DocBar = ({ status, others, check }: DocBarProps) => {
+export const DocBar = ({ status, others, check, comments }: DocBarProps) => {
   const { t } = useLingui()
   const said: Readonly<Record<SaveStatus, ReactNode>> = {
     opening: (
@@ -99,6 +107,16 @@ export const DocBar = ({ status, others, check }: DocBarProps) => {
           <RefreshCw size={14} aria-hidden />
           {check.checking ? <Trans>Checking…</Trans> : <Trans>Check for updates now</Trans>}
         </Button>
+      )}
+      {comments === undefined ? null : (
+        <ToggleButton
+          isSelected={comments.open}
+          onChange={comments.onToggle}
+          className={`${quiet} aria-pressed:bg-selection aria-pressed:text-ink ${check === undefined ? 'ms-auto' : ''}`}
+        >
+          <MessageSquare size={14} aria-hidden />
+          <Trans>Comments</Trans> {comments.count}
+        </ToggleButton>
       )}
     </div>
   )

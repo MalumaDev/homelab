@@ -34,6 +34,7 @@ import type { Attachment } from '@homelab/contract/attachments'
 import type { Overlap } from '@homelab/contract/overlaps'
 import type { Version, VersionList, VersionSummary } from '@homelab/contract/history'
 import type { AuditFilters, AuditList } from '@homelab/contract/audit'
+import type { Passage, ReactionKind, Thread, ThreadList } from '@homelab/contract/comments'
 
 type Fetcher = (path: string, init: RequestInit) => Promise<Response>
 
@@ -247,6 +248,29 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
     version: async (versionId: string) => request<Version>('GET', `/api/versions/${id(versionId)}`),
     restoreVersion: async (versionId: string) =>
       request<VersionSummary>('POST', `/api/versions/${id(versionId)}/restore`),
+    // A document's comments (FR-E-01 to FR-E-03, FR-E-16): its threads, one started on a passage or on the
+    // whole document, a reply, a reaction given and taken back, a comment or a whole thread deleted, a thread
+    // resolved and reopened.
+    threads: async (documentId: string) =>
+      request<ThreadList>('GET', `/api/documents/${id(documentId)}/comments`),
+    startThread: async (documentId: string, words: string, passage?: Passage) =>
+      request<Thread>('POST', `/api/documents/${id(documentId)}/comments`, {
+        text: words,
+        ...(passage === undefined ? {} : { passage }),
+      }),
+    reply: async (threadId: string, words: string) =>
+      request<Thread>('POST', `/api/threads/${id(threadId)}/replies`, { text: words }),
+    react: async (commentId: string, kind: ReactionKind, given: boolean) =>
+      request<undefined>(
+        given ? 'PUT' : 'DELETE',
+        `/api/comments/${id(commentId)}/reactions/${kind}`,
+      ),
+    deleteComment: async (commentId: string) =>
+      request<undefined>('DELETE', `/api/comments/${id(commentId)}`),
+    deleteThread: async (threadId: string) =>
+      request<undefined>('DELETE', `/api/threads/${id(threadId)}`),
+    resolveThread: async (threadId: string, resolved: boolean) =>
+      request<undefined>('PUT', `/api/threads/${id(threadId)}/resolved`, { resolved }),
     // A git document's overlaps with changes from outside, one resolved, and a collection checked for those
     // changes now (FR-C-06, decision-25 points 9 and 11).
     overlaps: async (documentId: string) =>

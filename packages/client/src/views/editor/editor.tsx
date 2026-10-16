@@ -25,6 +25,7 @@ import {
 } from './blocks.ts'
 import { ShownFile, ShownImage, uploadFiles, uploads, type Uploading } from './attachments.ts'
 import { FloatBar } from './float-bar.tsx'
+import { passages as passageMarks, type PassageEvents } from './passages.ts'
 import { suggestionMenu, type Picking } from './suggestion.ts'
 import { SuggestionList } from './suggestion-list.tsx'
 import { Twemoji } from './twemoji.ts'
@@ -54,6 +55,10 @@ interface DocumentEditorProps {
   readonly label?: string
   // The editor, once it is made: for a container that changes the text itself (an overlap resolved).
   readonly onEditor?: (editor: Editor) => void
+  // Comments' passages marked in the text (FR-E-01, FR-E-04).
+  readonly passages?: PassageEvents
+  // A comment on the selection, offered on the floating bar to whoever reads (FR-E-01).
+  readonly onComment?: () => void
 }
 
 export const DocumentEditor = ({
@@ -66,6 +71,8 @@ export const DocumentEditor = ({
   label: named,
   profile = fullProfile,
   onEditor,
+  passages,
+  onComment,
 }: DocumentEditorProps) => {
   const { t } = useLingui()
   const [blocks, setBlocks] = useState<Picking<MenuId>>()
@@ -111,6 +118,7 @@ export const DocumentEditor = ({
             }),
           ]),
       Twemoji,
+      ...(passages === undefined ? [] : [passageMarks(passages)]),
       suggestionMenu<MenuId>({
         ...blockMenu,
         find: (query) =>
@@ -137,7 +145,7 @@ export const DocumentEditor = ({
         onChange: setMentions,
       }),
     ],
-    [document, collaboration, blockNames, findPeople, uploading, profile],
+    [document, collaboration, blockNames, findPeople, uploading, profile, passages],
   )
 
   const label = named ?? t`Document`
@@ -165,11 +173,16 @@ export const DocumentEditor = ({
     onEditor?.(editor)
   }, [editor, onEditor])
 
-  // Where the floating bar goes: above the selection, while there is one and the member may write.
+  // Where the floating bar goes: above the selection, while there is one and the member may write or comment.
+  const commenting = onComment !== undefined
   const bar = useEditorState({
     editor,
     selector: ({ editor: current }) => {
-      if (!current.isInitialized || !current.isEditable || current.state.selection.empty)
+      if (
+        !current.isInitialized ||
+        (!current.isEditable && !commenting) ||
+        current.state.selection.empty
+      )
         return undefined
       const start = current.view.coordsAtPos(current.state.selection.from)
       return { left: Math.max(8, start.left), top: Math.max(8, start.top - 48) }
@@ -180,7 +193,12 @@ export const DocumentEditor = ({
     <div className="relative">
       <EditorContent editor={editor} />
       {bar === undefined ? null : (
-        <FloatBar editor={editor} at={bar} {...(onCover === undefined ? {} : { onCover })} />
+        <FloatBar
+          editor={editor}
+          at={bar}
+          {...(onCover === undefined ? {} : { onCover })}
+          {...(onComment === undefined ? {} : { onComment })}
+        />
       )}
       {blocks === undefined ? null : (
         <SuggestionList
