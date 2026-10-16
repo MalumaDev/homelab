@@ -1,7 +1,9 @@
 // A document's text, open in real time: the bar that says whether it is saved and who else is here, and the
 // editor over it (FR-C-01 to FR-C-05, FR-C-12), where files are attached and an image made the cover (FR-C-10);
 // in a git collection, a check for changes made outside, and the overlaps they left told and resolved beside the
-// text (FR-C-06, decision-25 points 9 and 11). A container (frontend.md §2).
+// text (FR-C-06, decision-25 points 9 and 11); its comments beside it, their passages marked in the text
+// (FR-E-01 to FR-E-04, FR-E-16). A container (frontend.md §2).
+import type { Passage, ReactionKind } from '@homelab/contract/comments'
 import type { Me } from '@homelab/contract/identity'
 import { gitProfile, type Profile } from '@homelab/editor-schema/profiles'
 import type { HocuspocusProvider } from '@hocuspocus/provider'
@@ -17,6 +19,14 @@ import type { Uploading } from '../views/editor/attachments.ts'
 import { DocumentEditor, type Person } from '../views/editor/editor.tsx'
 import { resolveOverlap, type OverlapChoice } from '../views/editor/overlap.ts'
 import { MergePanel, OverlapNotice } from '../views/overlaps.tsx'
+import { CommentsRail } from '../views/comments.tsx'
+import { threadElementId } from '../views/comments-data.ts'
+import {
+  passageRange,
+  selectedPassage,
+  showPassages,
+  type PassageEvents,
+} from '../views/editor/passages.ts'
 import { cursorColour, useCollab } from './collab.ts'
 
 // Members found by name for a mention (FR-C-01); groups are not mentioned.
@@ -74,10 +84,79 @@ export const DocumentEditorContainer = ({
     onSuccess: async () => queryClient.invalidateQueries({ queryKey: ['overlaps', documentId] }),
   })
   const editor = useRef<Editor>(undefined)
-  const onEditor = useCallback((made: Editor) => {
-    editor.current = made
+  // Also kept as state: the passages are given to each editor made.
+  const [made, setMade] = useState<Editor>()
+  const onEditor = useCallback((given: Editor) => {
+    editor.current = given
+    setMade(given)
   }, [])
   const [resolving, setResolving] = useState(false)
+
+  // The comments (FR-E-01 to FR-E-04, FR-E-16), read again whenever the server says they changed.
+  const threads = useQuery({
+    queryKey: ['comments', documentId],
+    queryFn: async () => api.threads(documentId),
+  })
+  useEffect(() => {
+    if (collab.commentChanges > 0)
+      void queryClient.invalidateQueries({ queryKey: ['comments', documentId] })
+  }, [collab.commentChanges, documentId, queryClient])
+  const [railOpen, setRailOpen] = useState(false)
+  const [selection, setSelection] = useState<Passage>()
+  const [active, setActive] = useState<string>()
+  const [detached, setDetached] = useState<ReadonlySet<string>>(new Set())
+  const all = useMemo(() => threads.data?.threads ?? [], [threads.data])
+  const marked = useMemo(
+    () =>
+      all.flatMap((thread) =>
+        thread.passage === null || thread.resolved !== null
+          ? []
+          : [
+              {
+                id: thread.id,
+                passage: thread.passage,
+                label: t`Comments on “${thread.passage.quote}”`,
+              },
+            ],
+      ),
+    [all, t],
+  )
+  // Its handlers only set state, so they stay the same and the editor is made once.
+  const passages = useMemo<PassageEvents>(
+    () => ({
+      onGo: (threadId, byKeyboard) => {
+        setRailOpen(true)
+        setActive(threadId)
+        // A thread reached from the text by keyboard takes the focus once it is drawn.
+        if (byKeyboard)
+          requestAnimationFrame(() => {
+            globalThis.document.getElementById(threadElementId(threadId))?.focus()
+          })
+      },
+      onDetached: setDetached,
+    }),
+    [],
+  )
+  useEffect(() => {
+    if (made !== undefined) showPassages(made, { threads: marked, active, synced: collab.synced })
+  }, [made, marked, active, collab.synced])
+  const changed = async () => queryClient.invalidateQueries({ queryKey: ['comments', documentId] })
+  const commenting = useMutation({
+    mutationFn: async (run: () => Promise<unknown>) => run(),
+    onSuccess: changed,
+    onError: () => {
+      setFailed(t`The comments could not be changed. Try again.`)
+    },
+  })
+  const run = (call: () => Promise<unknown>) => {
+    setFailed(undefined)
+    commenting.mutate(call)
+  }
+  const onComment = useCallback(() => {
+    if (editor.current === undefined) return
+    setSelection(selectedPassage(editor.current))
+    setRailOpen(true)
+  }, [])
   const open = overlaps.data?.overlaps[0]
   const choose = async (choice: OverlapChoice) => {
     if (open === undefined || editor.current === undefined) return
@@ -116,6 +195,11 @@ export const DocumentEditorContainer = ({
       <DocBar
         status={collab.status}
         others={collab.others}
+        comments={{
+          count: all.filter((thread) => thread.resolved === null).length,
+          open: railOpen,
+          onToggle: setRailOpen,
+        }}
         {...(git
           ? {
               check: {
@@ -144,7 +228,9 @@ export const DocumentEditorContainer = ({
         className={
           resolving && open !== undefined
             ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start'
-            : undefined
+            : railOpen
+              ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start'
+              : undefined
         }
       >
         <DocumentEditor
@@ -154,9 +240,56 @@ export const DocumentEditorContainer = ({
           uploading={uploading}
           profile={profile}
           onEditor={onEditor}
+          passages={passages}
+          onComment={onComment}
           {...(onCover === undefined ? {} : { onCover })}
           {...(collaboration === undefined ? {} : { collaboration })}
         />
+        {!railOpen || (resolving && open !== undefined) ? null : (
+          <CommentsRail
+            threads={all}
+            me={me}
+            detached={detached}
+            active={active}
+            selection={selection?.quote}
+            onClearSelection={() => {
+              setSelection(undefined)
+            }}
+            onStart={(text) => {
+              const on = selection
+              setSelection(undefined)
+              run(async () => api.startThread(documentId, text, on))
+            }}
+            onReply={(threadId, text) => {
+              run(async () => api.reply(threadId, text))
+            }}
+            onReact={(commentId, kind: ReactionKind, given) => {
+              run(async () => api.react(commentId, kind, given))
+            }}
+            onDeleteComment={(commentId) => {
+              run(async () => api.deleteComment(commentId))
+            }}
+            onDeleteThread={(threadId) => {
+              run(async () => api.deleteThread(threadId))
+            }}
+            onResolve={(threadId, resolved) => {
+              run(async () => api.resolveThread(threadId, resolved))
+            }}
+            onGo={(threadId) => {
+              const passage = all.find((thread) => thread.id === threadId)?.passage
+              const range =
+                passage === null || passage === undefined || editor.current === undefined
+                  ? undefined
+                  : passageRange(editor.current, passage)
+              setActive(threadId)
+              if (range !== undefined)
+                editor.current?.chain().focus().setTextSelection(range).scrollIntoView().run()
+            }}
+            onClose={() => {
+              setRailOpen(false)
+            }}
+          />
+        )}
         {!resolving || open === undefined ? null : (
           <MergePanel
             overlap={open}

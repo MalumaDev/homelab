@@ -37,6 +37,9 @@ export const suggestionBox =
 export const suggestionItem =
   'flex min-h-8 cursor-default items-center gap-2 rounded-control px-2 outline-none data-selected:bg-sunken'
 
+// A comment's or a reply's field (FR-E-01, FR-E-02).
+export const textArea = `${control} min-h-9 w-full resize-y py-1.5`
+
 // A table's header cell and cell, as the prototype's administration tables (admin.css).
 export const tableHead =
   'border-b border-line bg-sunken px-3 py-2.5 text-start text-[12px] font-semibold uppercase tracking-wide text-muted'

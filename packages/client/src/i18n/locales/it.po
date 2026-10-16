@@ -40,6 +40,10 @@ msgstr "Non è stato possibile allegare {name}."
 msgid "{name} is larger than {most}, the most a file may be."
 msgstr "{name} supera {most}, la dimensione massima di un file."
 
+#: src/views/comments.tsx
+msgid "{name}, {count}: {who}"
+msgstr "{name}, {count}: {who}"
+
 #: src/views/archive.tsx
 msgid "{path} expands more than 100 times"
 msgstr "{path} si espande più di 100 volte"
@@ -290,6 +294,7 @@ msgstr "Può leggere"
 #: src/shell/access.tsx
 #: src/shell/title-dialog.tsx
 #: src/views/access/access-dialogs.tsx
+#: src/views/comments.tsx
 #: src/views/description-editor.tsx
 #: src/views/history.tsx
 #: src/views/lifecycle.tsx
@@ -298,6 +303,10 @@ msgstr "Può leggere"
 #: src/views/templates.tsx
 msgid "Cancel"
 msgstr "Annulla"
+
+#: src/views/comments.tsx
+msgid "Celebrate"
+msgstr "Festeggia"
 
 #: src/views/editor/float-bar.tsx
 msgid "Centre"
@@ -358,6 +367,10 @@ msgstr "Chiudi"
 msgid "Close navigation"
 msgstr "Chiudi la navigazione"
 
+#: src/views/comments.tsx
+msgid "Close panel"
+msgstr "Chiudi il pannello"
+
 #: src/views/editor/float-bar.tsx
 msgid "Code"
 msgstr "Codice"
@@ -379,6 +392,33 @@ msgstr "Collezioni"
 #: src/views/tags.tsx
 msgid "Colour of the tag {name}"
 msgstr "Colore dell’etichetta {name}"
+
+#: src/views/comments.tsx
+#: src/views/editor/float-bar.tsx
+msgid "Comment"
+msgstr "Commenta"
+
+#: src/views/comments.tsx
+msgid "Comment on the selection"
+msgstr "Commenta la selezione"
+
+#: src/views/comments.tsx
+msgid "Comment on the whole document"
+msgstr "Commenta l’intero documento"
+
+#: src/views/comments.tsx
+msgid "Comment on the whole document instead"
+msgstr "Commenta invece l’intero documento"
+
+#: src/views/comments.tsx
+#: src/views/editor/docbar.tsx
+msgid "Comments"
+msgstr "Commenti"
+
+#. placeholder {0}: thread.passage.quote
+#: src/shell/document-editor.tsx
+msgid "Comments on “{0}”"
+msgstr "Commenti su “{0}”"
 
 #: src/views/history.tsx
 msgid "Compare"
@@ -454,6 +494,7 @@ msgstr "Decorativa"
 msgid "Default colour"
 msgstr "Colore predefinito"
 
+#: src/views/comments.tsx
 #: src/views/templates.tsx
 msgid "Delete"
 msgstr "Elimina"
@@ -466,13 +507,29 @@ msgstr "Elimina definitivamente"
 msgid "Delete template"
 msgstr "Elimina modello"
 
+#: src/views/comments.tsx
+msgid "Delete the comment by {author}"
+msgstr "Elimina il commento di {author}"
+
 #: src/views/templates.tsx
 msgid "Delete the template {title}?"
 msgstr "Eliminare il modello {title}?"
 
+#: src/views/comments.tsx
+msgid "Delete the thread"
+msgstr "Elimina la discussione"
+
+#: src/views/comments.tsx
+msgid "Delete this comment? This cannot be undone."
+msgstr "Eliminare questo commento? Non si può annullare."
+
 #: src/views/lifecycle.tsx
 msgid "Delete this document and every document under it for good? This cannot be undone."
 msgstr "Eliminare per sempre questo documento e tutti quelli sotto? Non si può annullare."
+
+#: src/views/comments.tsx
+msgid "Delete this thread and every reply in it? This cannot be undone."
+msgstr "Eliminare questa discussione e ogni sua risposta? Non si può annullare."
 
 #: src/views/audit.tsx
 msgid "Deleted a document"
@@ -663,6 +720,14 @@ msgstr "Titolo 2"
 msgid "Heading 3"
 msgstr "Titolo 3"
 
+#: src/views/comments.tsx
+msgid "Heart"
+msgstr "Cuore"
+
+#: src/views/comments.tsx
+msgid "Hide resolved threads"
+msgstr "Nascondi le discussioni risolte"
+
 #: src/views/editor/float-bar.tsx
 msgid "Highlight"
 msgstr "Evidenzia"
@@ -824,6 +889,10 @@ msgstr "Ha lasciato una collezione"
 msgid "Light"
 msgstr "Chiaro"
 
+#: src/views/comments.tsx
+msgid "Like"
+msgstr "Mi piace"
+
 #: src/views/editor/float-bar.tsx
 msgid "Link"
 msgstr "Link"
@@ -917,6 +986,10 @@ msgstr "Nessun blocco con questo nome."
 msgid "No colour"
 msgstr "Nessun colore"
 
+#: src/views/comments.tsx
+msgid "No comments yet."
+msgstr "Ancora nessun commento."
+
 #: src/views/audit.tsx
 msgid "No entries match these filters."
 msgstr "Nessuna voce corrisponde a questi filtri."
@@ -969,6 +1042,14 @@ msgstr "Elenco numerato"
 #: src/views/editor/docbar.tsx
 msgid "Offline: reconnecting…"
 msgstr "Offline: riconnessione…"
+
+#: src/views/comments.tsx
+msgid "On the selection"
+msgstr "Sulla selezione"
+
+#: src/views/comments.tsx
+msgid "On the whole document"
+msgstr "Sull’intero documento"
 
 #: src/views/history.tsx
 msgid "Only editors restore a version."
@@ -1070,6 +1151,10 @@ msgstr "Viola"
 msgid "Purple text"
 msgstr "Testo viola"
 
+#: src/views/comments.tsx
+msgid "Question"
+msgstr "Domanda"
+
 #: src/views/editor/editor.tsx
 msgid "Quote"
 msgstr "Citazione"
@@ -1156,6 +1241,19 @@ msgstr "Ha rinominato una collezione"
 msgid "Renamed a document"
 msgstr "Ha rinominato un documento"
 
+#: src/views/comments.tsx
+msgid "Reopen"
+msgstr "Riapri"
+
+#: src/views/comments.tsx
+msgid "Reply"
+msgstr "Rispondi"
+
+#: src/views/comments.tsx
+msgid "Reply to {firstAuthor}"
+msgstr "Rispondi a {firstAuthor}"
+
+#: src/views/comments.tsx
 #: src/views/overlaps.tsx
 msgid "Resolve"
 msgstr "Risolvi"
@@ -1163,6 +1261,10 @@ msgstr "Risolvi"
 #: src/views/overlaps.tsx
 msgid "Resolve the overlap"
 msgstr "Risolvi la sovrapposizione"
+
+#: src/views/comments.tsx
+msgid "Resolved by {resolver}"
+msgstr "Risolta da {resolver}"
 
 #: src/views/history.tsx
 #: src/views/lifecycle.tsx
@@ -1242,6 +1344,10 @@ msgstr "Cerca un’emoji"
 msgid "Search icons"
 msgstr "Cerca un’icona"
 
+#: src/views/editor/float-bar.tsx
+msgid "Selection"
+msgstr "Selezione"
+
 #: src/shell/sidebar.tsx
 #: src/views/collections.tsx
 #: src/views/new-collection.tsx
@@ -1255,6 +1361,15 @@ msgstr "Condiviso con te da leggere, senza accedere"
 #: src/views/audit.tsx
 msgid "Show older entries"
 msgstr "Mostra le voci più vecchie"
+
+#: src/views/comments.tsx
+msgid "Show resolved threads ({resolved})"
+msgstr "Mostra le discussioni risolte ({resolved})"
+
+#. placeholder {0}: thread.passage.quote
+#: src/views/comments.tsx
+msgid "Show the passage: {0}"
+msgstr "Mostra il passaggio: {0}"
 
 #: src/shell/account-menu.tsx
 msgid "Sign out"
@@ -1324,6 +1439,10 @@ msgstr "Testo"
 msgid "The archive was refused and nothing was imported: {reason}."
 msgstr "L’archivio è stato rifiutato e non è stato importato nulla: {reason}."
 
+#: src/shell/document-editor.tsx
+msgid "The comments could not be changed. Try again."
+msgstr "Non è stato possibile cambiare i commenti. Riprova."
+
 #: src/views/move-confirm.tsx
 msgid "The documents under it go with it, and it takes the permissions of where it goes."
 msgstr "I documenti sotto di lui vanno con lui, e prende i permessi del posto in cui va."
@@ -1331,6 +1450,10 @@ msgstr "I documenti sotto di lui vanno con lui, e prende i permessi del posto in
 #: src/views/archive.tsx
 msgid "the folder it is in matches no document"
 msgstr "la cartella in cui si trova non corrisponde a nessun documento"
+
+#: src/views/comments.tsx
+msgid "The passage was removed; the comment stays on the document."
+msgstr "Il passaggio è stato tolto; il commento resta sul documento."
 
 #: src/views/sharing.tsx
 msgid "The public links you may see. Revoking one stops it at once."
@@ -1372,6 +1495,10 @@ msgstr "Quest’area è per gli amministratori"
 msgid "This collection has no documents yet."
 msgstr "Questa collezione non ha ancora documenti."
 
+#: src/views/comments.tsx
+msgid "This comment was deleted."
+msgstr "Questo commento è stato eliminato."
+
 #: src/views/lifecycle.tsx
 msgid "This document is archived with a document above it."
 msgstr "Questo documento è archiviato insieme a un documento sopra di lui."
@@ -1400,6 +1527,10 @@ msgstr "Questo link non funziona più"
 #: src/views/access/access-dialogs.tsx
 msgid "This would give someone more than the level above gives them."
 msgstr "Così qualcuno avrebbe più di quanto gli dà il livello sopra."
+
+#: src/views/comments.tsx
+msgid "Thread by {firstAuthor}"
+msgstr "Discussione di {firstAuthor}"
 
 #. placeholder {0}: entry.agent
 #: src/views/audit.tsx

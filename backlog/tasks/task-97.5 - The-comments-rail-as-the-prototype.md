@@ -1,9 +1,10 @@
 ---
 id: TASK-97.5
 title: The comments rail as the prototype
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-15 13:46'
+updated_date: '2026-10-16 10:24'
 labels: []
 dependencies: []
 parent_task_id: TASK-97
