@@ -15,13 +15,12 @@ import { rightsAt, type Place, type Who } from './rights.ts'
 
 const byId = z.object({ id: z.string() })
 
-// The groups a member last signed in with.
+// The groups a member last signed in with, kept on them past their session (FR-E-06).
 const groupsOf = async (db: Kysely<DB>, memberId: string): Promise<string[]> => {
   const row = await db
-    .selectFrom('sessions')
+    .selectFrom('members')
     .select('groups')
-    .where('member_id', '=', memberId)
-    .orderBy('created_at', 'desc')
+    .where('id', '=', memberId)
     .executeTakeFirst()
   const groups: unknown = JSON.parse(row?.groups ?? '[]')
   return Array.isArray(groups)

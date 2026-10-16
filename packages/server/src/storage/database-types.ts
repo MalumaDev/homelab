@@ -130,12 +130,25 @@ export interface Members {
   created_at: string;
   display_name: string;
   email: string | null;
+  groups: Generated<string>;
   id: string;
   language: string | null;
   last_sign_in_at: string;
   subject: string;
   theme: string | null;
   titles: string | null;
+}
+
+export interface Notifications {
+  actor_member: string | null;
+  created_at: string;
+  document_id: string;
+  id: string;
+  kind: string;
+  member_id: string;
+  read_at: string | null;
+  text: string | null;
+  title: string;
 }
 
 export interface Overlaps {
@@ -189,6 +202,12 @@ export interface SignIns {
   state: string;
 }
 
+export interface Subscriptions {
+  created_at: string;
+  document_id: string;
+  member_id: string;
+}
+
 export interface Tags {
   hue: string;
   name: string;
@@ -231,12 +250,14 @@ export interface DB {
   invitation_leaves: InvitationLeaves;
   invitations: Invitations;
   members: Members;
+  notifications: Notifications;
   overlaps: Overlaps;
   permissions: Permissions;
   sessions: Sessions;
   settings: Settings;
   shares: Shares;
   sign_ins: SignIns;
+  subscriptions: Subscriptions;
   tags: Tags;
   version_authors: VersionAuthors;
   versions: Versions;

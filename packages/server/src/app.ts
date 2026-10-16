@@ -36,6 +36,7 @@ import { removeExpired } from './audit/audit.ts'
 import { registerExportImport } from './content/export-import.ts'
 import { registerHistory } from './content/history.ts'
 import { registerComments } from './content/comments.ts'
+import { registerNotifications, type Channel } from './content/notifications.ts'
 import { registerRealtime } from './realtime/realtime.ts'
 import { registerAttachments } from './content/attachments.ts'
 import { registerExportHtml } from './content/export-html.ts'
@@ -54,6 +55,8 @@ interface AppOptions {
   readonly now?: () => Date
   // Where log lines go; standard output when absent.
   readonly logStream?: { readonly write: (line: string) => void }
+  // Ways of telling members besides the system's list (FR-E-11): none in the product; tests add one.
+  readonly channels?: readonly Channel[]
 }
 
 const codes: Readonly<Record<number, string>> = {
@@ -143,6 +146,7 @@ export const buildApp = async ({
   db,
   logStream,
   now = () => new Date(),
+  channels = [],
 }: AppOptions) => {
   const app = Fastify({
     logger: {
@@ -354,6 +358,14 @@ export const buildApp = async ({
     new URL(config.publicUrl).origin,
   )
   // What reads a document as it is now, for the routes below that copy or draw one; and merges into it.
+  const notifier = registerNotifications(
+    app,
+    db,
+    authenticator(db, config, now),
+    config.oidc.adminGroup,
+    now,
+    channels,
+  )
   const { live, mergeInto, versionNow, restore, tell } = registerRealtime(
     app,
     db,
@@ -361,6 +373,7 @@ export const buildApp = async ({
     config,
     now,
     gitDocuments,
+    notifier.versioned,
   )
   registerContent(app, db, authenticator(db, config, now), now, live, git)
   registerTree(app, db, authenticator(db, config, now), now, live)
@@ -388,9 +401,16 @@ export const buildApp = async ({
   })
   registerExportImport(app, db, authenticator(db, config, now), config, now, git)
   registerHistory(app, db, authenticator(db, config, now), restore)
-  registerComments(app, db, authenticator(db, config, now), now, (documentId) => {
-    tell(documentId, { type: 'comments' })
-  })
+  registerComments(
+    app,
+    db,
+    authenticator(db, config, now),
+    now,
+    (documentId) => {
+      tell(documentId, { type: 'comments' })
+    },
+    notifier,
+  )
   registerAttachments(app, db, authenticator(db, config, now), config, now)
   registerExportHtml(app, db, authenticator(db, config, now), config, now, live)
   registerRoles(app, db, authenticator(db, config, now), now)

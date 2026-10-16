@@ -27,6 +27,7 @@ import { outsideChanges } from './0024-outside-changes.ts'
 import { restoredVersions } from './0025-restored-versions.ts'
 import { auditRetention } from './0026-audit-retention.ts'
 import { comments } from './0027-comments.ts'
+import { notifications } from './0028-notifications.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -56,4 +57,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0025-restored-versions': restoredVersions,
   '0026-audit-retention': auditRetention,
   '0027-comments': comments,
+  '0028-notifications': notifications,
 }

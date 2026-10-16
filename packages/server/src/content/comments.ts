@@ -21,6 +21,7 @@ import { documentAt } from '../access/places.ts'
 import { httpError, type App } from '../app.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
+import type { Notifier } from './notifications.ts'
 
 const byId = z.object({ id: z.string() })
 const byReaction = z.object({ id: z.string(), kind: reactionKind })
@@ -110,6 +111,7 @@ export const registerComments = (
   authenticate: (request: FastifyRequest) => Promise<Member>,
   now: () => Date,
   changed: CommentsChanged,
+  notifier: Pick<Notifier, 'commented'>,
 ): void => {
   // The document a member comments on: one they may read, else 404; in the trash, read and not changed.
   const readable = async (member: Readonly<Member>, documentId: string, changing: boolean) => {
@@ -211,6 +213,7 @@ export const registerComments = (
           })
           .execute()
       })
+      await notifier.commented(request.params.id, member.id, request.body.text)
       return reply.code(201).send(await answer(request.params.id, id))
     },
   )
@@ -237,6 +240,7 @@ export const registerComments = (
           created_at: now().toISOString(),
         })
         .execute()
+      await notifier.commented(thread.document_id, member.id, request.body.text)
       return reply.code(201).send(await answer(thread.document_id, thread.id))
     },
   )

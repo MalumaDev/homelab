@@ -1,5 +1,6 @@
 // A shared collection with every role, for the access tests (FR-A-07 to FR-A-11).
 import { randomUUID } from 'node:crypto'
+import type { Channel } from '../content/notifications.ts'
 import { field, start } from './app.ts'
 import { identityProvider, signIn } from './identity-provider.ts'
 
@@ -11,6 +12,7 @@ export const idOf = (response: { readonly json: () => unknown }): string =>
 export const team = async (
   settings: Readonly<Record<string, string>> = {},
   now: () => Date = () => new Date(),
+  channels: readonly Channel[] = [],
 ) => {
   const idp = await identityProvider()
   idp.accounts.set('sub-reader', { name: 'Reader', groups: ['staff'] })
@@ -22,7 +24,7 @@ export const team = async (
   idp.accounts.set('sub-coll-admin', { name: 'Collection admin', groups: [] })
   idp.accounts.set('sub-admin', { name: 'Admin', groups: ['kb-admins'] })
   idp.accounts.set('sub-outsider', { name: 'Outsider', groups: ['guests'] })
-  const { server, db, logs } = await start(idp.issuer, settings, now)
+  const { server, db, logs } = await start(idp.issuer, settings, now, channels)
   const sessions = new Map<string, string>()
   for (const account of [
     'sub-reader',
