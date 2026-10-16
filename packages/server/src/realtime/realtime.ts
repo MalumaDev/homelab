@@ -211,7 +211,7 @@ export const registerRealtime = (
       }
     },
 
-    // Who is here, by their name as the system knows it and never as an agent, whatever the client claims
+    // Who is here, by their identifier and name as the system knows them and never as an agent, whatever the client claims
     // (FR-C-04, decision-21 point 5); agents arrive with S8.
     beforeHandleAwareness: async ({ context, states }) => {
       if (!isContext(context)) return
@@ -227,6 +227,8 @@ export const registerRealtime = (
             ? Reflect.get(claimed, 'color')
             : undefined
         state['user'] = {
+          // Their card is opened from their face (FR-E-15).
+          id: context.member.id,
           name: known?.display_name ?? context.member.name,
           color: typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color) ? color : '#2450d8',
           agent: false,

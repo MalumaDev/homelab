@@ -36,6 +36,7 @@ import type { Version, VersionList, VersionSummary } from '@homelab/contract/his
 import type { AuditFilters, AuditList } from '@homelab/contract/audit'
 import type { Passage, ReactionKind, Thread, ThreadList } from '@homelab/contract/comments'
 import type { NotificationList, Subscription } from '@homelab/contract/notifications'
+import type { PersonCard } from '@homelab/contract/people'
 
 type Fetcher = (path: string, init: RequestInit) => Promise<Response>
 
@@ -283,6 +284,12 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<undefined>(
         following ? 'PUT' : 'DELETE',
         `/api/documents/${id(documentId)}/subscription`,
+      ),
+    // A person's card, with their role in the collection the member is in (FR-E-15).
+    person: async (memberId: string, collectionId?: string) =>
+      request<PersonCard>(
+        'GET',
+        `/api/people/${id(memberId)}${collectionId === undefined ? '' : `?collection=${encodeURIComponent(collectionId)}`}`,
       ),
     // A git document's overlaps with changes from outside, one resolved, and a collection checked for those
     // changes now (FR-C-06, decision-25 points 9 and 11).

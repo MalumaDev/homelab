@@ -372,6 +372,7 @@ msgstr "Togli i filtri"
 #: src/views/history.tsx
 #: src/views/move-confirm.tsx
 #: src/views/overlaps.tsx
+#: src/views/person-card.tsx
 msgid "Close"
 msgstr "Chiudi"
 
@@ -394,6 +395,7 @@ msgstr "Blocco di codice"
 #: src/views/access/access-dialogs.tsx
 #: src/views/documents.tsx
 #: src/views/new-collection.tsx
+#: src/views/person-card.tsx
 msgid "Collection administrator"
 msgstr "Amministratore della collezione"
 
@@ -563,6 +565,19 @@ msgstr "Ha descritto una collezione"
 msgid "Description"
 msgstr "Descrizione"
 
+#: src/shell/person-cards.tsx
+msgid "Details"
+msgstr "Dettagli"
+
+#. placeholder {0}: card.data.name
+#: src/shell/person-cards.tsx
+msgid "Details: {0}"
+msgstr "Dettagli: {0}"
+
+#: src/views/person-card.tsx
+msgid "Details: {name}"
+msgstr "Dettagli: {name}"
+
 #: src/shell/account-menu.tsx
 msgid "Device"
 msgstr "Dispositivo"
@@ -598,6 +613,10 @@ msgstr "Fatto"
 #: src/shell/sidebar-tree.tsx
 msgid "Drag {0}"
 msgstr "Trascina {0}"
+
+#: src/views/person-card.tsx
+msgid "E-mail"
+msgstr "E-mail"
 
 #: src/views/collection-description.tsx
 msgid "Edit description"
@@ -724,6 +743,10 @@ msgstr "Testo verde"
 #: src/views/editor/person-name.tsx
 msgid "group"
 msgstr "gruppo"
+
+#: src/views/person-card.tsx
+msgid "Groups"
+msgstr "Gruppi"
 
 #: src/views/editor/editor.tsx
 msgid "Heading 1"
@@ -926,6 +949,7 @@ msgstr "Link copiato."
 #: src/ui/feedback.tsx
 #: src/views/audit.tsx
 #: src/views/history.tsx
+#: src/views/person-card.tsx
 msgid "Loading…"
 msgstr "Caricamento…"
 
@@ -1134,6 +1158,7 @@ msgid "Outdent"
 msgstr "Riduci rientro"
 
 #: src/views/documents.tsx
+#: src/views/person-card.tsx
 msgid "Owner"
 msgstr "Proprietario"
 
@@ -1211,6 +1236,7 @@ msgstr "Sola lettura"
 #: src/views/access/access-dialogs.tsx
 #: src/views/documents.tsx
 #: src/views/new-collection.tsx
+#: src/views/person-card.tsx
 msgid "Reader"
 msgstr "Lettore"
 
@@ -1356,6 +1382,10 @@ msgstr "Ha revocato un link pubblico"
 #: src/views/editor/float-bar.tsx
 msgid "Right"
 msgstr "A destra"
+
+#: src/views/person-card.tsx
+msgid "Role in this collection"
+msgstr "Ruolo in questa collezione"
 
 #: src/views/access/access-dialogs.tsx
 msgid "Save"
@@ -1689,6 +1719,7 @@ msgstr "Titoli lunghi a capo nell’albero"
 #: src/views/access/access-dialogs.tsx
 #: src/views/documents.tsx
 #: src/views/new-collection.tsx
+#: src/views/person-card.tsx
 msgid "Writer"
 msgstr "Scrittore"
 

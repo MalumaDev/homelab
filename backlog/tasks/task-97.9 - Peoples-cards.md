@@ -1,9 +1,10 @@
 ---
 id: TASK-97.9
 title: People's cards
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-15 13:46'
+updated_date: '2026-10-16 14:56'
 labels: []
 dependencies: []
 parent_task_id: TASK-97

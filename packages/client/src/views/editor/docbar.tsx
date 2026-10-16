@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { Button, ToggleButton } from 'react-aria-components'
 import { initials } from '../comments-data.ts'
+import { PersonName } from '../person-card.tsx'
 import { quiet } from '../../ui/styles.ts'
 import type { ReactNode } from 'react'
 
@@ -24,6 +25,8 @@ export type SaveStatus =
 export interface Other {
   // The connection's own number (its Yjs client), the same person being here twice in two tabs.
   readonly id: number
+  // Their member, as the server says, for their card (FR-E-15).
+  readonly memberId: string
   readonly name: string
   readonly agent: boolean
 }
@@ -87,14 +90,16 @@ export const DocBar = ({ status, others, check, comments }: DocBarProps) => {
       </output>
       {others.length === 0 ? null : (
         <span className="inline-flex items-center gap-2">
-          <span className="flex -space-x-1.5" aria-hidden>
+          <span className="flex gap-0.5">
             {others.slice(0, 3).map((other) => (
-              <span
+              <PersonName
                 key={other.id}
+                memberId={other.memberId}
+                name={other.name}
                 className="grid size-6 place-items-center rounded-full border-2 border-bg bg-selection text-[10px] font-semibold text-ink"
               >
-                {other.agent ? <Bot size={12} /> : initials(other.name)}
-              </span>
+                <span aria-hidden>{other.agent ? <Bot size={12} /> : initials(other.name)}</span>
+              </PersonName>
             ))}
           </span>
           <span>

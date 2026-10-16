@@ -27,12 +27,19 @@ export interface Collab {
   readonly commentChanges: number
 }
 
-const userOf = (state: unknown): { name: string; agent: boolean } | undefined => {
+const userOf = (state: unknown): { memberId: string; name: string; agent: boolean } | undefined => {
   const user: unknown =
     typeof state === 'object' && state !== null ? Reflect.get(state, 'user') : undefined
   if (typeof user !== 'object' || user === null) return undefined
   const name: unknown = Reflect.get(user, 'name')
-  return typeof name === 'string' ? { name, agent: Reflect.get(user, 'agent') === true } : undefined
+  const id: unknown = Reflect.get(user, 'id')
+  return typeof name === 'string'
+    ? {
+        memberId: typeof id === 'string' ? id : '',
+        name,
+        agent: Reflect.get(user, 'agent') === true,
+      }
+    : undefined
 }
 
 // Mounted once per document (the route gives it the document as its key), so its Yjs state is its own.

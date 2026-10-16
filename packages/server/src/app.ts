@@ -37,6 +37,7 @@ import { registerExportImport } from './content/export-import.ts'
 import { registerHistory } from './content/history.ts'
 import { registerComments } from './content/comments.ts'
 import { registerNotifications, type Channel } from './content/notifications.ts'
+import { registerPeople } from './content/people.ts'
 import { registerRealtime } from './realtime/realtime.ts'
 import { registerAttachments } from './content/attachments.ts'
 import { registerExportHtml } from './content/export-html.ts'
@@ -366,6 +367,7 @@ export const buildApp = async ({
     now,
     channels,
   )
+  registerPeople(app, db, authenticator(db, config, now), config.oidc.adminGroup)
   const { live, mergeInto, versionNow, restore, tell } = registerRealtime(
     app,
     db,

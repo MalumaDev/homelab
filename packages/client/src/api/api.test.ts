@@ -64,6 +64,7 @@ describe('the api module', () => {
       'orderCollections',
       'overlaps',
       'permissions',
+      'person',
       'placeDocument',
       'publicShare',
       'react',

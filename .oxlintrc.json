@@ -64,7 +64,15 @@
           },
           {
             "from": "lib",
-            "name": ["URL", "RequestInit", "Response", "File", "HTMLElement", "Uint8Array"]
+            "name": [
+              "URL",
+              "RequestInit",
+              "Response",
+              "File",
+              "Element",
+              "HTMLElement",
+              "Uint8Array"
+            ]
           },
           {
             "from": "package",

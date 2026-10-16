@@ -13,6 +13,8 @@ import { danger, iconButton, primary, quiet, secondary, textArea } from '../ui/s
 import { EmojiImage, EmojiText } from '../ui/emoji-text.tsx'
 import type { Person } from './editor/editor.tsx'
 import { drawPerson } from './editor/person-name.tsx'
+import { PersonName } from './person-card.tsx'
+import { mentionedGroup } from '@homelab/editor-schema/mention'
 import { SuggestionList } from './editor/suggestion-list.tsx'
 import {
   commentRuns,
@@ -215,7 +217,7 @@ const CommentBox = ({
         >
           {initials(author)}
         </span>
-        <span className="font-semibold">{author}</span>
+        <PersonName memberId={comment.author.id} name={author} className="font-semibold" />
         <time dateTime={comment.createdAt} className="ms-auto text-[12px] text-muted">
           {commentTime(comment.createdAt, i18n.locale)}
         </time>
@@ -243,9 +245,14 @@ const CommentBox = ({
               <EmojiText key={index} text={run.text} />
             ) : (
               // oxlint-disable-next-line react/no-array-index-key -- the same person may be mentioned twice
-              <span key={index} className="font-semibold text-accent">
+              <PersonName
+                key={index}
+                memberId={mentionedGroup(run.mention) === undefined ? run.mention : ''}
+                name={run.text.slice(1)}
+                className="font-semibold text-accent"
+              >
                 {run.text}
-              </span>
+              </PersonName>
             ),
           )}
         </p>

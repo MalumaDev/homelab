@@ -29,6 +29,14 @@ export const sessionCookie = 'homelab_session'
 const signInCookie = 'homelab_sign_in'
 const redirect = z.null().describe('A redirect; the Location header names the target')
 
+// The groups a member last signed in with, as `members.groups` keeps them (FR-E-06).
+export const storedGroups = (json: string): string[] => {
+  const parsed: unknown = JSON.parse(json)
+  return Array.isArray(parsed)
+    ? parsed.filter((each): each is string => typeof each === 'string')
+    : []
+}
+
 const hash = (token: string): string => createHash('sha256').update(token).digest('hex')
 
 export interface Member {

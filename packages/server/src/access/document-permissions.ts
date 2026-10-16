@@ -7,7 +7,7 @@ import type { Kysely } from 'kysely'
 import { z } from 'zod'
 import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
-import type { Member } from '../identity/identity.ts'
+import { storedGroups, type Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
 import { documentAt } from './places.ts'
 import { checkedRoles, grantViews, writeGrants } from './roles.ts'
@@ -22,10 +22,7 @@ const groupsOf = async (db: Kysely<DB>, memberId: string): Promise<string[]> => 
     .select('groups')
     .where('id', '=', memberId)
     .executeTakeFirst()
-  const groups: unknown = JSON.parse(row?.groups ?? '[]')
-  return Array.isArray(groups)
-    ? groups.filter((group): group is string => typeof group === 'string')
-    : []
+  return storedGroups(row?.groups ?? '[]')
 }
 
 // Whether the parent gives this role's subject this right: the rule, asked as that subject.
