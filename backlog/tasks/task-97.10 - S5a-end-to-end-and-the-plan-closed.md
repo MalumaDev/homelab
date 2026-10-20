@@ -1,10 +1,10 @@
 ---
 id: TASK-97.10
 title: S5a end to end and the plan closed
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-15 13:46'
-updated_date: '2026-10-16 16:13'
+updated_date: '2026-10-20 09:06'
 labels: []
 dependencies: []
 parent_task_id: TASK-97
