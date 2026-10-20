@@ -37,6 +37,7 @@ import type { AuditFilters, AuditList } from '@homelab/contract/audit'
 import type { Passage, ReactionKind, Thread, ThreadList } from '@homelab/contract/comments'
 import type { NotificationList, Subscription } from '@homelab/contract/notifications'
 import type { PersonCard } from '@homelab/contract/people'
+import type { Home, Pin } from '@homelab/contract/home'
 
 type Fetcher = (path: string, init: RequestInit) => Promise<Response>
 
@@ -285,6 +286,12 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
         following ? 'PUT' : 'DELETE',
         `/api/documents/${id(documentId)}/subscription`,
       ),
+    // The member's home, and a document pinned and unpinned (FR-E-12, FR-E-13).
+    home: async () => request<Home>('GET', '/api/home'),
+    pinned: async (documentId: string) =>
+      request<Pin>('GET', `/api/documents/${id(documentId)}/pin`),
+    pin: async (documentId: string, pinning: boolean) =>
+      request<undefined>(pinning ? 'PUT' : 'DELETE', `/api/documents/${id(documentId)}/pin`),
     // A person's card, with their role in the collection the member is in (FR-E-15).
     person: async (memberId: string, collectionId?: string) =>
       request<PersonCard>(

@@ -132,6 +132,10 @@ msgstr "un nome esce dalla collezione o non può essere quello di un documento"
 msgid "A new version is available. Reload the page to keep working."
 msgstr "È disponibile una nuova versione. Ricarica la pagina per continuare a lavorare."
 
+#: src/views/home.tsx
+msgid "A new week, {name}"
+msgstr "Una nuova settimana, {name}"
+
 #: src/views/overlaps.tsx
 msgid "A paragraph you changed was also changed outside homelab. Both versions are kept in the text, one after the other."
 msgstr "Un paragrafo che hai modificato è stato modificato anche fuori da homelab. Nel testo restano entrambe le versioni, una dopo l’altra."
@@ -210,6 +214,10 @@ msgstr "Amministrazione"
 #: src/views/audit.tsx
 msgid "Agent"
 msgstr "Agente"
+
+#: src/views/home.tsx
+msgid "Almost the weekend, {name}"
+msgstr "Quasi weekend, {name}"
 
 #: src/views/editor/docbar.tsx
 msgid "Also here: {names}"
@@ -518,6 +526,10 @@ msgstr "Ha creato un link pubblico"
 msgid "Created a template"
 msgstr "Ha creato un modello"
 
+#: src/views/home.tsx
+msgid "Created by you"
+msgstr "Creati da te"
+
 #: src/views/history.tsx
 msgid "Current ({number})"
 msgstr "Attuale ({number})"
@@ -646,6 +658,14 @@ msgstr "Documenti importati: {count}."
 msgid "Documents in the trash are hidden everywhere until they are restored."
 msgstr "I documenti nel cestino non compaiono da nessuna parte finché non vengono ripristinati."
 
+#: src/views/home.tsx
+msgid "Documents you create appear here."
+msgstr "Qui compaiono i documenti che crei."
+
+#: src/views/home.tsx
+msgid "Documents you open appear here."
+msgstr "Qui compaiono i documenti che apri."
+
 #: src/views/access/access-dialogs.tsx
 #: src/views/audit.tsx
 #: src/views/tags.tsx
@@ -692,6 +712,10 @@ msgstr "Nomi delle emoji: <0>emojibase-data</0> (MIT), dai dati <1>Unicode CLDR<
 #: src/shell/account-menu.tsx
 msgid "English"
 msgstr "Inglese"
+
+#: src/views/home.tsx
+msgid "Evening, {name}. Wrapping up?"
+msgstr "Buonasera, {name}. Si chiude?"
 
 #: src/views/audit.tsx
 msgid "Every action"
@@ -770,6 +794,30 @@ msgstr "Git"
 msgid "Git repository"
 msgstr "Repository git"
 
+#: src/views/home.tsx
+msgid "Good afternoon, {name}"
+msgstr "Buon pomeriggio, {name}"
+
+#: src/views/home.tsx
+msgid "Good afternoon, {name}. Halfway there."
+msgstr "Buon pomeriggio, {name}. Metà strada."
+
+#: src/views/home.tsx
+msgid "Good evening, {name}"
+msgstr "Buonasera, {name}"
+
+#: src/views/home.tsx
+msgid "Good evening, {name}. Nearly done."
+msgstr "Buonasera, {name}. Quasi fatto."
+
+#: src/views/home.tsx
+msgid "Good morning, {name}"
+msgstr "Buongiorno, {name}"
+
+#: src/views/home.tsx
+msgid "Good morning, {name}. A fresh page."
+msgstr "Buongiorno, {name}. Pagina bianca."
+
 #: src/views/tags.tsx
 msgid "Gray"
 msgstr "Grigio"
@@ -807,6 +855,10 @@ msgstr "Titolo 3"
 #: src/views/comments.tsx
 msgid "Heart"
 msgstr "Cuore"
+
+#: src/views/home.tsx
+msgid "Hello again, {name}"
+msgstr "Di nuovo qui, {name}"
 
 #: src/views/comments.tsx
 msgid "Hide resolved threads"
@@ -1013,6 +1065,10 @@ msgstr "Altre azioni"
 msgid "More formatting"
 msgstr "Altra formattazione"
 
+#: src/views/home.tsx
+msgid "Morning, {name}. Coffee first?"
+msgstr "Buongiorno, {name}. Prima il caffè?"
+
 #: src/views/move-confirm.tsx
 msgid "Move"
 msgstr "Sposta"
@@ -1050,7 +1106,7 @@ msgstr "Per ora non si può spostare un documento tra una collezione git e una c
 msgid "Name"
 msgstr "Nome"
 
-#: src/routes/index.tsx
+#: src/shell/new-collection-dialog.tsx
 msgid "New collection"
 msgstr "Nuova collezione"
 
@@ -1240,7 +1296,6 @@ msgid "Permissions"
 msgstr "Permessi"
 
 #: src/shell/sidebar.tsx
-#: src/views/collections.tsx
 #: src/views/new-collection.tsx
 msgid "Personal"
 msgstr "Personale"
@@ -1248,6 +1303,14 @@ msgstr "Personale"
 #: src/views/sharing-requests.tsx
 msgid "Personal collections their owners ask to make shared. You see who would have which role, not their documents."
 msgstr "Collezioni personali che i proprietari chiedono di rendere condivise. Vedi chi avrebbe quale ruolo, non i documenti."
+
+#: src/views/home.tsx
+msgid "Pin a document to keep it here: choose Pin in its menu."
+msgstr "Fissa un documento per tenerlo qui: scegli Fissa nel suo menu."
+
+#: src/views/home.tsx
+msgid "Pinned"
+msgstr "Fissati"
 
 #: src/views/tags.tsx
 msgid "Press Enter to add it."
@@ -1281,6 +1344,10 @@ msgstr "Testo viola"
 msgid "Question"
 msgstr "Domanda"
 
+#: src/views/home.tsx
+msgid "Quiet hours, {name}"
+msgstr "Ore tranquille, {name}"
+
 #: src/views/editor/editor.tsx
 msgid "Quote"
 msgstr "Citazione"
@@ -1308,6 +1375,10 @@ msgstr "I lettori leggono e commentano; gli scrittori creano, modificano, sposta
 #: src/views/sharing-requests.tsx
 msgid "Reason, told to {owner} (optional)"
 msgstr "Motivo, comunicato a {owner} (facoltativo)"
+
+#: src/views/home.tsx
+msgid "Recently viewed"
+msgstr "Visti di recente"
 
 #: src/views/tags.tsx
 msgid "Red"
@@ -1489,7 +1560,6 @@ msgid "Selection"
 msgstr "Selezione"
 
 #: src/shell/sidebar.tsx
-#: src/views/collections.tsx
 #: src/views/new-collection.tsx
 msgid "Shared"
 msgstr "Condivisa"
@@ -1538,6 +1608,14 @@ msgstr "Qualcosa è andato storto."
 #: src/views/documents.tsx
 msgid "Start from"
 msgstr "Parti da"
+
+#: src/views/home.tsx
+msgid "Start with a personal collection for your own notes, or open a shared collection from the sidebar."
+msgstr "Inizia con una collezione personale per i tuoi appunti, o apri una collezione condivisa dalla barra laterale."
+
+#: src/views/home.tsx
+msgid "Still at it, {name}?"
+msgstr "Ancora al lavoro, {name}?"
 
 #: src/shell/document-actions.tsx
 msgid "Stop following"
@@ -1748,6 +1826,10 @@ msgstr "Versioni"
 msgid "Waiting for an answer"
 msgstr "In attesa di risposta"
 
+#: src/views/home.tsx
+msgid "Welcome to homelab"
+msgstr "Ti diamo il benvenuto in homelab"
+
 #: src/views/audit.tsx
 msgid "When"
 msgstr "Quando"
@@ -1785,6 +1867,10 @@ msgstr "con"
 msgid "Withdrew an invitation"
 msgstr "Ha ritirato un invito"
 
+#: src/views/home.tsx
+msgid "Working late, {name}?"
+msgstr "Lavori fino a tardi, {name}?"
+
 #: src/shell/account-menu.tsx
 msgid "Wrap long titles in the tree"
 msgstr "Titoli lunghi a capo nell’albero"
@@ -1805,10 +1891,6 @@ msgstr "Giallo"
 msgid "You can no longer edit this document: what you typed since was not saved."
 msgstr "Non puoi più modificare questo documento: quanto hai scritto da allora non è stato salvato."
 
-#: src/views/collections.tsx
-msgid "You have no collections yet."
-msgstr "Non hai ancora collezioni."
-
 #: src/views/sharing.tsx
 msgid "You have not created any public link."
 msgstr "Non hai creato nessun link pubblico."
@@ -1820,10 +1902,6 @@ msgstr "non puoi modificare dove andrebbe"
 #: src/shell/access.tsx
 msgid "You will no longer see it. Its owner can invite you again."
 msgstr "Non la vedrai più. Il proprietario può invitarti di nuovo."
-
-#: src/routes/index.tsx
-msgid "Your collections"
-msgstr "Le tue collezioni"
 
 #: src/shell/account-menu.tsx
 #: src/views/sharing.tsx

@@ -5,6 +5,7 @@
 // size of playwright.config.ts, with an accessibility check and no content security policy violation.
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Locator, type Page } from '@playwright/test'
+import { signedIn, newCollection, created } from './home.ts'
 import { test as base } from './policy.ts'
 
 const accessible = async (page: Page): Promise<void> => {
@@ -28,7 +29,7 @@ const it = base.extend<{ readonly member: (account: string) => Promise<Page> }>(
       const page = await context.newPage()
       await page.goto('/')
       await page.getByRole('button', { name: account }).click()
-      await expect(page.getByRole('heading', { name: 'Your collections' })).toBeVisible()
+      await signedIn(page)
       return page
     })
   },
@@ -74,6 +75,7 @@ it('AC-E-01-1 AC-E-02-1 AC-E-04-1 AC-E-05-1 AC-E-07-1 AC-E-09-1 AC-E-10-1 AC-E-1
 }, testInfo) => {
   it.slow()
   const name = `Together ${testInfo.project.name} ${Date.now()}`
+  let collectionAddress = ''
   // Its own title: every browser's run shares the server and its members, and so their bells.
   const title = `Release ${testInfo.project.name} ${Date.now()}`
   const grace = await member('Grace Example')
@@ -81,19 +83,19 @@ it('AC-E-01-1 AC-E-02-1 AC-E-04-1 AC-E-05-1 AC-E-07-1 AC-E-09-1 AC-E-10-1 AC-E-1
   const ada = await member('Ada Example')
 
   await it.step('the administrator makes the collection: staff read, editors edit', async () => {
+    await newCollection(grace)
     await grace.getByLabel('Name').fill(name)
     await grace.getByRole('radiogroup', { name: 'Kind' }).getByText('Shared').click()
     await add(grace, 'staff')
     await grace.getByLabel('Access for people added').selectOption('edit')
     await add(grace, 'editors')
     await grace.getByRole('button', { name: 'Create collection' }).click()
-    await expect(grace.getByRole('main').getByRole('link', { name })).toBeVisible()
+    collectionAddress = await created(grace, name)
   })
 
   let address = ''
   await it.step('a writer writes a document', async () => {
-    await dora.reload()
-    await dora.getByRole('main').getByRole('link', { name }).click()
+    await dora.goto(collectionAddress)
     await dora.getByLabel('Title').fill(title)
     await dora.keyboard.press('Enter')
     await expect(dora.getByRole('heading', { level: 1, name: title })).toBeVisible()
@@ -201,7 +203,7 @@ it('AC-E-01-1 AC-E-02-1 AC-E-04-1 AC-E-05-1 AC-E-07-1 AC-E-09-1 AC-E-10-1 AC-E-1
     // The version that tells the mention is recorded once the writer has left (FR-D-02).
     await expect(async () => {
       await ada.goto('/')
-      await expect(ada.getByRole('heading', { name: 'Your collections' })).toBeVisible()
+      await signedIn(ada)
       await bell(ada).click()
       await expect(told).toHaveCount(2, { timeout: 1000 })
     }).toPass({ timeout: 20_000 })

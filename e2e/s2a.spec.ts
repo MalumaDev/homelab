@@ -3,6 +3,7 @@
 // playwright.config.ts, with an accessibility check on every screen (NFR-020).
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
+import { signedIn, newCollection, created } from './home.ts'
 import { test as base } from './policy.ts'
 
 const accessible = async (page: Page): Promise<void> => {
@@ -28,7 +29,7 @@ const it = base.extend<{ readonly member: (account: string) => Promise<Page> }>(
       const page = await context.newPage()
       await page.goto('/')
       await page.getByRole('button', { name: account }).click()
-      await expect(page.getByRole('heading', { name: 'Your collections' })).toBeVisible()
+      await signedIn(page)
       return page
     })
   },
@@ -55,6 +56,7 @@ it('a shared collection through its four roles, and a document a reader may not 
   // Windows where 8 s sufficed at density 1 (S2a step 11), so this test gets three times the time.
   it.slow()
   const name = `Handbook ${testInfo.project.name} ${Date.now()}`
+  let collectionAddress = ''
 
   // Members are known to the directory once they have signed in.
   const dora = await member('Dora Example')
@@ -67,6 +69,7 @@ it('a shared collection through its four roles, and a document a reader may not 
   // The administrator creates it with its roles: staff read, editors write, Bruno administers it.
   await it.step('the administrator creates it with its roles', async () => {
     const grace = await member('Grace Example')
+    await newCollection(grace)
     await grace.getByLabel('Name').fill(name)
     await grace.getByRole('radiogroup', { name: 'Kind' }).getByText('Shared').click()
     await add(grace, 'staff', 'staff')
@@ -76,13 +79,12 @@ it('a shared collection through its four roles, and a document a reader may not 
     await add(grace, 'Bruno', 'Bruno Example')
     await accessible(grace)
     await grace.getByRole('button', { name: 'Create collection' }).click()
-    await expect(grace.getByRole('main').getByRole('link', { name })).toBeVisible()
+    collectionAddress = await created(grace, name)
   })
 
   // The writer builds a document and one under it that only editors read.
   await it.step('the writer builds and narrows', async () => {
-    await dora.reload()
-    await dora.getByRole('main').getByRole('link', { name }).click()
+    await dora.goto(collectionAddress)
     await expect(dora.getByText('Your role: Writer')).toBeVisible()
     await dora.getByLabel('Title').fill('Guide')
     await dora.getByRole('button', { name: 'Create document' }).click()
@@ -130,8 +132,7 @@ it('a shared collection through its four roles, and a document a reader may not 
 
   // The collection administrator may change the roles.
   await it.step('the collection administrator may change the roles', async () => {
-    await bruno.reload()
-    await bruno.getByRole('main').getByRole('link', { name }).click()
+    await bruno.goto(collectionAddress)
     await expect(bruno.getByText('Your role: Collection administrator')).toBeVisible()
     await bruno.getByRole('button', { name: 'People' }).click()
     await expect(bruno.getByRole('dialog').getByRole('button', { name: 'Save' })).toBeVisible()
@@ -143,23 +144,25 @@ it('a personal collection: its owner invites a member, who accepts and later lea
   member,
 }, testInfo) => {
   const name = `Recipes ${testInfo.project.name} ${Date.now()}`
+  let collectionAddress = ''
   const dora = await member('Dora Example')
   const ada = await member('Ada Example')
+  await newCollection(ada)
   await ada.getByLabel('Name').fill(name)
   await ada.getByRole('button', { name: 'Create collection' }).click()
-  await ada.getByRole('main').getByRole('link', { name }).click()
+  collectionAddress = await created(ada, name)
   await ada.getByRole('button', { name: 'Invite' }).click()
   await add(ada, 'Dora', 'Dora Example')
   await expect(ada.getByRole('dialog').getByText('Waiting for an answer')).toBeVisible()
   await accessible(ada)
 
-  await dora.reload()
+  await dora.goto('/')
   const invitation = dora.getByRole('listitem').filter({ hasText: `invites you to read ${name}` })
   await invitation.getByRole('button', { name: 'Accept' }).click()
-  await dora.getByRole('main').getByRole('link', { name }).click()
+  await dora.goto(collectionAddress)
   await expect(dora.getByText('Your role: Reader')).toBeVisible()
   await dora.getByRole('button', { name: 'Leave this collection' }).click()
   await dora.getByRole('dialog').getByRole('button', { name: 'Leave', exact: true }).click()
-  await expect(dora.getByRole('heading', { name: 'Your collections' })).toBeVisible()
-  await expect(dora.getByRole('main').getByRole('link', { name })).toHaveCount(0)
+  await signedIn(dora)
+  await expect(dora.getByRole('row', { name })).toHaveCount(0)
 })

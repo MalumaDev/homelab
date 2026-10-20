@@ -3,6 +3,7 @@
 // playwright.config.ts, with an accessibility check and no content security policy violation (the fixture).
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
+import { signedIn, newCollection, created } from './home.ts'
 import { test } from './policy.ts'
 
 const accessible = async (page: Page): Promise<void> => {
@@ -18,10 +19,11 @@ test('AC-B-19-1 a collection’s owner writes its description with a heading and
   const name = `Described ${testInfo.project.name} ${Date.now()}`
   await page.goto('/')
   await page.getByRole('button', { name: 'Ada Example' }).click()
-  await expect(page.getByRole('heading', { name: 'Your collections' })).toBeVisible()
+  await signedIn(page)
+  await newCollection(page)
   await page.getByLabel('Name').fill(name)
   await page.getByRole('button', { name: 'Create collection' }).click()
-  await page.getByRole('link', { name }).click()
+  await created(page, name)
 
   await page.getByRole('button', { name: 'Add a description' }).click()
   const text = page.getByRole('textbox', { name: 'Description' })
