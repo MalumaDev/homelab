@@ -1,9 +1,10 @@
 ---
 id: TASK-97.12
 title: 'S5b step 2: the missing screens designed as stories'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-20 13:37'
+updated_date: '2026-10-20 14:08'
 labels: []
 dependencies: []
 parent_task_id: TASK-97
