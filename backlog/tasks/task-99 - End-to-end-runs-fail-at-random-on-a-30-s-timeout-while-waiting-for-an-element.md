@@ -1,9 +1,10 @@
 ---
 id: TASK-99
 title: End-to-end runs fail at random on a 30 s timeout while waiting for an element
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-16 15:47'
+updated_date: '2026-10-20 11:29'
 labels:
   - bug
 dependencies: []
@@ -22,3 +23,11 @@ On 2026-10-16, three make check runs failed once each and passed on the next run
 - [ ] #2 Their cause is named and fixed, or the owner decides to close the task by its criterion as task-94 and task-96 were
 - [ ] #3 make verify passes five runs in a row
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-10-20, phase 1: the full end-to-end suite alone, 20 runs in a row after one build (6 workers, no retries): 19 passed in 4.8 to 5.3 min, 152 tests each. One failure, run 17, firefox-desktop, e2e/s5a-exit.spec.ts step 'the reader comments on a passage': the reader selected words before the document's text had arrived (the opened() helper waits for Read-only, told as soon as the ticket is known); fixed in the test by waiting for the words first. None of the three failures that opened this task came back on the suite alone; all three were seen inside make check, after build, lint and the unit, browser and story tests. Phase 2: make check five times in a row.
+
+Phase 2: make check five times in a row, with the fix above: 5 passed, 361 to 389 s each, 152 end-to-end tests each, no failure. In all, 25 runs since the fix's cause was found; the three failures that opened the task did not come back, and none of their causes is shown. Left to the owner: close by its criterion, as task-94 and task-96, or keep measuring.
+<!-- SECTION:NOTES:END -->

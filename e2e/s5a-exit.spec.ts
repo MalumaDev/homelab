@@ -108,6 +108,8 @@ it('AC-E-01-1 AC-E-02-1 AC-E-04-1 AC-E-05-1 AC-E-07-1 AC-E-09-1 AC-E-10-1 AC-E-1
     'the reader comments on a passage, mentioning the writer, and on the whole document',
     async () => {
       const text = await opened(ada, address)
+      // Read-only is told as soon as the ticket is known, before the text has arrived.
+      await expect(text).toContainText('Tag the release')
       await select(text, 'Tag the release')
       await ada
         .getByRole('toolbar', { name: 'Selection' })
