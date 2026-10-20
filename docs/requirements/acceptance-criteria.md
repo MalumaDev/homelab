@@ -82,6 +82,17 @@ note, then every administrator receives a notification with the document, the me
 **AC-A-14-2 (FR-A-14)** Given a note longer than 200 characters, when the request is sent, then
 only its first 200 characters are kept.
 
+**AC-A-14-3 (FR-A-14, FR-A-11)** Given a document a member may not read and one that does not exist, when
+they open each, then both show the same screen without a title; when they ask for access to each, then both
+answers are the same, and for the one that does not exist nobody is told. When they ask twice for the same
+document, then one request is open.
+
+**AC-A-14-4 (FR-A-14)** Given a document in a personal collection, when a member invited to none of it asks for
+access, then its owner is told, and no administrator.
+
+**AC-A-14-5 (FR-A-14)** Given an open request, when an administrator changes the document's permissions so that
+its member may read it, then the request is closed and the member is told, with the document's link.
+
 **AC-A-15-1 (FR-A-15)** Given an editor, when they create a share link for a document twice, then
 both times they get the same link.
 
@@ -250,6 +261,10 @@ answers the collection stays personal and no administrator reads it.
 owner is its collection administrator, a group invited to read is its reader role, a member who had
 accepted an invitation to edit is a writer, the owner is told, and no way is offered to make it
 personal again.
+
+**AC-B-21-3 (FR-B-21)** Given a request, when an administrator declines it from the administration's
+requests with a reason, then the collection stays personal and its owner is told the answer and the reason;
+the owner may ask again.
 
 **AC-B-22-1 (FR-B-22)** Given two members who read the same shared collections, when one puts the last
 collection first, then it is first in their sidebar, and the other still sees the collections in their own order.
