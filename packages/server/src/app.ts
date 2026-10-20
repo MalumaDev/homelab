@@ -38,6 +38,7 @@ import { registerHistory } from './content/history.ts'
 import { registerComments } from './content/comments.ts'
 import { registerNotifications, type Channel } from './content/notifications.ts'
 import { registerPeople } from './content/people.ts'
+import { registerHome } from './content/home.ts'
 import { registerRealtime } from './realtime/realtime.ts'
 import { registerAttachments } from './content/attachments.ts'
 import { registerExportHtml } from './content/export-html.ts'
@@ -377,7 +378,8 @@ export const buildApp = async ({
     gitDocuments,
     notifier.versioned,
   )
-  registerContent(app, db, authenticator(db, config, now), now, live, git)
+  const viewed = registerHome(app, db, authenticator(db, config, now), now)
+  registerContent(app, db, authenticator(db, config, now), now, live, git, viewed)
   registerTree(app, db, authenticator(db, config, now), now, live)
   registerTemplates(app, db, authenticator(db, config, now), now)
   registerLifecycle(app, db, authenticator(db, config, now), now)

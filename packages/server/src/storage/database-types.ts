@@ -171,6 +171,18 @@ export interface Permissions {
   subject_kind: string;
 }
 
+export interface Pins {
+  at: string;
+  document_id: string;
+  member_id: string;
+}
+
+export interface RecentViews {
+  at: string;
+  document_id: string;
+  member_id: string;
+}
+
 export interface Sessions {
   created_at: string;
   expires_at: string;
@@ -253,6 +265,8 @@ export interface DB {
   notifications: Notifications;
   overlaps: Overlaps;
   permissions: Permissions;
+  pins: Pins;
+  recent_views: RecentViews;
   sessions: Sessions;
   settings: Settings;
   shares: Shares;
