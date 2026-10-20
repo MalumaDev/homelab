@@ -1,6 +1,6 @@
 # S5: working together
 
-Status: Approved by the owner, 2026-10-15, with the seven proposals as written, after the research the owner asked for. Task: task-97 (S5a: subtasks task-97.1 to task-97.10). **S5a done, 2026-10-16**; S5b to be planned. Open from S5a, as tasks: task-99 (end-to-end runs failing at random on a 30 s wait), task-100 (a card from a list of people), task-101 (a mention in the text reached by keyboard), task-102 (followers told of a restore's and an outside change's versions); left for their slices: agents' cards, notifications and versions (S8).
+Status: Approved by the owner, 2026-10-15, with the seven proposals as written, after the research the owner asked for. Task: task-97 (S5a: subtasks task-97.1 to task-97.10). **S5a done, 2026-10-16**; **S5b approved by the owner 2026-10-20** with its seven proposals as written (subtasks task-97.11 to task-97.20). Open from S5a, as tasks: task-99 (end-to-end runs failing at random on a 30 s wait), task-100 (a card from a list of people), task-101 (a mention in the text reached by keyboard), task-102 (followers told of a restore's and an outside change's versions); left for their slices: agents' cards, notifications and versions (S8).
 
 The fifth slice of [implementation-plan.md](implementation-plan.md): members work on documents together beyond
 typing at once. They comment on a passage or a whole document, reply and react; mention members and groups in
@@ -93,12 +93,41 @@ failing test; "Verification" is what closes the step besides `make verify`.
 | 9 | **People's cards** (FR-E-15): `GET /api/people/{id}?collection=` (name, e-mail, groups, role in the collection, nothing of what the viewer may not read); the card as the prototype from the faces of those present, a comment's author, a mention and a list of people | `people.test.ts` AC-E-15-1 (members); stories | AC-E-15-1 (members) | The matrix; stories with axe |
 | 10 | **End to end and closure**: a reader comments on a passage, a writer replies, reacts and edits around it, then deletes the passage; a mention in a comment and in a document; the bell, read and marked; a card; desktop and 360 px; the plan closed | The end-to-end test of the exit (S5a's part) | The exit's S5a criteria end to end | `make verify`; the plan closed (AGENTS.md §12.2) |
 
-## S5b, planned after S5a
+## S5b: the home, access requests, a personal collection made shared
 
-The home (FR-E-12 to FR-E-14: pins, the 30 recent views, created documents, the greeting the prototype already
-designs); access requests (FR-A-14: the requester's screen is designed, the administrator's side is not); a
-personal collection made shared (FR-B-21: not designed). Both missing screens are designed first and shown to the
-owner in the catalogue, as the audit page was in S4.
+Approved by the owner 2026-10-20, with the seven proposals as written. The research for it (FR-A-11, FR-A-14, FR-B-21, FR-E-12 to FR-E-14 and
+their criteria; the prototype's home, greeting, pin buttons and access screen; the client's home and the end-to-end
+tests that start from it; S5a's notifications) found seven points only the owner can settle. Each has a proposal.
+
+| Question | Proposal | What it changes |
+|---|---|---|
+| Where the home's collections list and new-collection form go. Today the home is "Your collections", the list and the form, and every end-to-end test starts from them; the prototype's home is the greeting, pins, recent and created documents, the collections being in the sidebar | **The prototype's home**: the greeting with the day, then invitations waiting for an answer (as today), pinned, recently viewed and created by you; "New collection" a dialog opened from the sidebar and from the first-time home, as the prototype; the collections stay in the sidebar. The end-to-end tests move to the sidebar's link and the dialog in the same step | The home (step 4); the end-to-end helpers |
+| The access screen and FR-A-11, under which a member never learns that a document exists. The prototype shows "You need access to this document" | **The same screen for a document one may not read and for one that does not exist**, without its title; a request for one that does not exist is answered as sent and tells nobody. One request open per member and document; asking again changes nothing | FR-A-14 and a criterion (step 1) |
+| Whether the member who asked is told once access is given. The prototype's screen says so; FR-A-14 does not | **Told**: when a change to a document's permissions lets them read it, each open request for it is closed and its member notified with the document's link | FR-A-14 and a criterion (step 1) |
+| Who is asked for a document in a personal collection. Administrators may not read one (FR-B-16), so they cannot give access to it | **Its owner, not the administrators**: they change the collection's invitations or the document's permissions | FR-A-14 and a criterion (step 1) |
+| Where an administrator answers a request to make a personal collection shared. They cannot open the collection (AC-B-21-1) | **An administration page, Requests**, beside the audit: the collection's name, its owner, and what each invitation would become, with Approve and Decline (a reason optional, told to the owner); the notification links there. The owner asks from the collection's page and sees the request waiting | FR-B-21's criteria (step 1); the page designed in step 2 |
+| Notifications name a document; these name a collection or a request | **A notification names what it is about**: a document, or a collection; three kinds added, access asked, access given, sharing asked and answered | notifications' contract, data-model.md (step 1) |
+| How many recent views are kept, and how many created documents are shown. FR-E-13 says the 30 most recent, leaving out any no longer readable (AC-E-13-1: 31 viewed, one lost, 30 shown) | **The 50 newest views per member kept**, a view being the document's page opened; the home shows the 30 newest readable; **the 30 newest created documents** still readable | data-model.md (`pins`, `recent_views`) |
+
+Its missing screens, the administrator's requests and the owner's request, are designed first, as stories in the
+catalogue for the owner to see, as the audit page was in S4.
+
+## Steps (S5b)
+
+Each step is one subtask of task-97 and one branch (`feature/s5b-<n>-<slug>`).
+
+| # | Step | Starts from | Closes | Verification |
+|---|---|---|---|---|
+| 1 | **Requirements changed first** (AGENTS.md §8), as the owner settles them above: FR-A-14 (the same screen for none, told when given, a personal collection's owner asked), FR-B-21 (the requests page, a reason), the notification kinds | (documents) | — | Approved by the owner; `tools/doclint.py trace` |
+| 2 | **The missing screens designed**: the administrator's Requests page, the owner's request on the collection page and its waiting state, the answer told; stories only | Stories of each state | — | Shown to the owner in the catalogue |
+| 3 | **Pins and recent views on the server**: `pins`, `recent_views` (a migration); pin and unpin a readable document; a view recorded when the page is read; the home's lists, readable only | `home.test.ts` AC-E-12-1, AC-E-13-1 | AC-E-12-1, AC-E-13-1 | The matrix |
+| 4 | **The home as the prototype**: the greeting after the device's time and language, varying by day (Monday morning and Friday afternoon their own); invitations; pinned, recent, created; the new-collection dialog from the sidebar and the empty home; the end-to-end tests moved | Stories AC-E-14-1 (08:10 Tuesday, 19:45, Italian); the first-time home | AC-E-14-1 | Stories with axe; the catalogue republished |
+| 5 | **Pin and unpin** on a document's page and the home's cards | Stories; the menu | AC-E-12-1 (interface) | Stories with axe |
+| 6 | **Access requests on the server**: `access_requests` (a migration); asked with a note of at most 200 characters, one open per member and document, unknown and unreadable answered alike; administrators told, or a personal collection's owner; closed and told when a permission change lets the member read | `access-requests.test.ts` AC-A-14-1, AC-A-14-2 and step 1's criteria | AC-A-14-1, AC-A-14-2 | The matrix |
+| 7 | **The access screen** as the prototype: the note with its counter, sent, already asked; the notifications that link to it | Stories; the document page's 404 | AC-A-14-1 (interface) | Stories with axe |
+| 8 | **A personal collection made shared, on the server**: asked by its owner only; administrators told; approved (one transaction through the audit writer: shared, its owner its administrator, invitations made roles, a member's unanswered invitation dropped) or declined with a reason; the owner told | `sharing-requests.test.ts` AC-B-21-1, AC-B-21-2 | AC-B-21-1, AC-B-21-2 | The matrix |
+| 9 | **The requests page and the owner's request** as step 2 designed them | Stories | AC-B-21-1, AC-B-21-2 (interface) | Stories with axe; the catalogue republished |
+| 10 | **End to end and closure**: S5's exit for S5b's part on every browser and size; the plan closed | The exit's S5b criteria end to end | — | `make verify`; the plan closed (AGENTS.md §12.2) |
 
 ## Decisions and questions
 
