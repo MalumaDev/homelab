@@ -1,10 +1,10 @@
 ---
 id: TASK-97.13
 title: 'S5b step 3: pins and recent views on the server'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-20 13:37'
-updated_date: '2026-10-20 14:51'
+updated_date: '2026-10-20 16:55'
 labels: []
 dependencies: []
 parent_task_id: TASK-97
