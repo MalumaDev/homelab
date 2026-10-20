@@ -11,6 +11,14 @@ msgstr ""
 msgid "(gone)"
 msgstr "(gone)"
 
+#: src/views/sharing-requests.tsx
+msgid "{by} declined making this collection shared: “{reason}”"
+msgstr "{by} declined making this collection shared: “{reason}”"
+
+#: src/views/sharing-requests.tsx
+msgid "{by} declined making this collection shared."
+msgstr "{by} declined making this collection shared."
+
 #: src/views/overlaps.tsx
 msgid "{count} paragraphs you changed were also changed outside homelab. Both versions are kept in the text, one after the other."
 msgstr "{count} paragraphs you changed were also changed outside homelab. Both versions are kept in the text, one after the other."
@@ -223,6 +231,10 @@ msgstr "Any member"
 msgid "Anyone with the link reads this document, without signing in: not its children, comments or history."
 msgstr "Anyone with the link reads this document, without signing in: not its children, comments or history."
 
+#: src/views/sharing-requests.tsx
+msgid "Approve"
+msgstr "Approve"
+
 #: src/shell/document-actions.tsx
 #: src/shell/sidebar-tree.tsx
 #: src/shell/sidebar.tsx
@@ -242,9 +254,33 @@ msgstr "Archived documents are hidden from the tree; they can be unarchived."
 msgid "As the level above"
 msgstr "As the level above"
 
+#: src/views/sharing-requests.tsx
+msgid "Ask"
+msgstr "Ask"
+
+#: src/views/sharing-requests.tsx
+msgid "Ask again"
+msgstr "Ask again"
+
 #: src/views/audit.tsx
 msgid "Ask an administrator if you need something changed here."
 msgstr "Ask an administrator if you need something changed here."
+
+#: src/views/sharing-requests.tsx
+msgid "Ask the administrators to make this collection shared? Once they approve, it cannot be undone."
+msgstr "Ask the administrators to make this collection shared? Once they approve, it cannot be undone."
+
+#: src/views/sharing-requests.tsx
+msgid "Ask to make it shared"
+msgstr "Ask to make it shared"
+
+#: src/views/sharing-requests.tsx
+msgid "Asked by {owner} on {day}"
+msgstr "Asked by {owner} on {day}"
+
+#: src/views/sharing-requests.tsx
+msgid "Asked on {day} to make this collection shared. An administrator answers it; you will be told."
+msgstr "Asked on {day} to make this collection shared. An administrator answers it; you will be told."
 
 #: src/ui/title-field.tsx
 msgid "At most {documentTitleLimit} characters."
@@ -311,6 +347,7 @@ msgstr "Can read"
 #: src/views/history.tsx
 #: src/views/lifecycle.tsx
 #: src/views/move-confirm.tsx
+#: src/views/sharing-requests.tsx
 #: src/views/sharing.tsx
 #: src/views/templates.tsx
 msgid "Cancel"
@@ -396,6 +433,7 @@ msgstr "Code block"
 #: src/views/documents.tsx
 #: src/views/new-collection.tsx
 #: src/views/person-card.tsx
+#: src/views/sharing-requests.tsx
 msgid "Collection administrator"
 msgstr "Collection administrator"
 
@@ -493,8 +531,13 @@ msgid "Database"
 msgstr "Database"
 
 #: src/views/invitations.tsx
+#: src/views/sharing-requests.tsx
 msgid "Decline"
 msgstr "Decline"
+
+#: src/views/sharing-requests.tsx
+msgid "Decline…"
+msgstr "Decline…"
 
 #: src/views/audit.tsx
 msgid "Declined an invitation"
@@ -741,6 +784,7 @@ msgstr "Green text"
 
 #: src/views/access/access-editor.tsx
 #: src/views/editor/person-name.tsx
+#: src/views/sharing-requests.tsx
 msgid "group"
 msgstr "group"
 
@@ -828,6 +872,10 @@ msgstr "Included"
 #: src/views/editor/float-bar.tsx
 msgid "Indent"
 msgstr "Indent"
+
+#: src/views/sharing-requests.tsx
+msgid "Invitation not accepted: dropped"
+msgstr "Invitation not accepted: dropped"
 
 #: src/views/invitations.tsx
 msgid "Invitations"
@@ -1060,6 +1108,10 @@ msgstr "No one found."
 msgid "No one of that name."
 msgstr "No one of that name."
 
+#: src/views/sharing-requests.tsx
+msgid "No requests waiting."
+msgstr "No requests waiting."
+
 #: src/views/templates.tsx
 msgid "No templates yet. A template is a document new ones can start from."
 msgstr "No templates yet. A template is a document new ones can start from."
@@ -1111,6 +1163,10 @@ msgstr "On the selection"
 #: src/views/comments.tsx
 msgid "On the whole document"
 msgstr "On the whole document"
+
+#: src/views/sharing-requests.tsx
+msgid "Once shared"
+msgstr "Once shared"
 
 #: src/views/history.tsx
 msgid "Only editors restore a version."
@@ -1189,6 +1245,10 @@ msgstr "Permissions"
 msgid "Personal"
 msgstr "Personal"
 
+#: src/views/sharing-requests.tsx
+msgid "Personal collections their owners ask to make shared. You see who would have which role, not their documents."
+msgstr "Personal collections their owners ask to make shared. You see who would have which role, not their documents."
+
 #: src/views/tags.tsx
 msgid "Press Enter to add it."
 msgstr "Press Enter to add it."
@@ -1237,12 +1297,17 @@ msgstr "Read-only"
 #: src/views/documents.tsx
 #: src/views/new-collection.tsx
 #: src/views/person-card.tsx
+#: src/views/sharing-requests.tsx
 msgid "Reader"
 msgstr "Reader"
 
 #: src/views/access/access-dialogs.tsx
 msgid "Readers read and comment; writers also create, edit, move and narrow documents; collection administrators also give these roles. Without a collection administrator, the system’s administrators are."
 msgstr "Readers read and comment; writers also create, edit, move and narrow documents; collection administrators also give these roles. Without a collection administrator, the system’s administrators are."
+
+#: src/views/sharing-requests.tsx
+msgid "Reason, told to {owner} (optional)"
+msgstr "Reason, told to {owner} (optional)"
 
 #: src/views/tags.tsx
 msgid "Red"
@@ -1319,6 +1384,10 @@ msgstr "Reply"
 #: src/views/comments.tsx
 msgid "Reply to {firstAuthor}"
 msgstr "Reply to {firstAuthor}"
+
+#: src/views/sharing-requests.tsx
+msgid "Requests"
+msgstr "Requests"
 
 #: src/views/comments.tsx
 #: src/views/overlaps.tsx
@@ -1428,6 +1497,10 @@ msgstr "Shared"
 #: src/views/sharing.tsx
 msgid "Shared with you to read, without signing in"
 msgstr "Shared with you to read, without signing in"
+
+#: src/views/sharing-requests.tsx
+msgid "Shared, it becomes a team's collection: groups and members keep the access you gave them, you become its collection administrator, and administrators see it as any shared collection. It cannot be made personal again."
+msgstr "Shared, it becomes a team's collection: groups and members keep the access you gave them, you become its collection administrator, and administrators see it as any shared collection. It cannot be made personal again."
 
 #: src/views/audit.tsx
 msgid "Show older entries"
@@ -1720,6 +1793,7 @@ msgstr "Wrap long titles in the tree"
 #: src/views/documents.tsx
 #: src/views/new-collection.tsx
 #: src/views/person-card.tsx
+#: src/views/sharing-requests.tsx
 msgid "Writer"
 msgstr "Writer"
 
