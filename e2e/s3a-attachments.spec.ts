@@ -3,6 +3,7 @@
 // with an accessibility check and, by the fixture, no content security policy violation (decision-22).
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
+import { signedIn, newCollection, created } from './home.ts'
 import { test } from './policy.ts'
 
 const accessible = async (page: Page): Promise<void> => {
@@ -40,10 +41,11 @@ test('AC-C-10-1 AC-C-10-2 an image attached shows, is described and becomes the 
   const name = `Files ${testInfo.project.name} ${Date.now()}`
   await page.goto('/')
   await page.getByRole('button', { name: 'Ada Example' }).click()
-  await expect(page.getByRole('heading', { name: 'Your collections' })).toBeVisible()
+  await signedIn(page)
+  await newCollection(page)
   await page.getByLabel('Name').fill(name)
   await page.getByRole('button', { name: 'Create collection' }).click()
-  await page.getByRole('link', { name }).click()
+  await created(page, name)
   await page.getByLabel('Title').fill('Report')
   await page.getByRole('button', { name: 'Create document' }).click()
   await expect(page.getByText('Saved')).toBeVisible({ timeout: 15_000 })

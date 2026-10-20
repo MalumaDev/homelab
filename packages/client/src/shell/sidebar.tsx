@@ -7,6 +7,7 @@ import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/rea
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Link, type Key } from 'react-aria-components'
+import { NewCollectionButton } from './new-collection-dialog.tsx'
 import { Archive, Trash2 } from 'lucide-react'
 import { api } from '../api/client.ts'
 import { SidebarTree, type TreeAction, type TreeNode } from './sidebar-tree.tsx'
@@ -255,6 +256,7 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
   const pending = asking === null ? undefined : asking.action === 'add' ? create : rename
   return (
     <>
+      <NewCollectionButton className="mt-1 flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-[14px] text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent" />
       <h2 className="px-2 pt-3 pb-1 text-[12px] font-semibold tracking-wide text-muted uppercase">
         <Trans>Shared</Trans>
       </h2>

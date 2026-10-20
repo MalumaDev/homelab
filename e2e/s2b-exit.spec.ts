@@ -5,6 +5,7 @@
 // on every screen (NFR-020).
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
+import { signedIn, newCollection, created } from './home.ts'
 import { test as base } from './policy.ts'
 
 const accessible = async (page: Page): Promise<void> => {
@@ -29,7 +30,7 @@ const it = base.extend<{ readonly person: (account?: string) => Promise<Page> }>
       if (account === undefined) return page
       await page.goto('/')
       await page.getByRole('button', { name: account }).click()
-      await expect(page.getByRole('heading', { name: 'Your collections' })).toBeVisible()
+      await signedIn(page)
       return page
     })
   },
@@ -49,6 +50,7 @@ it('an editor, a reader and someone with no session through S2b, by keyboard', a
   // Four browsers in one test, as in S2a's exit.
   it.slow()
   const name = `Runbooks ${testInfo.project.name} ${Date.now()}`
+  let collectionAddress = ''
   const dora = await person('Dora Example')
   const ada = await person('Ada Example')
   let address = ''
@@ -57,6 +59,7 @@ it('an editor, a reader and someone with no session through S2b, by keyboard', a
     'the administrator creates a shared collection: staff read, editors write',
     async () => {
       const grace = await person('Grace Example')
+      await newCollection(grace)
       await grace.getByLabel('Name').fill(name)
       await grace.getByRole('radiogroup', { name: 'Kind' }).getByText('Shared').click()
       await grace.getByRole('combobox', { name: 'Add people or groups' }).first().fill('staff')
@@ -65,15 +68,14 @@ it('an editor, a reader and someone with no session through S2b, by keyboard', a
       await grace.getByRole('combobox', { name: 'Add people or groups' }).first().fill('editors')
       await grace.getByRole('option', { name: 'editors' }).click()
       await grace.getByRole('button', { name: 'Create collection' }).click()
-      await expect(grace.getByRole('main').getByRole('link', { name })).toBeVisible()
+      collectionAddress = await created(grace, name)
     },
   )
 
   await it.step(
     'the editor tags the document, gives it an icon and a public link, by keyboard',
     async () => {
-      await dora.reload()
-      await dora.getByRole('main').getByRole('link', { name }).click()
+      await dora.goto(collectionAddress)
       await dora.getByLabel('Title').fill('Restart')
       await dora.getByLabel('Title').press('Enter')
       await expect(dora.getByRole('heading', { name: 'Restart', exact: true })).toBeVisible()

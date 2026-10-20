@@ -4,6 +4,7 @@
 // playwright.config.ts, by keyboard, with an accessibility check and no content security policy violation.
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Locator, type Page } from '@playwright/test'
+import { signedIn, newCollection, created } from './home.ts'
 import { test as base } from './policy.ts'
 
 const accessible = async (page: Page): Promise<void> => {
@@ -27,7 +28,7 @@ const it = base.extend<{ readonly member: (account: string) => Promise<Page> }>(
       const page = await context.newPage()
       await page.goto('/')
       await page.getByRole('button', { name: account }).click()
-      await expect(page.getByRole('heading', { name: 'Your collections' })).toBeVisible()
+      await signedIn(page)
       return page
     })
   },
@@ -73,12 +74,14 @@ it('AC-C-03-1 AC-C-05-1 AC-C-12-1 two writers, a reader and a collection adminis
   // Four browsers in one test, as S2a's exit.
   it.slow()
   const name = `Handover ${testInfo.project.name} ${Date.now()}`
+  let collectionAddress = ''
   const grace = await member('Grace Example')
   const dora = await member('Dora Example')
   const ada = await member('Ada Example')
   const bruno = await member('Bruno Example')
 
   await it.step('the administrator makes the collection with its roles', async () => {
+    await newCollection(grace)
     await grace.getByLabel('Name').fill(name)
     await grace.getByRole('radiogroup', { name: 'Kind' }).getByText('Shared').click()
     await add(grace, 'staff', 'staff')
@@ -87,13 +90,12 @@ it('AC-C-03-1 AC-C-05-1 AC-C-12-1 two writers, a reader and a collection adminis
     await grace.getByLabel('Access for people added').selectOption('admin')
     await add(grace, 'Bruno', 'Bruno Example')
     await grace.getByRole('button', { name: 'Create collection' }).click()
-    await expect(grace.getByRole('main').getByRole('link', { name })).toBeVisible()
+    collectionAddress = await created(grace, name)
   })
 
   let address = ''
   await it.step('a writer starts a document', async () => {
-    await dora.reload()
-    await dora.getByRole('main').getByRole('link', { name }).click()
+    await dora.goto(collectionAddress)
     await dora.getByLabel('Title').fill('Plan')
     await dora.keyboard.press('Enter')
     await expect(dora.getByRole('heading', { level: 1, name: 'Plan' })).toBeVisible()

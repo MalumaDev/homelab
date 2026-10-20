@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs'
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Locator, type Page } from '@playwright/test'
+import { signedIn, newCollection, created } from './home.ts'
 import { test as base } from './policy.ts'
 
 const accessible = async (page: Page): Promise<void> => {
@@ -29,7 +30,7 @@ const it = base.extend<{ readonly member: (account: string) => Promise<Page> }>(
       const page = await context.newPage()
       await page.goto('/')
       await page.getByRole('button', { name: account }).click()
-      await expect(page.getByRole('heading', { name: 'Your collections' })).toBeVisible()
+      await signedIn(page)
       return page
     })
   },
@@ -74,10 +75,12 @@ for (const storage of ['Database', 'Git repository'] as const)
   }, testInfo) => {
     it.slow()
     const name = `History ${storage} ${testInfo.project.name} ${Date.now()}`
+    let collectionAddress = ''
     const grace = await member('Grace Example')
     const dora = await member('Dora Example')
 
     await it.step('the administrator makes the collection editors edit', async () => {
+      await newCollection(grace)
       await grace.getByLabel('Name').fill(name)
       await grace.getByRole('radiogroup', { name: 'Kind' }).getByText('Shared').click()
       await grace.getByRole('radiogroup', { name: 'Storage' }).getByText(storage).click()
@@ -89,7 +92,7 @@ for (const storage of ['Database', 'Git repository'] as const)
       await people.press('Enter')
       await expect(grace.getByRole('listbox')).toBeHidden()
       await grace.getByRole('button', { name: 'Create collection' }).click()
-      await expect(grace.getByRole('main').getByRole('link', { name })).toBeVisible()
+      collectionAddress = await created(grace, name)
     })
 
     let address = ''
@@ -97,8 +100,7 @@ for (const storage of ['Database', 'Git repository'] as const)
     await it.step(
       'a writer writes, leaves, and the administrator adds to it: two versions',
       async () => {
-        await dora.reload()
-        await dora.getByRole('main').getByRole('link', { name }).click()
+        await dora.goto(collectionAddress)
         await dora.getByLabel('Title').fill('Plan')
         await dora.keyboard.press('Enter')
         await expect(dora.getByRole('heading', { level: 1, name: 'Plan' })).toBeVisible()

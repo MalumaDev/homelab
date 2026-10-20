@@ -2,6 +2,7 @@
 // playwright.config.ts, with an accessibility check on every screen (NFR-020).
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Locator, type Page } from '@playwright/test'
+import { signedIn, newCollection, created } from './home.ts'
 import { test } from './policy.ts'
 
 const accessible = async (page: Page): Promise<void> => {
@@ -48,9 +49,10 @@ test('AC-B-22-2 a collection moves when dragged by its handle, and not when drag
   await page.goto('/')
   await page.getByRole('button', { name: 'Grace Example' }).click()
   for (const name of [first, second]) {
+    await newCollection(page)
     await page.getByLabel('Name').fill(name)
     await page.getByRole('button', { name: 'Create collection' }).click()
-    await expect(page.getByRole('link', { name })).toBeVisible()
+    await created(page, name)
   }
   const tree = await personalTree(page)
   const rowOf = (name: string) => tree.getByRole('row', { name })
@@ -88,9 +90,10 @@ test('AC-A-16-1 a public link shows the document without a session, and nothing 
   const name = `Shared ${testInfo.project.name} ${Date.now()}`
   await page.goto('/')
   await page.getByRole('button', { name: 'Dora Example' }).click()
+  await newCollection(page)
   await page.getByLabel('Name').fill(name)
   await page.getByRole('button', { name: 'Create collection' }).click()
-  await page.getByRole('link', { name }).click()
+  await created(page, name)
   await page.getByLabel('Title').fill('Handover')
   await page.getByRole('button', { name: 'Create document' }).click()
   await expect(page.getByRole('heading', { name: 'Handover' })).toBeVisible()
@@ -130,9 +133,10 @@ test('a document moved to the trash says so, and is restored where it was', asyn
   const title = `Old notes ${testInfo.project.name} ${Date.now()}`
   await page.goto('/')
   await page.getByRole('button', { name: 'Bruno Example' }).click()
+  await newCollection(page)
   await page.getByLabel('Name').fill(name)
   await page.getByRole('button', { name: 'Create collection' }).click()
-  await page.getByRole('link', { name }).click()
+  await created(page, name)
   await page.getByLabel('Title').fill(title)
   await page.getByRole('button', { name: 'Create document' }).click()
   await expect(page.getByRole('heading', { name: title })).toBeVisible()
@@ -158,9 +162,10 @@ test('AC-B-23-1 a document dragged onto another asks first, naming it; cancelled
   const name = `Folders ${stamp}`
   await page.goto('/')
   await page.getByRole('button', { name: 'Dora Example' }).click()
+  await newCollection(page)
   await page.getByLabel('Name').fill(name)
   await page.getByRole('button', { name: 'Create collection' }).click()
-  await page.getByRole('link', { name }).click()
+  await created(page, name)
   for (const title of [`Guide ${stamp}`, `Notes ${stamp}`]) {
     await page.getByLabel('Title').fill(title)
     await page.getByRole('button', { name: 'Create document' }).click()
@@ -198,9 +203,10 @@ test('AC-B-10-2 an editor tags a document and colours the tag; it stays so after
   const tag = `ops-${testInfo.project.name}-${Date.now()}`
   await page.goto('/')
   await page.getByRole('button', { name: 'Bruno Example' }).click()
+  await newCollection(page)
   await page.getByLabel('Name').fill(name)
   await page.getByRole('button', { name: 'Create collection' }).click()
-  await page.getByRole('link', { name }).click()
+  await created(page, name)
   await page.getByLabel('Title').fill('Runbook')
   await page.getByRole('button', { name: 'Create document' }).click()
   await expect(page.getByRole('heading', { name: 'Runbook' })).toBeVisible()
@@ -233,9 +239,10 @@ test('AC-B-20-2 an editor finds the rocket among every Lucide icon, colours it, 
   const name = `Iconed ${testInfo.project.name} ${Date.now()} ${testInfo.repeatEachIndex}`
   await page.goto('/')
   await page.getByRole('button', { name: 'Bruno Example' }).click()
+  await newCollection(page)
   await page.getByLabel('Name').fill(name)
   await page.getByRole('button', { name: 'Create collection' }).click()
-  await page.getByRole('link', { name }).click()
+  await created(page, name)
   await page.getByLabel('Title').fill('Launch')
   await page.getByRole('button', { name: 'Create document' }).click()
   await expect(page.getByRole('heading', { name: 'Launch', exact: true })).toBeVisible()
@@ -264,12 +271,13 @@ test('AC-B-14-1 a collection exported from the browser is imported into another,
   await page.getByRole('button', { name: 'Bruno Example' }).click()
   // Signed in before the next page load: on WebKit a load begun while the sign-in still redirects is
   // interrupted (task-73).
-  await expect(page.getByRole('heading', { name: 'Your collections' })).toBeVisible()
+  await signedIn(page)
   const create = async (name: string) => {
     await page.goto('/')
+    await newCollection(page)
     await page.getByLabel('Name').fill(name)
     await page.getByRole('button', { name: 'Create collection' }).click()
-    await page.getByRole('link', { name }).click()
+    await created(page, name)
   }
   await create(`Source ${stamp}`)
   await page.getByLabel('Title').fill('Handbook')

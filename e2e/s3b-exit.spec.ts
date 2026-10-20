@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Locator, type Page } from '@playwright/test'
+import { created, newCollection, signedIn } from './home.ts'
 import { test as base } from './policy.ts'
 
 const accessible = async (page: Page): Promise<void> => {
@@ -42,7 +43,7 @@ const it = base.extend<{ readonly member: (account: string) => Promise<Page> }>(
       })
       await page.goto('/')
       await page.getByRole('button', { name: account }).click()
-      await expect(page.getByRole('heading', { name: 'Your collections' })).toBeVisible()
+      await signedIn(page)
       return page
     })
   },
@@ -91,11 +92,13 @@ it('AC-B-02-1 AC-C-03-1 AC-C-05-1 AC-C-06-1 a git collection, from its first com
   )
   it.slow()
   const name = `Repository ${testInfo.project.name} ${Date.now()}`
+  let collectionAddress = ''
   const grace = await member('Grace Example')
   const dora = await member('Dora Example')
 
   let repository = ''
   await it.step('the administrator makes a git collection', async () => {
+    await newCollection(grace)
     await grace.getByLabel('Name').fill(name)
     await grace.getByRole('radiogroup', { name: 'Kind' }).getByText('Shared').click()
     await grace.getByRole('radiogroup', { name: 'Storage' }).getByText('Git repository').click()
@@ -109,17 +112,15 @@ it('AC-B-02-1 AC-C-03-1 AC-C-05-1 AC-C-06-1 a git collection, from its first com
     await people.press('Enter')
     await expect(grace.getByRole('listbox')).toBeHidden()
     await grace.getByRole('button', { name: 'Create collection' }).click()
-    const link = grace.getByRole('main').getByRole('link', { name })
-    await expect(link).toBeVisible()
-    const id = (await link.getAttribute('href'))?.split('/').at(-1) ?? ''
+    collectionAddress = await created(grace, name)
+    const id = collectionAddress.split('/').at(-1) ?? ''
     repository = join(dataDir ?? '', 'repositories', id)
     expect(git(repository, 'log', '--format=%s')).toBe('Create the collection')
   })
 
   let address = ''
   await it.step('a writer starts a document', async () => {
-    await dora.reload()
-    await dora.getByRole('main').getByRole('link', { name }).click()
+    await dora.goto(collectionAddress)
     await dora.getByLabel('Title').fill('Plan')
     await dora.keyboard.press('Enter')
     await expect(dora.getByRole('heading', { level: 1, name: 'Plan' })).toBeVisible()

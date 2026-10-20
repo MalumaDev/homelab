@@ -3,6 +3,7 @@
 // with an accessibility check and no content security policy violation (the fixture).
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
+import { signedIn, newCollection, created } from './home.ts'
 import { test } from './policy.ts'
 
 const accessible = async (page: Page): Promise<void> => {
@@ -18,10 +19,11 @@ test('AC-B-11-2 AC-B-11-3 a template written in the editor, listed apart, and a 
   const name = `Templates ${testInfo.project.name} ${Date.now()}`
   await page.goto('/')
   await page.getByRole('button', { name: 'Ada Example' }).click()
-  await expect(page.getByRole('heading', { name: 'Your collections' })).toBeVisible()
+  await signedIn(page)
+  await newCollection(page)
   await page.getByLabel('Name').fill(name)
   await page.getByRole('button', { name: 'Create collection' }).click()
-  await page.getByRole('link', { name }).click()
+  const collectionAddress = await created(page, name)
 
   // The template, made and written in the editor.
   await page.getByRole('textbox', { name: 'New template' }).fill('Weekly report')
@@ -35,8 +37,7 @@ test('AC-B-11-2 AC-B-11-3 a template written in the editor, listed apart, and a 
   await accessible(page)
 
   // Back in the collection: the template is listed apart, not in the tree.
-  await page.goto(page.url().replace(/\/documents\/.*/, '/'))
-  await page.getByRole('link', { name }).click()
+  await page.goto(collectionAddress)
   await expect(
     page.getByRole('region', { name: 'Templates' }).getByRole('link', { name: 'Weekly report' }),
   ).toBeVisible()

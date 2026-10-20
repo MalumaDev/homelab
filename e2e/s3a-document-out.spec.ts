@@ -5,6 +5,7 @@
 import { readFile } from 'node:fs/promises'
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
+import { signedIn, newCollection, created } from './home.ts'
 import { test } from './policy.ts'
 
 const accessible = async (page: Page): Promise<void> => {
@@ -18,10 +19,11 @@ const accessible = async (page: Page): Promise<void> => {
 const written = async (page: Page, name: string) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Ada Example' }).click()
-  await expect(page.getByRole('heading', { name: 'Your collections' })).toBeVisible()
+  await signedIn(page)
+  await newCollection(page)
   await page.getByLabel('Name').fill(name)
   await page.getByRole('button', { name: 'Create collection' }).click()
-  await page.getByRole('link', { name }).click()
+  await created(page, name)
   await page.getByLabel('Title').fill('Handbook')
   await page.getByRole('button', { name: 'Create document' }).click()
   // Connected first: the editor is made again when its connection arrives, and the focus with it (task-82).
