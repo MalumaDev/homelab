@@ -91,7 +91,7 @@ erDiagram
 | `comment_threads`, `comments`, `comment_reactions` | A thread: its document (deleted with it), its passage as two Yjs relative positions (base64, made and resolved by the browser, never by the server) and the words it was made on, or none for the whole document, who resolved it and when; its comments: author, text (none once deleted with replies kept), date; reactions: comment, member, kind from the fixed set. Detached is seen by the browser, never stored. Migration 0027 | FR-E-01 to FR-E-04, FR-E-16, decision-26 |
 | `notifications` | A member's (deleted with them): kind (mention, comment, version), document (deleted with it) and its title when sent, who acted (none once gone), at most 200 characters of the comment, date, when read; the newest 200 per member kept, older ones deleted as each is written. Migration 0028 | FR-E-06 to FR-E-09, FR-E-11 |
 | `subscriptions` | Member, document, date; both deleted with either. Migration 0028 | FR-E-10 |
-| `pins`, `recent_views` | Per member | FR-E-12, FR-E-13 |
+| `pins`, `recent_views` | A member's (deleted with them): document (deleted with it), when pinned or last viewed; a view is the document's page read, written again when viewed again, the newest 50 kept. Migration 0029 | FR-E-12, FR-E-13 |
 | `templates` | No table of their own: a template is a row of `documents` with `template = 1` (migration 0019), its content, tags and icon a document's; kept out of the tree, the status lists and the export (owner, 2026-10-13) | FR-B-11, FR-B-12 |
 | `share_links` | Document, token, creator, views | FR-A-15 to FR-A-18 |
 | `access_requests` | Requester, document, note | FR-A-14 |

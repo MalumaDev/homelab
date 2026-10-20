@@ -34,6 +34,7 @@ import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
+import type { Viewed } from './home.ts'
 import { iconOf } from './icons.ts'
 import { tagsOf } from './tags.ts'
 import type { GitStore } from '../git/git-store.ts'
@@ -50,6 +51,8 @@ export const registerContent = (
   now: () => Date,
   live: LiveContent,
   git: Readonly<GitStore>,
+  // A member read a document's page: the home's recent views (FR-E-13).
+  viewed: Viewed,
 ): void => {
   // A collection the member may not read does not exist for them (FR-A-11).
   const readable = async (member: Member, id: string) => {
@@ -352,6 +355,7 @@ export const registerContent = (
         .where('documents.id', '=', request.params.id)
         .executeTakeFirst()
       if (row === undefined) throw httpError(404, 'no such document')
+      await viewed(member.id, row.id)
       // Whoever reads a document reads every document above it (FR-A-09), so their titles may show.
       const above = found.located.path.slice(0, -1)
       const titles =
