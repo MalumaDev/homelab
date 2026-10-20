@@ -1,10 +1,10 @@
 ---
 id: TASK-97.14
 title: 'S5b step 4: the home as the prototype'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-20 13:37'
-updated_date: '2026-10-20 17:04'
+updated_date: '2026-10-20 20:24'
 labels: []
 dependencies: []
 parent_task_id: TASK-97
