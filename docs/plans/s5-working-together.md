@@ -1,6 +1,6 @@
 # S5: working together
 
-Status: Approved by the owner, 2026-10-15, with the seven proposals as written, after the research the owner asked for. Task: task-97 (S5a: subtasks task-97.1 to task-97.10). **S5a done, 2026-10-16**; S5b to be planned. Open from S5a, as tasks: task-99 (end-to-end runs failing at random on a 30 s wait), task-100 (a card from a list of people), task-101 (a mention in the text reached by keyboard), task-102 (followers told of a restore's and an outside change's versions); left for their slices: agents' cards, notifications and versions (S8).
+Status: Approved by the owner, 2026-10-15, with the seven proposals as written, after the research the owner asked for. Task: task-97 (S5a: subtasks task-97.1 to task-97.10). **S5a done, 2026-10-16**; **S5b approved by the owner 2026-10-20** with its seven proposals as written (subtasks task-97.11 to task-97.20). Open from S5a, as tasks: task-99 (end-to-end runs failing at random on a 30 s wait), task-100 (a card from a list of people), task-101 (a mention in the text reached by keyboard), task-102 (followers told of a restore's and an outside change's versions); left for their slices: agents' cards, notifications and versions (S8).
 
 The fifth slice of [implementation-plan.md](implementation-plan.md): members work on documents together beyond
 typing at once. They comment on a passage or a whole document, reply and react; mention members and groups in
@@ -95,7 +95,7 @@ failing test; "Verification" is what closes the step besides `make verify`.
 
 ## S5b: the home, access requests, a personal collection made shared
 
-Proposed 2026-10-20, for the owner's approval. The research for it (FR-A-11, FR-A-14, FR-B-21, FR-E-12 to FR-E-14 and
+Approved by the owner 2026-10-20, with the seven proposals as written. The research for it (FR-A-11, FR-A-14, FR-B-21, FR-E-12 to FR-E-14 and
 their criteria; the prototype's home, greeting, pin buttons and access screen; the client's home and the end-to-end
 tests that start from it; S5a's notifications) found seven points only the owner can settle. Each has a proposal.
 
