@@ -1,10 +1,10 @@
 ---
 id: TASK-97.16
 title: 'S5b step 6: access requests on the server'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-20 13:37'
-updated_date: '2026-10-21 08:56'
+updated_date: '2026-10-21 14:23'
 labels: []
 dependencies: []
 parent_task_id: TASK-97
