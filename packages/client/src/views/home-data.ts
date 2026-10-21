@@ -28,6 +28,9 @@ export const greetingAt = (at: Date): Greeting => {
   return { part, variant: variant === 0 ? 0 : variant === 1 ? 1 : 2 }
 }
 
+// Whether a document is pinned, as the client caches it (FR-E-12).
+export const pinKey = (documentId: string) => ['pin', documentId]
+
 // The day under the greeting, as the member's language writes it, its first letter a capital.
 export const longDay = (at: Date, locale: string): string =>
   new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' })

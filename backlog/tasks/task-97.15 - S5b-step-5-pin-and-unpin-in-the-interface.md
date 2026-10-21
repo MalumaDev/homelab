@@ -1,9 +1,10 @@
 ---
 id: TASK-97.15
 title: 'S5b step 5: pin and unpin in the interface'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-20 13:37'
+updated_date: '2026-10-21 08:31'
 labels: []
 dependencies: []
 parent_task_id: TASK-97

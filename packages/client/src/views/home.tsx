@@ -5,7 +5,9 @@
 import type { Home, HomeDocument } from '@homelab/contract/home'
 import { Trans, useLingui } from '@lingui/react/macro'
 import type { ReactNode } from 'react'
-import { Link } from 'react-aria-components'
+import { Pin } from 'lucide-react'
+import { Link, ToggleButton } from 'react-aria-components'
+import { iconButton } from '../ui/styles.ts'
 import { EmojiText } from '../ui/emoji-text.tsx'
 import { ItemIcon } from '../ui/item-icon.tsx'
 import { greetingAt, longDay } from './home-data.ts'
@@ -23,8 +25,8 @@ interface HomePageProps {
   readonly first: boolean
   // The new-collection button, offered to a member with nothing yet.
   readonly newCollection?: ReactNode
-  // Pin and unpin beside a pinned document (FR-E-12), given by step 5.
-  readonly pinButton?: (document: HomeDocument) => ReactNode
+  // Pinned or not, beside each document (FR-E-12).
+  readonly onPin?: (documentId: string, pinned: boolean) => void
 }
 
 const Greeting = ({ name, now }: { readonly name: string; readonly now: Date }) => {
@@ -63,14 +65,39 @@ const Greeting = ({ name, now }: { readonly name: string; readonly now: Date }) 
   )
 }
 
+// A document pinned or not, as the prototype's pin beside it: one name, pressed while pinned.
+export const PinToggle = ({
+  title,
+  pinned,
+  onChange,
+}: {
+  readonly title: string
+  readonly pinned: boolean
+  readonly onChange: (pinned: boolean) => void
+}) => {
+  const { t } = useLingui()
+  return (
+    <ToggleButton
+      isSelected={pinned}
+      onChange={onChange}
+      aria-label={t`Pin ${title}`}
+      className={`${iconButton} aria-pressed:text-accent`}
+    >
+      <Pin size={16} aria-hidden className={pinned ? 'fill-current' : ''} />
+    </ToggleButton>
+  )
+}
+
 const Documents = ({
   documents,
   empty,
-  pinButton,
+  pinned,
+  onPin,
 }: {
   readonly documents: readonly HomeDocument[]
   readonly empty: string
-  readonly pinButton?: ((document: HomeDocument) => ReactNode) | undefined
+  readonly pinned: ReadonlySet<string>
+  readonly onPin?: ((documentId: string, pinned: boolean) => void) | undefined
 }) =>
   documents.length === 0 ? (
     <p className="m-0 text-muted">{empty}</p>
@@ -93,7 +120,15 @@ const Documents = ({
               <EmojiText text={document.collection.name} />
             </span>
           </span>
-          {pinButton?.(document)}
+          {onPin === undefined ? null : (
+            <PinToggle
+              title={document.title}
+              pinned={pinned.has(document.id)}
+              onChange={(chosen) => {
+                onPin(document.id, chosen)
+              }}
+            />
+          )}
         </li>
       ))}
     </ul>
@@ -106,9 +141,10 @@ export const HomePage = ({
   invitations,
   first,
   newCollection,
-  pinButton,
+  onPin,
 }: HomePageProps) => {
   const { t } = useLingui()
+  const pinned = new Set(home?.pinned.map((document) => document.id))
   return (
     <div className="grid max-w-3xl gap-6">
       <Greeting name={name} now={now} />
@@ -136,20 +172,31 @@ export const HomePage = ({
             <Documents
               documents={home.pinned}
               empty={t`Pin a document to keep it here: choose Pin in its menu.`}
-              pinButton={pinButton}
+              pinned={pinned}
+              onPin={onPin}
             />
           </section>
           <section aria-labelledby="home-recent" className="grid gap-2">
             <h2 id="home-recent" className="m-0">
               <Trans>Recently viewed</Trans>
             </h2>
-            <Documents documents={home.recent} empty={t`Documents you open appear here.`} />
+            <Documents
+              documents={home.recent}
+              empty={t`Documents you open appear here.`}
+              pinned={pinned}
+              onPin={onPin}
+            />
           </section>
           <section aria-labelledby="home-created" className="grid gap-2">
             <h2 id="home-created" className="m-0">
               <Trans>Created by you</Trans>
             </h2>
-            <Documents documents={home.created} empty={t`Documents you create appear here.`} />
+            <Documents
+              documents={home.created}
+              empty={t`Documents you create appear here.`}
+              pinned={pinned}
+              onPin={onPin}
+            />
           </section>
         </>
       )}
