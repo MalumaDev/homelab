@@ -21,12 +21,13 @@ const setUp = async () => {
 }
 
 // Asking for access to a document one may not read (FR-A-14): the same answer whether it exists or not; the
-// administrators told, or a personal collection's owner; one request open; closed and told once access is given.
+// collection's administrators told, or every system administrator when it has none, or a personal collection's
+// owner; one request open; closed and told once access is given.
 describe('access requests', () => {
-  test('AC-A-14-1 a reader asks with a note: every administrator is told the document, the member and the note', async () => {
+  test('AC-A-14-1 a reader asks with a note: the collection’s administrator is told the document, the member and the note, no system administrator', async () => {
     const { ask, told, secret } = await setUp()
     expect((await ask('sub-reader', secret, 'For the release review.')).statusCode).toBe(204)
-    expect(await told('sub-admin')).toMatchObject([
+    expect(await told('sub-coll-admin')).toMatchObject([
       {
         kind: 'access-request',
         document: { id: secret, title: 'Secret' },
@@ -34,9 +35,43 @@ describe('access requests', () => {
         text: 'For the release review.',
       },
     ])
-    // A collection's administrator is not a system administrator; nor is a writer.
-    expect(await told('sub-coll-admin')).toEqual([])
+    expect(await told('sub-admin')).toEqual([])
     expect(await told('sub-writer')).toEqual([])
+  })
+
+  test('AC-A-14-1 a system administrator who is also the collection’s administrator is told as such', async () => {
+    const { ask, told, secret, grant, memberId } = await setUp()
+    await grant(null, 'admin', 'member', await memberId('sub-admin'))
+    await ask('sub-reader', secret)
+    expect(await told('sub-admin')).toMatchObject([{ kind: 'access-request' }])
+    expect(await told('sub-coll-admin')).toMatchObject([{ kind: 'access-request' }])
+  })
+
+  test('AC-A-14-1 a shared collection with no administrator of its own: every system administrator is told', async () => {
+    const { as, call, ask, told } = await setUp()
+    const plain = idOf(
+      await call(as('sub-admin'), 'POST', '/api/collections', {
+        name: 'Plain',
+        kind: 'shared',
+        roles: [
+          { right: 'read', subject: { kind: 'group', name: 'staff' } },
+          { right: 'read', subject: { kind: 'group', name: 'editors' } },
+        ],
+      }),
+    )
+    const closed = idOf(
+      await call(as('sub-admin'), 'POST', `/api/collections/${plain}/documents`, {
+        title: 'Closed',
+      }),
+    )
+    await call(as('sub-admin'), 'PUT', `/api/documents/${closed}/permissions`, {
+      read: [{ kind: 'group', name: 'editors' }],
+      edit: null,
+    })
+    await ask('sub-reader', closed, 'Please.')
+    expect(await told('sub-admin')).toMatchObject([
+      { kind: 'access-request', document: { title: 'Closed' } },
+    ])
   })
 
   test('AC-A-14-2 a note longer than 200 characters keeps its first 200', async () => {
@@ -44,7 +79,7 @@ describe('access requests', () => {
     expect((await ask('sub-reader', secret, 'x'.repeat(300))).statusCode).toBe(204)
     const row = await db.selectFrom('access_requests').select('note').executeTakeFirstOrThrow()
     expect(row.note).toHaveLength(200)
-    expect(String(field((await told('sub-admin'))[0], 'text'))).toHaveLength(200)
+    expect(String(field((await told('sub-coll-admin'))[0], 'text'))).toHaveLength(200)
   })
 
   test('AC-A-14-3 a document that does not exist is answered alike and tells nobody; asked twice, one request', async () => {
@@ -54,7 +89,7 @@ describe('access requests', () => {
     expect([missing.statusCode, missing.body]).toEqual([hidden.statusCode, hidden.body])
     expect((await ask('sub-reader', secret, 'Again.')).statusCode).toBe(204)
     expect(await db.selectFrom('access_requests').select('id').execute()).toHaveLength(1)
-    expect(await told('sub-admin')).toHaveLength(1)
+    expect(await told('sub-coll-admin')).toHaveLength(1)
     // One who may already read it is answered alike, and nothing is asked.
     expect((await ask('sub-writer', secret)).statusCode).toBe(204)
     expect(await db.selectFrom('access_requests').select('id').execute()).toHaveLength(1)

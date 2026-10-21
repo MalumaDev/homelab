@@ -1,7 +1,8 @@
 // Access requests (components.md `access`; FR-A-14): a member asks for a document they may not read, with a note
 // of at most 200 characters kept. The answer is the same whether the document exists, is readable or not, and
 // whether it was asked before (FR-A-11): only a real, unreadable, not yet asked one is recorded, and its
-// administrators told, or a personal collection's owner, who alone may give access there. When a change to a
+// collection's administrators told, or every system administrator when it has none, or a personal collection's
+// owner, who alone may give access there. When a change to a
 // collection's roles, a document's permissions or an invitation lets a member read what they asked for, their
 // request is closed and they are told.
 import { randomUUID } from 'node:crypto'
@@ -40,6 +41,36 @@ export const registerAccessRequests = (
     if (member === undefined) return undefined
     const groups = storedGroups(member.groups)
     return { id: member.id, groups, isAdmin: groups.includes(adminGroup) }
+  }
+
+  // Every member, or those of a group as they last signed in.
+  const membersOf = async (group: string | null): Promise<string[]> =>
+    group === null
+      ? (await db.selectFrom('members').select('id').execute()).map((row) => row.id)
+      : (
+          await sql<{
+            id: string
+          }>`select distinct members.id as id from members, json_each(members.groups)
+            where json_each.value = ${group}`.execute(db)
+        ).rows.map((row) => row.id)
+
+  // Who answers a shared collection's request (owner, 2026-10-21): those its roles make its administrators, a
+  // system administrator among them when named so; every system administrator when it names none.
+  const administratorsOf = async (collectionId: string): Promise<string[]> => {
+    const grants = await db
+      .selectFrom('permissions')
+      .select(['subject_kind', 'subject'])
+      .where('collection_id', '=', collectionId)
+      .where('document_id', 'is', null)
+      .where('right', '=', 'admin')
+      .execute()
+    const named = new Set<string>()
+    for (const grant of grants)
+      if (grant.subject_kind === 'member' && grant.subject !== null) named.add(grant.subject)
+      else
+        for (const id of await membersOf(grant.subject_kind === 'group' ? grant.subject : null))
+          named.add(id)
+    return named.size > 0 ? [...named] : membersOf(adminGroup)
   }
 
   app.post(
@@ -82,12 +113,7 @@ export const registerAccessRequests = (
           ? place.collection.ownerId === null
             ? []
             : [place.collection.ownerId]
-          : (
-              await sql<{
-                id: string
-              }>`select distinct members.id as id from members, json_each(members.groups)
-                where json_each.value = ${adminGroup}`.execute(db)
-            ).rows.map((row) => row.id)
+          : await administratorsOf(place.collectionId)
       await notifier.send(
         'access-request',
         documentId,
