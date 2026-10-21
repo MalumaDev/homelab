@@ -11,7 +11,7 @@ test('AC-E-12-1 a document pinned from its menu is on the home, and unpinned the
   const name = `Pins ${testInfo.project.name} ${Date.now()}`
   const title = `Pinned ${testInfo.project.name} ${Date.now()}`
   await page.goto('/')
-  await page.getByRole('button', { name: 'Carla Example' }).click()
+  await page.getByRole('button', { name: 'Bruno Example' }).click()
   await signedIn(page)
   await newCollection(page)
   await page.getByLabel('Name').fill(name)
