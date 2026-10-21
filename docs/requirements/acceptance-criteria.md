@@ -76,8 +76,10 @@ permissions, then it is refused.
 **AC-A-13-1 (FR-A-13)** Given a member who may only read a document, when they open it, then no
 editing, permission, sharing, move or delete control is shown.
 
-**AC-A-14-1 (FR-A-14)** Given a member who cannot read a document, when they ask for access with a
-note, then every administrator receives a notification with the document, the member and the note.
+**AC-A-14-1 (FR-A-14)** Given a member who cannot read a document of a shared collection, when they ask for
+access with a note, then the collection's administrators receive a notification with the document, the member
+and the note, and no other system administrator; given a shared collection with no administrator of its own,
+then every system administrator receives it.
 
 **AC-A-14-2 (FR-A-14)** Given a note longer than 200 characters, when the request is sent, then
 only its first 200 characters are kept.

@@ -93,6 +93,10 @@ msgid "{views, plural, one {# view} other {# views}}"
 msgstr "{views, plural, one {# view} other {# views}}"
 
 #: src/views/notifications.tsx
+msgid "{who} asks for access to {link}"
+msgstr "{who} asks for access to {link}"
+
+#: src/views/notifications.tsx
 msgid "{who} changed {link}"
 msgstr "{who} changed {link}"
 
@@ -1902,6 +1906,10 @@ msgstr "Yellow"
 #: src/views/editor/docbar.tsx
 msgid "You can no longer edit this document: what you typed since was not saved."
 msgstr "You can no longer edit this document: what you typed since was not saved."
+
+#: src/views/notifications.tsx
+msgid "You can now read {link}"
+msgstr "You can now read {link}"
 
 #: src/views/sharing.tsx
 msgid "You have not created any public link."

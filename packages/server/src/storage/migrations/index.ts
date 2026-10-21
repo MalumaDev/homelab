@@ -29,6 +29,7 @@ import { auditRetention } from './0026-audit-retention.ts'
 import { comments } from './0027-comments.ts'
 import { notifications } from './0028-notifications.ts'
 import { home } from './0029-home.ts'
+import { accessRequests } from './0030-access-requests.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -60,4 +61,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0027-comments': comments,
   '0028-notifications': notifications,
   '0029-home': home,
+  '0030-access-requests': accessRequests,
 }

@@ -114,3 +114,24 @@ export const Many: Story = {
     await expect(panel.getAllByRole('listitem')[0]).toHaveTextContent('Someone commented on')
   },
 }
+
+export const AccessRequests: Story = {
+  name: 'AC-A-14-1 AC-A-14-5 an administrator asked for access, with the note; a member told it was given',
+  args: {
+    list: {
+      notifications: [
+        made('a1', 'access-request', false, 2, 'For the release review.'),
+        { ...made('a2', 'access-granted', false, 1), actor: null },
+      ],
+      unread: 2,
+    },
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Notifications, 2 unread' }))
+    const panel = within(await screen.findByRole('dialog', { name: 'Notifications' }))
+    const items = panel.getAllByRole('listitem')
+    await expect(items[0]).toHaveTextContent('Grace Example asks for access to Release checklist')
+    await expect(items[0]).toHaveTextContent('For the release review.')
+    await expect(items[1]).toHaveTextContent('You can now read Release checklist')
+  },
+}

@@ -9,6 +9,7 @@ import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import { storedGroups, type Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
+import type { AccessChanged } from '../content/access-requests.ts'
 import { documentAt } from './places.ts'
 import { checkedRoles, grantViews, writeGrants } from './roles.ts'
 import { rightsAt, type Place, type Who } from './rights.ts'
@@ -49,6 +50,8 @@ export const registerDocumentPermissions = (
   db: Kysely<DB>,
   authenticate: (request: FastifyRequest) => Promise<Member>,
   now: () => Date,
+  // Who may now read what they asked for is told (FR-A-14).
+  accessChanged: AccessChanged,
 ): void => {
   app.get(
     '/api/documents/:id/permissions',
@@ -102,6 +105,7 @@ export const registerDocumentPermissions = (
         }),
         now,
       )
+      await accessChanged(collectionId, member.id)
       return reply.code(204).send(null)
     },
   )
