@@ -6,7 +6,18 @@ import type { Hue } from '@homelab/contract/tags'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { Archive, Bell, BellOff, Download, Ellipsis, Globe, Printer, Trash2 } from 'lucide-react'
+import {
+  Archive,
+  Bell,
+  BellOff,
+  Download,
+  Ellipsis,
+  Globe,
+  Pin,
+  PinOff,
+  Printer,
+  Trash2,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Button, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components'
 import { api } from '../api/client.ts'
@@ -16,6 +27,7 @@ import { AccessDialog } from '../views/access/access-dialogs.tsx'
 import { StatusNotice } from '../views/lifecycle.tsx'
 import { PublicLinkPanel } from '../views/sharing.tsx'
 import { DocumentTags } from '../views/tags.tsx'
+import { pinKey } from '../views/home-data.ts'
 import { subscriptionKey } from '../views/notifications-data.ts'
 import { lifecycleKeys, shareKey, statuses } from './tree-data.ts'
 
@@ -99,6 +111,19 @@ export const DocumentActions = ({ document }: { readonly document: DocumentView 
     onSuccess: async () => queryClient.invalidateQueries({ queryKey: followKey }),
   })
   const following = followed.data?.subscribed === true
+  // Pinned to the member's home (FR-E-12).
+  const pinned = useQuery({
+    queryKey: pinKey(document.id),
+    queryFn: async () => api.pinned(document.id),
+  })
+  const pin = useMutation({
+    mutationFn: async (pinning: boolean) => api.pin(document.id, pinning),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: pinKey(document.id) })
+      await queryClient.invalidateQueries({ queryKey: ['home'] })
+    },
+  })
+  const isPinned = pinned.data?.pinned === true
   const change = useMutation({
     mutationFn: async (status: DocumentStatus) => api.setStatus(document.id, status),
     onSuccess: async () => {
@@ -129,10 +154,18 @@ export const DocumentActions = ({ document }: { readonly document: DocumentView 
           <Menu
             className="outline-none"
             onAction={(key) => {
-              if (key === 'follow') follow.mutate(!following)
+              if (key === 'pin') pin.mutate(!isPinned)
+              else if (key === 'follow') follow.mutate(!following)
               else change.mutate(key === 'trash' ? statuses.trashed : statuses.archived)
             }}
           >
+            <MenuItem
+              id="pin"
+              className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[14px] outline-none data-[focused]:bg-sunken"
+            >
+              {isPinned ? <PinOff size={16} aria-hidden /> : <Pin size={16} aria-hidden />}
+              {isPinned ? <Trans>Unpin</Trans> : <Trans>Pin</Trans>}
+            </MenuItem>
             <MenuItem
               id="follow"
               className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[14px] outline-none data-[focused]:bg-sunken"

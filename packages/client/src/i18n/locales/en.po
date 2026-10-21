@@ -1304,6 +1304,14 @@ msgstr "Personal"
 msgid "Personal collections their owners ask to make shared. You see who would have which role, not their documents."
 msgstr "Personal collections their owners ask to make shared. You see who would have which role, not their documents."
 
+#: src/shell/document-actions.tsx
+msgid "Pin"
+msgstr "Pin"
+
+#: src/views/home.tsx
+msgid "Pin {title}"
+msgstr "Pin {title}"
+
 #: src/views/home.tsx
 msgid "Pin a document to keep it here: choose Pin in its menu."
 msgstr "Pin a document to keep it here: choose Pin in its menu."
@@ -1795,6 +1803,10 @@ msgstr "Unarchive"
 #: src/views/editor/float-bar.tsx
 msgid "Underline"
 msgstr "Underline"
+
+#: src/shell/document-actions.tsx
+msgid "Unpin"
+msgstr "Unpin"
 
 #: src/views/notifications.tsx
 msgid "Unread"

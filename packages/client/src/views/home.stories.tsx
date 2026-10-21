@@ -101,3 +101,22 @@ export const FirstTime: Story = {
     await expect(canvas.getByText('Documents you create appear here.')).toBeVisible()
   },
 }
+
+const pinned = fn<(documentId: string, pinned: boolean) => void>()
+
+export const Pins: Story = {
+  name: 'AC-E-12-1 each document pinned or not beside it; a pinned one unpinned, another pinned',
+  args: { onPin: pinned },
+  play: async ({ canvas }) => {
+    const pinnedList = within(canvas.getByRole('region', { name: 'Pinned' }))
+    const toggle = pinnedList.getByRole('button', { name: 'Pin Release checklist' })
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(toggle)
+    await expect(pinned).toHaveBeenLastCalledWith('d1', false)
+    const recent = within(canvas.getByRole('region', { name: 'Recently viewed' }))
+    const reading = recent.getByRole('button', { name: 'Pin Reading list' })
+    await expect(reading).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(reading)
+    await expect(pinned).toHaveBeenLastCalledWith('d3', true)
+  },
+}

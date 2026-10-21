@@ -28,6 +28,11 @@ const Home = () => {
         queryClient.invalidateQueries({ queryKey: ['collections'] }),
       ]),
   })
+  const pin = useMutation({
+    mutationFn: async ({ id, pinned }: { readonly id: string; readonly pinned: boolean }) =>
+      api.pin(id, pinned),
+    onSuccess: async () => queryClient.invalidateQueries({ queryKey: ['home'] }),
+  })
   const first =
     collections.data?.collections.length === 0 &&
     home.data?.created.length === 0 &&
@@ -38,6 +43,9 @@ const Home = () => {
       now={now}
       home={home.data}
       first={first}
+      onPin={(id, pinned) => {
+        pin.mutate({ id, pinned })
+      }}
       newCollection={
         <NewCollectionButton className={`inline-flex items-center gap-1.5 ${primary}`} />
       }
@@ -53,6 +61,7 @@ const Home = () => {
           )}
           {answer.isError ? <ErrorNotice error={answer.error} /> : null}
           {home.isError ? <ErrorNotice error={home.error} /> : null}
+          {pin.isError ? <ErrorNotice error={pin.error} /> : null}
         </>
       }
     />
