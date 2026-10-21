@@ -32,6 +32,14 @@ export interface Delivered {
 export type Channel = (delivered: Delivered) => void | Promise<void>
 
 export interface Notifier {
+  // The one writer, for the modules that work out their own recipients (access requests).
+  readonly send: (
+    kind: NotificationKind,
+    documentId: string,
+    actor: string | null,
+    text: string | null,
+    recipients: readonly string[],
+  ) => Promise<void>
   // A comment posted on a document: its mentions, and those who commented on it before.
   readonly commented: (documentId: string, actor: string, text: string) => Promise<void>
   // A version recorded: the mentions it added, and the document's followers.
@@ -155,6 +163,7 @@ export const registerNotifications = (
   }
 
   const notifier: Notifier = {
+    send,
     commented: async (documentId, actor, text) => {
       const { ids, plain } = commentMentions(text)
       const mentioned = await membersOf(ids)

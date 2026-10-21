@@ -15,6 +15,7 @@ import { httpError, type App } from '../app.ts'
 import { withAudit, type AuditEntry } from '../audit/audit.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
+import type { AccessChanged } from '../content/access-requests.ts'
 import { administered, checkedRoles, readable } from './roles.ts'
 
 const byId = z.object({ id: z.string() })
@@ -24,6 +25,8 @@ export const registerInvitations = (
   db: Kysely<DB>,
   authenticate: (request: FastifyRequest) => Promise<Member>,
   now: () => Date,
+  // Who may now read what they asked for is told (FR-A-14).
+  accessChanged: AccessChanged,
 ): void => {
   const audited = async (
     member: Member,
@@ -210,6 +213,13 @@ export const registerInvitations = (
             .where('id', '=', invitation.id)
             .execute(),
       )
+      // Access given by the collection's owner, who invited them.
+      const owner = await db
+        .selectFrom('collections')
+        .select('owner_id')
+        .where('id', '=', invitation.collection_id)
+        .executeTakeFirst()
+      await accessChanged(invitation.collection_id, owner?.owner_id ?? member.id)
       return reply.code(204).send(null)
     },
   )

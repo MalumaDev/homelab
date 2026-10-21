@@ -10,6 +10,7 @@ import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
+import type { AccessChanged } from '../content/access-requests.ts'
 import { collectionOf, grantOf } from './places.ts'
 import { collectionRights } from './rights.ts'
 
@@ -120,6 +121,8 @@ export const registerRoles = (
   db: Kysely<DB>,
   authenticate: (request: FastifyRequest) => Promise<Member>,
   now: () => Date,
+  // Who may now read what they asked for is told (FR-A-14).
+  accessChanged: AccessChanged,
 ): void => {
   app.get(
     '/api/collections/:id/roles',
@@ -159,6 +162,7 @@ export const registerRoles = (
         }),
         now,
       )
+      await accessChanged(request.params.id, member.id)
       return reply.code(204).send(null)
     },
   )

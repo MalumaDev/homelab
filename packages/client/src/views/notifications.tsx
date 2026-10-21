@@ -43,6 +43,13 @@ const Sentence = ({
         {who} mentioned you in {link}
       </Trans>
     )
+  if (notification.kind === 'access-request')
+    return (
+      <Trans>
+        {who} asks for access to {link}
+      </Trans>
+    )
+  if (notification.kind === 'access-granted') return <Trans>You can now read {link}</Trans>
   if (notification.kind === 'comment')
     return (
       <Trans>
