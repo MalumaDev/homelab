@@ -1,9 +1,10 @@
 ---
 id: TASK-103
 title: The S5a exit test ran past its 90 s on webkit-desktop once
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-22 06:45'
+updated_date: '2026-10-22 15:01'
 labels:
   - bug
 dependencies: []
@@ -18,6 +19,14 @@ On 2026-10-21, before S5b step 6 was merged, make check failed once: e2e/s5a-exi
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 If it is seen again, its trace is kept and the step that took the time is named in this task
-- [ ] #2 Its cause is fixed, or the owner closes this task by its criterion
+- [x] #1 If it is seen again, its trace is kept and the step that took the time is named in this task
+- [x] #2 Its cause is fixed, or the owner closes this task by its criterion
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-10-22, seen again on webkit-desktop (make check before S5b step 10's commit), its trace kept: no step stuck. Sign-ins 10 s; steps 9.5, 12.1, 18.4, 13.0, 8.6, 5.5, 5.3 and 7.1 s, the last ended by the 90 s limit (it.slow) mid-step. The test is at its limit under the whole suite on WebKit; the cause is its length (8 steps, three browsers), not a wait that hangs. Proposed to the owner: its own limit of 180 s (it.setTimeout), or split it in two tests.
+
+Closed 2026-10-22: the S5a exit given 180 s (it.setTimeout), the owner's option 1, its measurement above.
+<!-- SECTION:NOTES:END -->

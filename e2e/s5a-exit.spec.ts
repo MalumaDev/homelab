@@ -73,7 +73,8 @@ const bell = (page: Page) => page.getByRole('button', { name: /^Notifications/ }
 it('AC-E-01-1 AC-E-02-1 AC-E-04-1 AC-E-05-1 AC-E-07-1 AC-E-09-1 AC-E-10-1 AC-E-15-1 a reader and a writer working together on one document', async ({
   member,
 }, testInfo) => {
-  it.slow()
+  // Eight steps in three browsers: about 90 s on WebKit under the whole suite, so 180 s (owner, 2026-10-22; task-103).
+  it.setTimeout(180_000)
   const name = `Together ${testInfo.project.name} ${Date.now()}`
   let collectionAddress = ''
   // Its own title: every browser's run shares the server and its members, and so their bells.

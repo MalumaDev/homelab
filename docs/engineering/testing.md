@@ -71,6 +71,15 @@ detail) says the behaviour only. A test verifies at most one criterion; a criter
 - An end-to-end test that leaves state other tests would meet (many collections, a language) signs in with an
   account of its own (`developmentAccounts`: Carla, Ivy); the shared accounts' pages stay as every test
   expects them (S3b step 12).
+- The six browsers run at once against one server, signed in as the same members: what one run does to a member
+  (a notification marked read, the bell's count) another sees. A test names what it made with its project and the
+  time (a document's title, a collection's name) and checks only those, never a count or a state another run may
+  change (S5a step 10); a setting for everyone (the sharing approval) is left to the server's tests and stories.
+- A test reaches the home, a new collection and another member's collection through `e2e/home.ts`: signed in by
+  the bell, a collection made in the sidebar's dialog (a drawer at 360 px), its address given to the other
+  browsers (S5b step 4).
+- A reader's page says Read-only as soon as its ticket is known, before the text arrives: a test waits for the
+  words it will act on (task-99).
 - Opening a document waits up to 15 s for "Saved": under the whole suite SQLite's commits stop the server for
   hundreds of milliseconds on a busy disk (owner, 2026-10-14; task-90). What is checked after it keeps its own
   limits.
