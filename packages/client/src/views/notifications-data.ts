@@ -1,3 +1,6 @@
+import type { Notification } from '@homelab/contract/notifications'
+import { documentHref } from './sharing-data.ts'
+
 // Values the notifications panel needs that are not words of the interface (frontend.md: the translation lint
 // checks every word of the views).
 
@@ -18,6 +21,15 @@ export const timeAgo = (iso: string, locale: string, now: Date): string => {
 
 export const notificationsKey = ['notifications']
 export const subscriptionKey = (documentId: string) => ['subscription', documentId]
+
+// Where a notification leads: its document; its collection; a request to make a collection shared, the
+// administration's requests, as the administrators may not open a personal collection (FR-B-21).
+export const hrefOf = (notification: Notification): string =>
+  notification.kind === 'sharing-request'
+    ? '/admin/requests'
+    : notification.about.kind === 'collection'
+      ? `/collections/${encodeURIComponent(notification.about.id)}`
+      : documentHref(notification.about.id)
 
 // How often the unread count is read again, besides on opening and on the window's focus (S5 plan step 8).
 export const countEvery = 60_000

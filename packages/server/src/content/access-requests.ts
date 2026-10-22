@@ -116,7 +116,7 @@ export const registerAccessRequests = (
           : await administratorsOf(place.collectionId)
       await notifier.send(
         'access-request',
-        documentId,
+        { kind: 'document', id: documentId },
         member.id,
         note === '' ? null : note,
         askedOf,
@@ -147,7 +147,13 @@ export const registerAccessRequests = (
         .set({ closed_at: now().toISOString() })
         .where('id', '=', each.id)
         .execute()
-      await notifier.send('access-granted', each.document_id, actor, null, [each.member_id])
+      await notifier.send(
+        'access-granted',
+        { kind: 'document', id: each.document_id },
+        actor,
+        null,
+        [each.member_id],
+      )
     }
   }
 }

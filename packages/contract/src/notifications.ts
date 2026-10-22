@@ -8,7 +8,22 @@ export const notificationKind = z.enum([
   'version',
   'access-request',
   'access-granted',
+  // A personal collection made shared (FR-B-21): asked of the administrators, answered to its owner, or made at
+  // once with the approval off.
+  'sharing-request',
+  'sharing-approved',
+  'sharing-declined',
+  'sharing-done',
 ])
+
+// What a notification is about: a document, or a collection (FR-E-08).
+export const about = z
+  .object({
+    kind: z.enum(['document', 'collection']),
+    id: z.string(),
+    title: z.string(),
+  })
+  .readonly()
 
 // An access request's note (FR-A-14).
 export const accessRequest = z.object({ note: z.string().optional() })
@@ -17,10 +32,10 @@ export const notification = z
   .object({
     id: z.string(),
     kind: notificationKind,
-    document: z.object({ id: z.string(), title: z.string() }).readonly(),
+    about,
     // Who did it; nobody when a change came from outside a git collection's files.
     actor: z.object({ id: z.string(), name: z.string() }).readonly().nullable(),
-    // At most 200 characters of the comment or the note (FR-E-08); nothing for a version.
+    // At most 200 characters of the comment, the note or the reason (FR-E-08); nothing for a version.
     text: z.string().max(200).nullable(),
     createdAt: z.string(),
     read: z.boolean(),
@@ -35,6 +50,7 @@ export const notificationList = z.object({
 export const subscription = z.object({ subscribed: z.boolean() })
 
 export type NotificationKind = z.infer<typeof notificationKind>
+export type About = z.infer<typeof about>
 export type Notification = z.infer<typeof notification>
 export type NotificationList = z.infer<typeof notificationList>
 export type Subscription = z.infer<typeof subscription>

@@ -30,7 +30,7 @@ describe('access requests', () => {
     expect(await told('sub-coll-admin')).toMatchObject([
       {
         kind: 'access-request',
-        document: { id: secret, title: 'Secret' },
+        about: { id: secret, title: 'Secret' },
         actor: { name: 'Reader' },
         text: 'For the release review.',
       },
@@ -70,7 +70,7 @@ describe('access requests', () => {
     })
     await ask('sub-reader', closed, 'Please.')
     expect(await told('sub-admin')).toMatchObject([
-      { kind: 'access-request', document: { title: 'Closed' } },
+      { kind: 'access-request', about: { title: 'Closed' } },
     ])
   })
 
@@ -107,7 +107,7 @@ describe('access requests', () => {
     )
     expect((await ask('sub-writer', page, 'May I?')).statusCode).toBe(204)
     expect(await told('sub-reader')).toMatchObject([
-      { kind: 'access-request', document: { title: 'Page' }, actor: { name: 'Writer' } },
+      { kind: 'access-request', about: { title: 'Page' }, actor: { name: 'Writer' } },
     ])
     expect(await told('sub-admin')).toEqual([])
   })
@@ -128,7 +128,7 @@ describe('access requests', () => {
     expect(await told('sub-reader')).toMatchObject([
       {
         kind: 'access-granted',
-        document: { id: secret, title: 'Secret' },
+        about: { id: secret, title: 'Secret' },
         actor: { name: 'Admin' },
       },
     ])
@@ -156,7 +156,7 @@ describe('access requests', () => {
     expect(await told('sub-writer')).toEqual([])
     await call(as('sub-writer'), 'POST', `/api/invitations/${invitation}/accept`)
     expect(await told('sub-writer')).toMatchObject([
-      { kind: 'access-granted', document: { title: 'Page' } },
+      { kind: 'access-granted', about: { title: 'Page' } },
     ])
   })
 

@@ -32,10 +32,10 @@ export interface Delivered {
 export type Channel = (delivered: Delivered) => void | Promise<void>
 
 export interface Notifier {
-  // The one writer, for the modules that work out their own recipients (access requests).
+  // The one writer, for the modules that work out their own recipients (access and sharing requests).
   readonly send: (
     kind: NotificationKind,
-    documentId: string,
+    about: Target,
     actor: string | null,
     text: string | null,
     recipients: readonly string[],
@@ -44,6 +44,12 @@ export interface Notifier {
   readonly commented: (documentId: string, actor: string, text: string) => Promise<void>
   // A version recorded: the mentions it added, and the document's followers.
   readonly versioned: (documentId: string, authors: readonly string[]) => Promise<void>
+}
+
+// What a notification is about, by its identifier.
+export interface Target {
+  readonly kind: 'document' | 'collection'
+  readonly id: string
 }
 
 const kept = 200
@@ -97,19 +103,27 @@ export const registerNotifications = (
     return [...new Set([...ids.filter((id) => mentionedGroup(id) === undefined), ...inGroups])]
   }
 
-  // The one writer: each recipient once, never the actor, only if they may read the document now (FR-E-08).
+  // The one writer: each recipient once, never the actor; about a document, only if they may read it now
+  // (FR-E-08); about a collection, to whom the module chose (a request's answerers, its owner).
   const send = async (
     kind: NotificationKind,
-    documentId: string,
+    about: Target,
     actor: string | null,
     text: string | null,
     recipients: readonly string[],
   ): Promise<void> => {
-    const document = await db
-      .selectFrom('documents')
-      .select('title')
-      .where('id', '=', documentId)
-      .executeTakeFirst()
+    const document =
+      about.kind === 'document'
+        ? await db
+            .selectFrom('documents')
+            .select('title')
+            .where('id', '=', about.id)
+            .executeTakeFirst()
+        : await db
+            .selectFrom('collections')
+            .select('name as title')
+            .where('id', '=', about.id)
+            .executeTakeFirst()
     const by =
       actor === null
         ? undefined
@@ -129,11 +143,11 @@ export const registerNotifications = (
       if (member === undefined) continue
       const groups = storedGroups(member.groups)
       const who = { id: member.id, groups, isAdmin: groups.includes(adminGroup) }
-      if ((await documentAt(db, who, documentId)) === undefined) continue
+      if (about.kind === 'document' && (await documentAt(db, who, about.id)) === undefined) continue
       const notification: Notification = {
         id: randomUUID(),
         kind,
-        document: { id: documentId, title: document.title },
+        about: { kind: about.kind, id: about.id, title: document.title },
         actor: by === undefined ? null : { id: by.id, name: by.display_name },
         text: text === null ? null : text.slice(0, textLimit),
         createdAt: now().toISOString(),
@@ -146,7 +160,8 @@ export const registerNotifications = (
             id: notification.id,
             member_id: member.id,
             kind,
-            document_id: documentId,
+            document_id: about.kind === 'document' ? about.id : null,
+            collection_id: about.kind === 'collection' ? about.id : null,
             title: document.title,
             actor_member: by?.id ?? null,
             text: notification.text,
@@ -167,7 +182,7 @@ export const registerNotifications = (
     commented: async (documentId, actor, text) => {
       const { ids, plain } = commentMentions(text)
       const mentioned = await membersOf(ids)
-      await send('mention', documentId, actor, plain, mentioned)
+      await send('mention', { kind: 'document', id: documentId }, actor, plain, mentioned)
       const commenters = await db
         .selectFrom('comments')
         .innerJoin('comment_threads', 'comment_threads.id', 'comments.thread_id')
@@ -177,7 +192,7 @@ export const registerNotifications = (
         .execute()
       await send(
         'comment',
-        documentId,
+        { kind: 'document', id: documentId },
         actor,
         plain,
         commenters.map((row) => row.author_member).filter((id) => !mentioned.includes(id)),
@@ -198,7 +213,7 @@ export const registerNotifications = (
       const added = documentMentions(contentOf(latest?.content)).filter((id) => !before.has(id))
       const actor = authors[0] ?? null
       const mentioned = (await membersOf(added)).filter((id) => !authors.includes(id))
-      await send('mention', documentId, actor, null, mentioned)
+      await send('mention', { kind: 'document', id: documentId }, actor, null, mentioned)
       const followers = await db
         .selectFrom('subscriptions')
         .select('member_id')
@@ -206,7 +221,7 @@ export const registerNotifications = (
         .execute()
       await send(
         'version',
-        documentId,
+        { kind: 'document', id: documentId },
         actor,
         null,
         followers
@@ -229,6 +244,7 @@ export const registerNotifications = (
           'notifications.id',
           'notifications.kind',
           'notifications.document_id',
+          'notifications.collection_id',
           'notifications.title',
           'notifications.actor_member',
           'members.display_name',
@@ -245,7 +261,10 @@ export const registerNotifications = (
         notifications: rows.map((row) => ({
           id: row.id,
           kind: notificationKind.parse(row.kind),
-          document: { id: row.document_id, title: row.title },
+          about:
+            row.document_id === null
+              ? { kind: 'collection' as const, id: row.collection_id ?? '', title: row.title }
+              : { kind: 'document' as const, id: row.document_id, title: row.title },
           actor:
             row.actor_member === null
               ? null

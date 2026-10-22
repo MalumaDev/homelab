@@ -7,8 +7,7 @@ import { Bell } from 'lucide-react'
 import { Button, Dialog, DialogTrigger, Heading, Link, Popover } from 'react-aria-components'
 import { EmojiText } from '../ui/emoji-text.tsx'
 import { iconButton } from '../ui/styles.ts'
-import { timeAgo } from './notifications-data.ts'
-import { documentHref } from './sharing-data.ts'
+import { hrefOf, timeAgo } from './notifications-data.ts'
 
 interface NotificationsMenuProps {
   readonly list: NotificationList | undefined
@@ -27,10 +26,10 @@ const Sentence = ({
 }) => {
   const { t } = useLingui()
   const who = notification.actor?.name ?? t`Someone`
-  const title = notification.document.title
+  const title = notification.about.title
   const link = (
     <Link
-      href={documentHref(notification.document.id)}
+      href={hrefOf(notification)}
       onPress={onRead}
       className="text-accent underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
@@ -50,6 +49,30 @@ const Sentence = ({
       </Trans>
     )
   if (notification.kind === 'access-granted') return <Trans>You can now read {link}</Trans>
+  if (notification.kind === 'sharing-request')
+    return (
+      <Trans>
+        {who} asks to make {link} shared
+      </Trans>
+    )
+  if (notification.kind === 'sharing-approved')
+    return (
+      <Trans>
+        {who} approved making {link} shared
+      </Trans>
+    )
+  if (notification.kind === 'sharing-declined')
+    return (
+      <Trans>
+        {who} declined making {link} shared
+      </Trans>
+    )
+  if (notification.kind === 'sharing-done')
+    return (
+      <Trans>
+        {who} made {link} shared
+      </Trans>
+    )
   if (notification.kind === 'comment')
     return (
       <Trans>
