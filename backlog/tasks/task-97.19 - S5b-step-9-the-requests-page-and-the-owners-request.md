@@ -1,10 +1,10 @@
 ---
 id: TASK-97.19
 title: 'S5b step 9: the requests page and the owner''s request'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-20 13:37'
-updated_date: '2026-10-22 10:55'
+updated_date: '2026-10-22 11:48'
 labels: []
 dependencies: []
 parent_task_id: TASK-97
