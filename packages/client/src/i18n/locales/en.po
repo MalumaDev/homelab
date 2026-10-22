@@ -97,8 +97,16 @@ msgid "{views, plural, one {# view} other {# views}}"
 msgstr "{views, plural, one {# view} other {# views}}"
 
 #: src/views/notifications.tsx
+msgid "{who} approved making {link} shared"
+msgstr "{who} approved making {link} shared"
+
+#: src/views/notifications.tsx
 msgid "{who} asks for access to {link}"
 msgstr "{who} asks for access to {link}"
+
+#: src/views/notifications.tsx
+msgid "{who} asks to make {link} shared"
+msgstr "{who} asks to make {link} shared"
 
 #: src/views/notifications.tsx
 msgid "{who} changed {link}"
@@ -107,6 +115,14 @@ msgstr "{who} changed {link}"
 #: src/views/notifications.tsx
 msgid "{who} commented on {link}"
 msgstr "{who} commented on {link}"
+
+#: src/views/notifications.tsx
+msgid "{who} declined making {link} shared"
+msgstr "{who} declined making {link} shared"
+
+#: src/views/notifications.tsx
+msgid "{who} made {link} shared"
+msgstr "{who} made {link} shared"
 
 #: src/views/notifications.tsx
 msgid "{who} mentioned you in {link}"

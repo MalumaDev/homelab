@@ -40,6 +40,7 @@ import { registerNotifications, type Channel } from './content/notifications.ts'
 import { registerPeople } from './content/people.ts'
 import { registerHome } from './content/home.ts'
 import { registerAccessRequests } from './content/access-requests.ts'
+import { registerSharingRequests } from './content/sharing-requests.ts'
 import { registerRealtime } from './realtime/realtime.ts'
 import { registerAttachments } from './content/attachments.ts'
 import { registerExportHtml } from './content/export-html.ts'
@@ -419,6 +420,14 @@ export const buildApp = async ({
   registerAttachments(app, db, authenticator(db, config, now), config, now)
   registerExportHtml(app, db, authenticator(db, config, now), config, now, live)
   const accessChanged = registerAccessRequests(
+    app,
+    db,
+    authenticator(db, config, now),
+    config.oidc.adminGroup,
+    now,
+    notifier,
+  )
+  registerSharingRequests(
     app,
     db,
     authenticator(db, config, now),

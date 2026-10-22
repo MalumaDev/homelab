@@ -17,7 +17,7 @@ const made = (
 ): Notification => ({
   id,
   kind,
-  document: { id: `d-${id}`, title: 'Release checklist' },
+  about: { kind: 'document', id: `d-${id}`, title: 'Release checklist' },
   actor: grace,
   text,
   createdAt: new Date(now.getTime() - minutesAgo * 60_000).toISOString(),
@@ -133,5 +133,50 @@ export const AccessRequests: Story = {
     await expect(items[0]).toHaveTextContent('Grace Example asks for access to Release checklist')
     await expect(items[0]).toHaveTextContent('For the release review.')
     await expect(items[1]).toHaveTextContent('You can now read Release checklist')
+  },
+}
+
+export const Sharing: Story = {
+  name: 'AC-B-21-1 AC-B-21-2 AC-B-21-3 AC-B-21-4 a request to make a collection shared, its answers, and one made at once',
+  args: {
+    list: {
+      notifications: [
+        {
+          ...made('s1', 'sharing-request', false, 3),
+          about: { kind: 'collection', id: 'c1', title: 'Ada’s notes' },
+        },
+        {
+          ...made('s2', 'sharing-approved', false, 2),
+          about: { kind: 'collection', id: 'c1', title: 'Ada’s notes' },
+        },
+        {
+          ...made('s3', 'sharing-declined', false, 1, 'Move the shared pages to Team instead.'),
+          about: { kind: 'collection', id: 'c1', title: 'Ada’s notes' },
+        },
+        {
+          ...made('s4', 'sharing-done', true, 1),
+          about: { kind: 'collection', id: 'c2', title: 'Recipes' },
+        },
+      ],
+      unread: 3,
+    },
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Notifications, 3 unread' }))
+    const panel = within(await screen.findByRole('dialog', { name: 'Notifications' }))
+    const items = panel.getAllByRole('listitem')
+    await expect(items[0]).toHaveTextContent('Grace Example asks to make Ada’s notes shared')
+    await expect(within(items[0] ?? document.body).getByRole('link')).toHaveAttribute(
+      'href',
+      '/admin/requests',
+    )
+    await expect(items[1]).toHaveTextContent('Grace Example approved making Ada’s notes shared')
+    await expect(within(items[1] ?? document.body).getByRole('link')).toHaveAttribute(
+      'href',
+      '/collections/c1',
+    )
+    await expect(items[2]).toHaveTextContent('Grace Example declined making Ada’s notes shared')
+    await expect(items[2]).toHaveTextContent('Move the shared pages to Team instead.')
+    await expect(items[3]).toHaveTextContent('Grace Example made Recipes shared')
   },
 }

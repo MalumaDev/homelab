@@ -150,8 +150,9 @@ export interface Members {
 
 export interface Notifications {
   actor_member: string | null;
+  collection_id: string | null;
   created_at: string;
-  document_id: string;
+  document_id: string | null;
   id: string;
   kind: string;
   member_id: string;
@@ -203,6 +204,7 @@ export interface Sessions {
 export interface Settings {
   emoji: Generated<number>;
   id: Generated<number | null>;
+  sharing_approval: Generated<number>;
 }
 
 export interface Shares {
@@ -213,6 +215,16 @@ export interface Shares {
   revoked_at: string | null;
   token: string;
   views: Generated<number>;
+}
+
+export interface SharingRequests {
+  answered_at: string | null;
+  answered_by: string | null;
+  approved: number | null;
+  collection_id: string;
+  created_at: string;
+  id: string;
+  reason: string | null;
 }
 
 export interface SignIns {
@@ -280,6 +292,7 @@ export interface DB {
   sessions: Sessions;
   settings: Settings;
   shares: Shares;
+  sharing_requests: SharingRequests;
   sign_ins: SignIns;
   subscriptions: Subscriptions;
   tags: Tags;

@@ -61,7 +61,7 @@ describe('notifications', () => {
     expect((await list('sub-reader')).notifications).toMatchObject([
       {
         kind: 'mention',
-        document: { title: 'Open' },
+        about: { title: 'Open' },
         actor: { name: 'Writer' },
         text: 'Look @Reader and @staff',
         read: false,
@@ -90,7 +90,7 @@ describe('notifications', () => {
       type(doc, 'And more.')
     })
     expect((await list('sub-reader')).notifications).toMatchObject([
-      { kind: 'mention', document: { title: 'Open' }, actor: { name: 'Writer' }, text: null },
+      { kind: 'mention', about: { title: 'Open' }, actor: { name: 'Writer' }, text: null },
     ])
   })
 
@@ -110,7 +110,7 @@ describe('notifications', () => {
       type(doc, 'Changed.')
     })
     expect((await list('sub-reader')).notifications).toMatchObject([
-      { kind: 'version', document: { title: 'Open' }, actor: { name: 'Writer' } },
+      { kind: 'version', about: { title: 'Open' }, actor: { name: 'Writer' } },
     ])
     expect((await list('sub-writer')).notifications).toEqual([])
     // Unsubscribed, the next version is not told.

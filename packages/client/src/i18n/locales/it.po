@@ -97,8 +97,16 @@ msgid "{views, plural, one {# view} other {# views}}"
 msgstr "{views, plural, one {# visita} other {# visite}}"
 
 #: src/views/notifications.tsx
+msgid "{who} approved making {link} shared"
+msgstr "{who} ha approvato di rendere condivisa {link}"
+
+#: src/views/notifications.tsx
 msgid "{who} asks for access to {link}"
 msgstr "{who} chiede l’accesso a {link}"
+
+#: src/views/notifications.tsx
+msgid "{who} asks to make {link} shared"
+msgstr "{who} chiede di rendere condivisa {link}"
 
 #: src/views/notifications.tsx
 msgid "{who} changed {link}"
@@ -107,6 +115,14 @@ msgstr "{who} ha modificato {link}"
 #: src/views/notifications.tsx
 msgid "{who} commented on {link}"
 msgstr "{who} ha commentato {link}"
+
+#: src/views/notifications.tsx
+msgid "{who} declined making {link} shared"
+msgstr "{who} ha rifiutato di rendere condivisa {link}"
+
+#: src/views/notifications.tsx
+msgid "{who} made {link} shared"
+msgstr "{who} ha reso condivisa {link}"
 
 #: src/views/notifications.tsx
 msgid "{who} mentioned you in {link}"
