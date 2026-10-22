@@ -23,7 +23,7 @@ import {
   ToggleButton,
   ToggleButtonGroup,
 } from 'react-aria-components'
-import { Globe, Info, ScrollText } from 'lucide-react'
+import { Globe, Inbox, Info, ScrollText } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 
 interface AccountMenuProps {
@@ -35,6 +35,9 @@ interface AccountMenuProps {
   // Whether emoji icons are on, and turning them on or off: administrators only.
   readonly emoji?: boolean
   readonly onEmoji?: (on: boolean) => void
+  // Whether making a personal collection shared waits for an administrator (FR-B-21): administrators only.
+  readonly sharingApproval?: boolean
+  readonly onSharingApproval?: (on: boolean) => void
 }
 
 const Toggle = ({
@@ -72,6 +75,8 @@ export const AccountMenu = ({
   onSignOut,
   emoji = false,
   onEmoji,
+  sharingApproval = true,
+  onSharingApproval,
 }: AccountMenuProps) => {
   const { t } = useLingui()
   const themeLabelId = useId()
@@ -157,6 +162,11 @@ export const AccountMenu = ({
                     <Trans>Emoji icons for everyone</Trans>
                   </Toggle>
                 ) : null}
+                {me.isAdmin && onSharingApproval !== undefined ? (
+                  <Toggle isSelected={sharingApproval} onChange={onSharingApproval}>
+                    <Trans>Approve before a personal collection is made shared</Trans>
+                  </Toggle>
+                ) : null}
               </div>
               <div className="grid gap-2 border-t border-line px-3 py-2">
                 <Link
@@ -176,6 +186,16 @@ export const AccountMenu = ({
                   >
                     <ScrollText size={16} aria-hidden />
                     <Trans>Audit</Trans>
+                  </Link>
+                ) : null}
+                {me.isAdmin ? (
+                  <Link
+                    onPress={close}
+                    href="/admin/requests"
+                    className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <Inbox size={16} aria-hidden />
+                    <Trans>Requests</Trans>
                   </Link>
                 ) : null}
                 <Link

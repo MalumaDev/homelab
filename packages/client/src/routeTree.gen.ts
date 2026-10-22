@@ -15,6 +15,7 @@ import { Route as ArchiveRouteImport } from './routes/archive.tsx'
 import { Route as LinksRouteImport } from './routes/links.tsx'
 import { Route as TrashRouteImport } from './routes/trash.tsx'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit.tsx'
+import { Route as AdminRequestsRouteImport } from './routes/admin.requests.tsx'
 import { Route as CollectionsCollectionIdRouteImport } from './routes/collections.$collectionId.tsx'
 import { Route as DocumentsDocumentIdRouteImport } from './routes/documents.$documentId.tsx'
 import { Route as STokenRouteImport } from './routes/s.$token.tsx'
@@ -49,6 +50,11 @@ const AdminAuditRoute = AdminAuditRouteImport.update({
   path: '/admin/audit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRequestsRoute = AdminRequestsRouteImport.update({
+  id: '/admin/requests',
+  path: '/admin/requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CollectionsCollectionIdRoute = CollectionsCollectionIdRouteImport.update({
   id: '/collections/$collectionId',
   path: '/collections/$collectionId',
@@ -72,6 +78,7 @@ export interface FileRoutesByFullPath {
   '/links': typeof LinksRoute
   '/trash': typeof TrashRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/requests': typeof AdminRequestsRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/documents/$documentId': typeof DocumentsDocumentIdRoute
   '/s/$token': typeof STokenRoute
@@ -83,6 +90,7 @@ export interface FileRoutesByTo {
   '/links': typeof LinksRoute
   '/trash': typeof TrashRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/requests': typeof AdminRequestsRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/documents/$documentId': typeof DocumentsDocumentIdRoute
   '/s/$token': typeof STokenRoute
@@ -95,6 +103,7 @@ export interface FileRoutesById {
   '/links': typeof LinksRoute
   '/trash': typeof TrashRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/requests': typeof AdminRequestsRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/documents/$documentId': typeof DocumentsDocumentIdRoute
   '/s/$token': typeof STokenRoute
@@ -108,6 +117,7 @@ export interface FileRouteTypes {
     | '/links'
     | '/trash'
     | '/admin/audit'
+    | '/admin/requests'
     | '/collections/$collectionId'
     | '/documents/$documentId'
     | '/s/$token'
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/links'
     | '/trash'
     | '/admin/audit'
+    | '/admin/requests'
     | '/collections/$collectionId'
     | '/documents/$documentId'
     | '/s/$token'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '/links'
     | '/trash'
     | '/admin/audit'
+    | '/admin/requests'
     | '/collections/$collectionId'
     | '/documents/$documentId'
     | '/s/$token'
@@ -142,6 +154,7 @@ export interface RootRouteChildren {
   LinksRoute: typeof LinksRoute
   TrashRoute: typeof TrashRoute
   AdminAuditRoute: typeof AdminAuditRoute
+  AdminRequestsRoute: typeof AdminRequestsRoute
   CollectionsCollectionIdRoute: typeof CollectionsCollectionIdRoute
   DocumentsDocumentIdRoute: typeof DocumentsDocumentIdRoute
   STokenRoute: typeof STokenRoute
@@ -191,6 +204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAuditRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/requests': {
+      id: '/admin/requests'
+      path: '/admin/requests'
+      fullPath: '/admin/requests'
+      preLoaderRoute: typeof AdminRequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/collections/$collectionId': {
       id: '/collections/$collectionId'
       path: '/collections/$collectionId'
@@ -222,6 +242,7 @@ const rootRouteChildren: RootRouteChildren = {
   LinksRoute: LinksRoute,
   TrashRoute: TrashRoute,
   AdminAuditRoute: AdminAuditRoute,
+  AdminRequestsRoute: AdminRequestsRoute,
   CollectionsCollectionIdRoute: CollectionsCollectionIdRoute,
   DocumentsDocumentIdRoute: DocumentsDocumentIdRoute,
   STokenRoute: STokenRoute,

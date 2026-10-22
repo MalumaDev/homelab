@@ -9,6 +9,7 @@ import { Trans } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { api } from '../api/client.ts'
+import { CollectionSharing } from '../shell/collection-sharing.tsx'
 import { CollectionAccess } from '../shell/access.tsx'
 import { settingsKey, useEmojiOn, useIconChoice } from '../shell/icon-choice.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
@@ -119,6 +120,10 @@ const CollectionPage = () => {
         />
       )}
       {collection === undefined ? null : <CollectionAccess collection={collection} />}
+      {/* Its owner alone asks to make a personal collection shared (FR-B-21). */}
+      {collection?.kind === 'personal' && collection.role === 'owner' ? (
+        <CollectionSharing collectionId={collectionId} />
+      ) : null}
       {/* Only who may write here is offered to (FR-A-13). */}
       {collection === undefined || collection.role === 'reader' ? null : (
         <>

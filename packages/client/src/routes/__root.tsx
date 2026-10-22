@@ -69,6 +69,11 @@ const Shell = () => {
     void api.setTitles(chosen).then(async () => queryClient.invalidateQueries({ queryKey: ['me'] }))
   }
   const emoji = useEmojiOn(me.data !== undefined)
+  const settings = useQuery({
+    queryKey: settingsKey,
+    queryFn: api.settings,
+    enabled: me.data !== undefined,
+  })
   const chooseEmoji = (on: boolean) => {
     void api
       .setSettings({ emoji: on })
@@ -106,6 +111,12 @@ const Shell = () => {
               onSignOut={signOut}
               emoji={emoji}
               onEmoji={chooseEmoji}
+              sharingApproval={settings.data?.sharingApproval ?? true}
+              onSharingApproval={(on) => {
+                void api
+                  .setSettings({ sharingApproval: on })
+                  .then(async () => queryClient.invalidateQueries({ queryKey: settingsKey }))
+              }}
             />
           )}
         </header>

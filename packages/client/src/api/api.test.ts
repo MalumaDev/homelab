@@ -31,7 +31,9 @@ describe('the api module', () => {
     const api = createApi({ release: '1.0.0', fetcher: recording([]).fetcher })
     expect(Object.keys(api).toSorted()).toEqual([
       'answerInvitation',
+      'approveSharing',
       'askAccess',
+      'askSharing',
       'audit',
       'auditExportAddress',
       'checkCollection',
@@ -45,6 +47,7 @@ describe('the api module', () => {
       'createCollection',
       'createDocument',
       'createTemplate',
+      'declineSharing',
       'deleteComment',
       'deleteDocument',
       'deleteTemplate',
@@ -96,6 +99,8 @@ describe('the api module', () => {
       'settings',
       'share',
       'shares',
+      'sharingRequest',
+      'sharingRequests',
       'signOut',
       'startThread',
       'statusList',

@@ -51,6 +51,20 @@ export const Declined: Story = {
   },
 }
 
+export const ApprovalOff: Story = {
+  name: 'AC-B-21-4 with the approval off, the owner makes it shared at once, after the question',
+  args: { approval: false },
+  play: async ({ canvas, args }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Make it shared' }))
+    const question = within(canvas.getByRole('alert'))
+    await expect(
+      question.getByText('Make this collection shared now? It cannot be undone.'),
+    ).toBeVisible()
+    await userEvent.click(question.getByRole('button', { name: 'Make it shared' }))
+    await expect(args.onAsk).toHaveBeenCalled()
+  },
+}
+
 const request = {
   id: 'r1',
   collection: 'Ada’s notes',

@@ -38,6 +38,11 @@ import type { Passage, ReactionKind, Thread, ThreadList } from '@homelab/contrac
 import type { NotificationList, Subscription } from '@homelab/contract/notifications'
 import type { PersonCard } from '@homelab/contract/people'
 import type { Home, Pin } from '@homelab/contract/home'
+import type {
+  OwnerRequest,
+  SharingAnswer,
+  SharingRequestList,
+} from '@homelab/contract/sharing-requests'
 
 type Fetcher = (path: string, init: RequestInit) => Promise<Response>
 
@@ -285,6 +290,20 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<undefined>(
         following ? 'PUT' : 'DELETE',
         `/api/documents/${id(documentId)}/subscription`,
+      ),
+    // A personal collection made shared (FR-B-21): its owner's request, and the administrators' answers.
+    sharingRequest: async (collectionId: string) =>
+      request<OwnerRequest>('GET', `/api/collections/${id(collectionId)}/sharing-request`),
+    askSharing: async (collectionId: string) =>
+      request<SharingAnswer>('POST', `/api/collections/${id(collectionId)}/sharing-request`),
+    sharingRequests: async () => request<SharingRequestList>('GET', '/api/admin/sharing-requests'),
+    approveSharing: async (requestId: string) =>
+      request<undefined>('POST', `/api/admin/sharing-requests/${id(requestId)}/approve`),
+    declineSharing: async (requestId: string, reason: string | null) =>
+      request<undefined>(
+        'POST',
+        `/api/admin/sharing-requests/${id(requestId)}/decline`,
+        reason === null ? {} : { reason },
       ),
     // Access asked for a document (FR-A-14); the answer is the same whatever the server found.
     askAccess: async (documentId: string, note: string) =>
