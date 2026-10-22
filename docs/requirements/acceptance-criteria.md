@@ -268,6 +268,11 @@ personal again.
 requests with a reason, then the collection stays personal and its owner is told the answer and the reason;
 the owner may ask again.
 
+**AC-B-21-4 (FR-B-21)** Given the approval on, as it is by default, when an owner asks, then the collection
+stays personal until an administrator answers. Given an administrator who turns the approval off, then the change
+is in the audit; when an owner then confirms, the collection is shared at once, as AC-B-21-2 describes, and every
+administrator is told it was; a member who is not its owner is still refused.
+
 **AC-B-22-1 (FR-B-22)** Given two members who read the same shared collections, when one puts the last
 collection first, then it is first in their sidebar, and the other still sees the collections in their own order.
 

@@ -1,9 +1,10 @@
 ---
 id: TASK-97.18
 title: 'S5b step 8: a personal collection made shared, on the server'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-20 13:37'
+updated_date: '2026-10-22 08:28'
 labels: []
 dependencies: []
 parent_task_id: TASK-97
