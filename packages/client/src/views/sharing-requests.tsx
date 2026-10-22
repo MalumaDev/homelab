@@ -1,7 +1,8 @@
 // Making a personal collection shared (FR-B-21): its owner asks, from the collection's page, after a question,
 // and sees the request waiting, or its answer with the reason given; an administrator answers from the
 // administration's requests, seeing what each invitation would become, and approves it, or declines it with a
-// reason if they wish. Designed in S5b step 2, for the owner to see before it is built. Views.
+// reason if they wish; with the approval off in the settings, the owner makes it shared at once. Designed in
+// S5b step 2, built in step 9. Views.
 import { Trans, useLingui } from '@lingui/react/macro'
 import { Clock, Share2, Users, X } from 'lucide-react'
 import { useState } from 'react'
@@ -23,9 +24,12 @@ export type OwnerRequest =
 export const ShareRequestPanel = ({
   request,
   onAsk,
+  approval = true,
 }: {
   readonly request: OwnerRequest
   readonly onAsk: () => void
+  // Whether an administrator approves it; with the approval off, the owner makes it shared at once (FR-B-21).
+  readonly approval?: boolean
 }) => {
   const { i18n } = useLingui()
   const [asking, setAsking] = useState(false)
@@ -71,10 +75,14 @@ export const ShareRequestPanel = ({
       {asking ? (
         <div role="alert" className="grid gap-2">
           <p className="m-0 font-semibold">
-            <Trans>
-              Ask the administrators to make this collection shared? Once they approve, it cannot be
-              undone.
-            </Trans>
+            {approval ? (
+              <Trans>
+                Ask the administrators to make this collection shared? Once they approve, it cannot
+                be undone.
+              </Trans>
+            ) : (
+              <Trans>Make this collection shared now? It cannot be undone.</Trans>
+            )}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -92,7 +100,7 @@ export const ShareRequestPanel = ({
               }}
               className={primary}
             >
-              <Trans>Ask</Trans>
+              {approval ? <Trans>Ask</Trans> : <Trans>Make it shared</Trans>}
             </Button>
           </div>
         </div>
@@ -105,7 +113,9 @@ export const ShareRequestPanel = ({
             className={`inline-flex items-center gap-1.5 ${secondary}`}
           >
             <Share2 size={16} aria-hidden />
-            {request.state === 'declined' ? (
+            {!approval ? (
+              <Trans>Make it shared</Trans>
+            ) : request.state === 'declined' ? (
               <Trans>Ask again</Trans>
             ) : (
               <Trans>Ask to make it shared</Trans>

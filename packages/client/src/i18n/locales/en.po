@@ -231,6 +231,7 @@ msgstr "Add tags"
 msgid "Added"
 msgstr "Added"
 
+#: src/routes/admin.requests.tsx
 #: src/views/audit.tsx
 msgid "Administration"
 msgstr "Administration"
@@ -266,6 +267,10 @@ msgstr "Anyone with the link reads this document, without signing in: not its ch
 #: src/views/sharing-requests.tsx
 msgid "Approve"
 msgstr "Approve"
+
+#: src/shell/account-menu.tsx
+msgid "Approve before a personal collection is made shared"
+msgstr "Approve before a personal collection is made shared"
 
 #: src/shell/document-actions.tsx
 #: src/shell/sidebar-tree.tsx
@@ -1085,6 +1090,14 @@ msgstr "Link copied."
 msgid "Loading…"
 msgstr "Loading…"
 
+#: src/views/sharing-requests.tsx
+msgid "Make it shared"
+msgstr "Make it shared"
+
+#: src/views/sharing-requests.tsx
+msgid "Make this collection shared now? It cannot be undone."
+msgstr "Make this collection shared now? It cannot be undone."
+
 #: src/views/notifications.tsx
 msgid "Mark all as read"
 msgstr "Mark all as read"
@@ -1504,6 +1517,7 @@ msgstr "Reply to {firstAuthor}"
 msgid "Request sent. You will be notified when access is granted."
 msgstr "Request sent. You will be notified when access is granted."
 
+#: src/shell/account-menu.tsx
 #: src/views/sharing-requests.tsx
 msgid "Requests"
 msgstr "Requests"

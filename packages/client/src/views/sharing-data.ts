@@ -12,3 +12,7 @@ export const shortDate = (iso: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(iso))
 
 export const documentHref = (id: string): string => `/documents/${encodeURIComponent(id)}`
+
+// A personal collection's request to be made shared, and the administration's waiting ones (FR-B-21), as cached.
+export const sharingRequestKey = (collectionId: string) => ['sharing-request', collectionId]
+export const sharingRequestsKey = ['sharing-requests']
