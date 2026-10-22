@@ -1,10 +1,10 @@
 ---
 id: TASK-97
 title: 'S5: working together, comments, mentions, notifications, the home and requests'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-15 13:25'
-updated_date: '2026-10-22 14:26'
+updated_date: '2026-10-22 15:32'
 labels: []
 dependencies: []
 ordinal: 177000
