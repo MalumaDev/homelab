@@ -286,6 +286,13 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
         following ? 'PUT' : 'DELETE',
         `/api/documents/${id(documentId)}/subscription`,
       ),
+    // Access asked for a document (FR-A-14); the answer is the same whatever the server found.
+    askAccess: async (documentId: string, note: string) =>
+      request<undefined>(
+        'POST',
+        `/api/documents/${id(documentId)}/access-requests`,
+        note === '' ? {} : { note },
+      ),
     // The member's home, and a document pinned and unpinned (FR-E-12, FR-E-13).
     home: async () => request<Home>('GET', '/api/home'),
     pinned: async (documentId: string) =>

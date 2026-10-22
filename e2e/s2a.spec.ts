@@ -124,9 +124,10 @@ it('a shared collection through its four roles, and a document a reader may not 
     await expect(ada.getByText('Your role: Reader')).toBeVisible()
     await expect(ada.getByRole('heading', { name: 'New document' })).toHaveCount(0)
     await ada.goto(secret)
-    await expect(ada.getByRole('alert')).toHaveText(
-      'Not found: it does not exist, or you may not open it.',
-    )
+    // Since S5b, the access screen: the same for a hidden document and a missing one (FR-A-14).
+    await expect(
+      ada.getByRole('heading', { name: 'You need access to this document' }),
+    ).toBeVisible()
     await expect(ada.getByRole('heading', { name: 'Secret plan' })).toHaveCount(0)
   })
 

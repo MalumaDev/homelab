@@ -35,6 +35,10 @@ msgstr "{from} invites you to read {name}"
 msgid "{left, plural, one {# character left} other {# characters left}}"
 msgstr "{left, plural, one {# character left} other {# characters left}}"
 
+#: src/views/access-screen.tsx
+msgid "{left} characters left"
+msgstr "{left} characters left"
+
 #: src/views/editor/docbar.tsx
 #: src/views/history.tsx
 msgid "{name} (agent)"
@@ -277,6 +281,10 @@ msgstr "Ask again"
 #: src/views/audit.tsx
 msgid "Ask an administrator if you need something changed here."
 msgstr "Ask an administrator if you need something changed here."
+
+#: src/views/access-screen.tsx
+msgid "Ask for access"
+msgstr "Ask for access"
 
 #: src/views/sharing-requests.tsx
 msgid "Ask the administrators to make this collection shared? Once they approve, it cannot be undone."
@@ -981,6 +989,10 @@ msgstr "its files overlap each other"
 msgid "its front matter could not be read"
 msgstr "its front matter could not be read"
 
+#: src/views/access-screen.tsx
+msgid "Its title and content are hidden. Ask for access: whoever may give it is notified, and you are told when it is granted."
+msgstr "Its title and content are hidden. Ask for access: whoever may give it is notified, and you are told when it is granted."
+
 #: src/views/editor/float-bar.tsx
 msgid "Justify"
 msgstr "Justify"
@@ -1191,6 +1203,10 @@ msgstr "Not found: it does not exist, or you may not open it."
 #: src/views/archive.tsx
 msgid "Not imported"
 msgstr "Not imported"
+
+#: src/views/access-screen.tsx
+msgid "Note (optional)"
+msgstr "Note (optional)"
 
 #: src/shell/sidebar-tree.tsx
 msgid "Nothing here yet."
@@ -1467,6 +1483,10 @@ msgstr "Reply"
 #: src/views/comments.tsx
 msgid "Reply to {firstAuthor}"
 msgstr "Reply to {firstAuthor}"
+
+#: src/views/access-screen.tsx
+msgid "Request sent. You will be notified when access is granted."
+msgstr "Request sent. You will be notified when access is granted."
 
 #: src/views/sharing-requests.tsx
 msgid "Requests"
@@ -1918,6 +1938,10 @@ msgstr "You have not created any public link."
 #: src/views/archive.tsx
 msgid "you may not edit where it goes"
 msgstr "you may not edit where it goes"
+
+#: src/views/access-screen.tsx
+msgid "You need access to this document"
+msgstr "You need access to this document"
 
 #: src/shell/access.tsx
 msgid "You will no longer see it. Its owner can invite you again."

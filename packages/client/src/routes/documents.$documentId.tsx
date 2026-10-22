@@ -17,6 +17,7 @@ import { PersonCards } from '../shell/person-cards.tsx'
 import { DocumentHistory } from '../shell/document-history.tsx'
 import { useEmojiOn, useIconChoice } from '../shell/icon-choice.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
+import { AccessScreen } from '../views/access-screen.tsx'
 import { DocumentPage } from '../views/documents.tsx'
 import { gitStorage } from '../views/kinds.ts'
 import { TemplateNotice } from '../views/templates.tsx'
@@ -46,8 +47,25 @@ const DocumentRoute = () => {
     mutationFn: async (attachmentId: string | null) => api.setCover(documentId, attachmentId),
     onSuccess: async () => queryClient.invalidateQueries({ queryKey: ['document', documentId] }),
   })
+  // Asked for access to what the member may not read, or what does not exist: answered alike (FR-A-14).
+  const ask = useMutation({
+    mutationFn: async (note: string) => api.askAccess(documentId, note),
+  })
   if (document.isPending) return <Loading />
-  if (document.isError) return <ErrorNotice error={document.error} />
+  if (document.isError)
+    return document.error instanceof ApiError && document.error.status === 404 ? (
+      <>
+        <AccessScreen
+          asked={ask.isSuccess}
+          onAsk={(note) => {
+            ask.mutate(note)
+          }}
+        />
+        {ask.isError ? <ErrorNotice error={ask.error} /> : null}
+      </>
+    ) : (
+      <ErrorNotice error={document.error} />
+    )
   const collection = collections.data?.collections.find(
     (each) => each.id === document.data.collectionId,
   )
