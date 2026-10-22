@@ -1,10 +1,10 @@
 ---
 id: TASK-97.17
 title: 'S5b step 7: the access screen'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-20 13:37'
-updated_date: '2026-10-22 06:45'
+updated_date: '2026-10-22 08:07'
 labels: []
 dependencies: []
 parent_task_id: TASK-97

@@ -263,3 +263,11 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   lint and no missing translation. A story's assertion on the role's word found it.
 - **Rule:** words are made where `useLingui()` is called, in the component itself; a helper takes the words, never
   `t`.
+
+## L-028 A failed gate leaves the staging area full (2026-10-22)
+
+- **What happened:** S5b step 7's files were staged for a commit whose `make check` failed (a new Storybook
+  advisory); the upgrade's commit that followed, staged by path, took them too, so `5a87028` holds the step under
+  the upgrade's message. History was left as it is, the next commit naming where the step went.
+- **Rule:** after a failed gate, `git status --short` before the next commit; a commit that must hold only some
+  files starts from `git restore --staged .` and stages those by path.
