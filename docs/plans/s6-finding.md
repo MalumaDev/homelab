@@ -1,6 +1,6 @@
 # S6: finding
 
-Status: Proposed 2026-10-22, for the owner's approval. Task: task-105.
+Status: Approved by the owner 2026-11-06 with its five proposals as written. Task: task-105 (S6a's subtasks task-105.1 to task-105.8).
 
 The sixth slice of [implementation-plan.md](implementation-plan.md): members find what they look for. They search the
 titles, text and tags of every document they may read, in Italian and English, by the forms of a word, narrowed to
