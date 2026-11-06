@@ -125,7 +125,7 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 
 | ID | Requirement | Capabilities | Source |
 |---|---|---|---|
-| FR-F-01 | A member searches the titles, bodies and tags of every document they may read, in every collection and synced repository, and nothing else (FR-A-11). Documents in the trash are not found; archived ones are, marked as archived. | F1 | LD-011, `legacy:server/search.ts:15-50` |
+| FR-F-01 | A member searches the titles, bodies and tags of every document they may read, in every collection and synced repository, and nothing else (FR-A-11). A body is searched as a reader reads it: its words, a mention by the name shown, never markdown marks, link addresses or identifiers; comments are not searched. Documents in the trash are not found; archived ones are, marked as archived. | F1 | LD-011, `legacy:server/search.ts:15-50`; what a body is, owner, 2026-11-06 (S6 plan) |
 | FR-F-02 | Search ignores case and accents, and finds the forms of a word (singular and plural, verb forms) in Italian and in English text. | F1 | `legacy:server/search.ts:127`, CON-007, owner (OQ-025) |
 | FR-F-03 | Results are ranked by relevance; each shows the document's title, its collection, the date of its last change and a passage with the words found highlighted. | F1 | `legacy:server/search.ts:11`, `:139` |
 | FR-F-04 | A member narrows a search to one collection, to one tag, or to the documents they created; with no words, these filters alone list documents. | F1 | `legacy:server/search.ts:79-91`, `legacy:server/routes/api.ts:714-721` |

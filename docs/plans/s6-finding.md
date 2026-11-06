@@ -40,8 +40,8 @@ as designed.
 
 ## Criteria
 
-In S6a: AC-F-01-1, AC-F-01-2, AC-F-02-1, AC-F-03-1, AC-F-04-1, AC-F-05-1, AC-F-08-1, AC-NFR-002-1, and the
-criteria step 1 adds.
+In S6a: AC-F-01-1, AC-F-01-2, AC-F-02-1, AC-F-03-1, AC-F-04-1, AC-F-05-1, AC-F-08-1, AC-NFR-002-1, and AC-F-01-3,
+which step 1 adds.
 
 Every new endpoint joins the authorisation matrix (NFR-015) with the roles of S2a.
 

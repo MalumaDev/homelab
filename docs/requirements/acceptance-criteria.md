@@ -565,6 +565,11 @@ one marked as archived, and not the other two.
 **AC-F-01-2 (FR-F-01)** Given a word that appears only in a tag, or only in a synced repository's
 document, when a member who may read it searches for it, then the document is found.
 
+**AC-F-01-3 (FR-F-01)** Given a document whose body has a mention of Grace, a link reading "the guide"
+to `https://example.org/runbook` and a word in bold, and a comment with a word found nowhere else, when a
+member searches "Grace" or the bold word, then the document is found; when they search "example.org",
+"runbook" or the comment's word, then it is not.
+
 **AC-F-02-1 (FR-F-02)** Given a document containing "Perché riavviare i servizi", when a member
 searches "perche riavvio servizio", then it is found; given "restarting services", when they search
 "restart service", then it is found.
