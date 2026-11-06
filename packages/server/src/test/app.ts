@@ -32,11 +32,11 @@ const dataDir = (): string => {
 export const field = (value: unknown, key: string): unknown =>
   typeof value === 'object' && value !== null ? Reflect.get(value, key) : undefined
 
-// A migrated database in its own directory, closed after the test.
-export const database = async (dir = dataDir()) => {
+// A migrated database in its own directory, closed after the test; migrated as far as the migrations given.
+export const database = async (dir = dataDir(), upTo = migrations) => {
   const db = openDatabase(join(dir, 'homelab.db'))
   onCleanup(async () => db.destroy())
-  await migrate(db, migrations)
+  await migrate(db, upTo)
   return db
 }
 

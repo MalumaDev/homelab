@@ -77,7 +77,7 @@ flowchart LR
 | `history` | FR-D-01 to FR-D-06 | Versions on interval and on leave, differences, restore; git commits for git collections |
 | `audit` | FR-D-07 to FR-D-11 | The append-only audit, its writer, viewing and export |
 | `together` | FR-E-01 to FR-E-13 | Comments, reactions, mentions, notifications (with delivery channels, CON-012), subscriptions, pins, home |
-| `search` | FR-F-01 to FR-F-05 | The FTS5 index, stemming, ranking, snippets, re-indexing |
+| `search` | FR-F-01 to FR-F-05 | The FTS5 index, stemming (Snowball's own JavaScript, decision-27), ranking, snippets, the indexer that takes the documents its triggers mark |
 | `navigation` (client only) | FR-F-06 to FR-F-10 | Tree, breadcrumbs, outline, palette, find and replace, layout |
 | `git-sync` | FR-G-01 to FR-G-06, FR-G-15 | Bindings, push and pull, credentials, SSH host approval, MCP configuration in repositories |
 | `agents` | FR-G-07 to FR-G-10, FR-G-14 | MCP tokens and scopes, the tool set, agent writes through Hocuspocus direct connections |

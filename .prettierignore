@@ -4,4 +4,5 @@ backlog/
 pnpm-lock.yaml
 .claude/
 packages/server/src/storage/database-types.ts
+packages/server/src/search/snowball/
 packages/client/src/routeTree.gen.ts

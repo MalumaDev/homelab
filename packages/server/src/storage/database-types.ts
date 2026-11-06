@@ -193,6 +193,52 @@ export interface RecentViews {
   member_id: string;
 }
 
+export interface SearchIndex {
+  document_id: string | null;
+  tags_en: string | null;
+  tags_it: string | null;
+  text_en: string | null;
+  text_it: string | null;
+  title_en: string | null;
+  title_it: string | null;
+}
+
+export interface SearchIndexConfig {
+  k: string;
+  v: string | null;
+}
+
+export interface SearchIndexContent {
+  c0: string | null;
+  c1: string | null;
+  c2: string | null;
+  c3: string | null;
+  c4: string | null;
+  c5: string | null;
+  c6: string | null;
+  id: Generated<number | null>;
+}
+
+export interface SearchIndexData {
+  block: Buffer | null;
+  id: Generated<number | null>;
+}
+
+export interface SearchIndexDocsize {
+  id: Generated<number | null>;
+  sz: Buffer | null;
+}
+
+export interface SearchIndexIdx {
+  pgno: string | null;
+  segid: string;
+  term: string;
+}
+
+export interface SearchPending {
+  document_id: string;
+}
+
 export interface Sessions {
   created_at: string;
   expires_at: string;
@@ -289,6 +335,13 @@ export interface DB {
   permissions: Permissions;
   pins: Pins;
   recent_views: RecentViews;
+  search_index: SearchIndex;
+  search_index_config: SearchIndexConfig;
+  search_index_content: SearchIndexContent;
+  search_index_data: SearchIndexData;
+  search_index_docsize: SearchIndexDocsize;
+  search_index_idx: SearchIndexIdx;
+  search_pending: SearchPending;
   sessions: Sessions;
   settings: Settings;
   shares: Shares;
