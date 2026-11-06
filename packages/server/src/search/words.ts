@@ -8,22 +8,25 @@ const english = new EnglishStemmer()
 
 const plain = (word: string): string => word.normalize('NFD').replace(/\p{M}/gu, '')
 
-// Words are runs of letters and digits; an apostrophe inside one stays, for Italian's elisions (dell'archivio).
-const words = (text: string): string[] =>
-  text
+// One word, lower case and composed, as each language's stem stripped of accents.
+export type Stems = Readonly<{ it: string; en: string }>
+export const stemOf = (word: string): Stems => {
+  const composed = word
     .toLowerCase()
     .normalize('NFC')
     .replaceAll('’', "'")
-    .split(/[^\p{L}\p{N}']+/u)
-    .map((word) => word.replace(/^'+|'+$/g, ''))
-    .filter((word) => word !== '')
+    .replace(/^'+|'+$/g, '')
+  return { it: plain(italian.stemWord(composed)), en: plain(english.stemWord(composed)) }
+}
 
-export type Stems = Readonly<{ it: string; en: string }>
+// Words are runs of letters and digits; an apostrophe inside one stays, for Italian's elisions (dell'archivio).
+export const wordPattern = /[\p{L}\p{N}'’]+/gu
 
+export const stemsOf = (text: string): Stems[] =>
+  (text.match(wordPattern) ?? []).map(stemOf).filter((each) => each.it !== '')
+
+// A text's words as the index holds them, each language's stems in order.
 export const stems = (text: string): Stems => {
-  const each = words(text)
-  return {
-    it: each.map((word) => plain(italian.stemWord(word))).join(' '),
-    en: each.map((word) => plain(english.stemWord(word))).join(' '),
-  }
+  const each = stemsOf(text)
+  return { it: each.map((word) => word.it).join(' '), en: each.map((word) => word.en).join(' ') }
 }

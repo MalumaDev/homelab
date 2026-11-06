@@ -20,6 +20,7 @@ import type { Kysely } from 'kysely'
 import { z } from 'zod'
 import { errorResponse } from '@homelab/contract/errors'
 import type { DB } from './storage/database-types.ts'
+import { registerSearch } from './search/search.ts'
 import { registerSearchIndex } from './search/search-index.ts'
 import type { Config } from './config/config.ts'
 import { registerHealth } from './health/health.ts'
@@ -420,6 +421,7 @@ export const buildApp = async ({
   )
   registerAttachments(app, db, authenticator(db, config, now), config, now)
   registerSearchIndex(app, db)
+  registerSearch(app, db, authenticator(db, config, now))
   registerExportHtml(app, db, authenticator(db, config, now), config, now, live)
   const accessChanged = registerAccessRequests(
     app,
