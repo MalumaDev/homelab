@@ -18,5 +18,5 @@ Concerns that every module meets, and where each is decided.
 | Languages | Lingui catalogues in Italian and English, English by default, strict compile in the checks; `Intl` for dates and numbers | FR-G-13, NFR-021, decision-6 |
 | Accessibility | React Aria Components; automated checks and walkthroughs to WCAG 2.2 AA | NFR-020, decision-6 |
 | Errors and logs | One error shape with the request ID; structured logs without personal content | NFR-042, `frontend.md` §3 |
-| Search | FTS5 in the system database, Italian and English stems, re-indexed per version | FR-F-01 to FR-F-05, decision-4 |
+| Search | FTS5 in the system database, Italian and English stems (Snowball's JavaScript), indexed when a document is stored | FR-F-01 to FR-F-05, decision-4, decision-27 |
 | Notifications | Who is notified does not depend on the delivery channel; in-system now, e-mail or chat later | FR-E-11, CON-012 |

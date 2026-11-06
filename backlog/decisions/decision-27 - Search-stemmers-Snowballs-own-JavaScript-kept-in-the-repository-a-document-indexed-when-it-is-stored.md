@@ -4,7 +4,7 @@ title: >-
   Search stemmers: Snowball's own JavaScript kept in the repository; a document
   indexed when it is stored
 date: '2026-11-06 17:57'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -58,7 +58,7 @@ is stored. This decision records them, checked again at sources.
 
 ## Decision
 
-Proposed: **option A**, and indexing when a document is stored.
+Accepted by the owner on 2026-11-06: **option A**, and indexing when a document is stored.
 
 1. The stemmers are **Snowball's own JavaScript, release 3.2.0**: `base-stemmer.js`, `italian-stemmer.js`
    and `english-stemmer.js`, unchanged, kept in the server's search module with the archive's `COPYING` and a
