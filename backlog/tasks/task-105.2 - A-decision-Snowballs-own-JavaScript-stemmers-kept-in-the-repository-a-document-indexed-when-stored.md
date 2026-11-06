@@ -3,9 +3,10 @@ id: TASK-105.2
 title: >-
   A decision: Snowball's own JavaScript stemmers kept in the repository, a
   document indexed when stored
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-06 15:52'
+updated_date: '2026-11-06 17:56'
 labels: []
 dependencies: []
 parent_task_id: TASK-105
