@@ -4,7 +4,7 @@ title: >-
   Search: SQLite FTS5 in the system database, with Snowball stemmers for Italian
   and English
 date: '2026-10-03 14:32'
-status: accepted
+status: superseded in part by decision-27 (point 5, indexed when stored)
 ---
 ## Context
 
