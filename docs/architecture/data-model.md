@@ -101,6 +101,7 @@ erDiagram
 | `documents.icon`, `collections.icon` | The icon as its contract's JSON, or none for the default | FR-B-20 |
 | `tags` | Name (trimmed, lower case), hue (one of eight; from the name when made, then an editor's choice) | FR-B-10 |
 | `document_tags` | Document (deleted with it), tag | FR-B-10 |
+| `search_index`, `search_pending` | The search index, an FTS5 table (`unicode61`, accents removed): a document's title, the words a reader reads in it and its tags, each stemmed in Italian and in English (`title_it`, `title_en`, `text_it`, `text_en`, `tags_it`, `tags_en`); its row deleted with the document. `search_pending` holds the documents to index, marked by triggers when a document is added or its title, content, markdown or tags change, and taken by the indexer every second, outside the request; every document marked once by migration 0032 | FR-F-01, FR-F-02, FR-F-05, decision-4, decision-27 |
 | `shares` | Document (deleted with it), token (192 random bits, kept so the same link is given again), creator, date, views, revocation date; one live link per document | FR-A-15 to FR-A-18 |
 | `sessions` | SHA-256 of the cookie's random token, member, the groups of that sign-in, expiry | decision-5, FR-A-03, FR-A-04 |
 | `sign_ins` | Sign-ins in progress: state, PKCE verifier, nonce, the address to return to | decision-5, FR-A-01, FR-A-04 |

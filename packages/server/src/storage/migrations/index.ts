@@ -31,6 +31,7 @@ import { notifications } from './0028-notifications.ts'
 import { home } from './0029-home.ts'
 import { accessRequests } from './0030-access-requests.ts'
 import { sharingRequests } from './0031-sharing-requests.ts'
+import { searchIndex } from './0032-search-index.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -64,4 +65,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0029-home': home,
   '0030-access-requests': accessRequests,
   '0031-sharing-requests': sharingRequests,
+  '0032-search-index': searchIndex,
 }

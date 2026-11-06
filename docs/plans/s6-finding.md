@@ -79,3 +79,4 @@ to it (FR-F-14).
 
 | # | RED | GREEN |
 |---|---|---|
+| 3 | 2026-11-06: `Cannot find module './document-text.ts'` (`search-index.test.ts`) | `vitest run src/search`: 5 passed; `make check`. Deviation from decision-27 point 1, recorded: Snowball's files mark themselves `// @ts-check`, so the type check cannot read them without checking them; two `.d.ts` files of ours give each import its type instead |
