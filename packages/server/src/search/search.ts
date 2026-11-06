@@ -34,11 +34,11 @@ const matching = (terms: readonly Stems[]): string =>
     )
     .join(' AND ')
 
-// A passage of the text around the first word found, its found words marked; the text's start when none is.
-export const passageOf = (text: string, terms: readonly Stems[]): PassagePiece[] => {
+// A text's words, each marked if it is one of the words searched.
+const wordsOf = (text: string, terms: readonly Stems[]) => {
   const italian = new Set(terms.map((term) => term.it))
   const english = new Set(terms.map((term) => term.en))
-  const words = [...text.matchAll(wordPattern)].map((match) => {
+  return [...text.matchAll(wordPattern)].map((match) => {
     const stems = stemOf(match[0])
     return {
       start: match.index,
@@ -46,26 +46,45 @@ export const passageOf = (text: string, terms: readonly Stems[]): PassagePiece[]
       found: italian.has(stems.it) || english.has(stems.en),
     }
   })
-  if (words.length === 0) return []
-  const first = Math.max(
-    words.findIndex((word) => word.found),
-    0,
-  )
-  const shownWords = words.slice(Math.max(first - before, 0), first + after)
+}
+
+// The text from start to end as pieces, its found words marked.
+const piecesOf = (
+  text: string,
+  words: readonly Readonly<ReturnType<typeof wordsOf>[number]>[],
+  start: number,
+  end: number,
+): PassagePiece[] => {
   const pieces: PassagePiece[] = []
-  let at = shownWords[0]?.start ?? 0
+  let at = start
   const add = (piece: string, marked: boolean) => {
     if (piece === '') return
     const last = pieces.at(-1)
     if (last?.marked === marked) pieces[pieces.length - 1] = { text: last.text + piece, marked }
     else pieces.push({ text: piece, marked })
   }
-  for (const word of shownWords) {
+  for (const word of words) {
     add(text.slice(at, word.start), false)
     add(text.slice(word.start, word.end), word.found)
     at = word.end
   }
+  add(text.slice(at, end), false)
   return pieces
+}
+
+// A title whole, its found words marked.
+export const markedOf = (text: string, terms: readonly Stems[]): PassagePiece[] =>
+  piecesOf(text, wordsOf(text, terms), 0, text.length)
+
+// A passage of the text around the first word found, its found words marked; the text's start when none is.
+export const passageOf = (text: string, terms: readonly Stems[]): PassagePiece[] => {
+  const words = wordsOf(text, terms)
+  const first = Math.max(
+    words.findIndex((word) => word.found),
+    0,
+  )
+  const shownWords = words.slice(Math.max(first - before, 0), first + after)
+  return piecesOf(text, shownWords, shownWords[0]?.start ?? 0, shownWords.at(-1)?.end ?? 0)
 }
 
 export const registerSearch = (
@@ -148,6 +167,7 @@ export const registerSearch = (
       const results: SearchResult[] = found.map(({ row, archived }) => ({
         id: row.id,
         title: row.title,
+        titleMarked: markedOf(row.title, terms),
         collection: { id: row.collection_id, name: row.collection_name },
         updatedAt: row.updated_at,
         archived,

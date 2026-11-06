@@ -11,6 +11,11 @@ msgstr ""
 msgid "(gone)"
 msgstr "(gone)"
 
+#. placeholder {0}: results.length
+#: src/views/search.tsx
+msgid "{0, plural, one {# result} other {# results}}"
+msgstr "{0, plural, one {# result} other {# results}}"
+
 #: src/views/sharing-requests.tsx
 msgid "{by} declined making this collection shared: “{reason}”"
 msgstr "{by} declined making this collection shared: “{reason}”"
@@ -240,6 +245,10 @@ msgstr "Administration"
 msgid "Agent"
 msgstr "Agent"
 
+#: src/views/search.tsx
+msgid "All collections"
+msgstr "All collections"
+
 #: src/views/home.tsx
 msgid "Almost the weekend, {name}"
 msgstr "Almost the weekend, {name}"
@@ -260,6 +269,10 @@ msgstr "Any agent"
 msgid "Any member"
 msgstr "Any member"
 
+#: src/views/search.tsx
+msgid "Any tag"
+msgstr "Any tag"
+
 #: src/views/sharing.tsx
 msgid "Anyone with the link reads this document, without signing in: not its children, comments or history."
 msgstr "Anyone with the link reads this document, without signing in: not its children, comments or history."
@@ -278,6 +291,10 @@ msgstr "Approve before a personal collection is made shared"
 #: src/views/lifecycle.tsx
 msgid "Archive"
 msgstr "Archive"
+
+#: src/views/search.tsx
+msgid "Archived"
+msgstr "Archived"
 
 #: src/views/audit.tsx
 msgid "Archived a document"
@@ -402,6 +419,10 @@ msgstr "Celebrate"
 msgid "Centre"
 msgstr "Centre"
 
+#: src/views/search.tsx
+msgid "changed {changed}"
+msgstr "changed {changed}"
+
 #: src/views/audit.tsx
 msgid "Changed a collection's roles"
 msgstr "Changed a collection's roles"
@@ -469,6 +490,10 @@ msgstr "Code"
 #: src/views/editor/editor.tsx
 msgid "Code block"
 msgstr "Code block"
+
+#: src/views/search.tsx
+msgid "Collection"
+msgstr "Collection"
 
 #: src/views/access/access-dialogs.tsx
 #: src/views/documents.tsx
@@ -558,6 +583,10 @@ msgstr "Created a public link"
 #: src/views/audit.tsx
 msgid "Created a template"
 msgstr "Created a template"
+
+#: src/views/search.tsx
+msgid "Created by me"
+msgstr "Created by me"
 
 #: src/views/home.tsx
 msgid "Created by you"
@@ -1237,6 +1266,10 @@ msgstr "Not imported"
 msgid "Note (optional)"
 msgstr "Note (optional)"
 
+#: src/views/search.tsx
+msgid "Nothing found for “{words}”. Search ignores case and accents and finds other forms of a word; try fewer words or remove a filter."
+msgstr "Nothing found for “{words}”. Search ignores case and accents and finds other forms of a word; try fewer words or remove a filter."
+
 #: src/shell/sidebar-tree.tsx
 msgid "Nothing here yet."
 msgstr "Nothing here yet."
@@ -1609,13 +1642,25 @@ msgstr "Saved a version"
 msgid "Saving…"
 msgstr "Saving…"
 
+#: src/views/search.tsx
+msgid "Search"
+msgstr "Search"
+
 #: src/views/icon-picker.tsx
 msgid "Search emoji"
 msgstr "Search emoji"
 
+#: src/views/search.tsx
+msgid "Search every document you may read"
+msgstr "Search every document you may read"
+
 #: src/views/icon-picker.tsx
 msgid "Search icons"
 msgstr "Search icons"
+
+#: src/views/search.tsx
+msgid "Search needs the connection. Documents available offline still open from the tree."
+msgstr "Search needs the connection. Documents available offline still open from the tree."
 
 #: src/views/editor/float-bar.tsx
 msgid "Selection"
@@ -1702,6 +1747,10 @@ msgstr "Superscript"
 #: src/views/editor/editor.tsx
 msgid "Table"
 msgstr "Table"
+
+#: src/views/search.tsx
+msgid "Tag"
+msgstr "Tag"
 
 #: src/views/tags.tsx
 msgid "Tags"
@@ -1849,6 +1898,10 @@ msgstr "Trash"
 #: src/views/editor/editor.tsx
 msgid "Type a name to find someone or a group."
 msgstr "Type a name to find someone or a group."
+
+#: src/views/search.tsx
+msgid "Type words to search the titles, text and tags of every document you may read. Filters alone list documents."
+msgstr "Type words to search the titles, text and tags of every document you may read. Filters alone list documents."
 
 #: src/views/lifecycle.tsx
 msgid "Unarchive"

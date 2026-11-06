@@ -3,10 +3,10 @@ id: TASK-105.4
 title: >-
   Search on the server: words and filters, only what the member may read,
   ranked, words found marked
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-06 15:52'
-updated_date: '2026-11-06 19:50'
+updated_date: '2026-11-06 21:41'
 labels: []
 dependencies: []
 parent_task_id: TASK-105
