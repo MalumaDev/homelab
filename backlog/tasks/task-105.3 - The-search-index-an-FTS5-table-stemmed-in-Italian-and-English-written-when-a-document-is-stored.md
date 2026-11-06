@@ -3,10 +3,10 @@ id: TASK-105.3
 title: >-
   The search index: an FTS5 table stemmed in Italian and English, written when a
   document is stored
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-06 15:52'
-updated_date: '2026-11-06 19:12'
+updated_date: '2026-11-06 19:50'
 labels: []
 dependencies: []
 parent_task_id: TASK-105

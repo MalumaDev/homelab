@@ -60,6 +60,7 @@ describe('authorisation for every route and role (NFR-015)', () => {
         [200, 200, 200, 200, 404],
       ],
       ['read a document', 'GET', `/api/documents/${open}`, undefined, [200, 200, 200, 200, 404]],
+      ['search', 'GET', '/api/search?words=secret', undefined, [200, 200, 200, 200, 200]],
       [
         'read a narrowed document',
         'GET',
