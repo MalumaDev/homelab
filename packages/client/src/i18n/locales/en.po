@@ -207,6 +207,10 @@ msgstr "Account: {0}"
 msgid "Action"
 msgstr "Action"
 
+#: src/views/palette.tsx
+msgid "Actions"
+msgstr "Actions"
+
 #: src/shell/sidebar-tree.tsx
 msgid "Actions for {title}"
 msgstr "Actions for {title}"
@@ -511,6 +515,10 @@ msgstr "Collections"
 msgid "Colour of the tag {name}"
 msgstr "Colour of the tag {name}"
 
+#: src/views/palette.tsx
+msgid "Command palette"
+msgstr "Command palette"
+
 #: src/views/comments.tsx
 #: src/views/editor/float-bar.tsx
 msgid "Comment"
@@ -712,6 +720,10 @@ msgstr "Document"
 msgid "Document: {0}"
 msgstr "Document: {0}"
 
+#: src/views/palette.tsx
+msgid "Documents"
+msgstr "Documents"
+
 #: src/views/archive.tsx
 msgid "Documents imported: {count}."
 msgstr "Documents imported: {count}."
@@ -855,6 +867,10 @@ msgstr "Git"
 #: src/views/new-collection.tsx
 msgid "Git repository"
 msgstr "Git repository"
+
+#: src/views/palette.tsx
+msgid "Go to home"
+msgstr "Go to home"
 
 #: src/views/home.tsx
 msgid "Good afternoon, {name}"
@@ -1650,6 +1666,14 @@ msgstr "Search"
 msgid "Search emoji"
 msgstr "Search emoji"
 
+#: src/views/palette.tsx
+msgid "Search every document"
+msgstr "Search every document"
+
+#: src/views/palette.tsx
+msgid "Search every document for “{typed}”"
+msgstr "Search every document for “{typed}”"
+
 #: src/views/search.tsx
 msgid "Search every document you may read"
 msgstr "Search every document you may read"
@@ -1661,6 +1685,10 @@ msgstr "Search icons"
 #: src/views/search.tsx
 msgid "Search needs the connection. Documents available offline still open from the tree."
 msgstr "Search needs the connection. Documents available offline still open from the tree."
+
+#: src/shell/command-palette.tsx
+msgid "Search or jump to…"
+msgstr "Search or jump to…"
 
 #: src/views/editor/float-bar.tsx
 msgid "Selection"
@@ -1743,6 +1771,10 @@ msgstr "Subscript"
 #: src/views/editor/float-bar.tsx
 msgid "Superscript"
 msgstr "Superscript"
+
+#: src/views/palette.tsx
+msgid "Switch between light and dark"
+msgstr "Switch between light and dark"
 
 #: src/views/editor/editor.tsx
 msgid "Table"
@@ -1886,6 +1918,18 @@ msgstr "Title"
 msgid "To"
 msgstr "To"
 
+#: src/views/palette.tsx
+msgid "to close"
+msgstr "to close"
+
+#: src/views/palette.tsx
+msgid "to move"
+msgstr "to move"
+
+#: src/views/palette.tsx
+msgid "to open"
+msgstr "to open"
+
 #: src/views/archive.tsx
 msgid "Too many imports from here in the last minute. Try again in a minute."
 msgstr "Too many imports from here in the last minute. Try again in a minute."
@@ -1898,6 +1942,10 @@ msgstr "Trash"
 #: src/views/editor/editor.tsx
 msgid "Type a name to find someone or a group."
 msgstr "Type a name to find someone or a group."
+
+#: src/views/palette.tsx
+msgid "Type a title or an action"
+msgstr "Type a title or an action"
 
 #: src/views/search.tsx
 msgid "Type words to search the titles, text and tags of every document you may read. Filters alone list documents."

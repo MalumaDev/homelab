@@ -207,6 +207,10 @@ msgstr "Account: {0}"
 msgid "Action"
 msgstr "Azione"
 
+#: src/views/palette.tsx
+msgid "Actions"
+msgstr "Azioni"
+
 #: src/shell/sidebar-tree.tsx
 msgid "Actions for {title}"
 msgstr "Azioni per {title}"
@@ -511,6 +515,10 @@ msgstr "Collezioni"
 msgid "Colour of the tag {name}"
 msgstr "Colore dell’etichetta {name}"
 
+#: src/views/palette.tsx
+msgid "Command palette"
+msgstr "Palette dei comandi"
+
 #: src/views/comments.tsx
 #: src/views/editor/float-bar.tsx
 msgid "Comment"
@@ -712,6 +720,10 @@ msgstr "Documento"
 msgid "Document: {0}"
 msgstr "Documento: {0}"
 
+#: src/views/palette.tsx
+msgid "Documents"
+msgstr "Documenti"
+
 #: src/views/archive.tsx
 msgid "Documents imported: {count}."
 msgstr "Documenti importati: {count}."
@@ -855,6 +867,10 @@ msgstr "Git"
 #: src/views/new-collection.tsx
 msgid "Git repository"
 msgstr "Repository git"
+
+#: src/views/palette.tsx
+msgid "Go to home"
+msgstr "Vai alla home"
 
 #: src/views/home.tsx
 msgid "Good afternoon, {name}"
@@ -1650,6 +1666,14 @@ msgstr "Cerca"
 msgid "Search emoji"
 msgstr "Cerca un’emoji"
 
+#: src/views/palette.tsx
+msgid "Search every document"
+msgstr "Cerca in tutti i documenti"
+
+#: src/views/palette.tsx
+msgid "Search every document for “{typed}”"
+msgstr "Cerca “{typed}” in tutti i documenti"
+
 #: src/views/search.tsx
 msgid "Search every document you may read"
 msgstr "Cerca in tutti i documenti che puoi leggere"
@@ -1661,6 +1685,10 @@ msgstr "Cerca un’icona"
 #: src/views/search.tsx
 msgid "Search needs the connection. Documents available offline still open from the tree."
 msgstr "La ricerca ha bisogno della connessione. I documenti disponibili offline si aprono comunque dall’albero."
+
+#: src/shell/command-palette.tsx
+msgid "Search or jump to…"
+msgstr "Cerca o vai a…"
 
 #: src/views/editor/float-bar.tsx
 msgid "Selection"
@@ -1743,6 +1771,10 @@ msgstr "Pedice"
 #: src/views/editor/float-bar.tsx
 msgid "Superscript"
 msgstr "Apice"
+
+#: src/views/palette.tsx
+msgid "Switch between light and dark"
+msgstr "Passa tra chiaro e scuro"
 
 #: src/views/editor/editor.tsx
 msgid "Table"
@@ -1886,6 +1918,18 @@ msgstr "Titolo"
 msgid "To"
 msgstr "Al"
 
+#: src/views/palette.tsx
+msgid "to close"
+msgstr "per chiudere"
+
+#: src/views/palette.tsx
+msgid "to move"
+msgstr "per spostarti"
+
+#: src/views/palette.tsx
+msgid "to open"
+msgstr "per aprire"
+
 #: src/views/archive.tsx
 msgid "Too many imports from here in the last minute. Try again in a minute."
 msgstr "Troppe importazioni da qui nell’ultimo minuto. Riprova tra un minuto."
@@ -1898,6 +1942,10 @@ msgstr "Cestino"
 #: src/views/editor/editor.tsx
 msgid "Type a name to find someone or a group."
 msgstr "Scrivi un nome per trovare una persona o un gruppo."
+
+#: src/views/palette.tsx
+msgid "Type a title or an action"
+msgstr "Scrivi un titolo o un’azione"
 
 #: src/views/search.tsx
 msgid "Type words to search the titles, text and tags of every document you may read. Filters alone list documents."

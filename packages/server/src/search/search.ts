@@ -19,7 +19,7 @@ import { contentOf } from '../content/document-content.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
 import { documentText } from './document-text.ts'
-import { stemOf, stemsOf, wordPattern, type Stems } from './words.ts'
+import { folded, stemOf, stemsOf, wordPattern, type Stems } from './words.ts'
 
 const shown = 50
 const before = 8
@@ -102,9 +102,16 @@ export const registerSearch = (
     },
     async (request, _reply) => {
       const member = await authenticate(request)
-      const { words = '', collection, tag, mine } = request.query
+      const { words = '', title = '', collection, tag, mine } = request.query
       const terms = stemsOf(words)
-      if (terms.length === 0 && collection === undefined && tag === undefined && mine !== 'true')
+      const part = folded(title.trim())
+      if (
+        terms.length === 0 &&
+        part === '' &&
+        collection === undefined &&
+        tag === undefined &&
+        mine !== 'true'
+      )
         return { results: [] }
       const collections = (await readableCollections(db, member)).map((each) => each.id)
       let query = db
@@ -128,7 +135,7 @@ export const registerSearch = (
             .select('document_id')
             .where('tag', '=', tag.trim().toLowerCase()),
         )
-      const rows =
+      const matched =
         terms.length === 0
           ? await query.orderBy('documents.updated_at', 'desc').execute()
           : await query
@@ -136,6 +143,16 @@ export const registerSearch = (
               .where(sql<boolean>`search_index match ${matching(terms)}`)
               .orderBy(sql`bm25(search_index, 0, 10, 10, 1, 1, 5, 5)`)
               .execute()
+      // Part of a title (the palette, FR-F-08): those starting with it first, the order otherwise kept.
+      // ponytail: every title of the collections opened is compared here; a folded title column in SQL
+      // if NFR-002's measurement finds it slow.
+      const starts = (row: Readonly<{ title: string }>) => folded(row.title).startsWith(part)
+      const rows =
+        part === ''
+          ? matched
+          : matched
+              .filter((row) => folded(row.title).includes(part))
+              .toSorted((a, b) => Number(!starts(a)) - Number(!starts(b)))
       const places = await placesOf(
         db,
         rows.map((row) => row.id),

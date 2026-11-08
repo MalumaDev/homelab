@@ -4,6 +4,8 @@ import { z } from 'zod'
 
 export const searchQuery = z.object({
   words: z.string().max(200).optional(),
+  // Part of a title, as the palette asks (FR-F-08).
+  title: z.string().max(200).optional(),
   collection: z.string().optional(),
   tag: z.string().optional(),
   mine: z.enum(['true', 'false']).optional(),
