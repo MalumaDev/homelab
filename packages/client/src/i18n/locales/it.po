@@ -11,6 +11,11 @@ msgstr ""
 msgid "(gone)"
 msgstr "(non c’è più)"
 
+#. placeholder {0}: results.length
+#: src/views/search.tsx
+msgid "{0, plural, one {# result} other {# results}}"
+msgstr "{0, plural, one {# risultato} other {# risultati}}"
+
 #: src/views/sharing-requests.tsx
 msgid "{by} declined making this collection shared: “{reason}”"
 msgstr "{by} ha rifiutato di rendere condivisa questa collezione: “{reason}”"
@@ -240,6 +245,10 @@ msgstr "Amministrazione"
 msgid "Agent"
 msgstr "Agente"
 
+#: src/views/search.tsx
+msgid "All collections"
+msgstr "Tutte le collezioni"
+
 #: src/views/home.tsx
 msgid "Almost the weekend, {name}"
 msgstr "Quasi weekend, {name}"
@@ -260,6 +269,10 @@ msgstr "Qualsiasi agente"
 msgid "Any member"
 msgstr "Qualsiasi membro"
 
+#: src/views/search.tsx
+msgid "Any tag"
+msgstr "Qualsiasi etichetta"
+
 #: src/views/sharing.tsx
 msgid "Anyone with the link reads this document, without signing in: not its children, comments or history."
 msgstr "Chiunque abbia il link legge questo documento, senza accedere: non i suoi figli, i commenti o la storia."
@@ -278,6 +291,10 @@ msgstr "Approvazione prima di rendere condivisa una collezione personale"
 #: src/views/lifecycle.tsx
 msgid "Archive"
 msgstr "Archivio"
+
+#: src/views/search.tsx
+msgid "Archived"
+msgstr "Archiviato"
 
 #: src/views/audit.tsx
 msgid "Archived a document"
@@ -402,6 +419,10 @@ msgstr "Festeggia"
 msgid "Centre"
 msgstr "Al centro"
 
+#: src/views/search.tsx
+msgid "changed {changed}"
+msgstr "modificato {changed}"
+
 #: src/views/audit.tsx
 msgid "Changed a collection's roles"
 msgstr "Ha cambiato i ruoli di una collezione"
@@ -469,6 +490,10 @@ msgstr "Codice"
 #: src/views/editor/editor.tsx
 msgid "Code block"
 msgstr "Blocco di codice"
+
+#: src/views/search.tsx
+msgid "Collection"
+msgstr "Collezione"
 
 #: src/views/access/access-dialogs.tsx
 #: src/views/documents.tsx
@@ -558,6 +583,10 @@ msgstr "Ha creato un link pubblico"
 #: src/views/audit.tsx
 msgid "Created a template"
 msgstr "Ha creato un modello"
+
+#: src/views/search.tsx
+msgid "Created by me"
+msgstr "Creati da me"
 
 #: src/views/home.tsx
 msgid "Created by you"
@@ -1237,6 +1266,10 @@ msgstr "Non importati"
 msgid "Note (optional)"
 msgstr "Nota (facoltativa)"
 
+#: src/views/search.tsx
+msgid "Nothing found for “{words}”. Search ignores case and accents and finds other forms of a word; try fewer words or remove a filter."
+msgstr "Nessun risultato per “{words}”. La ricerca ignora maiuscole e accenti e trova le altre forme di una parola; prova con meno parole o togli un filtro."
+
 #: src/shell/sidebar-tree.tsx
 msgid "Nothing here yet."
 msgstr "Ancora niente qui."
@@ -1609,13 +1642,25 @@ msgstr "Ha salvato una versione"
 msgid "Saving…"
 msgstr "Salvataggio…"
 
+#: src/views/search.tsx
+msgid "Search"
+msgstr "Cerca"
+
 #: src/views/icon-picker.tsx
 msgid "Search emoji"
 msgstr "Cerca un’emoji"
 
+#: src/views/search.tsx
+msgid "Search every document you may read"
+msgstr "Cerca in tutti i documenti che puoi leggere"
+
 #: src/views/icon-picker.tsx
 msgid "Search icons"
 msgstr "Cerca un’icona"
+
+#: src/views/search.tsx
+msgid "Search needs the connection. Documents available offline still open from the tree."
+msgstr "La ricerca ha bisogno della connessione. I documenti disponibili offline si aprono comunque dall’albero."
 
 #: src/views/editor/float-bar.tsx
 msgid "Selection"
@@ -1702,6 +1747,10 @@ msgstr "Apice"
 #: src/views/editor/editor.tsx
 msgid "Table"
 msgstr "Tabella"
+
+#: src/views/search.tsx
+msgid "Tag"
+msgstr "Etichetta"
 
 #: src/views/tags.tsx
 msgid "Tags"
@@ -1849,6 +1898,10 @@ msgstr "Cestino"
 #: src/views/editor/editor.tsx
 msgid "Type a name to find someone or a group."
 msgstr "Scrivi un nome per trovare una persona o un gruppo."
+
+#: src/views/search.tsx
+msgid "Type words to search the titles, text and tags of every document you may read. Filters alone list documents."
+msgstr "Scrivi delle parole per cercare nei titoli, nel testo e nelle etichette di tutti i documenti che puoi leggere. I soli filtri elencano i documenti."
 
 #: src/views/lifecycle.tsx
 msgid "Unarchive"

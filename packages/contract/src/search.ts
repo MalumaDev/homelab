@@ -16,6 +16,7 @@ export const searchResult = z
   .object({
     id: z.string(),
     title: z.string(),
+    titleMarked: z.array(passagePiece).readonly(),
     collection: z.object({ id: z.string(), name: z.string() }).readonly(),
     updatedAt: z.string(),
     archived: z.boolean(),

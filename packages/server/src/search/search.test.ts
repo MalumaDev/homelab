@@ -112,6 +112,7 @@ describe('search', () => {
     await made('Backups', 'How we keep them')
     const results = await search('sub-reader', 'words=backup')
     expect(results.map((each) => field(each, 'title'))).toEqual(['Backups', 'Notes'])
+    expect(field(results[0], 'titleMarked')).toEqual([{ text: 'Backups', marked: true }])
     const notes = results[1]
     expect(field(field(notes, 'collection'), 'id')).toBe(collection)
     expect(field(field(notes, 'collection'), 'name')).toBe('Team')

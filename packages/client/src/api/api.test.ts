@@ -84,6 +84,7 @@ describe('the api module', () => {
       'restoreVersion',
       'revokeShare',
       'roles',
+      'search',
       'setCollectionDescription',
       'setCollectionIcon',
       'setCover',

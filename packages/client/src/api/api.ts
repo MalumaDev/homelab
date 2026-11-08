@@ -38,6 +38,7 @@ import type { Passage, ReactionKind, Thread, ThreadList } from '@homelab/contrac
 import type { NotificationList, Subscription } from '@homelab/contract/notifications'
 import type { PersonCard } from '@homelab/contract/people'
 import type { Home, Pin } from '@homelab/contract/home'
+import type { SearchQuery, SearchResults } from '@homelab/contract/search'
 import type {
   OwnerRequest,
   SharingAnswer,
@@ -122,8 +123,11 @@ const sent = async (
   }
 }
 
-// The audit's filters as a query, those not set left out.
-const auditQuery = (filters: AuditFilters, more: Readonly<Record<string, string>>): string =>
+// Filters as a query, those not set left out.
+const queryOf = (
+  filters: AuditFilters | SearchQuery,
+  more: Readonly<Record<string, string>> = {},
+): string =>
   new URLSearchParams({
     ...Object.fromEntries(
       Object.entries(filters).filter((entry): entry is [string, string] => entry[1] !== undefined),
@@ -224,6 +228,8 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
     setTags: async (documentId: string, tags: readonly string[]) =>
       request<undefined>('PUT', `/api/documents/${id(documentId)}/tags`, { tags }),
     tags: async () => request<TagList>('GET', '/api/tags'),
+    search: async (query: SearchQuery) =>
+      request<SearchResults>('GET', `/api/search?${queryOf(query)}`),
     setDocumentIcon: async (documentId: string, icon: Icon | null) =>
       request<undefined>('PUT', `/api/documents/${id(documentId)}/icon`, { icon }),
     setCollectionIcon: async (collectionId: string, icon: Icon | null) =>
@@ -247,9 +253,9 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
     audit: async (filters: AuditFilters, before?: number) =>
       request<AuditList>(
         'GET',
-        `/api/audit?${auditQuery(filters, before === undefined ? {} : { before: String(before) })}`,
+        `/api/audit?${queryOf(filters, before === undefined ? {} : { before: String(before) })}`,
       ),
-    auditExportAddress: (filters: AuditFilters) => `/api/audit/export?${auditQuery(filters, {})}`,
+    auditExportAddress: (filters: AuditFilters) => `/api/audit/export?${queryOf(filters)}`,
     // A document's history (FR-D-03 to FR-D-05): its newest versions, one version's content, one restored.
     versions: async (documentId: string) =>
       request<VersionList>('GET', `/api/documents/${id(documentId)}/versions?limit=200`),
