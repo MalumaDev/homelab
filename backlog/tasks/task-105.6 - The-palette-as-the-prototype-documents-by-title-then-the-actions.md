@@ -1,9 +1,10 @@
 ---
 id: TASK-105.6
 title: 'The palette as the prototype: documents by title, then the actions'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-06 15:52'
+updated_date: '2026-11-08 16:53'
 labels: []
 dependencies: []
 parent_task_id: TASK-105

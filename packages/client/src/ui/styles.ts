@@ -47,3 +47,9 @@ export const tableCell = 'border-b border-line px-3 py-2.5 align-middle'
 
 // Text that says less than its neighbours: a value no longer there.
 export const mutedText = 'text-muted'
+// The command palette's choices, their groups' headings and the keys it names (FR-F-08).
+export const paletteOption =
+  'flex min-h-9 cursor-default items-center gap-2.5 rounded-control px-2 text-[14px] text-ink outline-none data-focused:bg-selection'
+export const paletteGroup =
+  'px-2 pt-2 pb-1 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase'
+export const keyCap = 'rounded-[4px] border border-line px-1 font-mono text-[11px]'

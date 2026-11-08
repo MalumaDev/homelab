@@ -148,6 +148,19 @@ describe('search', () => {
     expect(await titles('sub-reader', 'words=disk&tag=ops')).toEqual(['Open'])
   })
 
+  test('AC-F-08-1 part of a title finds the documents, without case or accents, those starting with it first', async () => {
+    const { made, titles } = await setUp()
+    await made('Perché riavviare', 'nothing else')
+    await made('Pre-release notes')
+    await made('Release checklist')
+    expect(await titles('sub-reader', 'title=PERCHE%20ria')).toEqual(['Perché riavviare'])
+    expect(await titles('sub-reader', 'title=relea')).toEqual([
+      'Release checklist',
+      'Pre-release notes',
+    ])
+    expect(await titles('sub-outsider', 'title=relea')).toEqual([])
+  })
+
   test('no words and no filter find nothing', async () => {
     const { titles } = await setUp()
     expect(await titles('sub-reader', '')).toEqual([])

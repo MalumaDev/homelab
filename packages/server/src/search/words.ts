@@ -8,6 +8,9 @@ const english = new EnglishStemmer()
 
 const plain = (word: string): string => word.normalize('NFD').replace(/\p{M}/gu, '')
 
+// Text as the palette compares titles: lower case, without accents.
+export const folded = (text: string): string => plain(text.toLowerCase())
+
 // One word, lower case and composed, as each language's stem stripped of accents.
 export type Stems = Readonly<{ it: string; en: string }>
 export const stemOf = (word: string): Stems => {
