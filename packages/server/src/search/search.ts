@@ -15,13 +15,12 @@ import { sql, type Kysely } from 'kysely'
 import { placesOf, readableCollections } from '../access/places.ts'
 import { rightsAt } from '../access/rights.ts'
 import type { App } from '../app.ts'
-import { contentOf } from '../content/document-content.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
-import { documentText } from './document-text.ts'
 import { folded, stemOf, stemsOf, wordPattern, type Stems } from './words.ts'
 
 const shown = 50
+const chunk = 200
 const before = 8
 const after = 24
 
@@ -34,24 +33,31 @@ const matching = (terms: readonly Stems[]): string =>
     )
     .join(' AND ')
 
-// A text's words, each marked if it is one of the words searched.
-const wordsOf = (text: string, terms: readonly Stems[]) => {
+// A text's words, where each starts and ends.
+const wordsOf = (text: string) =>
+  [...text.matchAll(wordPattern)].map((match) => ({
+    word: match[0],
+    start: match.index,
+    end: match.index + match[0].length,
+  }))
+type Word = Readonly<ReturnType<typeof wordsOf>[number]>
+
+// Whether a word is one of the words searched, its stems compared.
+const searched = (terms: readonly Stems[]) => {
   const italian = new Set(terms.map((term) => term.it))
   const english = new Set(terms.map((term) => term.en))
-  return [...text.matchAll(wordPattern)].map((match) => {
-    const stems = stemOf(match[0])
-    return {
-      start: match.index,
-      end: match.index + match[0].length,
-      found: italian.has(stems.it) || english.has(stems.en),
-    }
-  })
+  return (word: string): boolean => {
+    if (terms.length === 0) return false
+    const stems = stemOf(word)
+    return italian.has(stems.it) || english.has(stems.en)
+  }
 }
 
 // The text from start to end as pieces, its found words marked.
 const piecesOf = (
   text: string,
-  words: readonly Readonly<ReturnType<typeof wordsOf>[number]>[],
+  words: readonly Word[],
+  found: (word: string) => boolean,
   start: number,
   end: number,
 ): PassagePiece[] => {
@@ -65,7 +71,7 @@ const piecesOf = (
   }
   for (const word of words) {
     add(text.slice(at, word.start), false)
-    add(text.slice(word.start, word.end), word.found)
+    add(text.slice(word.start, word.end), found(word.word))
     at = word.end
   }
   add(text.slice(at, end), false)
@@ -74,17 +80,19 @@ const piecesOf = (
 
 // A title whole, its found words marked.
 export const markedOf = (text: string, terms: readonly Stems[]): PassagePiece[] =>
-  piecesOf(text, wordsOf(text, terms), 0, text.length)
+  piecesOf(text, wordsOf(text), searched(terms), 0, text.length)
 
 // A passage of the text around the first word found, its found words marked; the text's start when none is.
+// Only the words up to the first found, and those shown, are stemmed: a text may be long.
 export const passageOf = (text: string, terms: readonly Stems[]): PassagePiece[] => {
-  const words = wordsOf(text, terms)
+  const words = wordsOf(text)
+  const found = searched(terms)
   const first = Math.max(
-    words.findIndex((word) => word.found),
+    words.findIndex((word) => found(word.word)),
     0,
   )
   const shownWords = words.slice(Math.max(first - before, 0), first + after)
-  return piecesOf(text, shownWords, shownWords[0]?.start ?? 0, shownWords.at(-1)?.end ?? 0)
+  return piecesOf(text, shownWords, found, shownWords[0]?.start ?? 0, shownWords.at(-1)?.end ?? 0)
 }
 
 export const registerSearch = (
@@ -141,7 +149,7 @@ export const registerSearch = (
           : await query
               .innerJoin('search_index', 'search_index.document_id', 'documents.id')
               .where(sql<boolean>`search_index match ${matching(terms)}`)
-              .orderBy(sql`bm25(search_index, 0, 10, 10, 1, 1, 5, 5)`)
+              .orderBy(sql`bm25(search_index, 0, 0, 10, 10, 1, 1, 5, 5)`)
               .execute()
       // Part of a title (the palette, FR-F-08): those starting with it first, the order otherwise kept.
       // ponytail: every title of the collections opened is compared here; a folded title column in SQL
@@ -153,33 +161,39 @@ export const registerSearch = (
           : matched
               .filter((row) => folded(row.title).includes(part))
               .toSorted((a, b) => Number(!starts(a)) - Number(!starts(b)))
-      const places = await placesOf(
-        db,
-        rows.map((row) => row.id),
-      )
-      const found = rows
-        .flatMap((row) => {
+      // The access rule asked of the matches in their order, a chunk at a time, until enough are shown.
+      const found: { row: (typeof rows)[number]; archived: boolean }[] = []
+      for (let at = 0; at < rows.length && found.length < shown; at += chunk) {
+        const some = rows.slice(at, at + chunk)
+        const places = await placesOf(
+          db,
+          some.map((row) => row.id),
+        )
+        for (const row of some) {
           const place = places.get(row.id)
-          return place === undefined || place.status === 'trashed' || !rightsAt(member, place).read
-            ? []
-            : [{ row, archived: place.status === 'archived' }]
-        })
-        .slice(0, shown)
-      // The text only of those shown: a common word can match thousands.
+          if (place !== undefined && place.status !== 'trashed' && rightsAt(member, place).read)
+            found.push({ row, archived: place.status === 'archived' })
+        }
+      }
+      found.splice(shown)
+      // The text, as indexed, only of those shown: a common word can match thousands.
       const texts = new Map(
         found.length === 0
           ? []
           : (
               await db
-                .selectFrom('documents')
-                .select(['id', 'content', 'body'])
+                .selectFrom('search_keys')
+                .innerJoin('search_index', (join) =>
+                  join.on(sql`search_index.rowid`, '=', sql.ref('search_keys.key')),
+                )
+                .select(['search_keys.document_id', 'search_index.text'])
                 .where(
-                  'id',
+                  'search_keys.document_id',
                   'in',
                   found.map(({ row }) => row.id),
                 )
                 .execute()
-            ).map((row) => [row.id, documentText(contentOf(row, () => undefined))]),
+            ).map((row) => [row.document_id, row.text ?? '']),
       )
       const results: SearchResult[] = found.map(({ row, archived }) => ({
         id: row.id,

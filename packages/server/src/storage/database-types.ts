@@ -197,6 +197,7 @@ export interface SearchIndex {
   document_id: string | null;
   tags_en: string | null;
   tags_it: string | null;
+  text: string | null;
   text_en: string | null;
   text_it: string | null;
   title_en: string | null;
@@ -216,6 +217,7 @@ export interface SearchIndexContent {
   c4: string | null;
   c5: string | null;
   c6: string | null;
+  c7: string | null;
   id: Generated<number | null>;
 }
 
@@ -233,6 +235,11 @@ export interface SearchIndexIdx {
   pgno: string | null;
   segid: string;
   term: string;
+}
+
+export interface SearchKeys {
+  document_id: string;
+  key: Generated<number | null>;
 }
 
 export interface SearchPending {
@@ -341,6 +348,7 @@ export interface DB {
   search_index_data: SearchIndexData;
   search_index_docsize: SearchIndexDocsize;
   search_index_idx: SearchIndexIdx;
+  search_keys: SearchKeys;
   search_pending: SearchPending;
   sessions: Sessions;
   settings: Settings;
