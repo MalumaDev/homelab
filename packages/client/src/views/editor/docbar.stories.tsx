@@ -123,3 +123,16 @@ export const OutlineAndComments: Story = {
     )
   },
 }
+
+export const FindOutlineAndComments: Story = {
+  name: 'AC-F-09-1 the bar opens the find bar before the outline and the comments',
+  args: {
+    find: { open: false, onToggle: fn<(open: boolean) => void>() },
+    outline: { open: false, onToggle: fn<(open: boolean) => void>() },
+    comments: { count: 2, open: false, onToggle: fn<(open: boolean) => void>() },
+  },
+  play: async ({ args, canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Find' }))
+    await expect(args.find?.onToggle).toHaveBeenCalledWith(true)
+  },
+}

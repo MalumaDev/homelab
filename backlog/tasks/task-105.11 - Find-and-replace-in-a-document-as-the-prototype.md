@@ -1,9 +1,10 @@
 ---
 id: TASK-105.11
 title: Find and replace in a document as the prototype
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-09 11:23'
+updated_date: '2026-11-09 13:14'
 labels: []
 dependencies: []
 parent_task_id: TASK-105

@@ -2,7 +2,8 @@
 // editor over it (FR-C-01 to FR-C-05, FR-C-12), where files are attached and an image made the cover (FR-C-10);
 // in a git collection, a check for changes made outside, and the overlaps they left told and resolved beside the
 // text (FR-C-06, decision-25 points 9 and 11); its comments beside it, their passages marked in the text
-// (FR-E-01 to FR-E-04, FR-E-16), or its outline, the heading being read marked (FR-F-07). A container
+// (FR-E-01 to FR-E-04, FR-E-16), or its outline, the heading being read marked (FR-F-07); the find bar over it,
+// replacing for an editor (FR-F-09). A container
 // (frontend.md §2).
 import type { Passage, ReactionKind } from '@homelab/contract/comments'
 import type { Me } from '@homelab/contract/identity'
@@ -33,6 +34,15 @@ import {
   type Rail,
 } from '../views/editor/outline.ts'
 import { OutlineRail } from '../views/outline.tsx'
+import { FindBar } from '../views/find-bar.tsx'
+import {
+  find,
+  followFound,
+  onFindKeys,
+  replace,
+  stopFinding,
+  type Found,
+} from '../views/editor/find.ts'
 import { threadElementId } from '../views/comments-data.ts'
 import {
   passageRange,
@@ -176,6 +186,29 @@ export const DocumentEditorContainer = ({
           }),
     [made, rail, headings],
   )
+  // The find bar (FR-F-09): opened by Ctrl+F or the bar's button, opened again to take the focus back.
+  const [finding, setFinding] = useState(0)
+  const [query, setQuery] = useState('')
+  const [found, setFound] = useState<Found>()
+  useEffect(() => (made === undefined ? undefined : followFound(made, setFound)), [made])
+  useEffect(
+    () =>
+      onFindKeys(() => {
+        setFinding((times) => times + 1)
+      }),
+    [],
+  )
+  const go = (step: number) => {
+    const { at = 0, matches = [] } = found ?? {}
+    if (made !== undefined && matches.length > 0)
+      find(made, query, (at + step + matches.length) % matches.length)
+  }
+  const closeFind = () => {
+    setFinding(0)
+    if (made === undefined) return
+    stopFinding(made)
+    made.commands.focus()
+  }
   const changed = async () => queryClient.invalidateQueries({ queryKey: ['comments', documentId] })
   const commenting = useMutation({
     mutationFn: async (run: () => Promise<unknown>) => run(),
@@ -238,6 +271,13 @@ export const DocumentEditorContainer = ({
             setRail(shown ? rails.comments : undefined)
           },
         }}
+        find={{
+          open: finding > 0,
+          onToggle: (shown) => {
+            if (shown) setFinding(1)
+            else closeFind()
+          },
+        }}
         outline={{
           open: rail === rails.outline,
           onToggle: (shown) => {
@@ -255,6 +295,32 @@ export const DocumentEditorContainer = ({
             }
           : {})}
       />
+      {finding === 0 ? null : (
+        <FindBar
+          key={finding}
+          query={query}
+          count={found?.matches.length ?? 0}
+          at={found?.at ?? 0}
+          onQuery={(asked) => {
+            setQuery(asked)
+            if (made !== undefined) find(made, asked, 0)
+          }}
+          onNext={() => {
+            go(1)
+          }}
+          onPrevious={() => {
+            go(-1)
+          }}
+          onClose={closeFind}
+          onReplace={
+            collab.readOnly
+              ? undefined
+              : (text, every) => {
+                  if (made !== undefined) replace(made, text, every)
+                }
+          }
+        />
+      )}
       {open === undefined || collab.readOnly || resolving ? null : (
         <OverlapNotice
           count={overlaps.data?.overlaps.length ?? 0}
