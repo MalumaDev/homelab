@@ -1,6 +1,6 @@
 # S6: finding
 
-Status: Approved by the owner 2026-11-06 with its five proposals as written. Task: task-105 (S6a's subtasks task-105.1 to task-105.8). **S6a done, 2026-11-08**; S6b to be planned. Nothing open from S6a as a task (task-106, WebKit's file chooser, found and fixed while closing it: the collection page moved under a press); left for its slice: AC-F-01-2's synced repository, with bindings (S9).
+Status: Approved by the owner 2026-11-06 with its five proposals as written. Task: task-105 (S6a's subtasks task-105.1 to task-105.8). **S6a done, 2026-11-08**; S6b approved by the owner 2026-11-09 with its two proposals as the owner changed them (below); subtasks task-105.9 to task-105.15. Nothing open from S6a as a task (task-106, WebKit's file chooser, found and fixed while closing it: the collection page moved under a press); left for its slice: AC-F-01-2's synced repository, with bindings (S9).
 
 The sixth slice of [implementation-plan.md](implementation-plan.md): members find what they look for. They search the
 titles, text and tags of every document they may read, in Italian and English, by the forms of a word, narrowed to
@@ -61,11 +61,53 @@ failing test; "Verification" is what closes the step besides `make verify`.
 | 7 | **NFR-002 measured**: the script on 10,000 documents at the reference load | The measurement | AC-NFR-002-1 | The 95th percentile under 1 s, recorded |
 | 8 | **End to end and closure**: a member finds by a word's other form in both languages, filters, never what they may not read; a document changed found within seconds; the palette; desktop and 360 px; the plan closed | The exit's S6a criteria end to end | — | `make verify`; the plan closed (AGENTS.md §12.2) |
 
-## S6b, planned after S6a
+## S6b: inside a document
 
-Inside a document: its outline and the previous and next document (FR-F-07; the breadcrumbs exist), find and replace
-(FR-F-09), a compact or comfortable layout (FR-F-10), documents linked by `@` (FR-F-13) and the documents that link
-to it (FR-F-14).
+Approved by the owner 2026-11-09. Inside a document: its outline and the previous and next document (FR-F-07; the
+breadcrumbs exist), find and replace (FR-F-09), a compact or comfortable layout (FR-F-10), documents linked by `@`
+(FR-F-13) and the documents that link to it (FR-F-14).
+
+**Exit:** a member opens a document three levels deep and sees its outline, which shows each heading chosen, and
+its previous and next sibling; finds words in it, and an editor replaces them, one or all, as any edit is kept; a
+member who chose the compact layout finds it compact at their next sign-in; an editor links to a document by `@` and
+part of its title, never one they may not read, and the link opens it; a document lists the documents linking to it
+that the member may read, never another; all of it in the agreed design, in Italian and English, by keyboard, at
+360 px.
+
+### What the owner decides before S6b
+
+The research (FR-F-07, FR-F-09, FR-F-10, FR-F-13, FR-F-14 and their criteria; the prototype's outline rail, find
+bar, previous and next, and layout choice; what the client and the server already have) found what the prototype
+settles and two points it does not.
+
+Settled by the prototype, built as designed: the outline is a panel of the document's rail, opened from the
+document's bar beside the comments (`docs/design/shell.html`, the rail); previous and next sit under the text; the
+find bar opens over the text with Ctrl+F (Cmd+F) inside a document, the browser's own find left for elsewhere, its
+replace row shown to an editor only; the layout is chosen in the account menu beside the theme, `--dens` of the
+tokens (already in `ui/tokens.css`) scaling the spacing, targets kept at 24 px at least (NFR-020).
+
+| Question | Proposal | What it changes |
+|---|---|---|
+| How a link to a document is kept. FR-F-13 asks for a link by its address, shown with its title and icon; S3b step 13 already turns a document's address into a relative link in a git file and an export, and back | **A link to the document by its id**, drawn with the document's current title and icon, so a rename shows at once; to a reader who may not read the document, "Restricted document", without its title. In a file (a git collection's, an export's): a relative path to a document of the same repository (as S3b step 13), the full address with the server's origin to a document of another collection, the address (`/documents/<id>`) in a database collection; each read back as the same link. Moving or renaming a document of a git collection rewrites, in the same commit, the files of its repository that link to it, so no relative link names a file gone and every text shows the new title (owner, 2026-11-09, choosing this over a plain link whose text stays as written) | A second criterion of FR-F-13 (step 1); data-model.md, "Document files" |
+| Where a document lists the documents linking to it. The prototype has no such list | **Behind a button of the document's bar**, "Linked from" with their number, beside the outline and the comments, opening a panel of the rail with each document by its icon and title (owner, 2026-11-09, choosing a button over a list under the text); read from a table of the links written when a document is stored, as its words are indexed (step 3 of S6a) | data-model.md: `document_links` |
+
+### Criteria
+
+In S6b: AC-F-07-1, AC-F-09-1, AC-F-10-1, AC-F-13-1, AC-F-14-1, and FR-F-13's second criterion, which step 1 adds.
+
+### Steps (S6b)
+
+Each step is one subtask of the plan's task and one branch (`feature/s6b-<n>-<slug>`).
+
+| # | Step | Starts from | Closes | Verification |
+|---|---|---|---|---|
+| 1 | **Requirements changed first** (AGENTS.md §8), as the owner settles them above: a link showing the current title, "Restricted document" to who may not read it, and its three forms in a file | (documents) | — | Approved by the owner; `tools/doclint.py trace` |
+| 2 | **The outline and previous and next** as the prototype: the rail's outline panel, the headings read from the editor as typed, one chosen shown and the cursor put there; previous and next among the siblings in the editors' order, from the tree the client holds | Stories of each state; a test of the siblings | AC-F-07-1 | Stories with axe; the catalogue republished |
+| 3 | **Find and replace** as the prototype: Ctrl+F (Cmd+F) in a document, matches drawn by the editor (a ProseMirror plugin of ours, no new library), next and previous, the count; replace one or all as one edit of the editor, so kept, versioned and shared as any; no replace row for a member who may only read | Stories; `find.test.ts` | AC-F-09-1 | Stories with axe; the catalogue republished |
+| 4 | **The layout**: compact or comfortable remembered for the member as the theme and the titles are (`PUT /api/me/density`, a column of `members`), chosen in the account menu, drawn by `data-density` | `identity.test.ts` AC-F-10-1; the menu's stories | AC-F-10-1 | The matrix; the catalogue republished |
+| 5 | **Documents linked by `@`**: the mention menu offers, beside the people, the documents the editor may read by part of their title (`GET /api/search?title=`, S6a step 6), and inserts a link to the one chosen, an inline node holding its id, drawn with its current title and icon; in a file, the three forms above (`document-files.ts`), read back as the node | Stories; the menu's test; `git-links.test.ts` for the forms | AC-F-13-1 and step 1's | Stories with axe; the catalogue republished |
+| 6 | **The documents linking to one**: `document_links`, written when a document is stored, from its links to documents (a migration filling it for every document), and `GET /api/documents/:id/links`, only those the member may read; the bar's "Linked from" button and its rail panel; a git document moved or renamed rewrites the files linking to it in its commit | `links.test.ts` AC-F-14-1; `git-links.test.ts`, a moved file's links followed; stories | AC-F-14-1 | The matrix; the catalogue republished |
+| 7 | **End to end and closure**: the exit's S6b criteria end to end, desktop and 360 px; the plan closed | The exit's S6b criteria end to end | — | `make verify`; the plan closed (AGENTS.md §12.2) |
 
 ## Risks
 
