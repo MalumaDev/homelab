@@ -1,9 +1,10 @@
 ---
 id: TASK-105.12
 title: A compact or comfortable layout remembered for the member
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-09 11:23'
+updated_date: '2026-11-09 14:52'
 labels: []
 dependencies: []
 parent_task_id: TASK-105

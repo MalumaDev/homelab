@@ -1,6 +1,6 @@
 // S6b's exit (docs/plans/s6-finding.md, S6b step 7), written as its steps arrive: inside a document, its outline
 // follows the reading and goes to a heading, its words are found and replaced, and its previous and next sibling are
-// offered. On every browser and size, with an accessibility check and no content security policy violation.
+// offered; a compact layout is remembered. On every browser and size, with an accessibility check and no content security policy violation.
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 import { created, newCollection } from './home.ts'
@@ -105,4 +105,24 @@ test('AC-F-07-1 AC-F-07-2 AC-F-09-1 a document’s outline follows the reading a
         .getByRole('link', { name: /Release/ }),
     ).toBeVisible()
   })
+})
+
+test('AC-F-10-1 a compact layout chosen in the account menu is still compact when the member comes back', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Ada Example' }).click()
+  const menu = page.getByRole('button', { name: /^Account: / })
+  const choose = async (layout: string) => {
+    await menu.click()
+    await page.getByRole('radio', { name: layout }).click()
+    await page.keyboard.press('Escape')
+  }
+  await choose('Compact')
+  await expect(page.locator('html')).toHaveAttribute('data-density', 'compact')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-density', 'compact')
+  await accessible(page)
+  await choose('Comfortable')
+  await expect(page.locator('html')).not.toHaveAttribute('data-density', /./)
 })

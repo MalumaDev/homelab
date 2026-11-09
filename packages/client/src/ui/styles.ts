@@ -1,14 +1,14 @@
 // Class lists shared by several views, as in the agreed prototype (decision-17).
 export const control =
-  'min-h-8 rounded-control border border-control bg-raised px-2 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent'
+  'min-h-(--control-h) rounded-control border border-control bg-raised px-2 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent'
 export const primary =
-  'rounded-control bg-accent px-3 py-1.5 text-[14px] font-semibold text-on-accent outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60'
+  'rounded-control bg-accent px-3 py-(--pad-y) text-[14px] font-semibold text-on-accent outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60'
 export const secondary =
-  'rounded-control border border-control px-3 py-1.5 text-[14px] font-semibold text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent'
+  'rounded-control border border-control px-3 py-(--pad-y) text-[14px] font-semibold text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent'
 export const action =
-  'inline-flex items-center gap-1.5 rounded-control border border-control px-3 py-1.5 text-[14px] font-semibold text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent'
+  'inline-flex items-center gap-1.5 rounded-control border border-control px-3 py-(--pad-y) text-[14px] font-semibold text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent'
 export const danger =
-  'rounded-control bg-danger px-3 py-1.5 text-[14px] font-semibold text-on-danger outline-none focus-visible:ring-2 focus-visible:ring-accent'
+  'rounded-control bg-danger px-3 py-(--pad-y) text-[14px] font-semibold text-on-danger outline-none focus-visible:ring-2 focus-visible:ring-accent'
 export const iconButton =
   'grid size-8 shrink-0 place-items-center rounded-control text-muted outline-none hover:bg-sunken hover:text-ink focus-visible:ring-2 focus-visible:ring-accent'
 // A small, quiet control beside content, such as a tag list's edit pencil (DESIGN.md, the Edit On Purpose Rule).
@@ -31,11 +31,11 @@ export const barButton =
 export const floating =
   'fixed z-40 flex items-center gap-0.5 rounded-panel border border-line bg-raised p-1 shadow-raise print:hidden'
 export const menuItem =
-  'flex min-h-8 cursor-default items-center rounded-control px-2 text-ink outline-none data-focused:bg-sunken'
+  'flex min-h-(--control-h) cursor-default items-center rounded-control px-2 text-ink outline-none data-focused:bg-sunken'
 export const suggestionBox =
   'fixed z-50 grid max-h-64 w-56 overflow-y-auto rounded-panel border border-line bg-raised p-1 text-[14px] text-ink shadow-raise outline-none'
 export const suggestionItem =
-  'flex min-h-8 cursor-default items-center gap-2 rounded-control px-2 outline-none data-selected:bg-sunken'
+  'flex min-h-(--control-h) cursor-default items-center gap-2 rounded-control px-2 outline-none data-selected:bg-sunken'
 
 // A comment's or a reply's field (FR-E-01, FR-E-02).
 export const textArea = `${control} min-h-9 w-full resize-y py-1.5`
@@ -61,3 +61,7 @@ export const railHead = 'flex items-center justify-between border-b border-line 
 // A heading in the outline; one below the shallowest is quieter.
 export const outlineHeading = (deeper: boolean): string =>
   `block w-full truncate rounded-control py-1 pe-2 text-start text-[14px] outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent aria-[current]:bg-selection aria-[current]:font-semibold ${deeper ? 'text-muted' : 'text-ink'}`
+// A choice of a few, side by side, as the account menu's theme and layout.
+export const segments = 'flex rounded-control border border-control p-0.5'
+export const segment =
+  'min-h-7 flex-1 rounded-[calc(var(--radius)-2px)] px-1.5 text-[13px] text-ink data-selected:bg-selection data-selected:font-semibold'

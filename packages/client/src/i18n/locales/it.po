@@ -524,6 +524,10 @@ msgstr "Collezioni"
 msgid "Colour of the tag {name}"
 msgstr "Colore dell’etichetta {name}"
 
+#: src/shell/account-menu.tsx
+msgid "Comfortable"
+msgstr "Comodo"
+
 #: src/views/palette.tsx
 msgid "Command palette"
 msgstr "Palette dei comandi"
@@ -554,6 +558,10 @@ msgstr "Commenti"
 #: src/shell/document-editor.tsx
 msgid "Comments on “{0}”"
 msgstr "Commenti su “{0}”"
+
+#: src/shell/account-menu.tsx
+msgid "Compact"
+msgstr "Compatto"
 
 #: src/views/history.tsx
 msgid "Compare"
@@ -1112,6 +1120,10 @@ msgstr "Base di conoscenza"
 #: src/shell/account-menu.tsx
 msgid "Language"
 msgstr "Lingua"
+
+#: src/shell/account-menu.tsx
+msgid "Layout"
+msgstr "Layout"
 
 #: src/shell/access.tsx
 msgid "Leave"

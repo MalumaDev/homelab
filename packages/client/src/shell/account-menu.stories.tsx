@@ -1,5 +1,5 @@
 // The account menu in each of its states; each story is also a test, with axe (decision-18).
-import type { Language, Theme, Titles } from '@homelab/contract/identity'
+import type { Density, Language, Theme, Titles } from '@homelab/contract/identity'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, screen, userEvent } from 'storybook/test'
 import { RouterProvider } from 'react-aria-components'
@@ -16,10 +16,12 @@ const meta = {
       language: 'en',
       theme: 'device',
       titles: 'cut',
+      density: 'comfortable',
     },
     onLanguage: fn<(language: Language) => void>(),
     onTheme: fn<(theme: Theme) => void>(),
     onTitles: fn<(titles: Titles) => void>(),
+    onDensity: fn<(density: Density) => void>(),
     onSignOut: fn<() => void>(),
   },
 } satisfies Meta<typeof AccountMenu>
@@ -117,5 +119,17 @@ export const NoSwitchForAMember: Story = {
     await expect(await screen.findByRole('link', { name: 'About' })).toBeVisible()
     await expect(screen.queryByRole('switch', { name: 'Emoji icons for everyone' })).toBeNull()
     await expect(screen.queryByRole('link', { name: 'Audit' })).toBeNull()
+  },
+}
+
+export const Layout: Story = {
+  name: 'AC-F-10-1 the member chooses a compact or a comfortable layout beside the theme',
+  play: async ({ args, canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Ada Example/ }))
+    const layout = await screen.findByRole('radiogroup', { name: 'Layout' })
+    await expect(screen.getByRole('radio', { name: 'Comfortable' })).toBeChecked()
+    await userEvent.click(screen.getByRole('radio', { name: 'Compact' }))
+    await expect(args.onDensity).toHaveBeenCalledWith('compact')
+    await expect(layout).toBeVisible()
   },
 }

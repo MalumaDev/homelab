@@ -1,10 +1,12 @@
-// The member's own menu: who they are, their language, theme and long titles, their public links, the
-// About page, and signing out (FR-G-13, FR-F-11, FR-F-12, FR-A-18, FR-A-05); for administrators, the
+// The member's own menu: who they are, their language, theme, layout and long titles, their public links, the
+// About page, and signing out (FR-G-13, FR-F-10, FR-F-11, FR-F-12, FR-A-18, FR-A-05); for administrators, the
 // workspace's emoji icons (FR-B-20) and the audit (FR-D-11), until administration has a page of its own (S9).
 // A view: it receives the member and reports choices; the shell route talks to the server.
 import {
+  density as densities,
   theme as themes,
   titles as titleChoices,
+  type Density,
   type Language,
   type Me,
   type Theme,
@@ -23,6 +25,7 @@ import {
   ToggleButton,
   ToggleButtonGroup,
 } from 'react-aria-components'
+import { segment, segments } from '../ui/styles.ts'
 import { Globe, Inbox, Info, ScrollText } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 
@@ -31,6 +34,7 @@ interface AccountMenuProps {
   readonly onLanguage: (language: Language) => void
   readonly onTheme: (theme: Theme) => void
   readonly onTitles: (titles: Titles) => void
+  readonly onDensity: (density: Density) => void
   readonly onSignOut: () => void
   // Whether emoji icons are on, and turning them on or off: administrators only.
   readonly emoji?: boolean
@@ -72,6 +76,7 @@ export const AccountMenu = ({
   onLanguage,
   onTheme,
   onTitles,
+  onDensity,
   onSignOut,
   emoji = false,
   onEmoji,
@@ -80,10 +85,15 @@ export const AccountMenu = ({
 }: AccountMenuProps) => {
   const { t } = useLingui()
   const themeLabelId = useId()
+  const densityLabelId = useId()
   const themeLabel: Readonly<Record<Theme, string>> = {
     light: t`Light`,
     dark: t`Dark`,
     device: t`Device`,
+  }
+  const densityLabel: Readonly<Record<Density, string>> = {
+    comfortable: t`Comfortable`,
+    compact: t`Compact`,
   }
   return (
     <DialogTrigger>
@@ -136,15 +146,34 @@ export const AccountMenu = ({
                       const theme = themes.safeParse(chosen).data
                       if (theme !== undefined) onTheme(theme)
                     }}
-                    className="flex rounded-control border border-control p-0.5"
+                    className={segments}
                   >
                     {themes.options.map((key) => (
-                      <ToggleButton
-                        key={key}
-                        id={key}
-                        className="min-h-7 flex-1 rounded-[calc(var(--radius)-2px)] px-1.5 text-[13px] text-ink data-selected:bg-selection data-selected:font-semibold"
-                      >
+                      <ToggleButton key={key} id={key} className={segment}>
                         {themeLabel[key]}
+                      </ToggleButton>
+                    ))}
+                  </ToggleButtonGroup>
+                </div>
+                <div className="grid gap-1">
+                  <span id={densityLabelId} className="text-[13px] font-semibold">
+                    <Trans>Layout</Trans>
+                  </span>
+                  <ToggleButtonGroup
+                    aria-labelledby={densityLabelId}
+                    selectionMode="single"
+                    disallowEmptySelection
+                    selectedKeys={[me.density]}
+                    onSelectionChange={(keys) => {
+                      const [chosen] = [...keys]
+                      const density = densities.safeParse(chosen).data
+                      if (density !== undefined) onDensity(density)
+                    }}
+                    className={segments}
+                  >
+                    {densities.options.map((key) => (
+                      <ToggleButton key={key} id={key} className={segment}>
+                        {densityLabel[key]}
                       </ToggleButton>
                     ))}
                   </ToggleButtonGroup>
