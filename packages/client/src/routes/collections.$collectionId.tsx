@@ -69,10 +69,12 @@ const CollectionPage = () => {
   const name = collection?.name ?? ''
   return (
     <>
-      {documents.isPending ? <Loading /> : null}
+      {documents.isPending || description.isPending ? <Loading /> : null}
       {documents.isError ? <ErrorNotice error={documents.error} /> : null}
       {describe.isError ? <ErrorNotice error={describe.error} /> : null}
-      {documents.data === undefined ? null : (
+      {/* Drawn once the description is known too: arriving later, it pushed down what is below, and a press
+          begun on the import button ended elsewhere (task-106). */}
+      {documents.data === undefined || description.isPending ? null : (
         <Documents
           name={name}
           {...(collection === undefined
