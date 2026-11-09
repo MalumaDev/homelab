@@ -33,6 +33,7 @@ import { accessRequests } from './0030-access-requests.ts'
 import { sharingRequests } from './0031-sharing-requests.ts'
 import { searchIndex } from './0032-search-index.ts'
 import { searchKeys } from './0033-search-keys.ts'
+import { memberDensity } from './0034-member-density.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -68,4 +69,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0031-sharing-requests': sharingRequests,
   '0032-search-index': searchIndex,
   '0033-search-keys': searchKeys,
+  '0034-member-density': memberDensity,
 }

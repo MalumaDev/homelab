@@ -256,7 +256,7 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
   const pending = asking === null ? undefined : asking.action === 'add' ? create : rename
   return (
     <>
-      <NewCollectionButton className="mt-1 flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-[14px] text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent" />
+      <NewCollectionButton className="mt-1 flex w-full items-center gap-2 rounded-control px-2 min-h-(--side-row) text-[14px] text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent" />
       <h2 className="px-2 pt-3 pb-1 text-[12px] font-semibold tracking-wide text-muted uppercase">
         <Trans>Shared</Trans>
       </h2>
@@ -269,7 +269,7 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
         <li>
           <Link
             href="/archive"
-            className="flex items-center gap-2 rounded-control px-2 py-1.5 text-muted outline-none hover:bg-sunken hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex items-center gap-2 rounded-control px-2 min-h-(--side-row) text-muted outline-none hover:bg-sunken hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
           >
             <Archive size={16} aria-hidden />
             <Trans>Archive</Trans>
@@ -278,7 +278,7 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
         <li>
           <Link
             href="/trash"
-            className="flex items-center gap-2 rounded-control px-2 py-1.5 text-muted outline-none hover:bg-sunken hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex items-center gap-2 rounded-control px-2 min-h-(--side-row) text-muted outline-none hover:bg-sunken hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
           >
             <Trash2 size={16} aria-hidden />
             <Trans>Trash</Trans>

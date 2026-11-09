@@ -1,5 +1,5 @@
 // The member's light or dark interface on the page; the device's setting when they chose none (FR-F-12).
-import type { Theme, Titles } from '@homelab/contract/identity'
+import type { Density, Theme, Titles } from '@homelab/contract/identity'
 
 export const applyTheme = (theme: Theme): void => {
   if (theme === 'device') delete document.documentElement.dataset['theme']
@@ -10,4 +10,10 @@ export const applyTheme = (theme: Theme): void => {
 export const applyTitles = (titles: Titles): void => {
   if (titles === 'wrap') document.documentElement.dataset['titles'] = titles
   else delete document.documentElement.dataset['titles']
+}
+
+// The member's layout, compact or comfortable (FR-F-10): the tokens' `--dens` follows it.
+export const applyDensity = (density: Density): void => {
+  if (density === 'compact') document.documentElement.dataset['density'] = density
+  else delete document.documentElement.dataset['density']
 }

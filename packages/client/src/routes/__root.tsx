@@ -1,7 +1,7 @@
 // The shell around every screen: the top bar with the member's menu, the sidebar with the trees, the
 // reload prompt, and the member's language, theme and long titles applied to the page (FR-G-13,
 // FR-F-06, FR-F-11, FR-F-12).
-import type { Language, Theme, Titles } from '@homelab/contract/identity'
+import type { Density, Language, Theme, Titles } from '@homelab/contract/identity'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Outlet, createRootRoute, useRouter, useRouterState } from '@tanstack/react-router'
@@ -17,7 +17,7 @@ import { MenuButton, NavDrawer } from '../shell/nav-drawer.tsx'
 import { useNarrow } from '../shell/narrow.ts'
 import { Sidebar } from '../shell/sidebar.tsx'
 import { currentItem, isPublicPage } from '../shell/tree-data.ts'
-import { applyTheme, applyTitles } from '../shell/theme.ts'
+import { applyDensity, applyTheme, applyTitles } from '../shell/theme.ts'
 import { ReloadPrompt } from '../ui/reload-prompt.tsx'
 
 // The provider's own session stays (FR-A-05), so the next sign-in asks it to show its login.
@@ -35,6 +35,7 @@ const Shell = () => {
   const language = me.data?.language
   const theme = me.data?.theme
   const titles = me.data?.titles
+  const density = me.data?.density
   // The open collection or document, marked in the tree.
   const page = useRouterState({ select: (state) => state.location.pathname })
   const current = currentItem(page)
@@ -55,6 +56,9 @@ const Shell = () => {
   useEffect(() => {
     if (titles !== undefined) applyTitles(titles)
   }, [titles])
+  useEffect(() => {
+    if (density !== undefined) applyDensity(density)
+  }, [density])
   const chooseLanguage = (chosen: Language) => {
     void api.setLanguage(chosen).then(async () => {
       await activate(chosen)
@@ -68,6 +72,12 @@ const Shell = () => {
   const chooseTitles = (chosen: Titles) => {
     applyTitles(chosen)
     void api.setTitles(chosen).then(async () => queryClient.invalidateQueries({ queryKey: ['me'] }))
+  }
+  const chooseDensity = (chosen: Density) => {
+    applyDensity(chosen)
+    void api
+      .setDensity(chosen)
+      .then(async () => queryClient.invalidateQueries({ queryKey: ['me'] }))
   }
   const emoji = useEmojiOn(me.data !== undefined)
   const settings = useQuery({
@@ -118,6 +128,7 @@ const Shell = () => {
               onLanguage={chooseLanguage}
               onTheme={chooseTheme}
               onTitles={chooseTitles}
+              onDensity={chooseDensity}
               onSignOut={signOut}
               emoji={emoji}
               onEmoji={chooseEmoji}

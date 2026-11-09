@@ -137,6 +137,7 @@ export interface Invitations {
 
 export interface Members {
   created_at: string;
+  density: string | null;
   display_name: string;
   email: string | null;
   groups: Generated<string>;

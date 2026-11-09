@@ -88,6 +88,7 @@ describe('the api module', () => {
       'setCollectionDescription',
       'setCollectionIcon',
       'setCover',
+      'setDensity',
       'setDocumentIcon',
       'setLanguage',
       'setPermissions',

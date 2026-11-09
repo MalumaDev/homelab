@@ -3,6 +3,8 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { errorResponse } from '@homelab/contract/errors'
 import {
+  density as densities,
+  densityChoice,
   directory,
   directoryQuery,
   language as languages,
@@ -12,6 +14,7 @@ import {
   titles as titleChoices,
   titlesChoice,
   me,
+  type Density,
   type Language,
   type Theme,
   type Titles,
@@ -48,6 +51,7 @@ export interface Member {
   readonly language: Language
   readonly theme: Theme
   readonly titles: Titles
+  readonly density: Density
 }
 
 // The member of the request's session, or undefined.
@@ -69,6 +73,7 @@ export const memberOf = async (
       'members.language',
       'members.theme',
       'members.titles',
+      'members.density',
       'sessions.groups',
     ])
     .where('sessions.token_hash', '=', hash(token))
@@ -88,6 +93,7 @@ export const memberOf = async (
     language: languages.safeParse(row.language).data ?? 'en',
     theme: themes.safeParse(row.theme).data ?? 'device',
     titles: titleChoices.safeParse(row.titles).data ?? 'cut',
+    density: densities.safeParse(row.density).data ?? 'comfortable',
   }
 }
 
@@ -328,6 +334,21 @@ export const registerIdentity = (
       await db
         .updateTable('members')
         .set({ titles: request.body.titles })
+        .where('id', '=', member.id)
+        .execute()
+      return reply.code(204).send(null)
+    },
+  )
+
+  // A preference of the member's own, like the long titles (FR-F-10).
+  app.put(
+    '/api/me/density',
+    { schema: { body: densityChoice, response: { 204: z.null(), default: errorResponse } } },
+    async (request, reply) => {
+      const member = await authenticator(db, config, now)(request)
+      await db
+        .updateTable('members')
+        .set({ density: request.body.density })
         .where('id', '=', member.id)
         .execute()
       return reply.code(204).send(null)

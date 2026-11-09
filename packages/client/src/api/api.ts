@@ -25,7 +25,7 @@ import type {
 } from '@homelab/contract/content'
 import type { ErrorResponse } from '@homelab/contract/errors'
 import type { DocumentShare, ShareLink, ShareList, SharedDocument } from '@homelab/contract/shares'
-import type { Directory, Language, Me, Theme, Titles } from '@homelab/contract/identity'
+import type { Density, Directory, Language, Me, Theme, Titles } from '@homelab/contract/identity'
 import type { Hue, TagList } from '@homelab/contract/tags'
 import type { Icon } from '@homelab/contract/icons'
 import type { SettingsChange, SettingsView } from '@homelab/contract/settings'
@@ -186,6 +186,8 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<undefined>('PUT', '/api/me/language', { language }),
     setTheme: async (theme: Theme) => request<undefined>('PUT', '/api/me/theme', { theme }),
     setTitles: async (titles: Titles) => request<undefined>('PUT', '/api/me/titles', { titles }),
+    setDensity: async (density: Density) =>
+      request<undefined>('PUT', '/api/me/density', { density }),
     collections: async () => request<Collections>('GET', '/api/collections'),
     orderCollections: async (body: CollectionOrder) =>
       request<undefined>('PUT', '/api/me/collection-order', body),

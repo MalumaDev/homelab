@@ -147,6 +147,11 @@
 /* FR-F-10: the compact layout; targets stay at least 24 px (NFR-020). */
 :root {
   --dens: 1;
+  /* Heights and padding that follow it, as the prototype's; never under 24 px. */
+  --row: max(24px, calc(1.75rem * var(--dens)));
+  --side-row: max(24px, calc(2rem * var(--dens)));
+  --control-h: max(24px, calc(2rem * var(--dens)));
+  --pad-y: calc(6px * var(--dens));
 }
 :root[data-density='compact'] {
   --dens: 0.8;

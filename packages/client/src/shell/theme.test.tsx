@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'vitest'
-import { applyTheme } from './theme.ts'
+import { applyDensity, applyTheme } from './theme.ts'
 
 describe('the interface theme', () => {
   afterEach(() => {
@@ -13,5 +13,14 @@ describe('the interface theme', () => {
     expect(document.documentElement.dataset['theme']).toBe('light')
     applyTheme('device')
     expect(document.documentElement.dataset['theme']).toBeUndefined()
+  })
+})
+
+describe('the layout', () => {
+  test('AC-F-10-1 a compact layout is set on the page, and the comfortable one is the default', () => {
+    applyDensity('compact')
+    expect(document.documentElement.dataset['density']).toBe('compact')
+    applyDensity('comfortable')
+    expect(document.documentElement.dataset['density']).toBeUndefined()
   })
 })

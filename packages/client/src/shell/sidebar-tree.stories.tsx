@@ -193,6 +193,22 @@ export const WrappedTitles: Story = {
   },
 }
 
+export const Compact: Story = {
+  name: 'AC-F-10-1 in the compact layout the rows are closer, and still at least 24 px high',
+  beforeEach: () => {
+    document.documentElement.dataset['density'] = 'compact'
+    return () => {
+      delete document.documentElement.dataset['density']
+    }
+  },
+  play: async ({ canvas }) => {
+    const row = canvas.getAllByRole('row')[0]
+    const height = row?.getBoundingClientRect().height ?? 0
+    await expect(height).toBeGreaterThanOrEqual(24)
+    await expect(height).toBeLessThan(28)
+  },
+}
+
 const Lazy = ({ onNavigate }: { readonly onNavigate: (to: string) => void }) => {
   const [expanded, setExpanded] = useState<ReadonlySet<Key>>(new Set())
   const loaded = new Set([...expanded].map(String))

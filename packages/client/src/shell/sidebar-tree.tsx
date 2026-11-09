@@ -236,7 +236,7 @@ export const SidebarTree = ({
         {({ isExpanded, isFocused, isFocusVisible, isHovered, level }) => (
           <div
             aria-current={current === node.id ? 'page' : undefined}
-            className={`flex min-h-7 cursor-pointer items-center gap-1 rounded-control pr-1 hover:bg-sunken aria-[current=page]:bg-selection aria-[current=page]:font-semibold ${isFocusVisible ? 'outline-2 -outline-offset-2 outline-accent' : ''}`}
+            className={`flex min-h-(--row) cursor-pointer items-center gap-1 rounded-control pr-1 hover:bg-sunken aria-[current=page]:bg-selection aria-[current=page]:font-semibold ${isFocusVisible ? 'outline-2 -outline-offset-2 outline-accent' : ''}`}
             style={{ paddingLeft: `${4 + (level - 1) * 16}px` }}
           >
             {draggable && node.may.move ? (
