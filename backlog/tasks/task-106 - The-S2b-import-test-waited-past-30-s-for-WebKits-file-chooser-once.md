@@ -1,10 +1,10 @@
 ---
 id: TASK-106
 title: 'The S2b import test waited past 30 s for WebKit''s file chooser, once'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-06 16:28'
-updated_date: '2026-11-08 20:42'
+updated_date: '2026-11-09 08:32'
 labels:
   - bug
 dependencies: []

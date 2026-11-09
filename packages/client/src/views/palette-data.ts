@@ -15,3 +15,6 @@ export const folded = (text: string): string =>
 
 // The keys the palette's foot names.
 export const keys = { enter: 'Enter', escape: 'Esc' }
+
+// Where the list's active choice starts.
+export const firstChoice = 'first'

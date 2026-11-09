@@ -19,7 +19,7 @@ import {
 } from 'react-aria-components'
 import { keyCap as key, paletteGroup as group, paletteOption as option } from '../ui/styles.ts'
 import { EmojiText } from '../ui/emoji-text.tsx'
-import { folded, keys, languageOffer } from './palette-data.ts'
+import { firstChoice, folded, keys, languageOffer } from './palette-data.ts'
 
 export type PaletteAction = 'search' | 'home' | 'theme' | 'language'
 
@@ -87,7 +87,12 @@ export const Palette = ({
                 className="min-h-8 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none [&::-webkit-search-cancel-button]:hidden"
               />
             </SearchField>
+            {/* Drawn again when the documents found change, the first choice active, as the prototype does:
+                otherwise the choice active before they arrived stays, and Enter runs it. */}
             <ListBox
+              key={shown.map((document) => document.id).join(' ')}
+              // oxlint-disable-next-line jsx-a11y/no-autofocus -- the list's active choice, shown to the field beside it (aria-activedescendant); the keyboard stays in the field
+              autoFocus={firstChoice}
               aria-label={t`Command palette`}
               onAction={(id) => {
                 const action = actions.find((each) => each.id === id)
