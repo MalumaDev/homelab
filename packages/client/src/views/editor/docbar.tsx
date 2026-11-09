@@ -1,7 +1,8 @@
 // The bar above a document, as in the agreed prototype: whether what was typed is saved (FR-C-05), whether
 // the member may no longer write (FR-C-12), and who else is here, agents marked as such (FR-C-04); in a git
 // collection, a check for changes made outside now (FR-C-06, decision-25 point 9); the comments rail opened
-// and closed, with how many open threads there are (FR-E-01); the outline's, beside it (FR-F-07). A view.
+// and closed, with how many open threads there are (FR-E-01); the outline's, beside it (FR-F-07); the find bar's
+// before them (FR-F-09). A view.
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
   Bot,
@@ -12,6 +13,7 @@ import {
   LoaderCircle,
   MessageSquare,
   RefreshCw,
+  Search,
   TriangleAlert,
 } from 'lucide-react'
 import { Button, ToggleButton } from 'react-aria-components'
@@ -42,9 +44,10 @@ interface DocBarProps {
     readonly onToggle: (open: boolean) => void
   }
   readonly outline?: { readonly open: boolean; readonly onToggle: (open: boolean) => void }
+  readonly find?: { readonly open: boolean; readonly onToggle: (open: boolean) => void }
 }
 
-export const DocBar = ({ status, others, check, comments, outline }: DocBarProps) => {
+export const DocBar = ({ status, others, check, comments, outline, find }: DocBarProps) => {
   const { t } = useLingui()
   const said: Readonly<Record<SaveStatus, ReactNode>> = {
     opening: (
@@ -115,11 +118,21 @@ export const DocBar = ({ status, others, check, comments, outline }: DocBarProps
           {check.checking ? <Trans>Checking…</Trans> : <Trans>Check for updates now</Trans>}
         </Button>
       )}
+      {find === undefined ? null : (
+        <ToggleButton
+          isSelected={find.open}
+          onChange={find.onToggle}
+          className={`${quiet} aria-pressed:bg-selection aria-pressed:text-ink ${check === undefined ? 'ms-auto' : ''}`}
+        >
+          <Search size={14} aria-hidden />
+          <Trans>Find</Trans>
+        </ToggleButton>
+      )}
       {outline === undefined ? null : (
         <ToggleButton
           isSelected={outline.open}
           onChange={outline.onToggle}
-          className={`${quiet} aria-pressed:bg-selection aria-pressed:text-ink ${check === undefined ? 'ms-auto' : ''}`}
+          className={`${quiet} aria-pressed:bg-selection aria-pressed:text-ink ${check === undefined && find === undefined ? 'ms-auto' : ''}`}
         >
           <ListTree size={14} aria-hidden />
           <Trans>Outline</Trans>
@@ -129,7 +142,7 @@ export const DocBar = ({ status, others, check, comments, outline }: DocBarProps
         <ToggleButton
           isSelected={comments.open}
           onChange={comments.onToggle}
-          className={`${quiet} aria-pressed:bg-selection aria-pressed:text-ink ${check === undefined && outline === undefined ? 'ms-auto' : ''}`}
+          className={`${quiet} aria-pressed:bg-selection aria-pressed:text-ink ${check === undefined && outline === undefined && find === undefined ? 'ms-auto' : ''}`}
         >
           <MessageSquare size={14} aria-hidden />
           <Trans>Comments</Trans> {comments.count}

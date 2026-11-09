@@ -27,6 +27,7 @@ import { ShownFile, ShownImage, uploadFiles, uploads, type Uploading } from './a
 import { FloatBar } from './float-bar.tsx'
 import { drawPerson } from './person-name.tsx'
 import { passages as passageMarks, type PassageEvents } from './passages.ts'
+import { finding } from './find.ts'
 import { mentionCards } from './mention-cards.ts'
 import { usePeople } from '../person-card.tsx'
 import { suggestionMenu, type Picking } from './suggestion.ts'
@@ -122,6 +123,7 @@ export const DocumentEditor = ({
             }),
           ]),
       Twemoji,
+      finding,
       ...(passages === undefined ? [] : [passageMarks(passages)]),
       ...(showPerson === undefined ? [] : [mentionCards(showPerson)]),
       suggestionMenu<MenuId>({

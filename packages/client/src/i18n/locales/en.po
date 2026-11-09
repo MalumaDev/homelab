@@ -28,6 +28,10 @@ msgstr "{by} declined making this collection shared."
 msgid "{count} paragraphs you changed were also changed outside homelab. Both versions are kept in the text, one after the other."
 msgstr "{count} paragraphs you changed were also changed outside homelab. Both versions are kept in the text, one after the other."
 
+#: src/views/find-bar.tsx
+msgid "{first} of {count}"
+msgstr "{first} of {count}"
+
 #: src/views/invitations.tsx
 msgid "{from} invites you to edit {name}"
 msgstr "{from} invites you to edit {name}"
@@ -479,6 +483,10 @@ msgstr "Clear filters"
 msgid "Close"
 msgstr "Close"
 
+#: src/views/find-bar.tsx
+msgid "Close find and replace"
+msgstr "Close find and replace"
+
 #: src/shell/nav-drawer.tsx
 msgid "Close navigation"
 msgstr "Close navigation"
@@ -844,6 +852,19 @@ msgstr "File"
 #: src/views/audit.tsx
 msgid "Filter the audit"
 msgstr "Filter the audit"
+
+#: src/views/editor/docbar.tsx
+#: src/views/find-bar.tsx
+msgid "Find"
+msgstr "Find"
+
+#: src/views/find-bar.tsx
+msgid "Find and replace"
+msgstr "Find and replace"
+
+#: src/views/find-bar.tsx
+msgid "Find in this document"
+msgstr "Find in this document"
 
 #: src/shell/document-actions.tsx
 msgid "Follow changes"
@@ -1226,6 +1247,10 @@ msgstr "New template"
 msgid "Next"
 msgstr "Next"
 
+#: src/views/find-bar.tsx
+msgid "Next match"
+msgstr "Next match"
+
 #: src/views/editor/editor.tsx
 msgid "No block of that name."
 msgstr "No block of that name."
@@ -1249,6 +1274,10 @@ msgstr "No entries yet."
 #: src/views/icon-picker.tsx
 msgid "No icon matches “{typed}”."
 msgstr "No icon matches “{typed}”."
+
+#: src/views/find-bar.tsx
+msgid "No match"
+msgstr "No match"
 
 #: src/views/notifications.tsx
 msgid "No notifications. Mentions, comments and changes to documents you follow appear here."
@@ -1444,6 +1473,10 @@ msgstr "Previous"
 msgid "Previous and next"
 msgstr "Previous and next"
 
+#: src/views/find-bar.tsx
+msgid "Previous match"
+msgstr "Previous match"
+
 #: src/shell/document-actions.tsx
 msgid "Print"
 msgstr "Print"
@@ -1575,6 +1608,18 @@ msgstr "Renamed a document"
 #: src/views/comments.tsx
 msgid "Reopen"
 msgstr "Reopen"
+
+#: src/views/find-bar.tsx
+msgid "Replace"
+msgstr "Replace"
+
+#: src/views/find-bar.tsx
+msgid "Replace all"
+msgstr "Replace all"
+
+#: src/views/find-bar.tsx
+msgid "Replace with"
+msgstr "Replace with"
 
 #: src/views/comments.tsx
 msgid "Reply"

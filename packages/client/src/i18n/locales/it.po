@@ -28,6 +28,10 @@ msgstr "{by} ha rifiutato di rendere condivisa questa collezione."
 msgid "{count} paragraphs you changed were also changed outside homelab. Both versions are kept in the text, one after the other."
 msgstr "{count} paragrafi che hai modificato sono stati modificati anche fuori da homelab. Nel testo restano entrambe le versioni, una dopo l’altra."
 
+#: src/views/find-bar.tsx
+msgid "{first} of {count}"
+msgstr "{first} di {count}"
+
 #: src/views/invitations.tsx
 msgid "{from} invites you to edit {name}"
 msgstr "{from} ti invita a modificare {name}"
@@ -479,6 +483,10 @@ msgstr "Togli i filtri"
 msgid "Close"
 msgstr "Chiudi"
 
+#: src/views/find-bar.tsx
+msgid "Close find and replace"
+msgstr "Chiudi trova e sostituisci"
+
 #: src/shell/nav-drawer.tsx
 msgid "Close navigation"
 msgstr "Chiudi la navigazione"
@@ -844,6 +852,19 @@ msgstr "File"
 #: src/views/audit.tsx
 msgid "Filter the audit"
 msgstr "Filtra l’audit"
+
+#: src/views/editor/docbar.tsx
+#: src/views/find-bar.tsx
+msgid "Find"
+msgstr "Trova"
+
+#: src/views/find-bar.tsx
+msgid "Find and replace"
+msgstr "Trova e sostituisci"
+
+#: src/views/find-bar.tsx
+msgid "Find in this document"
+msgstr "Trova in questo documento"
 
 #: src/shell/document-actions.tsx
 msgid "Follow changes"
@@ -1226,6 +1247,10 @@ msgstr "Nuovo modello"
 msgid "Next"
 msgstr "Successivo"
 
+#: src/views/find-bar.tsx
+msgid "Next match"
+msgstr "Risultato successivo"
+
 #: src/views/editor/editor.tsx
 msgid "No block of that name."
 msgstr "Nessun blocco con questo nome."
@@ -1249,6 +1274,10 @@ msgstr "Ancora nessuna voce."
 #: src/views/icon-picker.tsx
 msgid "No icon matches “{typed}”."
 msgstr "Nessuna icona per “{typed}”."
+
+#: src/views/find-bar.tsx
+msgid "No match"
+msgstr "Nessun risultato"
 
 #: src/views/notifications.tsx
 msgid "No notifications. Mentions, comments and changes to documents you follow appear here."
@@ -1444,6 +1473,10 @@ msgstr "Precedente"
 msgid "Previous and next"
 msgstr "Precedente e successivo"
 
+#: src/views/find-bar.tsx
+msgid "Previous match"
+msgstr "Risultato precedente"
+
 #: src/shell/document-actions.tsx
 msgid "Print"
 msgstr "Stampa"
@@ -1575,6 +1608,18 @@ msgstr "Ha rinominato un documento"
 #: src/views/comments.tsx
 msgid "Reopen"
 msgstr "Riapri"
+
+#: src/views/find-bar.tsx
+msgid "Replace"
+msgstr "Sostituisci"
+
+#: src/views/find-bar.tsx
+msgid "Replace all"
+msgstr "Sostituisci tutto"
+
+#: src/views/find-bar.tsx
+msgid "Replace with"
+msgstr "Sostituisci con"
 
 #: src/views/comments.tsx
 msgid "Reply"
