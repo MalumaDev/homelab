@@ -9,7 +9,16 @@ import { Trans, useLingui } from '@lingui/react/macro'
 import { CircleCheck, FileText, RotateCcw, Trash2, Unlink, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button, Form, TextArea, TextField, ToggleButton } from 'react-aria-components'
-import { danger, iconButton, primary, quiet, secondary, textArea } from '../ui/styles.ts'
+import {
+  danger,
+  iconButton,
+  primary,
+  quiet,
+  railHead,
+  railPanel,
+  secondary,
+  textArea,
+} from '../ui/styles.ts'
 import { EmojiImage, EmojiText } from '../ui/emoji-text.tsx'
 import type { Person } from './editor/editor.tsx'
 import { drawPerson } from './editor/person-name.tsx'
@@ -470,11 +479,8 @@ export const CommentsRail = ({
   const resolved = threads.filter((thread) => thread.resolved !== null).length
   const shown = threads.filter((thread) => showResolved || thread.resolved === null)
   return (
-    <aside
-      aria-labelledby="comments-title"
-      className="fixed inset-x-0 bottom-0 z-25 flex max-h-[70vh] flex-col rounded-t-panel border-t border-line bg-raised shadow-dialog print:hidden lg:sticky lg:top-[30px] lg:inset-x-auto lg:bottom-auto lg:z-auto lg:max-h-[calc(100vh-160px)] lg:self-start lg:rounded-none lg:border-t-0 lg:border-s lg:shadow-none"
-    >
-      <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
+    <aside aria-labelledby="comments-title" className={railPanel}>
+      <div className={railHead}>
         <h2 id="comments-title" className="m-0 text-[14px] font-semibold">
           <Trans>Comments</Trans>
         </h2>

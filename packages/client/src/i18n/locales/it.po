@@ -484,6 +484,7 @@ msgid "Close navigation"
 msgstr "Chiudi la navigazione"
 
 #: src/views/comments.tsx
+#: src/views/outline.tsx
 msgid "Close panel"
 msgstr "Chiudi il pannello"
 
@@ -930,6 +931,10 @@ msgstr "Titolo 2"
 msgid "Heading 3"
 msgstr "Titolo 3"
 
+#: src/views/outline.tsx
+msgid "Headings in the text appear here."
+msgstr "I titoli del testo compaiono qui."
+
 #: src/views/comments.tsx
 msgid "Heart"
 msgstr "Cuore"
@@ -1217,6 +1222,10 @@ msgstr "Nuovo documento dentro"
 msgid "New template"
 msgstr "Nuovo modello"
 
+#: src/views/outline.tsx
+msgid "Next"
+msgstr "Successivo"
+
 #: src/views/editor/editor.tsx
 msgid "No block of that name."
 msgstr "Nessun blocco con questo nome."
@@ -1367,6 +1376,11 @@ msgstr "Esito"
 msgid "Outdent"
 msgstr "Riduci rientro"
 
+#: src/views/editor/docbar.tsx
+#: src/views/outline.tsx
+msgid "Outline"
+msgstr "Struttura"
+
 #: src/views/documents.tsx
 #: src/views/person-card.tsx
 msgid "Owner"
@@ -1421,6 +1435,14 @@ msgstr "Fissati"
 #: src/views/tags.tsx
 msgid "Press Enter to add it."
 msgstr "Premi Invio per aggiungerla."
+
+#: src/views/outline.tsx
+msgid "Previous"
+msgstr "Precedente"
+
+#: src/views/outline.tsx
+msgid "Previous and next"
+msgstr "Precedente e successivo"
 
 #: src/shell/document-actions.tsx
 msgid "Print"

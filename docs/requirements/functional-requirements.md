@@ -131,7 +131,7 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-F-04 | A member narrows a search to one collection, to one tag, or to the documents they created; with no words, these filters alone list documents. | F1 | `legacy:server/search.ts:79-91`, `legacy:server/routes/api.ts:714-721` |
 | FR-F-05 | A document changed or created is found by search within a few seconds. | F1 | CON-008 |
 | FR-F-06 | The tree of each collection shows the documents the member may read, in the order set by its editors (FR-B-06); the member opens and folds its branches. | F2 | `legacy:client/components/TreeView.tsx` |
-| FR-F-07 | A document shows its place in the tree (breadcrumbs), the outline of its headings, which jump to each heading, and links to the previous and next document at its level. | F2 | legacy commits `0c955950`, `5bbe23bd`, `legacy:client/pages/DocView.tsx:494-495` |
+| FR-F-07 | A document shows its place in the tree (breadcrumbs), the outline of its headings, which jump to each heading and mark the one being read (owner, 2026-11-09), and links to the previous and next document at its level. | F2 | legacy commits `0c955950`, `5bbe23bd`, `legacy:client/pages/DocView.tsx:494-495` |
 | FR-F-08 | A command palette, opened from the keyboard, finds documents by title and runs the main actions. | F2 | `legacy:client/components/CommandPalette.tsx` |
 | FR-F-09 | A member finds words in the open document; an editor also replaces them. | F2 | legacy commit `d3c85f31` |
 | FR-F-10 | A member chooses a compact or a comfortable layout; the choice is remembered for them. | F2 | legacy commit `0c955950`, `legacy:client/components/AppShell.tsx:442` |

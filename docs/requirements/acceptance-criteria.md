@@ -592,6 +592,9 @@ tree, then that branch is not shown, and the others are in the editors' order.
 opens it, then they see its breadcrumbs, its outline, and links to the previous and next sibling;
 choosing a heading in the outline shows that heading.
 
+**AC-F-07-2 (FR-F-07)** Given a document with headings and its outline open, when a member scrolls through it, then
+the outline marks the heading of the part they are reading.
+
 **AC-F-08-1 (FR-F-08)** Given the command palette opened from the keyboard, when a member types part of
 a title, then matching documents they may read are offered, and choosing one opens it.
 

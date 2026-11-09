@@ -107,3 +107,19 @@ export const Checking: Story = {
     await expect(canvas.getByRole('button', { name: 'Checking…' })).toBeDisabled()
   },
 }
+
+export const OutlineAndComments: Story = {
+  name: 'AC-F-07-1 the bar opens the outline beside the comments',
+  args: {
+    outline: { open: false, onToggle: fn<(open: boolean) => void>() },
+    comments: { count: 2, open: false, onToggle: fn<(open: boolean) => void>() },
+  },
+  play: async ({ args, canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Outline' }))
+    await expect(args.outline?.onToggle).toHaveBeenCalledWith(true)
+    await expect(canvas.getByRole('button', { name: 'Comments 2' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+  },
+}

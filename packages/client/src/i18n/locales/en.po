@@ -484,6 +484,7 @@ msgid "Close navigation"
 msgstr "Close navigation"
 
 #: src/views/comments.tsx
+#: src/views/outline.tsx
 msgid "Close panel"
 msgstr "Close panel"
 
@@ -930,6 +931,10 @@ msgstr "Heading 2"
 msgid "Heading 3"
 msgstr "Heading 3"
 
+#: src/views/outline.tsx
+msgid "Headings in the text appear here."
+msgstr "Headings in the text appear here."
+
 #: src/views/comments.tsx
 msgid "Heart"
 msgstr "Heart"
@@ -1217,6 +1222,10 @@ msgstr "New document inside"
 msgid "New template"
 msgstr "New template"
 
+#: src/views/outline.tsx
+msgid "Next"
+msgstr "Next"
+
 #: src/views/editor/editor.tsx
 msgid "No block of that name."
 msgstr "No block of that name."
@@ -1367,6 +1376,11 @@ msgstr "Outcome"
 msgid "Outdent"
 msgstr "Outdent"
 
+#: src/views/editor/docbar.tsx
+#: src/views/outline.tsx
+msgid "Outline"
+msgstr "Outline"
+
 #: src/views/documents.tsx
 #: src/views/person-card.tsx
 msgid "Owner"
@@ -1421,6 +1435,14 @@ msgstr "Pinned"
 #: src/views/tags.tsx
 msgid "Press Enter to add it."
 msgstr "Press Enter to add it."
+
+#: src/views/outline.tsx
+msgid "Previous"
+msgstr "Previous"
+
+#: src/views/outline.tsx
+msgid "Previous and next"
+msgstr "Previous and next"
 
 #: src/shell/document-actions.tsx
 msgid "Print"

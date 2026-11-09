@@ -2,7 +2,8 @@
 // editor over it (FR-C-01 to FR-C-05, FR-C-12), where files are attached and an image made the cover (FR-C-10);
 // in a git collection, a check for changes made outside, and the overlaps they left told and resolved beside the
 // text (FR-C-06, decision-25 points 9 and 11); its comments beside it, their passages marked in the text
-// (FR-E-01 to FR-E-04, FR-E-16). A container (frontend.md §2).
+// (FR-E-01 to FR-E-04, FR-E-16), or its outline, the heading being read marked (FR-F-07). A container
+// (frontend.md §2).
 import type { Passage, ReactionKind } from '@homelab/contract/comments'
 import type { Me } from '@homelab/contract/identity'
 import { groupMention } from '@homelab/editor-schema/mention'
@@ -21,6 +22,17 @@ import { DocumentEditor, type Person } from '../views/editor/editor.tsx'
 import { resolveOverlap, type OverlapChoice } from '../views/editor/overlap.ts'
 import { MergePanel, OverlapNotice } from '../views/overlaps.tsx'
 import { CommentsRail } from '../views/comments.tsx'
+import {
+  followHeadings,
+  headingTops,
+  onScrolling,
+  rails,
+  readingAt,
+  showHeading,
+  type Heading,
+  type Rail,
+} from '../views/editor/outline.ts'
+import { OutlineRail } from '../views/outline.tsx'
 import { threadElementId } from '../views/comments-data.ts'
 import {
   passageRange,
@@ -38,6 +50,9 @@ const findPeople = async (query: string): Promise<readonly Person[]> => {
     ...found.groups.map((name) => ({ id: groupMention(name), label: name })),
   ]
 }
+
+// A heading counts as being read once its top has passed this far down the window, in pixels: the rail's own top.
+const readingLine = 40
 
 // Once what was typed has reached the server, or after two seconds.
 const sent = async (provider: HocuspocusProvider | undefined): Promise<void> => {
@@ -107,7 +122,9 @@ export const DocumentEditorContainer = ({
     if (collab.commentChanges > 0)
       void queryClient.invalidateQueries({ queryKey: ['comments', documentId] })
   }, [collab.commentChanges, documentId, queryClient])
-  const [railOpen, setRailOpen] = useState(false)
+  // The rail beside the text holds the comments or the outline, one at a time, as the prototype.
+  const [rail, setRail] = useState<Rail>()
+  const railOpen = rail !== undefined
   const [selection, setSelection] = useState<Passage>()
   const [active, setActive] = useState<string>()
   const [detached, setDetached] = useState<ReadonlySet<string>>(new Set())
@@ -131,7 +148,7 @@ export const DocumentEditorContainer = ({
   const passages = useMemo<PassageEvents>(
     () => ({
       onGo: (threadId, byKeyboard) => {
-        setRailOpen(true)
+        setRail(rails.comments)
         setActive(threadId)
         // A thread reached from the text by keyboard takes the focus once it is drawn.
         if (byKeyboard)
@@ -146,6 +163,19 @@ export const DocumentEditorContainer = ({
   useEffect(() => {
     if (made !== undefined) showPassages(made, { threads: marked, active, synced: collab.synced })
   }, [made, marked, active, collab.synced])
+  // The outline's headings as typed, and the one being read while the outline is open (AC-F-07-2).
+  const [headings, setHeadings] = useState<readonly Heading[]>([])
+  const [reading, setReading] = useState<number>()
+  useEffect(() => (made === undefined ? undefined : followHeadings(made, setHeadings)), [made])
+  useEffect(
+    () =>
+      made === undefined || rail !== rails.outline
+        ? undefined
+        : onScrolling(() => {
+            setReading(readingAt(headingTops(made, headings), readingLine))
+          }),
+    [made, rail, headings],
+  )
   const changed = async () => queryClient.invalidateQueries({ queryKey: ['comments', documentId] })
   const commenting = useMutation({
     mutationFn: async (run: () => Promise<unknown>) => run(),
@@ -161,7 +191,7 @@ export const DocumentEditorContainer = ({
   const onComment = useCallback(() => {
     if (editor.current === undefined) return
     setSelection(selectedPassage(editor.current))
-    setRailOpen(true)
+    setRail(rails.comments)
   }, [])
   const open = overlaps.data?.overlaps[0]
   const choose = async (choice: OverlapChoice) => {
@@ -203,8 +233,16 @@ export const DocumentEditorContainer = ({
         others={collab.others}
         comments={{
           count: all.filter((thread) => thread.resolved === null).length,
-          open: railOpen,
-          onToggle: setRailOpen,
+          open: rail === rails.comments,
+          onToggle: (shown) => {
+            setRail(shown ? rails.comments : undefined)
+          },
+        }}
+        outline={{
+          open: rail === rails.outline,
+          onToggle: (shown) => {
+            setRail(shown ? rails.outline : undefined)
+          },
         }}
         {...(git
           ? {
@@ -251,7 +289,19 @@ export const DocumentEditorContainer = ({
           {...(onCover === undefined ? {} : { onCover })}
           {...(collaboration === undefined ? {} : { collaboration })}
         />
-        {!railOpen || (resolving && open !== undefined) ? null : (
+        {rail !== rails.outline || (resolving && open !== undefined) ? null : (
+          <OutlineRail
+            headings={headings}
+            reading={reading}
+            onGo={(at) => {
+              if (made !== undefined) showHeading(made, at)
+            }}
+            onClose={() => {
+              setRail(undefined)
+            }}
+          />
+        )}
+        {rail !== rails.comments || (resolving && open !== undefined) ? null : (
           <CommentsRail
             threads={all}
             me={me}
@@ -292,7 +342,7 @@ export const DocumentEditorContainer = ({
                 editor.current?.chain().focus().setTextSelection(range).scrollIntoView().run()
             }}
             onClose={() => {
-              setRailOpen(false)
+              setRail(undefined)
             }}
             findPeople={findPeople}
           />
