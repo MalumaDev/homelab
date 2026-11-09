@@ -16,9 +16,11 @@ import { DocumentEditorContainer } from '../shell/document-editor.tsx'
 import { PersonCards } from '../shell/person-cards.tsx'
 import { DocumentHistory } from '../shell/document-history.tsx'
 import { useEmojiOn, useIconChoice } from '../shell/icon-choice.ts'
+import { around, listKeyOf } from '../shell/tree-data.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { AccessScreen } from '../views/access-screen.tsx'
 import { DocumentPage } from '../views/documents.tsx'
+import { PreviousNext } from '../views/outline.tsx'
 import { gitStorage } from '../views/kinds.ts'
 import { TemplateNotice } from '../views/templates.tsx'
 
@@ -28,6 +30,14 @@ const DocumentRoute = () => {
   const document = useQuery({
     queryKey: ['document', documentId],
     queryFn: async () => api.document(documentId),
+  })
+  // Its siblings, in the editors' order, from the list the tree reads too (FR-F-07).
+  const parentId = document.data?.ancestors.at(-1)?.id
+  const listId = parentId ?? document.data?.collectionId ?? ''
+  const siblings = useQuery({
+    queryKey: listKeyOf(listId, parentId === undefined),
+    queryFn: async () => (parentId === undefined ? api.documents(listId) : api.children(listId)),
+    enabled: document.data !== undefined,
   })
   const emoji = useEmojiOn()
   const me = useQuery({ queryKey: ['me'], queryFn: api.me })
@@ -146,6 +156,7 @@ const DocumentRoute = () => {
           <DocumentHistory document={document.data} />
         </div>
       </div>
+      <PreviousNext {...around(siblings.data?.documents ?? [], documentId)} />
     </>
   )
 }

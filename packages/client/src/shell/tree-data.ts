@@ -173,3 +173,18 @@ export const placement = (
 
 // Last among the new siblings: the server places an index past the end there.
 const last = 1_000_000
+
+// A document's previous and next among its siblings, in the editors' order (FR-F-07).
+export const around = <T extends { readonly id: string }>(
+  list: readonly T[],
+  id: string,
+): { readonly previous?: T; readonly next?: T } => {
+  const at = list.findIndex((each) => each.id === id)
+  if (at < 0) return {}
+  const previous = list[at - 1]
+  const next = list[at + 1]
+  return {
+    ...(previous === undefined ? {} : { previous }),
+    ...(next === undefined ? {} : { next }),
+  }
+}

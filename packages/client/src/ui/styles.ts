@@ -53,3 +53,11 @@ export const paletteOption =
 export const paletteGroup =
   'px-2 pt-2 pb-1 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase'
 export const keyCap = 'rounded-[4px] border border-line px-1 font-mono text-[11px]'
+
+// The document's rail (comments, outline): a sheet from the bottom on a phone, a column beside the text on a wide screen.
+export const railPanel =
+  'fixed inset-x-0 bottom-0 z-25 flex max-h-[70vh] flex-col rounded-t-panel border-t border-line bg-raised shadow-dialog print:hidden lg:sticky lg:top-[30px] lg:inset-x-auto lg:bottom-auto lg:z-auto lg:max-h-[calc(100vh-160px)] lg:self-start lg:rounded-none lg:border-t-0 lg:border-s lg:shadow-none'
+export const railHead = 'flex items-center justify-between border-b border-line px-3 py-2.5'
+// A heading in the outline; one below the shallowest is quieter.
+export const outlineHeading = (deeper: boolean): string =>
+  `block w-full truncate rounded-control py-1 pe-2 text-start text-[14px] outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent aria-[current]:bg-selection aria-[current]:font-semibold ${deeper ? 'text-muted' : 'text-ink'}`

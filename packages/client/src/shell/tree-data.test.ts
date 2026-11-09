@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { reordered } from '@homelab/contract/order'
-import { collectionNode, neighbour, placement, type Layout } from './tree-data.ts'
+import { around, collectionNode, neighbour, placement, type Layout } from './tree-data.ts'
 
 // Each member's own order of the collections in their sidebar (FR-B-22).
 describe('the order of collections', () => {
@@ -111,5 +111,15 @@ describe('dropping a document', () => {
     expect(placement(layout, 'notes', 'archive', 'on')).toBeUndefined()
     expect(placement(layout, 'notes', 'team', 'before')).toBeUndefined()
     expect(placement(layout, 'notes', 'teardown', 'on')).toBeUndefined()
+  })
+})
+
+describe('previous and next', () => {
+  const list = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
+  test('AC-F-07-1 are the siblings before and after, in the editors’ order', () => {
+    expect(around(list, 'b')).toEqual({ previous: { id: 'a' }, next: { id: 'c' } })
+    expect(around(list, 'a')).toEqual({ next: { id: 'b' } })
+    expect(around(list, 'c')).toEqual({ previous: { id: 'b' } })
+    expect(around(list, 'x')).toEqual({})
   })
 })

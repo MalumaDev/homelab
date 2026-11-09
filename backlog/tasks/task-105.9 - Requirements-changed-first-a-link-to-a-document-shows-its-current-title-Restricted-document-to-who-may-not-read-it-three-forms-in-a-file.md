@@ -3,10 +3,10 @@ id: TASK-105.9
 title: >-
   Requirements changed first: a link to a document shows its current title,
   Restricted document to who may not read it, three forms in a file
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-09 11:23'
-updated_date: '2026-11-09 11:31'
+updated_date: '2026-11-09 11:40'
 labels: []
 dependencies: []
 parent_task_id: TASK-105
