@@ -1,9 +1,10 @@
 ---
 id: TASK-105.13
 title: 'Documents linked by @, drawn with their current title and icon'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-09 11:23'
+updated_date: '2026-11-09 22:51'
 labels: []
 dependencies: []
 parent_task_id: TASK-105

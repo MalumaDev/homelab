@@ -3,10 +3,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test'
 import * as Y from 'yjs'
-import { useState } from 'react'
+import { createContext, use, useState } from 'react'
 import type { Attachment } from '@homelab/contract/attachments'
 import { toYDoc } from '@homelab/editor-schema/state'
 import type { Editor } from '@tiptap/react'
+import { LinkLabel } from './document-link.tsx'
 import { DocumentEditor } from './editor.tsx'
 import { resolveOverlap } from './overlap.ts'
 
@@ -384,5 +385,101 @@ export const OverlapResolved: Story = {
     if (made.editor !== undefined) resolveOverlap(made.editor, ours, theirs, 'theirs')
     await waitFor(async () => expect(text).not.toHaveTextContent('today'))
     await expect(text).toHaveTextContent('The first step.Restart the service tomorrow.The end.')
+  },
+}
+
+// Documents linked by "@" (FR-F-13): one the member may read, its title as it is now, and one they may not.
+const setup = '0b6f3c9e-1d2a-4c5b-8e7f-9a0b1c2d3e4f'
+const hidden = '7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f'
+const opened = fn()
+
+export const DocumentLinked: Story = {
+  name: 'AC-F-13-1 a document offered by "@" and part of its title beside the people, linked with its title and icon, opening it',
+  args: {
+    findDocuments: fn(async (query: string) =>
+      Promise.resolve(
+        'setup'.includes(query.toLowerCase())
+          ? [{ id: setup, label: 'Setup', document: true as const }]
+          : [],
+      ),
+    ),
+    linked: {
+      Label: ({ id }) => <LinkLabel shown={id === setup ? { title: 'Setup', icon: null } : null} />,
+      open: (id: string) => {
+        opened(id)
+      },
+    },
+  },
+  play: async ({ args, canvas }) => {
+    await userEvent.click(await body(canvas))
+    await userEvent.keyboard('See @set')
+    const list = await screen.findByRole('listbox', { name: 'People and documents' })
+    await userEvent.click(await within(list).findByRole('option', { name: 'Setup document' }))
+    await expect(args.findDocuments).toHaveBeenCalledWith('set')
+    const link = await within(await body(canvas)).findByRole('link', { name: 'Setup' })
+    await userEvent.click(link)
+    await expect(opened).toHaveBeenCalledWith(setup)
+  },
+}
+
+// Two links: the one the member may read renamed while the text is open; the other not theirs to read.
+const SetupTitle = createContext('Setup')
+const RenamedLabel = ({ id }: { readonly id: string }) => {
+  const title = use(SetupTitle)
+  return <LinkLabel shown={id === setup ? { title, icon: { kind: 'emoji', emoji: '🚀' } } : null} />
+}
+const renamedLinks = {
+  Label: RenamedLabel,
+  open: (id: string) => {
+    opened(id)
+  },
+}
+
+const Renaming = (props: Readonly<Parameters<typeof DocumentEditor>[0]>) => {
+  const [document] = useState(() =>
+    toYDoc(
+      {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: 'See ' },
+              { type: 'documentLink', attrs: { id: setup } },
+              { type: 'text', text: ' and ' },
+              { type: 'documentLink', attrs: { id: hidden } },
+            ],
+          },
+        ],
+      },
+      'full',
+    ),
+  )
+  const [title, setTitle] = useState('Setup')
+  return (
+    <SetupTitle value={title}>
+      <button
+        type="button"
+        onClick={() => {
+          setTitle('Setup and install')
+        }}
+      >
+        Rename
+      </button>
+      <DocumentEditor {...props} document={document} linked={renamedLinks} />
+    </SetupTitle>
+  )
+}
+
+export const DocumentLinkRenamed: Story = {
+  name: 'AC-F-13-2 a linked document renamed shows its new title; one the member may not read is a restricted document',
+  render: (args) => <Renaming {...args} />,
+  play: async ({ canvas }) => {
+    const text = await body(canvas)
+    await expect(await within(text).findByRole('link', { name: 'Setup' })).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Rename' }))
+    await expect(await within(text).findByRole('link', { name: 'Setup and install' })).toBeVisible()
+    await expect(within(text).getByRole('link', { name: 'Restricted document' })).toBeVisible()
+    await expect(text).not.toHaveTextContent('Hidden')
   },
 }

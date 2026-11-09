@@ -44,7 +44,10 @@ The one file format of a collection's export archive (decision-19) and of a git 
   `attachment:` links until task-75 puts attachments in archives (FR-B-02, AC-B-02-2).
 - **A link to another document the collection holds is a relative link to its file**, with `.md` and, for a
   heading, `#` and the heading's anchor as GitHub makes it; a link to a document elsewhere is the system's
-  address. A rename or a move rewrites the links to the document in the same commit; reading a file, the system
+  full address, with its origin. A link chosen by `@` (FR-F-13) holds only the document's id: in markdown it is
+  a link whose text is `@` and the title and whose address is `/documents/<id>`, made relative or full as any
+  link, its title written only for a document the repository holds, none in a database collection's body (the
+  text `@` alone), and read back as the same link (AC-F-13-3). A rename or a move rewrites the links to the document in the same commit; reading a file, the system
   finds the document by the path; a path no document has is kept as it is (FR-C-01, FR-B-13 to FR-B-15,
   AC-C-01-3, AC-B-13-2; owner, 2026-10-14).
 - **A git collection's history is its commits**: a version's author is its first author, the others its

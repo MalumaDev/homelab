@@ -7,6 +7,7 @@ const files = new Map([['a-chart', 'assets/chart.png']])
 const writing = {
   addressOf: (id: string) => members.get(id)?.address,
   pathOf: (id: string) => files.get(id),
+  titleOf: () => undefined,
 }
 const reading = {
   memberOf: (address: string) => [...members].find(([, member]) => member.address === address)?.[0],

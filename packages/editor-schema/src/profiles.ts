@@ -13,6 +13,7 @@ import { StarterKit } from '@tiptap/starter-kit'
 import { common, createLowlight } from 'lowlight'
 import { AttachedFile, AttachedImage, GitFile, GitImage } from './attachments.ts'
 import { Callout } from './callout.ts'
+import { DocumentLink } from './document-link.ts'
 import { Footnote, FootnoteReference } from './footnotes.ts'
 import { Indent } from './indent.ts'
 import { GitMention, MentionLink } from './mention.ts'
@@ -48,6 +49,7 @@ const shared = (git: boolean): AnyExtension[] => [
   TaskList,
   TaskItem.configure({ nested: true }),
   git ? GitMention : MentionLink,
+  DocumentLink,
   Callout,
   FootnoteReference,
   Footnote,

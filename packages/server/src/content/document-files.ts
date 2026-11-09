@@ -73,9 +73,10 @@ export const parseFile = (
 }
 
 // What writing a git document's body needs: each mentioned member's address, each attachment's path from the
-// document's file.
+// document's file, the title of each document linked by `@` that the repository holds (FR-F-13).
 export interface GitWriting {
   readonly addressOf: (memberId: string) => string | undefined
+  readonly titleOf: (documentId: string) => string | undefined
   readonly pathOf: (attachmentId: string) => string | undefined
 }
 
@@ -100,6 +101,11 @@ export const toGitBody = (document: JSONContent, writing: GitWriting): string =>
         return {
           ...node,
           attrs: { ...node.attrs, address: writing.addressOf(textOf(node.attrs?.['id'])) ?? null },
+        }
+      if (node.type === 'documentLink')
+        return {
+          ...node,
+          attrs: { ...node.attrs, label: writing.titleOf(textOf(node.attrs?.['id'])) ?? null },
         }
       if (node.type === 'image' || node.type === 'attachment')
         return {
