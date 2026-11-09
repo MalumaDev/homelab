@@ -137,7 +137,7 @@ Acceptance criteria: [acceptance-criteria.md](acceptance-criteria.md). Terms:
 | FR-F-10 | A member chooses a compact or a comfortable layout; the choice is remembered for them. | F2 | legacy commit `0c955950`, `legacy:client/components/AppShell.tsx:442` |
 | FR-F-11 | In the tree, a title too long for its width stays on one line, cut with an ellipsis, and scrolls to show its end while the member points at it or moves the keyboard focus to it; a member who asked for reduced motion sees it whole instead. A member may choose to have titles wrap; the choice is remembered for them. | F2 | Owner, 2026-10-06 (design iteration, step 1) |
 | FR-F-12 | A member chooses a light or a dark interface, or the setting of their device; the choice is remembered for them. | F2 | Owner, 2026-10-06 (OQ-033) |
-| FR-F-13 | An editor links to a document by typing `@` and part of its title: the documents they may read are offered beside the people (FR-C-01), and the one chosen is linked by its address, shown with its title and icon. | F2 | owner, 2026-10-14 (S3b step 12, links between documents); Outline's document mentions |
+| FR-F-13 | An editor links to a document by typing `@` and part of its title: the documents they may read are offered beside the people (FR-C-01), and the one chosen is linked by its address, shown with its current title and icon (owner, 2026-11-09). | F2 | owner, 2026-10-14 (S3b step 12, links between documents); Outline's document mentions |
 | FR-F-14 | A document lists the documents that link to it, among those the member may read. | F2 | owner, 2026-10-14 (S3b step 12); Outline's backlinks |
 
 ## G. Integrations and administration

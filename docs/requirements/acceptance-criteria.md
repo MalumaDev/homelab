@@ -618,6 +618,16 @@ then the interface turns dark.
 may read with that title are offered beside the people, and a document they may not read never is; when they
 choose one, then the text holds a link to it showing its title and icon, which opens it.
 
+**AC-F-13-2 (FR-F-13)** Given a link to a document, when the linked document is renamed, then the link shows its new
+title; given a reader who may not read the linked document, then the link shows "Restricted document" and never its
+title or icon.
+
+**AC-F-13-3 (FR-F-13)** Given links to a document of the same repository, to a document of another collection, and in
+a database collection, when the documents are written to files, then each is a relative path, the full address with
+the server's origin, and the address respectively, and each is read back as the same link; when the linked document
+of a git collection is moved or renamed, then the files of its repository linking to it are rewritten in the same
+commit.
+
 **AC-F-14-1 (FR-F-14)** Given three documents linking to a fourth, one of them in a place the member may not
 read, when the member opens the fourth, then it lists the two they may read and never the third.
 
