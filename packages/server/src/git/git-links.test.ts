@@ -35,6 +35,15 @@ const linked = (doc: Y.Doc, words: string, href: string): void => {
   doc.getXmlFragment('default').push([paragraph])
 }
 
+// A paragraph holding a link to a document by `@` (FR-F-13), as the editor's binding puts it in.
+const atLinked = (doc: Y.Doc, id: string): void => {
+  const paragraph = new Y.XmlElement('paragraph')
+  const link = new Y.XmlElement('documentLink')
+  link.setAttribute('id', id)
+  paragraph.insert(0, [link])
+  doc.getXmlFragment('default').push([paragraph])
+}
+
 // Links between documents in a git collection's files (FR-C-01, FR-B-15, AC-C-01-3; data-model.md).
 describe('links between documents in a git collection', { timeout: 20_000 }, () => {
   test('AC-C-01-3 a link to a document and to its heading is a relative link between files, rewritten by a move, followed in a clone', async () => {
@@ -84,5 +93,29 @@ describe('links between documents in a git collection', { timeout: 20_000 }, () 
       .execute()
     const again = await connect('sub-writer', guide)
     expect(again.doc.getXmlFragment('default').toJSON()).toContain(`/documents/${setup}`)
+  })
+
+  test('AC-F-13-3 a link by @ is a relative path to a document of the repository, the full address to another, each read back as the same link', async () => {
+    const { db, connect, guide, setup, open, repository, committed } = await setUp()
+    const editing = await connect('sub-writer', guide)
+    atLinked(editing.doc, setup)
+    atLinked(editing.doc, open)
+    await eventually(() => editing.provider.unsyncedChanges === 0)
+    editing.provider.destroy()
+    await committed('Edit: Guide')
+    const file = readFileSync(join(repository, 'docs', 'Guide.md'), 'utf8')
+    expect(file).toContain('[@Setup](Setup.md)')
+    // The title of a document of another collection is not written in this repository.
+    expect(file).toContain(`[@](https://kb.example.test/documents/${open})`)
+    await db.deleteFrom('yjs_state').where('document_id', '=', guide).execute()
+    await db
+      .updateTable('documents')
+      .set({ content: null, body: '' })
+      .where('id', '=', guide)
+      .execute()
+    const again = await connect('sub-writer', guide)
+    const read = again.doc.getXmlFragment('default').toJSON()
+    expect(read).toContain(`<documentlink id="${setup}"`)
+    expect(read).toContain(`<documentlink id="${open}"`)
   })
 })

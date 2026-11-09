@@ -1,5 +1,5 @@
 // The document's editor (FR-C-01 to FR-C-04, FR-C-15): the shared extension set (decision-21) over the
-// document's Yjs state, the floating bar on a selection, "/" for blocks and "@" for people, other people's
+// document's Yjs state, the floating bar on a selection, "/" for blocks and "@" for people and documents, other people's
 // cursors, emoji drawn by Twemoji. A reader reads it with nothing to change. A view: it is given the Yjs
 // document, and the connection when there is one.
 import { extensionsFor, fullProfile, type Profile } from '@homelab/editor-schema/profiles'
@@ -24,6 +24,12 @@ import {
   type MenuId,
 } from './blocks.ts'
 import { ShownFile, ShownImage, uploadFiles, uploads, type Uploading } from './attachments.ts'
+import {
+  LinkedContext,
+  noLinks,
+  ShownDocumentLink,
+  type LinkedDocuments,
+} from './document-link.tsx'
 import { FloatBar } from './float-bar.tsx'
 import { drawPerson } from './person-name.tsx'
 import { passages as passageMarks, type PassageEvents } from './passages.ts'
@@ -34,9 +40,11 @@ import { suggestionMenu, type Picking } from './suggestion.ts'
 import { SuggestionList } from './suggestion-list.tsx'
 import { Twemoji } from './twemoji.ts'
 
+// A member, a group, or a document linked by "@" (FR-F-13).
 export interface Person {
   readonly id: string
   readonly label: string
+  readonly document?: true
 }
 
 interface DocumentEditorProps {
@@ -44,6 +52,10 @@ interface DocumentEditorProps {
   readonly readOnly: boolean
   // People to mention, found by what was typed after "@".
   readonly findPeople: (query: string) => Promise<readonly Person[]>
+  // Documents the member may read, found by part of their title after "@", offered beside the people (FR-F-13).
+  readonly findDocuments?: (query: string) => Promise<readonly Person[]>
+  // The documents linked, as they are now.
+  readonly linked?: LinkedDocuments
   // The connection and who the member is, for the cursors of others (FR-C-04).
   readonly collaboration?: {
     readonly provider: HocuspocusProvider
@@ -69,6 +81,8 @@ export const DocumentEditor = ({
   document,
   readOnly,
   findPeople,
+  findDocuments,
+  linked,
   collaboration,
   uploading,
   onCover,
@@ -110,7 +124,9 @@ export const DocumentEditor = ({
           ? ShownImage
           : extension.name === 'attachment'
             ? ShownFile
-            : extension,
+            : extension.name === 'documentLink'
+              ? ShownDocumentLink
+              : extension,
       ),
       ...(uploading === undefined ? [] : [uploads(uploading)]),
       Collaboration.configure({ document }),
@@ -147,12 +163,29 @@ export const DocumentEditor = ({
       }),
       suggestionMenu<Person>({
         ...mentionMenu,
-        find: async (query) => (query.trim() === '' ? [] : findPeople(query)),
+        find: async (query) => {
+          if (query.trim() === '') return []
+          const [people, documents] = await Promise.all([
+            findPeople(query),
+            findDocuments?.(query) ?? [],
+          ])
+          return [...people, ...documents]
+        },
         apply: insertMention,
         onChange: setMentions,
       }),
     ],
-    [document, collaboration, blockNames, findPeople, uploading, profile, passages, showPerson],
+    [
+      document,
+      collaboration,
+      blockNames,
+      findPeople,
+      findDocuments,
+      uploading,
+      profile,
+      passages,
+      showPerson,
+    ],
   )
 
   const label = named ?? t`Document`
@@ -198,7 +231,9 @@ export const DocumentEditor = ({
 
   return (
     <div className="relative">
-      <EditorContent editor={editor} />
+      <LinkedContext value={linked ?? noLinks}>
+        <EditorContent editor={editor} />
+      </LinkedContext>
       {bar === undefined ? null : (
         <FloatBar
           editor={editor}
@@ -218,7 +253,7 @@ export const DocumentEditor = ({
       )}
       {mentions === undefined ? null : (
         <SuggestionList
-          label={t`People`}
+          label={findDocuments === undefined ? t`People` : t`People and documents`}
           picking={mentions}
           owner={editor.view.dom}
           empty={t`Type a name to find someone or a group.`}

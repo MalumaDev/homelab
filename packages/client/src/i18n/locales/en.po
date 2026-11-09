@@ -728,6 +728,10 @@ msgstr "Device"
 msgid "Divider"
 msgstr "Divider"
 
+#: src/views/editor/person-name.tsx
+msgid "document"
+msgstr "document"
+
 #: src/views/editor/editor.tsx
 msgid "Document"
 msgstr "Document"
@@ -1168,6 +1172,7 @@ msgstr "Link copied."
 #: src/shell/sidebar-tree.tsx
 #: src/ui/feedback.tsx
 #: src/views/audit.tsx
+#: src/views/editor/document-link.tsx
 #: src/views/history.tsx
 #: src/views/person-card.tsx
 msgid "Loading…"
@@ -1432,6 +1437,10 @@ msgstr "Owner"
 msgid "People"
 msgstr "People"
 
+#: src/views/editor/editor.tsx
+msgid "People and documents"
+msgstr "People and documents"
+
 #: src/views/comments.tsx
 msgid "People and groups"
 msgstr "People and groups"
@@ -1688,6 +1697,10 @@ msgstr "Restored a version"
 #: src/views/history.tsx
 msgid "restored from version {0}"
 msgstr "restored from version {0}"
+
+#: src/views/editor/document-link.tsx
+msgid "Restricted document"
+msgstr "Restricted document"
 
 #: src/views/sharing.tsx
 msgid "Revoke"

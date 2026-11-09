@@ -187,17 +187,19 @@ export const setLinkTo = (editor: Editor, href: string): void => {
   else chain.setLink({ href: href.trim() }).run()
 }
 
-// A member mentioned where "@" was typed, a space after (FR-C-01).
+// A member mentioned, or a document linked (FR-F-13), where "@" was typed, a space after (FR-C-01).
 export const insertMention = (
   editor: Editor,
   range: Range,
-  person: { readonly id: string; readonly label: string },
+  person: { readonly id: string; readonly label: string; readonly document?: true },
 ): void => {
   editor
     .chain()
     .focus()
     .insertContentAt(range, [
-      { type: 'mention', attrs: { id: person.id, label: person.label } },
+      person.document === true
+        ? { type: 'documentLink', attrs: { id: person.id } }
+        : { type: 'mention', attrs: { id: person.id, label: person.label } },
       { type: 'text', text: ' ' },
     ])
     .run()

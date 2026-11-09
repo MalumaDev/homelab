@@ -202,7 +202,8 @@ export const registerTreeRecorder = (
   // The system's public address, whose document addresses become links between files (FR-C-01).
   origin: string,
 ): GitDocuments => {
-  // A file's links to the collection's documents made addresses in the system, by the files they name.
+  // A file's links to the collection's documents made addresses in the system, by the files they name; a full
+  // address the system's own, from the root.
   const linksIn = async (collectionId: string, path: string, body: string): Promise<string> => {
     const files = await db
       .selectFrom('documents')
@@ -211,6 +212,8 @@ export const registerTreeRecorder = (
       .where('git_path', 'is not', null)
       .execute()
     return rewriteLinks(body, (destination) => {
+      const address = documentLinkOf(destination, origin)
+      if (address !== undefined) return `/documents/${address.id}${address.fragment}`
       const named = fileOf(path, destination)
       const found =
         named === undefined ? undefined : files.find((each) => each.git_path === named.path)
@@ -419,6 +422,7 @@ export const registerTreeRecorder = (
     }
     const writingFor = (path: string) => ({
       addressOf: (id: string) => members.find((member) => member.id === id)?.email ?? undefined,
+      titleOf: (id: string) => laid.find((each) => each.id === id)?.title,
       pathOf: (id: string) => {
         const found = assetPath(id)
         return found === undefined
@@ -450,10 +454,11 @@ export const registerTreeRecorder = (
             : relinked(bodyOf(old), document.path)
       const linkedBody = rewriteLinks(body, (destination) => {
         const address = documentLinkOf(destination, origin)
+        // A document the repository does not hold is its full address (AC-F-13-3).
         if (address !== undefined) {
           const target = laidPath.get(address.id)
           return target === undefined
-            ? undefined
+            ? `${origin}/documents/${address.id}${address.fragment}`
             : `${fileLink(document.path, target)}${address.fragment}`
         }
         const named = previous === null ? undefined : fileOf(previous, destination)

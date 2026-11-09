@@ -12,6 +12,7 @@ import { gitProfile, type Profile } from '@homelab/editor-schema/profiles'
 import type { HocuspocusProvider } from '@hocuspocus/provider'
 import { useLingui } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import type { Editor } from '@tiptap/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ApiError } from '../api/api.ts'
@@ -20,6 +21,8 @@ import { DocBar } from '../views/editor/docbar.tsx'
 import { sizeText } from '../views/address.ts'
 import type { Uploading } from '../views/editor/attachments.ts'
 import { DocumentEditor, type Person } from '../views/editor/editor.tsx'
+import { LinkLabel, type LinkedDocuments } from '../views/editor/document-link.tsx'
+import { documentHref } from '../views/sharing-data.ts'
 import { resolveOverlap, type OverlapChoice } from '../views/editor/overlap.ts'
 import { MergePanel, OverlapNotice } from '../views/overlaps.tsx'
 import { CommentsRail } from '../views/comments.tsx'
@@ -61,6 +64,35 @@ const findPeople = async (query: string): Promise<readonly Person[]> => {
   ]
 }
 
+// Documents found by part of their title for a link by "@" (FR-F-13): only those the member may read.
+const findDocuments = async (query: string): Promise<readonly Person[]> =>
+  (await api.search({ title: query })).results.map((result) => ({
+    id: result.id,
+    label: result.title,
+    document: true,
+  }))
+
+// A linked document's label from the query its own page reads, so a rename shows at once (AC-F-13-2); one the
+// member may not read, or gone, is restricted.
+const LinkedLabel = ({ id }: { readonly id: string }) => {
+  const found = useQuery({
+    queryKey: ['document', id],
+    queryFn: async () => api.document(id),
+    retry: false,
+  })
+  return (
+    <LinkLabel
+      shown={
+        found.isError
+          ? null
+          : found.data === undefined
+            ? undefined
+            : { title: found.data.title, icon: found.data.icon }
+      }
+    />
+  )
+}
+
 // A heading counts as being read once its top has passed this far down the window, in pixels: the rail's own top.
 const readingLine = 40
 
@@ -93,6 +125,16 @@ export const DocumentEditorContainer = ({
   // among their inputs.
   const user = useMemo(() => ({ name: me.name, color: cursorColour(me.id) }), [me.name, me.id])
   const collab = useCollab(documentId, user)
+  const navigate = useNavigate()
+  const linked = useMemo<LinkedDocuments>(
+    () => ({
+      Label: LinkedLabel,
+      open: (id) => {
+        void navigate({ to: documentHref(id) })
+      },
+    }),
+    [navigate],
+  )
   const collaboration = useMemo(
     () => (collab.provider === undefined ? undefined : { provider: collab.provider, user }),
     [collab.provider, user],
@@ -347,6 +389,8 @@ export const DocumentEditorContainer = ({
           document={collab.document}
           readOnly={collab.readOnly}
           findPeople={findPeople}
+          findDocuments={findDocuments}
+          linked={linked}
           uploading={uploading}
           profile={profile}
           onEditor={onEditor}
