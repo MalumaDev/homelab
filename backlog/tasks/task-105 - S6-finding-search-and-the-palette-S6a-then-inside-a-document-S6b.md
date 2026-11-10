@@ -1,10 +1,10 @@
 ---
 id: TASK-105
 title: 'S6: finding, search and the palette (S6a), then inside a document (S6b)'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-22 15:44'
-updated_date: '2026-11-06 15:52'
+updated_date: '2026-11-10 09:21'
 labels: []
 dependencies: []
 ordinal: 205000

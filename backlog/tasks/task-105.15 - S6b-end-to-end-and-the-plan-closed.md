@@ -1,9 +1,10 @@
 ---
 id: TASK-105.15
 title: S6b end to end and the plan closed
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-09 11:23'
+updated_date: '2026-11-10 09:16'
 labels: []
 dependencies: []
 parent_task_id: TASK-105
