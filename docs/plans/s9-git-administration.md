@@ -1,6 +1,6 @@
 # S9: git sync and administration
 
-Status: Proposed 2026-11-10, awaiting the owner. Task: task-108.
+Status: Approved by the owner 2026-11-10 with its five proposals as written. Task: task-108 (S9a's subtasks task-108.1 to task-108.11).
 
 The ninth slice of [implementation-plan.md](implementation-plan.md): a collection, or one document's subtree, is bound
 to a branch of an external git repository; every version recorded in it is pushed there, and what changes there is
