@@ -44,8 +44,8 @@ in on a timer, only on the host's call and on request (FR-G-03).
 ## Criteria
 
 In S9a: AC-G-01-1, AC-G-01-2, AC-G-01-3, AC-G-02-1 (the member's commit), AC-G-03-1, AC-G-03-2, AC-G-03-3, AC-G-04-1,
-AC-G-04-2, AC-G-05-1, AC-G-06-1, AC-G-17-1, AC-G-18-1, AC-F-01-2 (the synced repository), and the criterion of
-FR-G-01 that step 1 adds.
+AC-G-04-2, AC-G-05-1, AC-G-06-1, AC-G-17-1, AC-G-18-1, AC-F-01-2 (the synced repository), and AC-G-01-4, which
+step 1 adds (AC-G-02-2, an agent's commit, with S8).
 
 Every new endpoint joins the authorisation matrix (NFR-015) with the roles of S2a.
 
@@ -70,7 +70,7 @@ Linux only, in the container, as AC-NFR-014-2's test is (task-70.15).
 | 2 | **A decision**: syncing with a remote through the git command line: credentials never in an argument or a URL (a token through `GIT_ASKPASS`, a key through `GIT_SSH_COMMAND` with strict host-key checking and the approved hosts as its only known hosts), AES-256-GCM with the key file, the host's call authenticated as GitHub, GitLab and Gitea send it, a bound folder's history joined by one merge, pushes retried; checked at sources | (decision) | — | Accepted by the owner |
 | 3 | **Credentials on the server**: a member's HTTPS tokens and SSH keys, named, encrypted, never returned; renamed, shared with groups and members, unshared, deleted (listing the bindings it stops first) | `credentials.test.ts` AC-G-18-1, AC-G-04-1 | AC-G-18-1, AC-G-04-1 (server) | The matrix |
 | 4 | **Trusted SSH hosts**: an administrator scans a host, sees its SHA-256 fingerprints, approves or removes it; a connection to a host not approved or whose key changed is refused | `ssh-hosts.test.ts` AC-G-05-1 (Linux) | AC-G-05-1 | The matrix |
-| 5 | **Bindings on the server**: bind a shared git collection, a subtree of a database collection (its documents become the folder's files) or a personal collection by its owner (created in git, refused today); not nested; one side empty; change repository, branch, folder and credential; remove a subtree's, its documents staying | `bindings.test.ts` AC-G-01-1 to AC-G-01-3, step 1's criterion, AC-G-06-1 | Those, AC-F-01-2 | The matrix; the audit |
+| 5 | **Bindings on the server**: bind a shared git collection, a subtree of a database collection (its documents become the folder's files) or a personal collection by its owner (created in git, refused today); not nested; one side empty; change repository, branch, folder and credential; remove a subtree's, its documents staying | `bindings.test.ts` AC-G-01-1 to AC-G-01-4, AC-G-06-1 | Those, AC-F-01-2 | The matrix; the audit |
 | 6 | **Push**: every version recorded in a bound part pushed, with the member as author, their own credential or the binding's; a refused push kept and retried, its error kept | `push.test.ts` AC-G-02-1, AC-G-04-2 | AC-G-02-1, AC-G-04-2 | — |
 | 7 | **Bring in**: the host's call with the binding's secret, "Check now" for whoever may read the part, one check at a time, none within a minute of the last, merged as FR-C-06 | `pull.test.ts` AC-G-03-1 to AC-G-03-3 | Those | The matrix |
 | 8 | **The git mark** as the prototype: wherever a bound part is listed or open, its details (more for an administrator), "Check for updates now" with its wait | Stories of each state | AC-G-17-1 | Stories with axe; the catalogue republished |
@@ -90,3 +90,4 @@ Linux only, in the container, as AC-NFR-014-2's test is (task-70.15).
 
 | Step | RED | GREEN |
 |---|---|---|
+| 1 | (documents) | 2026-11-10: OQ-034 resolved (the system's administrators bind shared collections); FR-G-01 says one side empty and the history never rewritten, AC-G-01-4; AC-G-02-1 two members' commits, AC-G-02-2 an agent's, with FR-G-15, in S8's row; `tools/doclint.py trace` regenerated |

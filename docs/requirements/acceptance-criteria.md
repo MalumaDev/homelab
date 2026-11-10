@@ -647,8 +647,16 @@ binding it is refused.
 **AC-G-01-3 (FR-G-01)** Given a bound subtree, when an administrator changes its branch, then the next
 sync uses the new branch; when they remove the binding, then its documents stay in the system, unbound.
 
-**AC-G-02-1 (FR-G-02)** Given a bound collection, when a member and then an agent record versions, then
-the repository receives two commits, authored by the member and by the agent for its member.
+**AC-G-01-4 (FR-G-01)** Given a repository whose folder holds files, when an administrator binds a part with no
+documents to it, then the files are the part's documents; when they bind a part with documents to it, then it is
+refused, saying both hold some; given an empty folder, then the part's documents are pushed as its files; either way
+the branch's earlier commits are still in its history.
+
+**AC-G-02-1 (FR-G-02)** Given a bound collection, when two members record a version each, then the repository
+receives two commits, each authored by its member.
+
+**AC-G-02-2 (FR-G-02, FR-G-09)** Given a bound collection, when an agent records a version, then the repository
+receives a commit authored by the agent for its member.
 
 **AC-G-03-1 (FR-G-03)** Given a file changed in the repository, when the git host calls with the
 binding's secret, then the change is in the system; when it calls with a wrong secret, then it is
