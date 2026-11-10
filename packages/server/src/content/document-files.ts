@@ -176,6 +176,18 @@ export const rewriteLinks = (
     return `](${/[\s()]/.test(changed) ? `<${changed}>` : changed}${title})`
   })
 
+// A link by "@" (FR-F-13) whose destination names a document, shown with its title as `titleOf` gives it.
+const atLink = /\[@([^\]\n]*)\]\((<[^>\n]*>|[^)\s]+)\)/g
+
+export const retitleLinks = (
+  text: string,
+  titleOf: (destination: string) => string | undefined,
+): string =>
+  text.replaceAll(atLink, (whole, _label: string, raw: string) => {
+    const title = titleOf(raw.startsWith('<') ? raw.slice(1, -1) : raw)
+    return title === undefined ? whole : `[@${title.replaceAll(/[[\]]/g, '')}](${raw})`
+  })
+
 // A file name in a link: what would end the link or be read as an escape written as one.
 export const linkName = (name: string): string =>
   name.replaceAll(

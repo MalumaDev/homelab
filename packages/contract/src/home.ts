@@ -20,6 +20,10 @@ export const home = z.object({
 
 export const pin = z.object({ pinned: z.boolean() })
 
+// The documents linking to one, those the member may read (FR-F-14).
+export const linkedFrom = z.object({ documents: z.array(homeDocument).readonly() })
+
 export type HomeDocument = z.infer<typeof homeDocument>
 export type Home = z.infer<typeof home>
 export type Pin = z.infer<typeof pin>
+export type LinkedFrom = z.infer<typeof linkedFrom>

@@ -1,8 +1,9 @@
 // A member's home (components.md `together`; FR-E-12, FR-E-13): their pins, the documents they viewed most
 // recently and those they created most recently, each left out once they may no longer read it, a trashed one
-// or a template too. A view is recorded when a member reads a document's page; the newest 50 are kept.
+// or a template too; by the same rule, the documents linking to one (FR-F-14). A view is recorded when a member
+// reads a document's page; the newest 50 are kept.
 import { errorResponse } from '@homelab/contract/errors'
-import { home as homeView, pin, type HomeDocument } from '@homelab/contract/home'
+import { home as homeView, linkedFrom, pin, type HomeDocument } from '@homelab/contract/home'
 import type { FastifyRequest } from 'fastify'
 import { sql, type Kysely } from 'kysely'
 import { z } from 'zod'
@@ -153,6 +154,27 @@ export const registerHome = (
         .where('document_id', '=', request.params.id)
         .execute()
       return reply.code(204).send(null)
+    },
+  )
+
+  // The documents linking to one the member may read, those they may read too, by title (FR-F-14, AC-F-14-1).
+  app.get(
+    '/api/documents/:id/links',
+    { schema: { params: byId, response: { 200: linkedFrom, default: errorResponse } } },
+    async (request, _reply) => {
+      const member = await located(request, request.params.id)
+      const from = await db
+        .selectFrom('document_links')
+        .select('from_id')
+        .where('to_id', '=', request.params.id)
+        .where('from_id', '!=', request.params.id)
+        .execute()
+      const documents = await readable(
+        member,
+        from.map((row) => row.from_id),
+        Number.MAX_SAFE_INTEGER,
+      )
+      return { documents: documents.toSorted((a, b) => a.title.localeCompare(b.title)) }
     },
   )
 

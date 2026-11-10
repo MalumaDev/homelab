@@ -492,6 +492,7 @@ msgid "Close navigation"
 msgstr "Chiudi la navigazione"
 
 #: src/views/comments.tsx
+#: src/views/linked-from.tsx
 #: src/views/outline.tsx
 msgid "Close panel"
 msgstr "Chiudi il pannello"
@@ -1169,6 +1170,11 @@ msgstr "Indirizzo del link"
 msgid "Link copied."
 msgstr "Link copiato."
 
+#: src/views/editor/docbar.tsx
+#: src/views/linked-from.tsx
+msgid "Linked from"
+msgstr "Collegato da"
+
 #: src/shell/sidebar-tree.tsx
 #: src/ui/feedback.tsx
 #: src/views/audit.tsx
@@ -1279,6 +1285,10 @@ msgstr "Nessun colore"
 #: src/views/comments.tsx
 msgid "No comments yet."
 msgstr "Ancora nessun commento."
+
+#: src/views/linked-from.tsx
+msgid "No document links to this one yet."
+msgstr "Nessun documento collega ancora a questo."
 
 #: src/views/audit.tsx
 msgid "No entries match these filters."

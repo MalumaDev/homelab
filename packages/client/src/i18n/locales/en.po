@@ -492,6 +492,7 @@ msgid "Close navigation"
 msgstr "Close navigation"
 
 #: src/views/comments.tsx
+#: src/views/linked-from.tsx
 #: src/views/outline.tsx
 msgid "Close panel"
 msgstr "Close panel"
@@ -1169,6 +1170,11 @@ msgstr "Link address"
 msgid "Link copied."
 msgstr "Link copied."
 
+#: src/views/editor/docbar.tsx
+#: src/views/linked-from.tsx
+msgid "Linked from"
+msgstr "Linked from"
+
 #: src/shell/sidebar-tree.tsx
 #: src/ui/feedback.tsx
 #: src/views/audit.tsx
@@ -1279,6 +1285,10 @@ msgstr "No colour"
 #: src/views/comments.tsx
 msgid "No comments yet."
 msgstr "No comments yet."
+
+#: src/views/linked-from.tsx
+msgid "No document links to this one yet."
+msgstr "No document links to this one yet."
 
 #: src/views/audit.tsx
 msgid "No entries match these filters."

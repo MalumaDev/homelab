@@ -1,10 +1,11 @@
 // The indexer (decision-27 point 4): the documents marked by the index's triggers, indexed outside the request
-// that changed them, from what is stored (every store while a document is edited, HOMELAB_COLLAB_DEBOUNCE_MS).
+// that changed them, from what is stored (every store while a document is edited, HOMELAB_COLLAB_DEBOUNCE_MS);
+// with them, the documents each links to (FR-F-14).
 import type { FastifyInstance } from 'fastify'
 import { sql, type Kysely } from 'kysely'
 import { contentOf } from '../content/document-content.ts'
 import type { DB } from '../storage/database-types.ts'
-import { documentText } from './document-text.ts'
+import { documentText, linkedDocuments } from './document-text.ts'
 import { stems } from './words.ts'
 
 const batch = 100
@@ -35,7 +36,15 @@ const indexOne = async (trx: Kysely<DB>, id: string): Promise<void> => {
     .where('document_id', '=', id)
     .orderBy('tag')
     .execute()
-  const read = documentText(contentOf(row, () => undefined))
+  const content = contentOf(row, () => undefined)
+  const read = documentText(content)
+  await trx.deleteFrom('document_links').where('from_id', '=', id).execute()
+  const linked = [...linkedDocuments(content)]
+  if (linked.length > 0)
+    await trx
+      .insertInto('document_links')
+      .values(linked.map((to) => ({ from_id: id, to_id: to })))
+      .execute()
   const title = stems(row.title)
   const text = stems(read)
   const tagged = stems(tags.map((each) => each.tag).join(' '))

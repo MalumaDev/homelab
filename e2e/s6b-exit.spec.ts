@@ -13,6 +13,20 @@ const accessible = async (page: Page): Promise<void> => {
   expect(result.violations.map((violation) => violation.id)).toEqual([])
 }
 
+// Lines pasted where the cursor is, each a paragraph, through the editor's own paste (ProseMirror's `pasteText`,
+// which Tiptap's element holds): typed one by one, 90 lines passed the test's time on WebKit under the full gate,
+// and Firefox ignores a paste event made by a script (task-105.16).
+const pasted = async (page: Page, lines: readonly string[]): Promise<void> =>
+  page.getByRole('textbox', { name: 'Document' }).evaluate((element, text) => {
+    const held: unknown = Reflect.get(element, 'editor')
+    const view: unknown =
+      typeof held === 'object' && held !== null ? Reflect.get(held, 'view') : undefined
+    if (typeof view !== 'object' || view === null) throw new Error('no editor on the text')
+    const paste: unknown = Reflect.get(view, 'pasteText')
+    if (typeof paste !== 'function') throw new Error('no paste on the editor')
+    Reflect.apply(paste, view, [text])
+  }, lines.join('\n'))
+
 // A document made from the collection's page, its title given.
 const newDocument = async (page: Page, collection: string, title: string): Promise<void> => {
   await page.goto(collection)
@@ -39,13 +53,18 @@ test('AC-F-07-1 AC-F-07-2 AC-F-09-1 a document’s outline follows the reading a
   await test.step('headings typed in the text appear in the outline', async () => {
     await page.getByRole('textbox', { name: 'Document' }).click()
     const words = Array.from({ length: 30 }, (_, line) => `Line ${String(line)} of the steps.`)
-    for (const heading of ['Before tagging', 'Steps', 'If something goes wrong']) {
+    for (const [index, heading] of [
+      'Before tagging',
+      'Steps',
+      'If something goes wrong',
+    ].entries()) {
       await page.keyboard.type(`## ${heading}`)
       await page.keyboard.press('Enter')
-      for (const line of words) {
-        await page.keyboard.insertText(line)
-        await page.keyboard.press('Enter')
-      }
+      await pasted(page, words)
+      // In, then the cursor at the text's end, where the next heading goes.
+      await expect(page.getByText('Line 29 of the steps.')).toHaveCount(index + 1)
+      await page.keyboard.press('ControlOrMeta+End')
+      await page.keyboard.press('Enter')
     }
     await expect(page.getByText('Saved')).toBeVisible({ timeout: 15_000 })
     await page.getByRole('button', { name: 'Outline' }).click()

@@ -30,7 +30,7 @@ export const readingAt = (tops: readonly number[], line: number): number | undef
 
 // Values the outline needs that are not words of the interface (frontend.md: the translation lint checks every
 // word of the views).
-export const rails = { comments: 'comments', outline: 'outline' } as const
+export const rails = { comments: 'comments', outline: 'outline', linked: 'linked' } as const
 export type Rail = (typeof rails)[keyof typeof rails]
 export const readingMark = { 'aria-current': 'location' } as const
 

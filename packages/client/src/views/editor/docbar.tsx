@@ -2,12 +2,14 @@
 // the member may no longer write (FR-C-12), and who else is here, agents marked as such (FR-C-04); in a git
 // collection, a check for changes made outside now (FR-C-06, decision-25 point 9); the comments rail opened
 // and closed, with how many open threads there are (FR-E-01); the outline's, beside it (FR-F-07); the find bar's
-// before them (FR-F-09). A view.
+// before them (FR-F-09); the documents linking to this one, with how many, between the outline and the comments
+// (FR-F-14). A view.
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
   Bot,
   Check,
   CloudOff,
+  Link2,
   Lock,
   ListTree,
   LoaderCircle,
@@ -45,9 +47,14 @@ interface DocBarProps {
   }
   readonly outline?: { readonly open: boolean; readonly onToggle: (open: boolean) => void }
   readonly find?: { readonly open: boolean; readonly onToggle: (open: boolean) => void }
+  readonly linked?: {
+    readonly count: number
+    readonly open: boolean
+    readonly onToggle: (open: boolean) => void
+  }
 }
 
-export const DocBar = ({ status, others, check, comments, outline, find }: DocBarProps) => {
+export const DocBar = ({ status, others, check, comments, outline, find, linked }: DocBarProps) => {
   const { t } = useLingui()
   const said: Readonly<Record<SaveStatus, ReactNode>> = {
     opening: (
@@ -138,11 +145,21 @@ export const DocBar = ({ status, others, check, comments, outline, find }: DocBa
           <Trans>Outline</Trans>
         </ToggleButton>
       )}
+      {linked === undefined ? null : (
+        <ToggleButton
+          isSelected={linked.open}
+          onChange={linked.onToggle}
+          className={`${quiet} aria-pressed:bg-selection aria-pressed:text-ink ${check === undefined && outline === undefined && find === undefined ? 'ms-auto' : ''}`}
+        >
+          <Link2 size={14} aria-hidden />
+          <Trans>Linked from</Trans> {linked.count}
+        </ToggleButton>
+      )}
       {comments === undefined ? null : (
         <ToggleButton
           isSelected={comments.open}
           onChange={comments.onToggle}
-          className={`${quiet} aria-pressed:bg-selection aria-pressed:text-ink ${check === undefined && outline === undefined && find === undefined ? 'ms-auto' : ''}`}
+          className={`${quiet} aria-pressed:bg-selection aria-pressed:text-ink ${check === undefined && outline === undefined && find === undefined && linked === undefined ? 'ms-auto' : ''}`}
         >
           <MessageSquare size={14} aria-hidden />
           <Trans>Comments</Trans> {comments.count}
