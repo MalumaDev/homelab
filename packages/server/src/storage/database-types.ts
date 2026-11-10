@@ -95,6 +95,11 @@ export interface CommentThreads {
   resolved_by: string | null;
 }
 
+export interface DocumentLinks {
+  from_id: string;
+  to_id: string;
+}
+
 export interface Documents {
   body: Generated<string>;
   collection_id: string;
@@ -333,6 +338,7 @@ export interface DB {
   comment_reactions: CommentReactions;
   comment_threads: CommentThreads;
   comments: Comments;
+  document_links: DocumentLinks;
   document_tags: DocumentTags;
   documents: Documents;
   invitation_leaves: InvitationLeaves;

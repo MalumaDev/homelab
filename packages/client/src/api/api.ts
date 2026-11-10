@@ -37,7 +37,7 @@ import type { AuditFilters, AuditList } from '@homelab/contract/audit'
 import type { Passage, ReactionKind, Thread, ThreadList } from '@homelab/contract/comments'
 import type { NotificationList, Subscription } from '@homelab/contract/notifications'
 import type { PersonCard } from '@homelab/contract/people'
-import type { Home, Pin } from '@homelab/contract/home'
+import type { Home, LinkedFrom, Pin } from '@homelab/contract/home'
 import type { SearchQuery, SearchResults } from '@homelab/contract/search'
 import type {
   OwnerRequest,
@@ -326,6 +326,9 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<Pin>('GET', `/api/documents/${id(documentId)}/pin`),
     pin: async (documentId: string, pinning: boolean) =>
       request<undefined>(pinning ? 'PUT' : 'DELETE', `/api/documents/${id(documentId)}/pin`),
+    // The documents linking to one, those the member may read (FR-F-14).
+    linkedFrom: async (documentId: string) =>
+      request<LinkedFrom>('GET', `/api/documents/${id(documentId)}/links`),
     // A person's card, with their role in the collection the member is in (FR-E-15).
     person: async (memberId: string, collectionId?: string) =>
       request<PersonCard>(

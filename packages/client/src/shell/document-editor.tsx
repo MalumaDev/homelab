@@ -37,6 +37,7 @@ import {
   type Rail,
 } from '../views/editor/outline.ts'
 import { OutlineRail } from '../views/outline.tsx'
+import { LinkedFromRail } from '../views/linked-from.tsx'
 import { FindBar } from '../views/find-bar.tsx'
 import {
   find,
@@ -135,6 +136,11 @@ export const DocumentEditorContainer = ({
     }),
     [navigate],
   )
+  // The documents linking to this one (FR-F-14).
+  const linkedFrom = useQuery({
+    queryKey: ['links', documentId],
+    queryFn: async () => api.linkedFrom(documentId),
+  })
   const collaboration = useMemo(
     () => (collab.provider === undefined ? undefined : { provider: collab.provider, user }),
     [collab.provider, user],
@@ -320,6 +326,13 @@ export const DocumentEditorContainer = ({
             else closeFind()
           },
         }}
+        linked={{
+          count: linkedFrom.data?.documents.length ?? 0,
+          open: rail === rails.linked,
+          onToggle: (shown) => {
+            setRail(shown ? rails.linked : undefined)
+          },
+        }}
         outline={{
           open: rail === rails.outline,
           onToggle: (shown) => {
@@ -406,6 +419,14 @@ export const DocumentEditorContainer = ({
             onGo={(at) => {
               if (made !== undefined) showHeading(made, at)
             }}
+            onClose={() => {
+              setRail(undefined)
+            }}
+          />
+        )}
+        {rail !== rails.linked || (resolving && open !== undefined) ? null : (
+          <LinkedFromRail
+            documents={linkedFrom.data?.documents ?? []}
             onClose={() => {
               setRail(undefined)
             }}

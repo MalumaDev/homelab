@@ -118,4 +118,24 @@ describe('links between documents in a git collection', { timeout: 20_000 }, () 
     expect(read).toContain(`<documentlink id="${setup}"`)
     expect(read).toContain(`<documentlink id="${open}"`)
   })
+
+  test('AC-F-13-3 the linked document renamed, the file linking to it by @ shows its new title and path, in the same commit', async () => {
+    const { as, call, connect, guide, setup, repository, committed } = await setUp()
+    const editing = await connect('sub-writer', guide)
+    atLinked(editing.doc, setup)
+    await eventually(() => editing.provider.unsyncedChanges === 0)
+    editing.provider.destroy()
+    await committed('Edit: Guide')
+    const file = () => readFileSync(join(repository, 'docs', 'Guide.md'), 'utf8')
+    expect(file()).toContain('[@Setup](Setup.md)')
+    await call(as('sub-writer'), 'PUT', `/api/documents/${setup}/title`, { title: 'Install' })
+    // One commit: the renamed file and the file linking to it.
+    const last = () =>
+      execFileSync('git', ['-C', repository, 'log', '-1', '--name-only', '--format=%s'], {
+        encoding: 'utf8',
+      })
+    await eventually(() => last().includes('docs/Install.md'), 10_000)
+    expect(last()).toContain('docs/Guide.md')
+    expect(file()).toContain('[@Install](Install.md)')
+  })
 })

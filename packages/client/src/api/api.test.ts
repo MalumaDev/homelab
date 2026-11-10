@@ -64,6 +64,7 @@ describe('the api module', () => {
       'invitations',
       'invite',
       'leave',
+      'linkedFrom',
       'me',
       'notifications',
       'orderCollections',

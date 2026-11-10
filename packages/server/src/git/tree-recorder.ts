@@ -31,6 +31,7 @@ import {
   linkName,
   markdown,
   parseFile,
+  retitleLinks,
   rewriteLinks,
   toGitBody,
   uniqueNames,
@@ -468,7 +469,14 @@ export const registerTreeRecorder = (
           ? undefined
           : `${fileLink(document.path, target)}${named.fragment}`
       })
-      const text = document.text(linkedBody)
+      // A link by "@" to a document of the repository shows its title as it is now (AC-F-13-3).
+      const titledBody = retitleLinks(linkedBody, (destination) => {
+        const named = fileOf(document.path, destination)
+        return named === undefined
+          ? undefined
+          : laid.find((each) => each.path === named.path)?.title
+      })
+      const text = document.text(titledBody)
       writes.push([document.path, text])
       if (previous === null || old === undefined) said.push(`Create: ${document.title}`)
       else if (previous !== document.path) {

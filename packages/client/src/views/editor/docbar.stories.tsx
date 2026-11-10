@@ -136,3 +136,16 @@ export const FindOutlineAndComments: Story = {
     await expect(args.find?.onToggle).toHaveBeenCalledWith(true)
   },
 }
+
+export const LinkedFrom: Story = {
+  name: 'AC-F-14-1 the bar opens the documents linking to this one, with how many there are',
+  args: {
+    outline: { open: false, onToggle: fn<(open: boolean) => void>() },
+    linked: { count: 2, open: false, onToggle: fn<(open: boolean) => void>() },
+    comments: { count: 0, open: false, onToggle: fn<(open: boolean) => void>() },
+  },
+  play: async ({ args, canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Linked from 2' }))
+    await expect(args.linked?.onToggle).toHaveBeenCalledWith(true)
+  },
+}
