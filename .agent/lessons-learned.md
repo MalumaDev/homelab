@@ -271,3 +271,12 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   the upgrade's message. History was left as it is, the next commit naming where the step went.
 - **Rule:** after a failed gate, `git status --short` before the next commit; a commit that must hold only some
   files starts from `git restore --staged .` and stages those by path.
+
+## L-029 Text an end-to-end test needs is pasted, not typed (2026-11-10)
+
+- **What happened:** S6b's exit typed 90 lines one by one; under the full gate WebKit desktop took 49 s to 60 s of
+  its 90 s, then twice more than 90 s, while it passed alone (24 s). A paste event made by a script works in
+  Chromium and WebKit but Firefox ignores it. Pasting through the editor's own `view.pasteText` takes 15 s, the same
+  in every browser (task-105.16).
+- **Rule:** an end-to-end test types only what it checks being typed (an input rule, a menu by `@` or `/`); text it
+  merely needs is pasted through the editor. And a document opened is typed in only once it says Saved.

@@ -1,10 +1,10 @@
 ---
 id: TASK-105.16
 title: S6b's exit test types its text fast enough on WebKit under the full gate
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-10 07:56'
-updated_date: '2026-11-10 07:59'
+updated_date: '2026-11-10 08:23'
 labels:
   - bug
 dependencies: []

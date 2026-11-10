@@ -1,9 +1,11 @@
-// S6b's exit (docs/plans/s6-finding.md, S6b step 7), written as its steps arrive: inside a document, its outline
-// follows the reading and goes to a heading, its words are found and replaced, and its previous and next sibling are
-// offered; a compact layout is remembered. On every browser and size, with an accessibility check and no content security policy violation.
+// S6b's exit (docs/plans/s6-finding.md, S6b step 7): inside a document, its outline follows the reading and goes to a
+// heading, its words are found and replaced, and its previous and next sibling are offered; a compact layout is
+// remembered; an editor links to a document by "@" and part of its title, never one they may not read, and the link
+// opens it; a document lists the documents linking to it that the member may read, never another. On every browser
+// and size, with an accessibility check and no content security policy violation.
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
-import { created, newCollection } from './home.ts'
+import { created, newCollection, signedIn } from './home.ts'
 import { test } from './policy.ts'
 
 const accessible = async (page: Page): Promise<void> => {
@@ -144,4 +146,143 @@ test('AC-F-10-1 a compact layout chosen in the account menu is still compact whe
   await accessible(page)
   await choose('Comfortable')
   await expect(page.locator('html')).not.toHaveAttribute('data-density', /./)
+})
+
+// A personal collection made from the sidebar: its address.
+const collectionOf = async (page: Page, name: string): Promise<string> => {
+  await newCollection(page)
+  await page.getByLabel('Name').fill(name)
+  await page.getByRole('button', { name: 'Create collection' }).click()
+  return created(page, name)
+}
+
+// The documents linking to the one at `address`, once the bar counts `count` of them (written as each linking document
+// is indexed, within seconds): the links of its rail, opened once the document is ready.
+const linkedFrom = async (page: Page, address: string, title: string, count: number) => {
+  const button = page.getByRole('button', { name: /^Linked from/ })
+  await expect(async () => {
+    await page.goto(address)
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+    await expect(button).toHaveText(`Linked from ${String(count)}`, { timeout: 2000 })
+  }).toPass({ timeout: 30_000 })
+  // Ready: stored for an editor, read-only for a reader.
+  await expect(page.getByText(/^(Saved|Read-only)$/)).toBeVisible({ timeout: 15_000 })
+  await button.click()
+  const rail = page.getByRole('complementary', { name: 'Linked from' })
+  await expect(rail).toBeVisible()
+  return rail.getByRole('link')
+}
+
+// A link by "@" to the document titled `title`, chosen from the list offered for `own`, which never offers `hidden`.
+const linkTo = async (page: Page, own: string, title: string, hidden: string): Promise<void> => {
+  await page.getByRole('textbox', { name: 'Document' }).click()
+  await page.keyboard.type(`See @${own}`)
+  const list = page.getByRole('listbox', { name: 'People and documents' })
+  const offered = list.getByRole('option', { name: `${title} document` })
+  await expect(offered).toBeVisible()
+  // The list as the server answered, the one not readable never in it.
+  await expect(list.getByRole('option', { name: new RegExp(hidden) })).toHaveCount(0)
+  await offered.click()
+  await expect(list).toBeHidden()
+  await expect(
+    page.getByRole('textbox', { name: 'Document' }).getByRole('link', { name: title }),
+  ).toBeVisible()
+  await expect(page.getByText('Saved')).toBeVisible({ timeout: 15_000 })
+}
+
+// Each member in a browser of their own, as the project sets it up.
+const it = test.extend<{ readonly member: (account: string) => Promise<Page> }>({
+  member: async ({ browser, watch }, provide, testInfo) => {
+    const { baseURL, viewport, userAgent } = testInfo.project.use
+    await provide(async (account) => {
+      const context = await browser.newContext({
+        ...(baseURL === undefined ? {} : { baseURL }),
+        ...(viewport === undefined ? {} : { viewport }),
+        ...(userAgent === undefined ? {} : { userAgent }),
+      })
+      await watch(context)
+      const page = await context.newPage()
+      await page.goto('/')
+      await page.getByRole('button', { name: account }).click()
+      await signedIn(page)
+      return page
+    })
+  },
+})
+
+// Two tests in their order, each within its own time (WebKit at desktop size, under the full gate, took more than one
+// test's time for both): the second starts from what the first made.
+it.describe('links by @ and the documents linking to one', () => {
+  it.describe.configure({ mode: 'serial' })
+  // A word only this run writes, as every project shares the server.
+  const own = `zq${Array.from({ length: 10 }, () => 'abcdefghijklmnopqrstuvwxyz'.charAt(Math.floor(Math.random() * 26))).join('')}`
+  const target = `Target ${own}`
+  const hidden = `Hidden ${own}`
+  const made = { brunos: '', guides: '', target: '' }
+
+  it('AC-F-13-1 an editor links by @ to documents she may read, never to one she may not; the link opens it', async ({
+    member,
+  }) => {
+    it.slow()
+    const ada = await member('Ada Example')
+    const bruno = await member('Bruno Example')
+    made.brunos = await collectionOf(bruno, `Bruno ${own}`)
+    await newDocument(bruno, made.brunos, hidden)
+    made.guides = await collectionOf(ada, `Guides ${own}`)
+    await newDocument(ada, made.guides, target)
+    made.target = new URL(ada.url()).pathname
+    for (const title of [`Alpha ${own}`, `Beta ${own}`]) {
+      await newDocument(ada, made.guides, title)
+      await linkTo(ada, own, target, hidden)
+    }
+    await accessible(ada)
+    await ada.getByRole('textbox', { name: 'Document' }).getByRole('link', { name: target }).click()
+    await expect(ada.getByRole('heading', { level: 1, name: target })).toBeVisible()
+  })
+
+  it('AC-F-14-1 a document lists those linking to it that the member may read, never another', async ({
+    member,
+  }) => {
+    it.slow()
+    const ada = await member('Ada Example')
+    const bruno = await member('Bruno Example')
+
+    await it.step(
+      'a member who may read the document links to it from a document of his own',
+      async () => {
+        await ada.goto(made.guides)
+        await ada.getByRole('button', { name: 'Invite' }).click()
+        await ada.getByRole('combobox', { name: 'Add people or groups' }).first().fill('Bruno')
+        await ada.getByRole('option', { name: 'Bruno Example' }).click()
+        await expect(ada.getByRole('dialog').getByText('Waiting for an answer')).toBeVisible()
+        await bruno.goto('/')
+        await bruno
+          .getByRole('listitem')
+          .filter({ hasText: `invites you to read Guides ${own}` })
+          .getByRole('button', { name: 'Accept' })
+          .click()
+        await bruno.goto(made.brunos)
+        await bruno.getByRole('link', { name: hidden }).click()
+        await expect(bruno.getByRole('heading', { level: 1, name: hidden })).toBeVisible()
+        await expect(bruno.getByText('Saved')).toBeVisible({ timeout: 15_000 })
+        await linkTo(bruno, own, target, `Nothing ${own}`)
+      },
+    )
+
+    await it.step(
+      'the document lists those linking to it each member may read, never another',
+      async () => {
+        await expect(await linkedFrom(ada, made.target, target, 2)).toHaveText([
+          `Alpha ${own}`,
+          `Beta ${own}`,
+        ])
+        await accessible(ada)
+        await expect(await linkedFrom(bruno, made.target, target, 3)).toHaveText([
+          `Alpha ${own}`,
+          `Beta ${own}`,
+          hidden,
+        ])
+      },
+    )
+  })
 })
