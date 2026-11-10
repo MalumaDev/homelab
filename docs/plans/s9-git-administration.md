@@ -1,0 +1,92 @@
+# S9: git sync and administration
+
+Status: Proposed 2026-11-10, awaiting the owner. Task: task-108.
+
+The ninth slice of [implementation-plan.md](implementation-plan.md): a collection, or one document's subtree, is bound
+to a branch of an external git repository; every version recorded in it is pushed there, and what changes there is
+brought in, on a call from the git host or when a reader asks. Members keep their own git credentials; an SSH host is
+used only once an administrator approved its key. Then administration: the members and their groups, the
+collections, the accent colour, the system's name and logo, emergency access to a personal collection and giving one
+to another member. Every step that changes how the interface looks updates its stories and republishes the review
+catalogue (`frontend.md`).
+
+How each step is done: [`workflow.md`](../engineering/workflow.md) §2; how code is written:
+[`backend.md`](../engineering/backend.md), [`frontend.md`](../engineering/frontend.md); how tests are
+written: [`testing.md`](../engineering/testing.md).
+
+## What the owner decides before the plan
+
+The research for this plan (FR-G-01 to FR-G-06, FR-G-11, FR-G-12, FR-G-15 to FR-G-19, FR-A-18, FR-A-20, FR-B-16,
+FR-B-17 and their criteria; OQ-034; decision-3 and decision-25; the prototype's git mark, credentials page and
+administration; what S3b's git store already does; `legacy:server/content/binding-store.ts`,
+`legacy:server/routes/api.ts:769-826`) found what the requirements and the prototype settle and five points they do
+not. Each has a proposal.
+
+Settled, built as written: S3b's git store is the base (decision-25): one repository per git collection under the
+data directory, every version a commit by its member, changes found in the repository merged as FR-C-06 says (S3b
+calls it on opening and on "Check now"; S9 calls the same code after a fetch). The prototype designs the git mark and
+its details (FR-G-17), the member's credentials page (FR-G-18), and the administration's four tabs: Collections, Git
+(bindings, their errors, trusted SSH hosts), Members and groups, Appearance (accent colour, name and logo).
+
+| Question | Proposal | What it changes |
+|---|---|---|
+| S9 holds 17 requirements in two areas | **Two plans, as S5 and S6**: **S9a**, git sync (FR-G-01 to FR-G-06, FR-G-17, FR-G-18, the administration's Git tab, AC-F-01-2's synced repository; this plan's steps); **S9b**, administration (FR-G-11, FR-G-12, FR-G-16, FR-G-19, FR-A-20 with AC-A-18-4, FR-B-17), planned once S9a is done | implementation-plan.md's S9 row in two |
+| Agents do not exist yet (S8): AC-G-02-1 has an agent's commit, FR-G-15 writes an MCP client configuration into the bound folder | **Their agent parts move to S8**: AC-G-02-1 keeps the member's commit, in S9a, and a new criterion of FR-G-02 the agent's, in S8; FR-G-15 with S8 | implementation-plan.md's S8 and S9 rows; a criterion for FR-G-02 (step 1) |
+| Who binds a shared collection (OQ-034, still open in part) | **The system's administrators only**, as FR-G-01 says today; a personal collection's owner binds it with their own credentials (resolved 2026-10-07). Collection administrators do not bind: a binding chooses where documents are pushed, and an approved SSH host is the system's | OQ-034 resolved |
+| Binding a part to a repository whose folder already holds files. Nothing says which side wins | **One side must be empty**: a part with no documents below it brings the folder's files in; a folder with no files receives the part's documents; both holding some is refused, saying which. The repository's history is never rewritten: the system works on a clone of the branch, joins its own history to it with one merge commit, and never pushes with force | A criterion for FR-G-01 (step 1) |
+| Where the key that encrypts credentials lives (FR-G-04). decision-3 says the data directory | **A key file in the data directory**, made at the first start, readable by the server only (AC-NFR-014-2): the database alone, copied or leaked, holds no credential in clear. A backup holds both, as decision-3 already accepts | The decision (step 2) |
+
+Two more points, each with its rule already, recorded for the decision: a push refused (a token that can no longer
+write, the host down) loses nothing, the version stays a local commit and is pushed at the next version or the next
+attempt, every 5 minutes, the error shown in the mark and the Git tab, as the prototype designs it; nothing is brought
+in on a timer, only on the host's call and on request (FR-G-03).
+
+## Criteria
+
+In S9a: AC-G-01-1, AC-G-01-2, AC-G-01-3, AC-G-02-1 (the member's commit), AC-G-03-1, AC-G-03-2, AC-G-03-3, AC-G-04-1,
+AC-G-04-2, AC-G-05-1, AC-G-06-1, AC-G-17-1, AC-G-18-1, AC-F-01-2 (the synced repository), and the criterion of
+FR-G-01 that step 1 adds.
+
+Every new endpoint joins the authorisation matrix (NFR-015) with the roles of S2a.
+
+**Exit (S9a):** an administrator binds a shared git collection and one subtree of a database collection to a
+repository, each to its folder, with a credential they may use, over HTTPS and over SSH to an approved host only;
+every version a member records reaches the repository as their commit; a change pushed to the repository arrives on
+the host's call with the right secret, never with a wrong one, and on a reader's "Check now", at most once a minute,
+merged with local work and never overwriting it; the owner of a personal collection binds it with their own token;
+no one ever reads a credential back; a bound part is found and listed only by who may read it; all of it in the agreed
+design, in Italian and English, by keyboard, at 360 px.
+
+## Steps (S9a)
+
+Each step is one subtask of the plan's task and one branch (`feature/s9a-<n>-<slug>`). "Starts from" is the first
+failing test; "Verification" is what closes the step besides `make verify`. The tests' git host is the git command
+line's own `git http-backend` behind a small Node server, on every platform; SSH is tested against a local `sshd` on
+Linux only, in the container, as AC-NFR-014-2's test is (task-70.15).
+
+| # | Step | Starts from | Closes | Verification |
+|---|---|---|---|---|
+| 1 | **Requirements changed first** (AGENTS.md §8), as the owner settles them above: OQ-034, FR-G-01's criterion for a folder holding files, FR-G-02's for an agent's commit, FR-G-15 with S8 | (documents) | — | Approved by the owner; `tools/doclint.py trace` |
+| 2 | **A decision**: syncing with a remote through the git command line: credentials never in an argument or a URL (a token through `GIT_ASKPASS`, a key through `GIT_SSH_COMMAND` with strict host-key checking and the approved hosts as its only known hosts), AES-256-GCM with the key file, the host's call authenticated as GitHub, GitLab and Gitea send it, a bound folder's history joined by one merge, pushes retried; checked at sources | (decision) | — | Accepted by the owner |
+| 3 | **Credentials on the server**: a member's HTTPS tokens and SSH keys, named, encrypted, never returned; renamed, shared with groups and members, unshared, deleted (listing the bindings it stops first) | `credentials.test.ts` AC-G-18-1, AC-G-04-1 | AC-G-18-1, AC-G-04-1 (server) | The matrix |
+| 4 | **Trusted SSH hosts**: an administrator scans a host, sees its SHA-256 fingerprints, approves or removes it; a connection to a host not approved or whose key changed is refused | `ssh-hosts.test.ts` AC-G-05-1 (Linux) | AC-G-05-1 | The matrix |
+| 5 | **Bindings on the server**: bind a shared git collection, a subtree of a database collection (its documents become the folder's files) or a personal collection by its owner (created in git, refused today); not nested; one side empty; change repository, branch, folder and credential; remove a subtree's, its documents staying | `bindings.test.ts` AC-G-01-1 to AC-G-01-3, step 1's criterion, AC-G-06-1 | Those, AC-F-01-2 | The matrix; the audit |
+| 6 | **Push**: every version recorded in a bound part pushed, with the member as author, their own credential or the binding's; a refused push kept and retried, its error kept | `push.test.ts` AC-G-02-1, AC-G-04-2 | AC-G-02-1, AC-G-04-2 | — |
+| 7 | **Bring in**: the host's call with the binding's secret, "Check now" for whoever may read the part, one check at a time, none within a minute of the last, merged as FR-C-06 | `pull.test.ts` AC-G-03-1 to AC-G-03-3 | Those | The matrix |
+| 8 | **The git mark** as the prototype: wherever a bound part is listed or open, its details (more for an administrator), "Check for updates now" with its wait | Stories of each state | AC-G-17-1 | Stories with axe; the catalogue republished |
+| 9 | **The credentials page** as the prototype: the member's own and those shared with them, add, rename, share, delete | Stories of each state | AC-G-18-1 (interface) | Stories with axe; the catalogue republished |
+| 10 | **Binding in the interface**: the administration's Git tab as the prototype (bindings, those needing attention, trusted SSH hosts), and a personal collection's owner binding it from its page | Stories of each state | AC-G-01-1, AC-G-01-2, AC-G-05-1 (interface) | Stories with axe; the catalogue republished |
+| 11 | **End to end and closure**: the exit end to end against the test git host, desktop and 360 px; S9a closed | The exit's criteria end to end | — | `make verify`; S9a closed (AGENTS.md §12.2) |
+
+## Risks
+
+| Risk | Mitigation |
+|---|---|
+| A credential leaks through a command line, a URL, an error message or a log | The decision's rules (step 2), and a test per path that greps arguments, errors and the audit for the secret |
+| SSH cannot run on this Windows workstation's tests | Its tests on Linux in the container (step 4), HTTPS everywhere; the exit covers both in the container |
+| A remote with a long history makes the first clone slow | A shallow clone is not enough for a three-way merge; measured at step 5, and recorded if it matters |
+
+## Evidence
+
+| Step | RED | GREEN |
+|---|---|---|
