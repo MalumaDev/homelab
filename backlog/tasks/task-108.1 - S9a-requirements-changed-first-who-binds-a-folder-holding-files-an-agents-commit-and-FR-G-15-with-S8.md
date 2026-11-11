@@ -3,10 +3,10 @@ id: TASK-108.1
 title: >-
   S9a requirements changed first: who binds, a folder holding files, an agent's
   commit and FR-G-15 with S8
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-10 14:50'
-updated_date: '2026-11-10 15:04'
+updated_date: '2026-11-10 15:18'
 labels: []
 dependencies: []
 parent_task_id: TASK-108

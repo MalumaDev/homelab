@@ -90,4 +90,4 @@ Linux only, in the container, as AC-NFR-014-2's test is (task-70.15).
 
 | Step | RED | GREEN |
 |---|---|---|
-| 1 | (documents) | 2026-11-10: OQ-034 resolved (the system's administrators bind shared collections); FR-G-01 says one side empty and the history never rewritten, AC-G-01-4; AC-G-02-1 two members' commits, AC-G-02-2 an agent's, with FR-G-15, in S8's row; `tools/doclint.py trace` regenerated |
+| 1 | (documents) | 2026-11-10: OQ-034 resolved (the system's administrators bind shared collections); FR-G-01 says one side empty and the history never rewritten, AC-G-01-4; AC-G-02-1 two members' commits, AC-G-02-2 an agent's, with FR-G-15, in S8's row; `tools/doclint.py trace` regenerated; approved by the owner 2026-11-10 |
