@@ -4,7 +4,7 @@ title: >-
   Syncing with remote repositories: the git command line with credentials in its
   environment, a fetch never a clone, histories joined without git's merge
 date: '2026-11-11 13:07'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -54,7 +54,7 @@ Checked at primary sources, 2026-11-11:
 
 ## Decision
 
-Proposed.
+Accepted by the owner on 2026-11-11.
 
 1. **Git for remotes is decision-25's git, with `-c protocol.allow=never` kept and `-c protocol.https.allow=always`
    `-c protocol.ssh.allow=always` added for the calls that reach a remote**, and on each of them
