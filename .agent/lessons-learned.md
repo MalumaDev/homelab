@@ -280,3 +280,13 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   in every browser (task-105.16).
 - **Rule:** an end-to-end test types only what it checks being typed (an input rule, a menu by `@` or `/`); text it
   merely needs is pasted through the editor. And a document opened is typed in only once it says Saved.
+
+## L-030 A merge chained after the reading of a log, not after the gate (2026-11-23)
+
+- **What happened:** 2026-11-23, the gate of task-110 ran in the background as `make check … && git commit …; grep …
+  log`: the gate failed, the commit did not happen, and the command exited 0 because the trailing `grep` did. Read
+  as a pass, a merge followed: `git merge --no-ff` of a branch with no commit merged nothing and the branch was
+  deleted, the task set Done. Nothing reached `main`; the change was still in the working tree and was put back on
+  its branch, the task set back to In Progress.
+- **Rule:** a gated command ends with the gate's chain (`make check && git commit …`), nothing after it; its log is
+  read in a separate call. Before a merge, the branch's last commit is checked to be the step's.
