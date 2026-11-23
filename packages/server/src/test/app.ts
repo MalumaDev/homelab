@@ -75,5 +75,7 @@ export const start = async (
       },
     },
   })
+  // Closed before its database and its directory go: what it still writes, git's commits and pushes, is waited for.
+  onCleanup(async () => server.close())
   return { server, logs, db, dataDir: dir }
 }

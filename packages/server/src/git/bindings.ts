@@ -19,7 +19,7 @@ import { usableCredentials } from './credentials.ts'
 import type { GitStore, Remote } from './git-store.ts'
 import { open, seal } from './sealed.ts'
 import { knownHostsPath } from './ssh-hosts.ts'
-import type { GitDocuments } from './tree-recorder.ts'
+import type { Actor, GitDocuments } from './tree-recorder.ts'
 
 const byId = z.object({ id: z.string().max(100) })
 
@@ -59,24 +59,104 @@ export const registerBindings = (
       .executeTakeFirst()
     if (found === undefined)
       throw httpError(400, 'not a credential you may use', 'credential_not_usable')
-    const { sealed } = await db
-      .selectFrom('git_credentials')
-      .select('sealed')
-      .where('id', '=', found.id)
-      .executeTakeFirstOrThrow()
-    const secret = open(key, found.id, sealed)
     return {
       address: change.address,
       branch: change.branch,
-      auth:
-        found.kind === 'ssh'
-          ? { kind: 'ssh', key: secret, knownHosts: knownHostsPath(dataDir) }
-          : {
-              kind: 'token',
-              token: secret,
-              ...(found.user_name === null ? {} : { user: found.user_name }),
-            },
+      auth: await credentialOf(found.id, found.kind, found.user_name),
     }
+  }
+
+  // A version's commit pushed (FR-G-02), with its author's own credential first when the binding asks for it, the
+  // binding's otherwise (FR-G-04); the author named by the commit either way. A push refused is kept as the
+  // binding's error and tried again (decision-28 point 4); nothing is lost, the commit stays.
+  const pushFor = async (collectionId: string, memberId: string) => {
+    const bound = await db
+      .selectFrom('git_bindings')
+      .leftJoin('git_credentials', 'git_credentials.id', 'git_bindings.credential_id')
+      .select([
+        'git_bindings.id',
+        'git_bindings.address',
+        'git_bindings.branch',
+        'git_bindings.folder',
+        'git_bindings.per_member',
+        'git_bindings.credential_id',
+        'git_credentials.kind',
+        'git_credentials.user_name',
+      ])
+      .where('git_bindings.collection_id', '=', collectionId)
+      .executeTakeFirst()
+    if (bound === undefined) return
+    const actor = await db
+      .selectFrom('members')
+      .select(['id', 'display_name as name', 'email'])
+      .where('id', '=', memberId)
+      .executeTakeFirst()
+    if (actor === undefined) return
+    // ponytail: a member's own is the first of theirs, by name, of the binding's kind; a choice per binding if
+    // members ever keep several for one host.
+    const own =
+      bound.per_member === 1 && bound.kind !== null
+        ? await db
+            .selectFrom('git_credentials')
+            .select(['id', 'kind', 'user_name'])
+            .where('owner_id', '=', memberId)
+            .where('kind', '=', bound.kind)
+            .orderBy('name')
+            .executeTakeFirst()
+        : undefined
+    const used =
+      own ??
+      (bound.credential_id === null || bound.kind === null
+        ? undefined
+        : { id: bound.credential_id, kind: bound.kind, user_name: bound.user_name })
+    if (used === undefined) {
+      await db
+        .updateTable('git_bindings')
+        .set({ error: 'the binding’s credential was deleted' })
+        .where('id', '=', bound.id)
+        .execute()
+      return
+    }
+    const remote: Remote = {
+      address: bound.address,
+      branch: bound.branch,
+      auth: await credentialOf(used.id, used.kind, used.user_name),
+    }
+    await synced(bound.id, collectionId, remote, bound.folder, actor).catch(() => undefined)
+  }
+  documents.onRecorded(pushFor)
+  // Bindings whose last push failed tried again every five minutes, as the member who bound them.
+  const retry = setInterval(() => {
+    void db
+      .selectFrom('git_bindings')
+      .select(['collection_id', 'created_by'])
+      .where('error', 'is not', null)
+      .execute()
+      .then(async (failed) => {
+        for (const each of failed) await pushFor(each.collection_id, each.created_by)
+      })
+  }, 300_000)
+  retry.unref()
+  app.addHook('onClose', (_instance, done) => {
+    clearInterval(retry)
+    done()
+  })
+
+  // A sealed credential as git takes it.
+  const credentialOf = async (
+    id: string,
+    kind: string,
+    user: string | null,
+  ): Promise<Remote['auth']> => {
+    const { sealed } = await db
+      .selectFrom('git_credentials')
+      .select('sealed')
+      .where('id', '=', id)
+      .executeTakeFirstOrThrow()
+    const secret = open(key, id, sealed)
+    return kind === 'ssh'
+      ? { kind: 'ssh', key: secret, knownHosts: knownHostsPath(dataDir) }
+      : { kind: 'token', token: secret, ...(user === null ? {} : { user }) }
   }
 
   // Synced, what happened kept for the git mark (FR-G-17); a remote that refused told as git said it.
@@ -85,10 +165,10 @@ export const registerBindings = (
     collectionId: string,
     remote: Remote,
     folder: string,
-    member: Member,
+    by: Actor,
   ) => {
     try {
-      const pushed = await documents.sync(collectionId, remote, folder, member)
+      const pushed = await documents.sync(collectionId, remote, folder, by)
       const at = now().toISOString()
       await db
         .updateTable('git_bindings')

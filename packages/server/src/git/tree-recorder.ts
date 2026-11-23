@@ -191,8 +191,17 @@ export interface GitDocuments {
     collectionId: string,
     remote: Remote,
     folder: string,
-    member: Member,
+    by: Actor,
   ) => Promise<boolean>
+  // Told of each commit a version or a change of the tree made, with the member who made it (FR-G-02).
+  readonly onRecorded: (listener: (collectionId: string, memberId: string) => Promise<void>) => void
+}
+
+// The member a sync acts for: their name and address author what it commits.
+export interface Actor {
+  readonly id: string
+  readonly name: string
+  readonly email: string | null
 }
 
 const byId = z.object({ id: z.string() })
@@ -647,7 +656,10 @@ export const registerTreeRecorder = (
           )?.collection_id
     if (collectionId === undefined) return
     const member = await authenticate(request)
-    later(collectionId, async () => record(collectionId, [person(member)], member.id))
+    later(collectionId, async () => {
+      await record(collectionId, [person(member)], member.id)
+      told(collectionId, member.id)
+    })
   })
 
   // "Check now": what changed outside the collection brought in at once (decision-25 point 9).
@@ -720,10 +732,17 @@ export const registerTreeRecorder = (
     },
   )
 
-  const sync = async (collectionId: string, remote: Remote, into: string, member: Member) => {
+  // Told after each commit a member's change or version made, outside the queue's turn that made it.
+  // What they do is waited for by an orderly stop, as the commits are.
+  const listeners = new Set<(collectionId: string, memberId: string) => Promise<void>>()
+  const told = (collectionId: string, memberId: string) => {
+    for (const listener of listeners) track(listener(collectionId, memberId))
+  }
+
+  const sync = async (collectionId: string, remote: Remote, into: string, by: Actor) => {
     let pushed = false
     await queued(collectionId, async () => {
-      const author = person(member)
+      const author = { name: by.name, email: by.email ?? '' }
       const repository = git.open(collectionId)
       const { git_folder: was } = await db
         .selectFrom('collections')
@@ -732,7 +751,7 @@ export const registerTreeRecorder = (
         .executeTakeFirstOrThrow()
       if (was !== into) {
         // The files laid out where they are, then the into renamed by one commit, and every path with it.
-        await record(collectionId, [author], member.id)
+        await record(collectionId, [author], by.id)
         const moved = await repository.moveFolder(was, into, author)
         const renamed = sql<string>`${into} || substr(git_path, ${was.length + 1})`
         await db.transaction().execute(async (trx) => {
@@ -767,10 +786,10 @@ export const registerTreeRecorder = (
           base,
           theirs,
           async (path) => repository.fileAt(theirs, path),
-          member.id,
+          by.id,
         )
       }
-      await record(collectionId, [author], member.id)
+      await record(collectionId, [author], by.id)
       const head = await repository.joined(theirs, into)
       await db
         .updateTable('collections')
@@ -794,6 +813,9 @@ export const registerTreeRecorder = (
 
   return {
     sync,
+    onRecorded: (listener) => {
+      listeners.add(listener)
+    },
     drain: async () => {
       while (pending.size > 0) await Promise.all(pending)
     },
@@ -817,6 +839,7 @@ export const registerTreeRecorder = (
               content,
               subject,
             })
+            told(found.collection_id, authors[0] ?? '')
           })
         },
         (error: unknown) => {
