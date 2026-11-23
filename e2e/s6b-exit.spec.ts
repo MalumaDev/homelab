@@ -182,7 +182,13 @@ const linkTo = async (page: Page, own: string, title: string, hidden: string): P
   await expect(offered).toBeVisible()
   // The list as the server answered, the one not readable never in it.
   await expect(list.getByRole('option', { name: new RegExp(hidden) })).toHaveCount(0)
-  await offered.click()
+  // Chosen by the keys the editor drives the list with: on WebKit under the full gate a click on the option at
+  // times never returned (task-110); the click itself is the stories' (`DocumentLinked`).
+  const names = await list.getByRole('option').allTextContents()
+  for (let step = names.findIndex((name) => name.startsWith(title)); step > 0; step--)
+    await page.keyboard.press('ArrowDown')
+  await expect(offered).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('Enter')
   await expect(list).toBeHidden()
   await expect(
     page.getByRole('textbox', { name: 'Document' }).getByRole('link', { name: title }),
