@@ -1,10 +1,10 @@
 ---
 id: TASK-81
 title: main.test.ts times out at 5 s when the server's whole test project runs
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-12 21:23'
-updated_date: '2026-11-23 14:42'
+updated_date: '2026-11-23 16:06'
 labels:
   - bug
 dependencies: []

@@ -1,0 +1,196 @@
+import { describe, expect, test } from 'vitest'
+import { indexPending } from '../search/search-index.ts'
+import { field } from '../test/app.ts'
+import { gitHost } from '../test/git-host.ts'
+import { idOf, team } from '../test/team.ts'
+
+const token = 'tok-bind-8c41f0e2d9'
+
+const setUp = async () => {
+  const context = await team()
+  const host = await gitHost(token)
+  const { as, call } = context
+  // A git collection, shared by an administrator or personal to its maker.
+  const gitCollection = async (account: string, kind: 'shared' | 'personal', name = 'Handbook') =>
+    idOf(await call(as(account), 'POST', '/api/collections', { name, kind, storage: 'git' }))
+  const credential = async (account: string, given = token) =>
+    idOf(
+      await call(as(account), 'POST', '/api/credentials', {
+        name: 'Host token',
+        kind: 'token',
+        token: given,
+      }),
+    )
+  const bind = async (account: string, collection: string, body: object) =>
+    call(as(account), 'POST', `/api/collections/${collection}/binding`, body)
+  const titles = async (account: string, collection: string) => {
+    const list = field(
+      (await call(as(account), 'GET', `/api/collections/${collection}/documents`)).json(),
+      'documents',
+    )
+    return Array.isArray(list) ? list.map((each: unknown) => String(field(each, 'title'))) : []
+  }
+  const document = async (account: string, collection: string, title: string) =>
+    idOf(await call(as(account), 'POST', `/api/collections/${collection}/documents`, { title }))
+  return { ...context, host, gitCollection, credential, bind, titles, document }
+}
+
+// Collections bound to a branch of an external repository (FR-G-01, FR-G-04, FR-G-06).
+describe('git collections bound to a repository', { timeout: 20_000 }, () => {
+  test('AC-G-01-2 the owner of a personal collection binds it with a token of their own, no administrator involved; anyone else is refused', async () => {
+    const { host, gitCollection, credential, bind, document } = await setUp()
+    await host.repository('notes')
+    const mine = await gitCollection('sub-writer', 'personal', 'Notes')
+    await document('sub-writer', mine, 'Ideas')
+    const body = {
+      address: host.address('notes'),
+      branch: 'main',
+      credentialId: await credential('sub-writer'),
+    }
+    expect(
+      (await bind('sub-reader', mine, { ...body, credentialId: await credential('sub-reader') }))
+        .statusCode,
+    ).toBe(404)
+    expect(
+      (await bind('sub-admin', mine, { ...body, credentialId: await credential('sub-admin') }))
+        .statusCode,
+    ).toBe(404)
+    const bound = await bind('sub-writer', mine, body)
+    expect(bound.statusCode).toBe(201)
+    expect(await host.file('notes', 'docs/Ideas.md')).toMatch(/title: Ideas/)
+    // The host's secret shown once, when made; the token never.
+    expect(String(field(bound.json(), 'hookSecret'))).toMatch(/^[A-Za-z0-9_-]{40,}$/)
+    expect(JSON.stringify(bound.json())).not.toContain(token)
+  })
+
+  test('AC-G-01-4 a folder holding files and a part with none: the files are its documents, found by search (AC-F-01-2)', async () => {
+    const { as, call, db, host, gitCollection, credential, bind, titles } = await setUp()
+    await host.repository('handbook', {
+      'README.md': '# Code\n',
+      'docs/Setup.md': '---\ntitle: Setup\n---\n\nInstall the frobnicator first.\n',
+    })
+    const shared = await gitCollection('sub-admin', 'shared')
+    const bound = await bind('sub-admin', shared, {
+      address: host.address('handbook'),
+      branch: 'main',
+      credentialId: await credential('sub-admin'),
+    })
+    expect(bound.statusCode).toBe(201)
+    expect(await titles('sub-admin', shared)).toEqual(['Setup'])
+    // The branch's earlier commits are still in its history, and its files outside the folder untouched.
+    expect(await host.log('handbook')).toContain('Someone|Start')
+    expect(await host.file('handbook', 'README.md')).toBe('# Code')
+    await indexPending(db)
+    const found = await call(as('sub-admin'), 'GET', '/api/search?words=frobnicator')
+    expect(JSON.stringify(found.json())).toContain('Setup')
+  })
+
+  test('AC-G-01-4 a folder holding files and a part holding documents: refused, saying both hold some', async () => {
+    const { host, gitCollection, credential, bind, document } = await setUp()
+    await host.repository('handbook', { 'docs/Setup.md': '---\ntitle: Setup\n---\n\nText.\n' })
+    const shared = await gitCollection('sub-admin', 'shared')
+    await document('sub-admin', shared, 'Guide')
+    const refused = await bind('sub-admin', shared, {
+      address: host.address('handbook'),
+      branch: 'main',
+      credentialId: await credential('sub-admin'),
+    })
+    expect(refused.statusCode).toBe(409)
+    expect(field(refused.json(), 'code')).toBe('both_hold_documents')
+    expect(await host.file('handbook', 'docs/Guide.md')).toBeUndefined()
+  })
+
+  test('AC-G-01-4 an empty folder takes the part’s documents, the branch’s earlier commits kept, in the folder named', async () => {
+    const { host, gitCollection, credential, bind, document } = await setUp()
+    await host.repository('site', { 'src/index.html': '<p>Hi</p>\n' })
+    const shared = await gitCollection('sub-admin', 'shared')
+    await document('sub-admin', shared, 'Guide')
+    const bound = await bind('sub-admin', shared, {
+      address: host.address('site'),
+      branch: 'main',
+      folder: 'site/handbook',
+      credentialId: await credential('sub-admin'),
+    })
+    expect(bound.statusCode).toBe(201)
+    expect(await host.file('site', 'site/handbook/Guide.md')).toMatch(/title: Guide/)
+    expect(await host.file('site', 'docs/Guide.md')).toBeUndefined()
+    expect(await host.file('site', 'src/index.html')).toBe('<p>Hi</p>')
+    expect(await host.log('site')).toContain('Someone|Start')
+  })
+
+  test('AC-G-01-3 the branch changed: the next sync uses it', async () => {
+    const { as, call, host, gitCollection, credential, bind, document } = await setUp()
+    await host.repository('handbook')
+    const shared = await gitCollection('sub-admin', 'shared')
+    await document('sub-admin', shared, 'Guide')
+    const credentialId = await credential('sub-admin')
+    await bind('sub-admin', shared, {
+      address: host.address('handbook'),
+      branch: 'main',
+      credentialId,
+    })
+    const changed = await call(as('sub-admin'), 'PUT', `/api/collections/${shared}/binding`, {
+      address: host.address('handbook'),
+      branch: 'release',
+      credentialId,
+    })
+    expect(changed.statusCode).toBe(204)
+    expect(await host.file('handbook', 'docs/Guide.md', 'release')).toMatch(/title: Guide/)
+  })
+
+  test('only the system’s administrators bind a shared collection, with a credential they may use; one binding per collection; the token never read back', async () => {
+    const { as, call, host, gitCollection, credential, bind } = await setUp()
+    await host.repository('handbook')
+    const shared = await gitCollection('sub-admin', 'shared')
+    const body = { address: host.address('handbook'), branch: 'main' }
+    expect(
+      (
+        await bind('sub-coll-admin', shared, {
+          ...body,
+          credentialId: await credential('sub-coll-admin'),
+        })
+      ).statusCode,
+    ).toBe(404)
+    // Another member's credential, not shared with the administrator.
+    expect(
+      (await bind('sub-admin', shared, { ...body, credentialId: await credential('sub-writer') }))
+        .statusCode,
+    ).toBe(400)
+    expect(
+      (
+        await bind('sub-admin', shared, {
+          ...body,
+          address: 'file:///etc',
+          credentialId: await credential('sub-admin'),
+        })
+      ).statusCode,
+    ).toBe(400)
+    const credentialId = await credential('sub-admin')
+    expect((await bind('sub-admin', shared, { ...body, credentialId })).statusCode).toBe(201)
+    expect((await bind('sub-admin', shared, { ...body, credentialId })).statusCode).toBe(409)
+    const read = await call(as('sub-admin'), 'GET', `/api/collections/${shared}/binding`)
+    expect(read.statusCode).toBe(200)
+    expect(read.json()).toMatchObject({
+      address: host.address('handbook'),
+      branch: 'main',
+      folder: 'docs',
+      credential: { kind: 'token' },
+    })
+    expect(JSON.stringify(read.json())).not.toContain(token)
+    expect(JSON.stringify(read.json())).not.toContain('hookSecret')
+  })
+
+  test('AC-G-06-1 a bound collection is read only by whom its roles let', async () => {
+    const { as, call, host, gitCollection, credential, bind } = await setUp()
+    await host.repository('handbook', { 'docs/Setup.md': '---\ntitle: Setup\n---\n\nText.\n' })
+    const shared = await gitCollection('sub-admin', 'shared')
+    await bind('sub-admin', shared, {
+      address: host.address('handbook'),
+      branch: 'main',
+      credentialId: await credential('sub-admin'),
+    })
+    expect(
+      (await call(as('sub-outsider'), 'GET', `/api/collections/${shared}/documents`)).statusCode,
+    ).toBe(404)
+  })
+})

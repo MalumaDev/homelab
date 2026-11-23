@@ -3,8 +3,10 @@
 // wrapper, every argument a constant or a checked path; no system or global configuration, no hook and no
 // transport is ever used, whatever a repository holds. One writer at a time per repository.
 import { execFile } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { sshCommand } from './ssh.ts'
 
 // Git run with its arguments as given, no shell; its output, or the failure.
 const run = async (
@@ -51,14 +53,39 @@ export interface Repository {
   // Whatever the working tree holds that no commit does, anywhere in it, committed by `author` (decision-25
   // point 9); nothing when it holds nothing.
   readonly commitWorkingTree: (author: Person, message: string) => Promise<string | undefined>
-  // The files under `docs/` changed between two commits.
-  readonly changedSince: (from: string, to: string) => Promise<readonly Changed[]>
+  // The files under the collection's folder changed between two commits.
+  readonly changedSince: (from: string, to: string, folder: string) => Promise<readonly Changed[]>
   // A commit's first parent.
   readonly parentOf: (commit: string) => Promise<string>
   // A file as a commit holds it, or nothing where it has none.
   readonly fileAt: (commit: string, path: string) => Promise<string | undefined>
   // Who made a commit, as `Name <address>`.
   readonly authorOf: (commit: string) => Promise<string>
+  // The remote branch fetched, its last commit; nothing when it has none yet (decision-28 point 2).
+  readonly fetch: (remote: Remote) => Promise<string | undefined>
+  // `theirs` joined to `HEAD` by one commit with both as parents: their tree with `folder` as `HEAD` holds it; the
+  // working tree made that commit. `HEAD` itself when it already holds `theirs`, or there is none (point 3).
+  readonly joined: (theirs: string | undefined, folder: string) => Promise<string>
+  // `HEAD` pushed to the remote branch, never with force (point 4).
+  readonly push: (remote: Remote) => Promise<void>
+  // The files a commit holds under a folder.
+  readonly filesIn: (commit: string, folder: string) => Promise<readonly string[]>
+  // Whether `ancestor` is in the history of `descendant`.
+  readonly contains: (descendant: string, ancestor: string) => Promise<boolean>
+  // The last commit two histories share; git's empty tree when they share none.
+  readonly base: (one: string, other: string) => Promise<string>
+  // A folder renamed by one commit of `author`; nothing when it holds nothing.
+  readonly moveFolder: (from: string, to: string, author: Person) => Promise<string | undefined>
+}
+
+// A remote branch and the credential that reaches it (FR-G-04): a token, sent in git's environment only, or an SSH
+// key with the approved hosts as the only known hosts (decision-28 points 5 and 6).
+export interface Remote {
+  readonly address: string
+  readonly branch: string
+  readonly auth:
+    | { readonly kind: 'token'; readonly user?: string; readonly token: string }
+    | { readonly kind: 'ssh'; readonly key: string; readonly knownHosts: string }
 }
 
 // Git 2.47.3 or later: CVE-2025-48384 is fixed from there (decision-25 point 1).
@@ -87,6 +114,9 @@ const commitId = (commit: string): string => {
   if (!/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/.test(commit)) throw new Error('refused commit')
   return commit
 }
+
+// Git's empty tree, the base of two histories that share no commit.
+const emptyTree = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'
 
 // A name or an address as one line of a commit, with nothing that would end it or the address.
 const line = (value: string): string => value.replaceAll(/[\r\n<>]/g, ' ').trim()
@@ -117,7 +147,14 @@ export const gitStore = ({
     return isolation
   }
 
-  const git = async (dir: string, args: readonly string[]): Promise<string> => {
+  const git = async (
+    dir: string,
+    args: readonly string[],
+    more: {
+      readonly config?: readonly string[]
+      readonly env?: Readonly<Record<string, string>>
+    } = {},
+  ): Promise<string> => {
     const { config, hooks } = await isolated()
     return run(
       [
@@ -127,12 +164,14 @@ export const gitStore = ({
         'core.fsmonitor=false',
         '-c',
         'protocol.allow=never',
+        ...(more.config ?? []).flatMap((each) => ['-c', each]),
         '-C',
         dir,
         ...args,
       ],
       {
         ...process.env,
+        ...more.env,
         GIT_CONFIG_NOSYSTEM: '1',
         GIT_CONFIG_GLOBAL: config,
         GIT_TERMINAL_PROMPT: '0',
@@ -175,6 +214,52 @@ export const gitStore = ({
     return commitNamed(dir, [`--author=${named(person)}`, '--message', message])
   }
 
+  // Git reaching a remote: `https` and `ssh` only, no redirect followed, every object checked, the credential in the
+  // environment or in a key file that lives for this call; any credential in what git says replaced by `***`.
+  const remotely = async (
+    dir: string,
+    args: readonly string[],
+    remote: Remote,
+  ): Promise<string> => {
+    const { hooks } = await isolated()
+    const config = [
+      'protocol.https.allow=always',
+      'protocol.ssh.allow=always',
+      'transfer.fsckObjects=true',
+      'http.followRedirects=false',
+      'submodule.recurse=false',
+      'credential.helper=',
+    ]
+    const { auth } = remote
+    const secret = auth.kind === 'token' ? auth.token : auth.key
+    const keyFile = join(dirname(hooks), 'keys', randomUUID())
+    try {
+      let env: Record<string, string>
+      if (auth.kind === 'token') {
+        const basic = Buffer.from(`${auth.user ?? 'git'}:${auth.token}`).toString('base64')
+        env = {
+          GIT_CONFIG_COUNT: '1',
+          GIT_CONFIG_KEY_0: 'http.extraHeader',
+          GIT_CONFIG_VALUE_0: `Authorization: Basic ${basic}`,
+        }
+      } else {
+        await mkdir(dirname(keyFile), { recursive: true, mode: 0o700 })
+        // ssh reads a key only when its last line ends.
+        await writeFile(keyFile, `${auth.key.trimEnd()}\n`, { mode: 0o600 })
+        env = { GIT_SSH_COMMAND: sshCommand({ knownHosts: auth.knownHosts, key: keyFile }) }
+      }
+      // No program asked for a credential, whatever the host's environment names.
+      return await git(dir, args, { config, env: { ...env, GIT_ASKPASS: '', SSH_ASKPASS: '' } })
+    } catch (error) {
+      // oxlint-disable-next-line preserve-caught-error -- the caught error may hold the credential: only its words go on, redacted
+      throw new Error(
+        String(error instanceof Error ? error.message : error).replaceAll(secret, '***'),
+      )
+    } finally {
+      if (auth.kind === 'ssh') await rm(keyFile, { force: true })
+    }
+  }
+
   const repository = (dir: string): Repository => ({
     dir,
     head: async () => git(dir, ['rev-parse', 'HEAD']),
@@ -184,7 +269,7 @@ export const gitStore = ({
         return commitStaged(dir, author, message)
       }),
     parentOf: async (commit) => git(dir, ['rev-parse', '--verify', `${commitId(commit)}^`]),
-    changedSince: async (from, to) => {
+    changedSince: async (from, to, folder) => {
       const out = await git(dir, [
         'diff',
         '--name-status',
@@ -193,7 +278,7 @@ export const gitStore = ({
         commitId(from),
         commitId(to),
         '--',
-        'docs',
+        checked(folder),
       ])
       const parts = out.split('\0').filter((part) => part !== '')
       const found: Changed[] = []
@@ -218,6 +303,103 @@ export const gitStore = ({
       }
     },
     authorOf: async (commit) => git(dir, ['log', '-1', '--format=%an <%ae>', commitId(commit)]),
+    fetch: async (remote) =>
+      queued(dir, async () => {
+        const branch = `refs/heads/${remote.branch}`
+        const listed = await remotely(
+          dir,
+          ['ls-remote', '--heads', '--', remote.address, branch],
+          remote,
+        )
+        if (listed === '') return undefined
+        await remotely(
+          dir,
+          [
+            'fetch',
+            '--quiet',
+            '--no-tags',
+            '--no-recurse-submodules',
+            '--',
+            remote.address,
+            `+${branch}:refs/homelab/remote`,
+          ],
+          remote,
+        )
+        return git(dir, ['rev-parse', '--verify', 'refs/homelab/remote^{commit}'])
+      }),
+    joined: async (theirs, folder) =>
+      queued(dir, async () => {
+        const head = await git(dir, ['rev-parse', 'HEAD'])
+        if (theirs === undefined) return head
+        const ours = commitId(head)
+        const remote = commitId(theirs)
+        const contained = await git(dir, ['merge-base', '--is-ancestor', remote, ours]).then(
+          () => true,
+          () => false,
+        )
+        if (contained) return head
+        const { hooks } = await isolated()
+        const index = { env: { GIT_INDEX_FILE: join(dirname(hooks), `index-${randomUUID()}`) } }
+        const at = checked(folder)
+        try {
+          await git(dir, ['read-tree', remote], index)
+          await git(
+            dir,
+            ['rm', '-r', '--cached', '--force', '--quiet', '--ignore-unmatch', '--', at],
+            index,
+          )
+          if ((await git(dir, ['ls-tree', '--name-only', ours, '--', at])) !== '')
+            await git(dir, ['read-tree', `--prefix=${at}/`, `${ours}:${at}`], index)
+          const tree = await git(dir, ['write-tree'], index)
+          const joined = await git(
+            dir,
+            ['commit-tree', tree, '-p', ours, '-p', remote, '-m', 'Join the repository’s branch'],
+            {
+              env: {
+                GIT_AUTHOR_NAME: line(committer.name),
+                GIT_AUTHOR_EMAIL: line(committer.email),
+              },
+            },
+          )
+          await git(dir, ['reset', '--quiet', '--hard', commitId(joined)])
+          return joined
+        } finally {
+          await rm(index.env.GIT_INDEX_FILE, { force: true })
+        }
+      }),
+    push: async (remote) =>
+      queued(dir, async () => {
+        await remotely(
+          dir,
+          ['push', '--quiet', '--', remote.address, `HEAD:refs/heads/${remote.branch}`],
+          remote,
+        )
+      }),
+    filesIn: async (commit, folder) => {
+      const listed = await git(dir, [
+        'ls-tree',
+        '-r',
+        '--name-only',
+        commitId(commit),
+        '--',
+        checked(folder),
+      ])
+      return listed === '' ? [] : listed.split('\n')
+    },
+    base: async (one, other) =>
+      git(dir, ['merge-base', commitId(one), commitId(other)]).catch(() => emptyTree),
+    moveFolder: async (from, to, author) =>
+      queued(dir, async () => {
+        if ((await git(dir, ['ls-files', '--', checked(from)])) === '') return undefined
+        await mkdir(dirname(join(dir, checked(to))), { recursive: true })
+        await git(dir, ['mv', '--', from, to])
+        return commitStaged(dir, author, `Move the documents to ${to}`)
+      }),
+    contains: async (descendant, ancestor) =>
+      git(dir, ['merge-base', '--is-ancestor', commitId(ancestor), commitId(descendant)]).then(
+        () => true,
+        () => false,
+      ),
     commit: async (change) =>
       queued(dir, async () => {
         const paths = [...change.writes.map(([path]) => path), ...change.removes].map(checked)

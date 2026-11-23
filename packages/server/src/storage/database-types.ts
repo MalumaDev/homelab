@@ -60,6 +60,7 @@ export interface CollectionOrder {
 export interface Collections {
   created_at: string;
   description: string | null;
+  git_folder: Generated<string>;
   git_head: string | null;
   icon: string | null;
   id: string;
@@ -122,6 +123,24 @@ export interface Documents {
 export interface DocumentTags {
   document_id: string;
   tag: string;
+}
+
+export interface GitBindings {
+  address: string;
+  branch: string;
+  called_at: string | null;
+  collection_id: string;
+  created_at: string;
+  created_by: string;
+  credential_id: string | null;
+  document_id: string | null;
+  error: string | null;
+  fetched_at: string | null;
+  folder: string;
+  hook_secret: string;
+  id: string;
+  per_member: Generated<number>;
+  pushed_at: string | null;
 }
 
 export interface GitCredentials {
@@ -368,6 +387,7 @@ export interface DB {
   document_links: DocumentLinks;
   document_tags: DocumentTags;
   documents: Documents;
+  git_bindings: GitBindings;
   git_credential_shares: GitCredentialShares;
   git_credentials: GitCredentials;
   invitation_leaves: InvitationLeaves;

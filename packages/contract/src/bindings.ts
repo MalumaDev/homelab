@@ -1,0 +1,53 @@
+// A git collection bound to a branch of an external repository (FR-G-01, FR-G-04; interfaces.md, bindings).
+import { z } from 'zod'
+
+// An address git reaches over HTTPS or SSH only (decision-28 points 1 and 2): never an option, a file or a local path.
+const address = z
+  .string()
+  .trim()
+  .max(2000)
+  .regex(/^(?:https:\/\/|ssh:\/\/)[^\s'"\\]+$|^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:[^\s'"\\]+$/)
+// A branch git takes: no option, no `..`, no space or control character, not ending in `/` or `.lock`.
+const branch = z
+  .string()
+  .trim()
+  .min(1)
+  .max(200)
+  .regex(/^(?!-)(?!.*\.\.)(?!.*\/\/)(?!.*\.lock$)(?!.*\/$)[A-Za-z0-9._/-]+$/)
+// A folder of the repository: relative, each part a plain name.
+const folder = z
+  .string()
+  .trim()
+  .max(200)
+  .regex(/^(?!\.)[A-Za-z0-9 _-][A-Za-z0-9 ._-]*(?:\/(?!\.)[A-Za-z0-9 _-][A-Za-z0-9 ._-]*)*$/)
+
+export const bindingChange = z.object({
+  address,
+  branch: branch.default('main'),
+  folder: folder.default('docs'),
+  credentialId: z.string().max(100),
+  // Each member's own credential first, this one when they have none (FR-G-04).
+  perMember: z.boolean().default(false),
+})
+
+// The secret the git host calls with, shown when the binding is made (decision-28 point 8).
+export const bindingMade = z.object({ id: z.string(), hookSecret: z.string() })
+
+export const binding = z
+  .object({
+    id: z.string(),
+    address: z.string(),
+    branch: z.string(),
+    folder: z.string(),
+    perMember: z.boolean(),
+    // Its kind and name, never its value; none once deleted.
+    credential: z.object({ kind: z.enum(['token', 'ssh']), name: z.string() }).nullable(),
+    fetchedAt: z.string().nullable(),
+    pushedAt: z.string().nullable(),
+    calledAt: z.string().nullable(),
+    error: z.string().nullable(),
+  })
+  .readonly()
+
+export type BindingChange = z.infer<typeof bindingChange>
+export type Binding = z.infer<typeof binding>

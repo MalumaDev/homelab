@@ -116,17 +116,15 @@ describe('collections', () => {
     ).toBe('Create the collection')
   })
 
-  test('a personal collection is not made in git before its owner can bind one (S9)', async () => {
+  test('a personal collection is made in git by any member, for them to bind with their own credential (FR-B-16)', async () => {
     const { as, call } = await setUp()
-    const refused = await call(await as('sub-member'), 'POST', '/api/collections', {
+    const made = await call(await as('sub-member'), 'POST', '/api/collections', {
       name: 'Mine',
       kind: 'personal',
       storage: 'git',
     })
-    expect(refused.statusCode).toBe(400)
-    expect(refused.json()).toMatchObject({
-      violations: [{ path: 'storage', code: 'git_shared_only' }],
-    })
+    expect(made.statusCode).toBe(201)
+    expect(made.json()).toMatchObject({ kind: 'personal', storage: 'git' })
   })
 
   test('AC-B-01-2 a collection’s storage cannot be changed', async () => {

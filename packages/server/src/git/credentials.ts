@@ -235,7 +235,8 @@ export const registerCredentials = (
     },
   )
 
-  // ponytail: the bindings a deleted credential stops are listed first once bindings exist (S9a step 5).
+  // ponytail: the bindings a deletion stops (their `credential_id` set to none) are listed first by the credentials
+  // page, S9a step 9.
   app.delete(
     '/api/credentials/:id',
     { schema: { params: byId, response: { 204: z.null(), default: errorResponse } } },
