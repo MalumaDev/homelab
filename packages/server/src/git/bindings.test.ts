@@ -32,7 +32,12 @@ const setUp = async () => {
   }
   const document = async (account: string, collection: string, title: string) =>
     idOf(await call(as(account), 'POST', `/api/collections/${collection}/documents`, { title }))
-  return { ...context, host, gitCollection, credential, bind, titles, document }
+  // A role in a collection, given as its administrator gives it (FR-A-07).
+  const grantRole = async (collection: string, right: string, group: string) =>
+    call(as('sub-admin'), 'PUT', `/api/collections/${collection}/roles`, {
+      roles: [{ right, subject: { kind: 'group', name: group } }],
+    })
+  return { ...context, host, gitCollection, credential, bind, titles, document, grantRole }
 }
 
 // Collections bound to a branch of an external repository (FR-G-01, FR-G-04, FR-G-06).
@@ -173,11 +178,40 @@ describe('git collections bound to a repository', { timeout: 20_000 }, () => {
     expect(read.json()).toMatchObject({
       address: host.address('handbook'),
       branch: 'main',
-      folder: 'docs',
-      credential: { kind: 'token' },
+      details: { folder: 'docs', credential: { kind: 'token' } },
     })
     expect(JSON.stringify(read.json())).not.toContain(token)
     expect(JSON.stringify(read.json())).not.toContain('hookSecret')
+  })
+
+  test('AC-G-17-1 a writer reads the repository, branch and last sync, no credential detail; an administrator also the folder, the credential’s kind, the last push, call and error', async () => {
+    const { as, call, host, gitCollection, credential, bind, grantRole } = await setUp()
+    await host.repository('handbook')
+    const shared = await gitCollection('sub-admin', 'shared')
+    await grantRole(shared, 'edit', 'editors')
+    await bind('sub-admin', shared, {
+      address: host.address('handbook'),
+      branch: 'main',
+      folder: 'handbook',
+      credentialId: await credential('sub-admin'),
+    })
+    const writer = await call(as('sub-writer'), 'GET', `/api/collections/${shared}/binding`)
+    expect(writer.statusCode).toBe(200)
+    expect(writer.json()).toMatchObject({
+      address: host.address('handbook'),
+      branch: 'main',
+      details: null,
+    })
+    expect(typeof field(writer.json(), 'fetchedAt')).toBe('string')
+    expect(JSON.stringify(writer.json())).not.toMatch(/handbook"|token|pushedAt/)
+    const admin = await call(as('sub-admin'), 'GET', `/api/collections/${shared}/binding`)
+    expect(admin.json()).toMatchObject({
+      details: { folder: 'handbook', credential: { kind: 'token' }, calledAt: null, error: null },
+    })
+    expect(typeof field(field(admin.json(), 'details'), 'pushedAt')).toBe('string')
+    expect(
+      (await call(as('sub-outsider'), 'GET', `/api/collections/${shared}/binding`)).statusCode,
+    ).toBe(404)
   })
 
   test('AC-G-06-1 a bound collection is read only by whom its roles let', async () => {

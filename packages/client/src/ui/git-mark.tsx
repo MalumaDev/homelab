@@ -1,5 +1,5 @@
-// A collection kept in a git repository, marked wherever it is listed or open (FR-B-02; the binding's own mark,
-// with its repository and last sync, comes with S9, FR-G-17).
+// A collection kept in a git repository, marked wherever it is listed or open (FR-B-02); bound, its own mark
+// with the binding's details stands in its place (`views/git-binding.tsx`, FR-G-17).
 import { Trans } from '@lingui/react/macro'
 import { GitBranch } from 'lucide-react'
 

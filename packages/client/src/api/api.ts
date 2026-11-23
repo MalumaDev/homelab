@@ -23,6 +23,7 @@ import type {
   TemplateList,
   CollectionDescription,
 } from '@homelab/contract/content'
+import type { Binding } from '@homelab/contract/bindings'
 import type { ErrorResponse } from '@homelab/contract/errors'
 import type { DocumentShare, ShareLink, ShareList, SharedDocument } from '@homelab/contract/shares'
 import type { Density, Directory, Language, Me, Theme, Titles } from '@homelab/contract/identity'
@@ -326,6 +327,11 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<Pin>('GET', `/api/documents/${id(documentId)}/pin`),
     pin: async (documentId: string, pinning: boolean) =>
       request<undefined>(pinning ? 'PUT' : 'DELETE', `/api/documents/${id(documentId)}/pin`),
+    // A bound collection's git mark (FR-G-17), and a check for updates now (FR-G-03).
+    binding: async (collectionId: string) =>
+      request<Binding>('GET', `/api/collections/${id(collectionId)}/binding`),
+    checkBinding: async (collectionId: string) =>
+      request<undefined>('POST', `/api/collections/${id(collectionId)}/binding/check`),
     // The documents linking to one, those the member may read (FR-F-14).
     linkedFrom: async (documentId: string) =>
       request<LinkedFrom>('GET', `/api/documents/${id(documentId)}/links`),
