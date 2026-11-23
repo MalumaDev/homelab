@@ -1,9 +1,10 @@
 ---
 id: TASK-108.3
 title: 'Members'' own git credentials on the server, encrypted and never returned'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-10 14:50'
+updated_date: '2026-11-23 10:39'
 labels: []
 dependencies: []
 parent_task_id: TASK-108

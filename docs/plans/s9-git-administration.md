@@ -91,3 +91,5 @@ Linux only, in the container, as AC-NFR-014-2's test is (task-70.15).
 | Step | RED | GREEN |
 |---|---|---|
 | 1 | (documents) | 2026-11-10: OQ-034 resolved (the system's administrators bind shared collections); FR-G-01 says one side empty and the history never rewritten, AC-G-01-4; AC-G-02-1 two members' commits, AC-G-02-2 an agent's, with FR-G-15, in S8's row; `tools/doclint.py trace` regenerated; approved by the owner 2026-11-10 |
+| 2 | (decision) | 2026-11-11: decision-28 accepted by the owner |
+| 3 | 2026-11-23: `expected 404 to be 201` (`credentials.test.ts`, every test: no route); `Cannot find module './sealed.ts'` (`sealed.test.ts`) | `git_credentials` and `git_credential_shares` (migration 0036); `POST`, `GET`, `PUT`, `DELETE /api/credentials`, the owner alone changing one (403 to whom it is shared with, 404 to anyone else, an administrator included); values sealed with AES-256-GCM, the key made once in the data directory (`credentials.key`, mode 0600, never replaced); no value in an answer, a row, the audit or the logs (AC-G-04-1); the bindings a deletion stops listed with step 5, when bindings exist |

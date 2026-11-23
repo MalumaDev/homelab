@@ -3,10 +3,10 @@ id: TASK-111
 title: >-
   S3a's exit hangs on WebKit desktop after a collection administrator takes the
   writer's edit right
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-23 12:10'
-updated_date: '2026-11-23 12:30'
+updated_date: '2026-11-23 12:40'
 labels:
   - bug
 dependencies: []
