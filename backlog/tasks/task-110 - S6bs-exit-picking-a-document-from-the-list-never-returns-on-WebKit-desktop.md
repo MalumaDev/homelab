@@ -1,10 +1,10 @@
 ---
 id: TASK-110
 title: 'S6b''s exit: picking a document from the @ list never returns on WebKit desktop'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-23 11:20'
-updated_date: '2026-11-23 11:26'
+updated_date: '2026-11-23 11:54'
 labels:
   - bug
 dependencies: []
@@ -25,5 +25,5 @@ e2e/s6b-exit.spec.ts:185 (linkTo, AC-F-13-1): on webkit-desktop, offered.click()
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Not reproduced alone: 4 of 4 on webkit-desktop with 4 workers, 2026-11-23. Fixed by choosing the document with the keys the editor drives the list with (ArrowDown to it, its option selected, Enter), as a keyboard user does; the click on an option stays covered by the editor's DocumentLinked story. The links tests then passed 24 of 24 on every project (repeat 2). The acceptance criterion counts the full gates from this branch on.
+Not reproduced alone: 4 of 4 on webkit-desktop with 4 workers, 2026-11-23. Fixed by choosing the document with the keys the editor drives the list with (ArrowDown to it, its option selected, Enter), as a keyboard user does; the click on an option stays covered by the editor's DocumentLinked story. The links tests then passed 24 of 24 on every project (repeat 2). Full gates without it since the fix: 1 (its own, 2026-11-23); the following gates are counted here.
 <!-- SECTION:NOTES:END -->
