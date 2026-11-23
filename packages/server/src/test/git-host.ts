@@ -61,16 +61,25 @@ export const gitHost = async (token: string) => {
   const { key, cert } = certified()
   const root = mkdtempSync(join(tmpdir(), 'homelab-host-'))
   const calls: string[] = []
+  const state = { refusing: false }
   const server = createServer({ key, cert }, (request, response) => {
     const url = new URL(request.url ?? '/', 'https://127.0.0.1')
-    calls.push(`${request.method ?? ''} ${url.pathname}`)
     const given = request.headers.authorization ?? ''
+    const user = given.startsWith('Basic ')
+      ? Buffer.from(given.slice(6), 'base64').toString().split(':')[0]
+      : ''
+    calls.push(`${request.method ?? ''} ${url.pathname} ${user ?? ''}`)
     const expected = `Basic ${Buffer.from(`git:${token}`).toString('base64')}`
     const anyUser =
       given.startsWith('Basic ') &&
       Buffer.from(given.slice(6), 'base64').toString().endsWith(`:${token}`)
     if (!anyUser && given !== expected) {
       response.writeHead(401, { 'www-authenticate': 'Basic realm="test"' }).end()
+      return
+    }
+    // A host refusing every push, as one does whose token can no longer write.
+    if (state.refusing && `${url.pathname}${url.search}`.includes('git-receive-pack')) {
+      response.writeHead(403).end()
       return
     }
     const cgi = spawn('git', ['http-backend'], {
@@ -130,6 +139,9 @@ export const gitHost = async (token: string) => {
   const bare = (name: string) => join(root, `${name}.git`)
   return {
     calls,
+    refuse: (on: boolean) => {
+      state.refusing = on
+    },
     address: (name: string) => `https://127.0.0.1:${String(port)}/${name}.git`,
     // An empty repository, or one whose branch `main` holds these files.
     repository: async (name: string, files: Readonly<Record<string, string>> = {}) => {

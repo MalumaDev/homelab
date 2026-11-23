@@ -1,9 +1,10 @@
 ---
 id: TASK-108.6
 title: Every version in a bound part pushed with its member as author
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-10 14:50'
+updated_date: '2026-11-23 16:19'
 labels: []
 dependencies: []
 parent_task_id: TASK-108
