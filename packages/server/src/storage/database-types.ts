@@ -124,6 +124,22 @@ export interface DocumentTags {
   tag: string;
 }
 
+export interface GitCredentials {
+  created_at: string;
+  id: string;
+  kind: string;
+  name: string;
+  owner_id: string;
+  sealed: string;
+  user_name: string | null;
+}
+
+export interface GitCredentialShares {
+  credential_id: string;
+  subject: string;
+  subject_kind: string;
+}
+
 export interface InvitationLeaves {
   at: string;
   invitation_id: string;
@@ -341,6 +357,8 @@ export interface DB {
   document_links: DocumentLinks;
   document_tags: DocumentTags;
   documents: Documents;
+  git_credential_shares: GitCredentialShares;
+  git_credentials: GitCredentials;
   invitation_leaves: InvitationLeaves;
   invitations: Invitations;
   members: Members;

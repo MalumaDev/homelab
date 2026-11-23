@@ -47,8 +47,10 @@ import { registerRealtime } from './realtime/realtime.ts'
 import { registerAttachments } from './content/attachments.ts'
 import { registerExportHtml } from './content/export-html.ts'
 import { registerTemplates } from './content/templates.ts'
+import { registerCredentials } from './git/credentials.ts'
 import { gitStore } from './git/git-store.ts'
 import { registerTreeRecorder } from './git/tree-recorder.ts'
+import { credentialsKey } from './git/sealed.ts'
 import websocket from '@fastify/websocket'
 import { registerTree } from './content/tree.ts'
 import { authenticator, memberOf, registerIdentity } from './identity/identity.ts'
@@ -440,6 +442,13 @@ export const buildApp = async ({
     notifier,
   )
   registerRoles(app, db, authenticator(db, config, now), now, accessChanged)
+  registerCredentials(
+    app,
+    db,
+    authenticator(db, config, now),
+    await credentialsKey(config.dataDir),
+    now,
+  )
   registerDocumentPermissions(app, db, authenticator(db, config, now), now, accessChanged)
   registerInvitations(app, db, authenticator(db, config, now), now, accessChanged)
   registerShares(app, db, authenticator(db, config, now), config, now, live)
