@@ -25,6 +25,7 @@ import { withAudit } from '../audit/audit.ts'
 import type { Config } from '../config/config.ts'
 import type { GitStore } from '../git/git-store.ts'
 import type { Member } from '../identity/identity.ts'
+import { partAt } from '../git/parts.ts'
 import type { DB } from '../storage/database-types.ts'
 import {
   documentLinkOf,
@@ -265,22 +266,23 @@ export const registerExportImport = (
       await readableCollection(member, request.params.id)
       const collection = await db
         .selectFrom('collections')
-        .select(['name', 'storage'])
+        .select(['name'])
         .where('id', '=', request.params.id)
         .executeTakeFirstOrThrow()
       const documents = await readableDocuments(db, member, request.params.id)
-      // A git collection's documents as their files hold them: members by their address (FR-C-01).
+      // Documents in a repository as their files hold them: members by their address (FR-C-01).
+      // ponytail: one query per file for its part; one per part if exports of large bound trees grow slow.
       const bodies = new Map<string, string>()
-      if (collection.storage === 'git')
-        for (const document of documents) {
-          if (document.git_path === null) continue
-          const text = await readFile(
-            join(git.open(request.params.id).dir, document.git_path),
-            'utf8',
-          ).catch(() => undefined)
-          const body = text === undefined ? undefined : parseFile(text, document.title)?.body
-          if (body !== undefined) bodies.set(document.id, body)
-        }
+      for (const document of documents) {
+        if (document.git_path === null) continue
+        const part = await partAt(db, document.id)
+        if (part === undefined) continue
+        const text = await readFile(join(git.open(part.key).dir, document.git_path), 'utf8').catch(
+          () => undefined,
+        )
+        const body = text === undefined ? undefined : parseFile(text, document.title)?.body
+        if (body !== undefined) bodies.set(document.id, body)
+      }
       const tags = await db
         .selectFrom('document_tags')
         .select(['document_id', 'tag'])

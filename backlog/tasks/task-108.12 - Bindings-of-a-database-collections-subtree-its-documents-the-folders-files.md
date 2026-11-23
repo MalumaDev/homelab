@@ -1,9 +1,10 @@
 ---
 id: TASK-108.12
 title: 'Bindings of a database collection''s subtree: its documents the folder''s files'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-23 14:09'
+updated_date: '2026-11-23 22:26'
 labels: []
 dependencies: []
 parent_task_id: TASK-108

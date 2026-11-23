@@ -24,6 +24,7 @@ import { httpError, type App } from '../app.ts'
 import { referTo } from '../content/attachments.ts'
 import { contentOf } from '../content/document-content.ts'
 import type { Config } from '../config/config.ts'
+import { inGit } from '../git/parts.ts'
 import type { GitDocuments } from '../git/tree-recorder.ts'
 import type { Member } from '../identity/identity.ts'
 import { insertVersion, recordVersion } from './versions.ts'
@@ -117,18 +118,9 @@ export const registerRealtime = (
   // The profile of each document open here, gone with it: a git collection's, or the full one (FR-C-01).
   const profiles = new WeakMap<Y.Doc, Profile>()
   const profileOf = (document: Y.Doc): Profile => profiles.get(document) ?? fullProfile
-  // The profile of a document not open here, by its collection's storage.
+  // The profile of a document not open here: the git one when its file is in a repository (`parts.ts`).
   const profileFor = async (documentId: string): Promise<Profile> =>
-    (
-      await db
-        .selectFrom('documents')
-        .innerJoin('collections', 'collections.id', 'documents.collection_id')
-        .select('collections.storage')
-        .where('documents.id', '=', documentId)
-        .executeTakeFirst()
-    )?.storage === 'git'
-      ? gitProfile
-      : fullProfile
+    (await inGit(db, documentId)) ? gitProfile : fullProfile
   const versioned = async (document: Y.Doc, documentName: string, by: readonly string[]) => {
     const content = fromYDoc(document, profileOf(document))
     const recorded = await recordVersion(db, documentName, content, by, now().toISOString())
@@ -239,11 +231,10 @@ export const registerRealtime = (
     onLoadDocument: async ({ document, documentName }) => {
       const row = await db
         .selectFrom('documents')
-        .innerJoin('collections', 'collections.id', 'documents.collection_id')
-        .select(['documents.body', 'collections.storage'])
-        .where('documents.id', '=', documentName)
+        .select('body')
+        .where('id', '=', documentName)
         .executeTakeFirst()
-      const profile = row?.storage === 'git' ? gitProfile : fullProfile
+      const profile = await profileFor(documentName)
       profiles.set(document, profile)
       const stored = await db
         .selectFrom('yjs_state')

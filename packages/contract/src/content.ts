@@ -152,6 +152,8 @@ export const documentView = document.extend({
   cover: z.string().nullable(),
   // A template of its collection, not a document of its tree (FR-B-11).
   template: z.boolean(),
+  // Its file is in a repository, a git collection's or a bound subtree's: edited with the git profile (FR-C-01).
+  git: z.boolean(),
 })
 
 // An editor archives, trashes or restores a document, its children with it (FR-B-07, FR-B-09).

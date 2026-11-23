@@ -16,6 +16,7 @@ import { collectionOf, documentAt, readableChildren } from '../access/places.ts'
 import { collectionRights, type Rights } from '../access/rights.ts'
 import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
+import { holdsBinding, partAt, partOf } from '../git/parts.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
 import { toMarkdown } from '@homelab/editor-schema/markdown'
@@ -261,20 +262,21 @@ export const registerTree = (
         if (located.collection.kind !== 'shared' || target?.kind !== 'shared') {
           throw httpError(400, 'a document moves between shared collections only')
         }
-        // Not into or out of a git collection: its file and history would be left behind (FR-B-05, S3b).
-        const storages = await db
-          .selectFrom('collections')
-          .select('storage')
-          .where('id', 'in', [located.collectionId, into])
-          .execute()
-        if (storages.some((each) => each.storage === 'git')) {
-          throw httpError(
-            400,
-            'a document does not move into or out of a git collection',
-            undefined,
-            [{ path: 'collectionId', code: 'other_storage' }],
-          )
-        }
+      }
+      // Not into or out of a repository's part, a git collection or a bound subtree: its file and history would be
+      // left behind (FR-B-05, S3b, FR-G-01); a bound subtree moves with its binding, never into another part nor
+      // to another collection.
+      const leaving = await partAt(db, id)
+      const fromKey = leaving === undefined || leaving.rootId === id ? null : leaving.key
+      const intoKey =
+        (parentId === null ? await partOf(db, into) : await partAt(db, parentId))?.key ?? null
+      if (
+        fromKey !== intoKey ||
+        ((intoKey !== null || into !== located.collectionId) && (await holdsBinding(db, id)))
+      ) {
+        throw httpError(400, 'a document does not move into or out of a repository', undefined, [
+          { path: 'collectionId', code: 'other_storage' },
+        ])
       }
       if (!destination.edit) throw httpError(403, 'only editors place documents here')
       const from = located.path.at(-2) ?? null

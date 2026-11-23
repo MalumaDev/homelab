@@ -440,5 +440,10 @@ export const gitStore = ({
       return repository(dir)
     },
     open: (collectionId: string): Repository => repository(join(root, checked(collectionId))),
+    // A bound subtree's repository removed with its binding: its documents are back in the database alone.
+    remove: async (key: string): Promise<void> => {
+      const dir = join(root, checked(key))
+      await queued(dir, async () => rm(dir, { recursive: true, force: true }))
+    },
   }
 }

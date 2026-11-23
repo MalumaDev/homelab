@@ -12,6 +12,7 @@ const meta = {
     bindings: [
       {
         collection: { id: 'c-handbook', name: 'Handbook' },
+        document: null,
         address: 'https://git.example.test/team/handbook.git',
         branch: 'main',
         folder: 'docs',
@@ -19,7 +20,8 @@ const meta = {
         error: null,
       },
       {
-        collection: { id: 'c-runbooks', name: 'Runbooks' },
+        collection: { id: 'c-engineering', name: 'Engineering' },
+        document: { id: 'd-runbooks', title: 'Runbooks' },
         address: 'ssh://git@git.example.test/ops/runbooks.git',
         branch: 'main',
         folder: 'docs',
@@ -49,13 +51,17 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Listed: Story = {
-  name: 'the bindings, the one whose pushes fail said first, and the trusted hosts',
+  name: 'the bindings, a collection’s and a subtree’s, the one whose pushes fail said first, and the trusted hosts',
   play: async ({ canvasElement }) => {
     const page = within(canvasElement)
     await expect(page.getByRole('alert')).toHaveTextContent('1 bindings need attention')
+    await expect(page.getByRole('link', { name: 'Engineering' })).toHaveAttribute(
+      'href',
+      '/collections/c-engineering',
+    )
     await expect(page.getByRole('link', { name: 'Runbooks' })).toHaveAttribute(
       'href',
-      '/collections/c-runbooks',
+      '/documents/d-runbooks',
     )
     await expect(page.getByText(/Needs attention:/)).toBeVisible()
     await expect(page.getByText(/SHA256:G5xOK96/)).toBeVisible()

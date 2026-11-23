@@ -38,6 +38,7 @@ import type { Viewed } from './home.ts'
 import { iconOf } from './icons.ts'
 import { tagsOf } from './tags.ts'
 import type { GitStore } from '../git/git-store.ts'
+import { inGit } from '../git/parts.ts'
 import type { LiveContent } from '../realtime/realtime.ts'
 import { templateCopy } from './templates.ts'
 import { createDocument } from './tree.ts'
@@ -378,6 +379,7 @@ export const registerContent = (
         icon: iconOf(row.icon),
         cover: row.cover,
         template: row.template === 1,
+        git: await inGit(db, row.id),
       }
     },
   )
