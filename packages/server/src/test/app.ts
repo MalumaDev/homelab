@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { afterEach } from 'vitest'
 import { buildApp } from '../app.ts'
 import type { Channel } from '../content/notifications.ts'
+import type { Scan } from '../git/ssh.ts'
 import { loadConfig } from '../config/config.ts'
 import { migrate, openDatabase } from '../storage/database.ts'
 import { migrations } from '../storage/migrations/index.ts'
@@ -45,6 +46,7 @@ export const start = async (
   settings: Readonly<Record<string, string>> = {},
   now: () => Date = () => new Date(),
   channels: readonly Channel[] = [],
+  scanSsh?: Scan,
 ) => {
   const logs: string[] = []
   const dir = dataDir()
@@ -66,6 +68,7 @@ export const start = async (
     ),
     release: '9.9.9-test',
     channels,
+    ...(scanSsh === undefined ? {} : { scanSsh }),
     logStream: {
       write: (line) => {
         logs.push(line)

@@ -51,6 +51,8 @@ import { registerCredentials } from './git/credentials.ts'
 import { gitStore } from './git/git-store.ts'
 import { registerTreeRecorder } from './git/tree-recorder.ts'
 import { credentialsKey } from './git/sealed.ts'
+import { registerSshHosts } from './git/ssh-hosts.ts'
+import { scanHost, type Scan } from './git/ssh.ts'
 import websocket from '@fastify/websocket'
 import { registerTree } from './content/tree.ts'
 import { authenticator, memberOf, registerIdentity } from './identity/identity.ts'
@@ -65,6 +67,8 @@ interface AppOptions {
   readonly logStream?: { readonly write: (line: string) => void }
   // Ways of telling members besides the system's list (FR-E-11): none in the product; tests add one.
   readonly channels?: readonly Channel[]
+  // How an SSH host's keys are read (FR-G-05): `ssh-keyscan` in the product; tests give a host's keys.
+  readonly scanSsh?: Scan
 }
 
 const codes: Readonly<Record<number, string>> = {
@@ -155,6 +159,7 @@ export const buildApp = async ({
   logStream,
   now = () => new Date(),
   channels = [],
+  scanSsh = scanHost,
 }: AppOptions) => {
   const app = Fastify({
     logger: {
@@ -449,6 +454,7 @@ export const buildApp = async ({
     await credentialsKey(config.dataDir),
     now,
   )
+  await registerSshHosts(app, db, authenticator(db, config, now), config.dataDir, scanSsh, now)
   registerDocumentPermissions(app, db, authenticator(db, config, now), now, accessChanged)
   registerInvitations(app, db, authenticator(db, config, now), now, accessChanged)
   registerShares(app, db, authenticator(db, config, now), config, now, live)

@@ -19,7 +19,7 @@ to `main` is [`workflow.md`](workflow.md) §2. This guide says what each kind of
 | Kind | Covers | Runs on | Tool (decision-12) |
 |---|---|---|---|
 | Unit | Domain rules, the editor schema, contracts, pure functions | Node, no I/O | Vitest |
-| Integration | Routes, MCP tools, real-time hooks, storage, migrations, the audit writer | Fastify `inject()` and `injectWS`, real SQLite files and git repositories in temporary directories | Vitest |
+| Integration | Routes, MCP tools, real-time hooks, storage, migrations, the audit writer | Fastify `inject()` and `injectWS`, real SQLite files and git repositories in temporary directories; a git host over SSH in a container (`packages/server/src/test/sshd`), skipped where Docker does not run | Vitest |
 | Component | Every state of every view (empty, loading, error, read-only, editable; `frontend.md` §2), with an accessibility check: each state is a Storybook story, and the stories run as tests (decision-18) | Real Chromium | Vitest browser mode, Playwright provider, Storybook's Vitest addon and accessibility addon (axe-core, `wcag22aa`); `vitest-browser-react` for tests beyond a state |
 | End-to-end | A member's path through the built application, real time with several browsers and an MCP client | Chromium, Firefox, WebKit; desktop and 360 px wide (NFR-050) | Playwright, `@axe-core/playwright` on every screen |
 | Release | Sign-in against a second provider (AC-A-02-1); Safari on macOS | Before each release | Playwright; the second provider as a container; on a Mac, Playwright's WebKit or Vitest's WebdriverIO provider |

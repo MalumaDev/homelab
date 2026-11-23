@@ -1,9 +1,10 @@
 ---
 id: TASK-108.4
 title: Trusted SSH hosts approved by an administrator
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-10 14:50'
+updated_date: '2026-11-23 12:52'
 labels: []
 dependencies: []
 parent_task_id: TASK-108
