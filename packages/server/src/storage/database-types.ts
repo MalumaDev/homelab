@@ -310,6 +310,17 @@ export interface SignIns {
   state: string;
 }
 
+export interface SshHosts {
+  approved_at: string;
+  approved_by: string;
+  fingerprint: string;
+  host: string;
+  id: string;
+  key_type: string;
+  port: number;
+  public_key: string;
+}
+
 export interface Subscriptions {
   created_at: string;
   document_id: string;
@@ -380,6 +391,7 @@ export interface DB {
   shares: Shares;
   sharing_requests: SharingRequests;
   sign_ins: SignIns;
+  ssh_hosts: SshHosts;
   subscriptions: Subscriptions;
   tags: Tags;
   version_authors: VersionAuthors;
