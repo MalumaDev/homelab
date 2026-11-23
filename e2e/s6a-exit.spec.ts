@@ -59,11 +59,12 @@ test('AC-F-01-1 AC-F-02-1 AC-F-03-1 AC-F-04-1 AC-F-05-1 AC-F-08-1 a member finds
 
   await test.step('she finds it within seconds by other forms of its words, the words marked', async () => {
     // The index is brought up to date outside the request, within seconds of the store (AC-F-05-1): the search
-    // asked again until it is.
+    // asked again until it is. Each answer given 3 s to show: under the whole suite the page took more than the 1 s
+    // it had, and each attempt began again (task-112).
     const found = ada.getByRole('link', { name: title })
     await expect(async () => {
       await ada.goto(`/search?words=${encodeURIComponent(`perche riavvio servizio ${own}`)}`)
-      await expect(found).toBeVisible({ timeout: 1000 })
+      await expect(found).toBeVisible({ timeout: 3000 })
     }).toPass({ timeout: 10_000 })
     const field = ada.getByRole('searchbox', { name: 'Search every document you may read' })
     await expect(ada.locator('li mark').filter({ hasText: /^Perché$/ })).toBeVisible()

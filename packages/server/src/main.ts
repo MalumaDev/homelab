@@ -2,12 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import packageJson from '../package.json' with { type: 'json' }
-import { buildApp } from './app.ts'
-import { gitIsRecentEnough, gitVersion } from './git/git-store.ts'
 import { ConfigError, loadConfig, type Config } from './config/config.ts'
-import { secureDataDir } from './storage/data-dir.ts'
-import { migrate, openDatabase } from './storage/database.ts'
-import { migrations } from './storage/migrations/index.ts'
 
 let config: Config
 try {
@@ -17,6 +12,14 @@ try {
   console.error(error.message)
   process.exit(1)
 }
+
+// The server's modules loaded once the configuration is known to be whole: a configuration refused is said at
+// once, not after the whole server is read (task-81).
+const { buildApp } = await import('./app.ts')
+const { gitIsRecentEnough, gitVersion } = await import('./git/git-store.ts')
+const { secureDataDir } = await import('./storage/data-dir.ts')
+const { migrate, openDatabase } = await import('./storage/database.ts')
+const { migrations } = await import('./storage/migrations/index.ts')
 
 // Start order (decision-8 point 6): configuration, the data directory closed to other users (AC-NFR-014-2) and
 // git checked (decision-25 point 1), migrations, then listening. The backup before migrations arrives with
