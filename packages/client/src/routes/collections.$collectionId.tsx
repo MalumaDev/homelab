@@ -24,6 +24,7 @@ const CollectionPage = () => {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const collections = useQuery({ queryKey: ['collections'], queryFn: api.collections })
+  const me = useQuery({ queryKey: ['me'], queryFn: api.me })
   const documents = useQuery({
     queryKey: ['documents', collectionId],
     queryFn: async () => api.documents(collectionId),
@@ -84,7 +85,17 @@ const CollectionPage = () => {
                 yourRole: collection.role,
                 icon: collection.icon,
                 storage: collection.storage,
-                gitMark: <GitBindingMark collectionId={collectionId} name={collection.name} />,
+                gitMark: (
+                  <GitBindingMark
+                    collectionId={collectionId}
+                    name={collection.name}
+                    mayBind={
+                      collection.kind === 'personal'
+                        ? collection.role === 'owner'
+                        : me.data?.isAdmin === true
+                    }
+                  />
+                ),
               })}
           {...(administers
             ? {

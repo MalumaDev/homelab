@@ -28,6 +28,10 @@ msgstr "{by} ha rifiutato di rendere condivisa questa collezione."
 msgid "{count} paragraphs you changed were also changed outside homelab. Both versions are kept in the text, one after the other."
 msgstr "{count} paragrafi che hai modificato sono stati modificati anche fuori da homelab. Nel testo restano entrambe le versioni, una dopo l’altra."
 
+#: src/views/admin-git.tsx
+msgid "{failing} bindings need attention: changes are not reaching git. They are kept and sent once fixed."
+msgstr "Collegamenti che richiedono attenzione: {failing}. Le modifiche non arrivano a git; restano qui e partono appena sistemati."
+
 #: src/views/find-bar.tsx
 msgid "{first} of {count}"
 msgstr "{first} di {count}"
@@ -137,6 +141,10 @@ msgstr "{who} ha reso condivisa {link}"
 msgid "{who} mentioned you in {link}"
 msgstr "{who} ti ha menzionato in {link}"
 
+#: src/views/admin-git.tsx
+msgid "A binding over SSH connects only to a host approved here."
+msgstr "Un collegamento SSH si connette solo a un host approvato qui."
+
 #: src/views/access/access-dialogs.tsx
 msgid "A document never gives more than the level above it."
 msgstr "Un documento non dà mai più del livello sopra di lui."
@@ -211,6 +219,7 @@ msgstr "Account: {0}"
 msgid "Action"
 msgstr "Azione"
 
+#: src/views/admin-git.tsx
 #: src/views/credentials.tsx
 #: src/views/palette.tsx
 msgid "Actions"
@@ -306,6 +315,14 @@ msgstr "Approva"
 msgid "Approve before a personal collection is made shared"
 msgstr "Approvazione prima di rendere condivisa una collezione personale"
 
+#: src/views/admin-git.tsx
+msgid "Approve host"
+msgstr "Approva l’host"
+
+#: src/views/admin-git.tsx
+msgid "Approved"
+msgstr "Approvato"
+
 #: src/shell/document-actions.tsx
 #: src/shell/sidebar-tree.tsx
 #: src/shell/sidebar.tsx
@@ -382,6 +399,14 @@ msgstr "Voci dell’audit"
 msgid "Before"
 msgstr "Prima"
 
+#: src/views/git-binding.tsx
+msgid "Binding settings"
+msgstr "Impostazioni del collegamento"
+
+#: src/views/admin-git.tsx
+msgid "Bindings"
+msgstr "Collegamenti"
+
 #: src/views/editor/editor.tsx
 msgid "Blocks"
 msgstr "Blocchi"
@@ -398,9 +423,18 @@ msgstr "Testo blu"
 msgid "Bold"
 msgstr "Grassetto"
 
+#: src/views/binding-form.tsx
+msgid "Bound only when the folder or the collection holds no document: the files come in, or the documents go out. The repository’s history is never rewritten."
+msgstr "Si collega solo se la cartella o la collezione non contiene documenti: i file entrano, oppure i documenti escono. La storia del repository non viene mai riscritta."
+
+#: src/views/binding-form.tsx
 #: src/views/git-binding.tsx
 msgid "Branch"
 msgstr "Branch"
+
+#: src/views/admin-git.tsx
+msgid "Branch · folder"
+msgstr "Branch · cartella"
 
 #: src/views/documents.tsx
 msgid "Breadcrumbs"
@@ -409,6 +443,12 @@ msgstr "Percorso"
 #: src/views/editor/editor.tsx
 msgid "Bulleted list"
 msgstr "Elenco puntato"
+
+#. placeholder {0}: each.approvedBy
+#. placeholder {1}: timeAgo(each.approvedAt, i18n.locale, now)
+#: src/views/admin-git.tsx
+msgid "by {0}, {1}"
+msgstr "da {0}, {1}"
 
 #: src/views/editor/editor.tsx
 msgid "Callout"
@@ -429,6 +469,7 @@ msgstr "Può usarla"
 #: src/shell/access.tsx
 #: src/shell/title-dialog.tsx
 #: src/views/access/access-dialogs.tsx
+#: src/views/binding-form.tsx
 #: src/views/comments.tsx
 #: src/views/credentials.tsx
 #: src/views/description-editor.tsx
@@ -490,6 +531,10 @@ msgstr "Ha cambiato le impostazioni"
 msgid "Check for updates now"
 msgstr "Controlla aggiornamenti ora"
 
+#: src/views/admin-git.tsx
+msgid "Check these fingerprints against the ones your git host publishes before approving."
+msgstr "Confronta queste impronte con quelle pubblicate dal tuo host git prima di approvare."
+
 #: src/views/git-binding.tsx
 msgid "Checked just now: whatever changed is brought in and merged."
 msgstr "Controllato ora: ciò che è cambiato è stato scaricato e unito."
@@ -502,6 +547,10 @@ msgstr "Controllato meno di un minuto fa; puoi ricontrollare tra {wait} s."
 #: src/views/git-binding.tsx
 msgid "Checking…"
 msgstr "Controllo in corso…"
+
+#: src/views/binding-form.tsx
+msgid "Choose a credential"
+msgstr "Scegli una credenziale"
 
 #: src/views/audit.tsx
 msgid "Clear filters"
@@ -538,6 +587,7 @@ msgstr "Codice"
 msgid "Code block"
 msgstr "Blocco di codice"
 
+#: src/views/admin-git.tsx
 #: src/views/search.tsx
 msgid "Collection"
 msgstr "Collezione"
@@ -601,6 +651,22 @@ msgstr "Compatto"
 msgid "Compare"
 msgstr "Confronta"
 
+#: src/views/binding-form.tsx
+msgid "Connect"
+msgstr "Collega"
+
+#: src/shell/git-binding-mark.tsx
+msgid "Connect “{name}” to git"
+msgstr "Collega “{name}” a git"
+
+#: src/shell/git-binding-mark.tsx
+msgid "Connect to git…"
+msgstr "Collega a git…"
+
+#: src/views/binding-form.tsx
+msgid "Connected: the documents and the repository are in step."
+msgstr "Collegata: i documenti e il repository sono allineati."
+
 #: src/views/sharing.tsx
 msgid "Copy"
 msgstr "Copia"
@@ -651,6 +717,7 @@ msgstr "Creati da me"
 msgid "Created by you"
 msgstr "Creati da te"
 
+#: src/views/binding-form.tsx
 #: src/views/git-binding.tsx
 msgid "Credential"
 msgstr "Credenziale"
@@ -812,6 +879,7 @@ msgstr "Qui compaiono i documenti che apri."
 
 #: src/views/access/access-dialogs.tsx
 #: src/views/audit.tsx
+#: src/views/binding-form.tsx
 #: src/views/tags.tsx
 msgid "Done"
 msgstr "Fatto"
@@ -927,6 +995,17 @@ msgstr "Trova e sostituisci"
 msgid "Find in this document"
 msgstr "Trova in questo documento"
 
+#: src/views/admin-git.tsx
+msgid "Fingerprint (SHA-256)"
+msgstr "Impronta (SHA-256)"
+
+#. placeholder {0}: scanned.host
+#. placeholder {1}: scanned.port
+#: src/views/admin-git.tsx
+msgid "Fingerprints offered by {0}:{1}"
+msgstr "Impronte offerte da {0}:{1}"
+
+#: src/views/binding-form.tsx
 #: src/views/git-binding.tsx
 msgid "Folder"
 msgstr "Cartella"
@@ -948,9 +1027,18 @@ msgid "From"
 msgstr "Dal"
 
 #: src/ui/git-mark.tsx
+#: src/views/admin-git.tsx
 #: src/views/git-binding.tsx
 msgid "Git"
 msgstr "Git"
+
+#: src/shell/git-binding-mark.tsx
+msgid "Git binding of “{name}”"
+msgstr "Collegamento git di “{name}”"
+
+#: src/shell/account-menu.tsx
+msgid "Git bindings and SSH hosts"
+msgstr "Collegamenti git e host SSH"
 
 #: src/views/new-collection.tsx
 msgid "Git repository"
@@ -1054,11 +1142,20 @@ msgstr "Cronologia"
 msgid "History: {title}"
 msgstr "Cronologia: {title}"
 
+#: src/views/admin-git.tsx
+msgid "Host"
+msgstr "Host"
+
+#: src/views/admin-git.tsx
+msgid "Host to scan"
+msgstr "Host da leggere"
+
 #: src/views/credentials.tsx
 msgid "HTTPS token"
 msgstr "Token HTTPS"
 
 #. placeholder {0}: credential.name
+#: src/views/binding-form.tsx
 #: src/views/git-binding.tsx
 msgid "HTTPS token “{0}”"
 msgstr "Token HTTPS “{0}”"
@@ -1213,6 +1310,10 @@ msgstr "Ultimo errore"
 msgid "Last push"
 msgstr "Ultimo push"
 
+#: src/views/admin-git.tsx
+msgid "Last sync"
+msgstr "Ultima sincronizzazione"
+
 #: src/shell/account-menu.tsx
 msgid "Layout"
 msgstr "Layout"
@@ -1333,6 +1434,11 @@ msgstr "Per ora non si può spostare un documento tra una collezione git e una c
 msgid "Name"
 msgstr "Nome"
 
+#: src/views/admin-git.tsx
+msgid "Needs attention:"
+msgstr "Richiede attenzione:"
+
+#: src/views/admin-git.tsx
 #: src/views/git-binding.tsx
 msgid "Never"
 msgstr "Mai"
@@ -1422,6 +1528,10 @@ msgstr "Nessuno con questo nome."
 #: src/views/sharing-requests.tsx
 msgid "No requests waiting."
 msgstr "Nessuna richiesta in attesa."
+
+#: src/views/admin-git.tsx
+msgid "No shared collection is bound yet. A git collection is bound from its page."
+msgstr "Nessuna collezione condivisa è ancora collegata. Una collezione git si collega dalla sua pagina."
 
 #: src/views/templates.tsx
 msgid "No templates yet. A template is a document new ones can start from."
@@ -1604,6 +1714,10 @@ msgstr "Fissa un documento per tenerlo qui: scegli Fissa nel suo menu."
 msgid "Pinned"
 msgstr "Fissati"
 
+#: src/views/admin-git.tsx
+msgid "Port"
+msgstr "Porta"
+
 #: src/views/tags.tsx
 msgid "Press Enter to add it."
 msgstr "Premi Invio per aggiungerla."
@@ -1647,6 +1761,10 @@ msgstr "Viola"
 #: src/views/editor/float-bar.tsx
 msgid "Purple text"
 msgstr "Testo viola"
+
+#: src/views/binding-form.tsx
+msgid "Push with each member’s own credential when they have one, this one otherwise"
+msgstr "Fai il push con la credenziale di ogni membro quando ne ha una, altrimenti con questa"
 
 #: src/views/comments.tsx
 msgid "Question"
@@ -1700,13 +1818,23 @@ msgstr "Testo rosso"
 msgid "Refused"
 msgstr "Rifiutata"
 
+#: src/views/admin-git.tsx
+msgid "Reject"
+msgstr "Rifiuta"
+
 #: src/ui/reload-prompt.tsx
 msgid "Reload"
 msgstr "Ricarica"
 
 #: src/views/access/access-editor.tsx
+#: src/views/admin-git.tsx
 msgid "Remove"
 msgstr "Togli"
+
+#. placeholder {0}: each.host
+#: src/views/admin-git.tsx
+msgid "Remove {0}"
+msgstr "Rimuovi {0}"
 
 #: src/views/access/access-editor.tsx
 msgid "Remove {name}"
@@ -1719,6 +1847,10 @@ msgstr "Togli la copertina"
 #: src/views/icon-picker.tsx
 msgid "Remove icon"
 msgstr "Togli l’icona"
+
+#: src/views/binding-form.tsx
+msgid "Remove the binding"
+msgstr "Togli il collegamento"
 
 #. placeholder {0}: filters.document.title
 #. placeholder {0}: filters.member.name
@@ -1787,9 +1919,14 @@ msgstr "Rispondi"
 msgid "Reply to {firstAuthor}"
 msgstr "Rispondi a {firstAuthor}"
 
+#: src/views/admin-git.tsx
 #: src/views/git-binding.tsx
 msgid "Repository"
 msgstr "Repository"
+
+#: src/views/binding-form.tsx
+msgid "Repository address"
+msgstr "Indirizzo del repository"
 
 #: src/views/access-screen.tsx
 msgid "Request sent. You will be notified when access is granted."
@@ -1872,6 +2009,7 @@ msgid "Role in this collection"
 msgstr "Ruolo in questa collezione"
 
 #: src/views/access/access-dialogs.tsx
+#: src/views/binding-form.tsx
 #: src/views/credentials.tsx
 msgid "Save"
 msgstr "Salva"
@@ -1891,6 +2029,10 @@ msgstr "Ha salvato una versione"
 #: src/views/editor/docbar.tsx
 msgid "Saving…"
 msgstr "Salvataggio…"
+
+#: src/views/admin-git.tsx
+msgid "Scan"
+msgstr "Leggi"
 
 #: src/views/search.tsx
 msgid "Search"
@@ -1923,6 +2065,10 @@ msgstr "La ricerca ha bisogno della connessione. I documenti disponibili offline
 #: src/shell/command-palette.tsx
 msgid "Search or jump to…"
 msgstr "Cerca o vai a…"
+
+#: src/views/binding-form.tsx
+msgid "Secret"
+msgstr "Segreto"
 
 #: src/views/editor/float-bar.tsx
 msgid "Selection"
@@ -2002,6 +2148,7 @@ msgid "SSH key"
 msgstr "Chiave SSH"
 
 #. placeholder {0}: credential.name
+#: src/views/binding-form.tsx
 #: src/views/git-binding.tsx
 msgid "SSH key “{0}”"
 msgstr "Chiave SSH “{0}”"
@@ -2013,6 +2160,10 @@ msgstr "Parti da"
 #: src/views/home.tsx
 msgid "Start with a personal collection for your own notes, or open a shared collection from the sidebar."
 msgstr "Inizia con una collezione personale per i tuoi appunti, o apri una collezione condivisa dalla barra laterale."
+
+#: src/views/admin-git.tsx
+msgid "Status"
+msgstr "Stato"
 
 #: src/views/home.tsx
 msgid "Still at it, {name}?"
@@ -2196,6 +2347,10 @@ msgstr "Titolo"
 msgid "To"
 msgstr "Al"
 
+#: src/views/binding-form.tsx
+msgid "To bring changes in as soon as they are pushed, add a webhook at your git host with this address and secret. The secret is shown this once."
+msgstr "Per scaricare le modifiche appena arrivano nel repository, aggiungi un webhook sul tuo host git con questo indirizzo e questo segreto. Il segreto si vede solo ora."
+
 #: src/views/palette.tsx
 msgid "to close"
 msgstr "per chiudere"
@@ -2224,6 +2379,10 @@ msgstr "Troppe importazioni da qui nell’ultimo minuto. Riprova tra un minuto."
 #: src/views/lifecycle.tsx
 msgid "Trash"
 msgstr "Cestino"
+
+#: src/views/admin-git.tsx
+msgid "Trusted SSH hosts"
+msgstr "Host SSH fidati"
 
 #: src/views/editor/editor.tsx
 msgid "Type a name to find someone or a group."
@@ -2287,6 +2446,10 @@ msgstr "Versioni"
 msgid "Waiting for an answer"
 msgstr "In attesa di risposta"
 
+#: src/views/binding-form.tsx
+msgid "Webhook address"
+msgstr "Indirizzo del webhook"
+
 #: src/views/home.tsx
 msgid "Welcome to homelab"
 msgstr "Ti diamo il benvenuto in homelab"
@@ -2332,6 +2495,10 @@ msgstr "con"
 msgid "Withdrew an invitation"
 msgstr "Ha ritirato un invito"
 
+#: src/views/admin-git.tsx
+msgid "Working"
+msgstr "Funziona"
+
 #: src/views/home.tsx
 msgid "Working late, {name}?"
 msgstr "Lavori fino a tardi, {name}?"
@@ -2363,6 +2530,10 @@ msgstr "Ora puoi leggere {link}"
 #: src/views/credentials.tsx
 msgid "You have no credential yet, and none is shared with you."
 msgstr "Non hai ancora credenziali e nessuno te ne ha condivise."
+
+#: src/views/binding-form.tsx
+msgid "You have no credential you can use. Add one first, from Your git credentials in the account menu."
+msgstr "Non hai credenziali utilizzabili. Prima aggiungine una da Le tue credenziali git, nel menu dell’account."
 
 #: src/views/sharing.tsx
 msgid "You have not created any public link."

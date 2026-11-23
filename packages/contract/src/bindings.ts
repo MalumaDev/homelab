@@ -56,5 +56,24 @@ export const binding = z
   })
   .readonly()
 
+// The shared collections' bindings, as the administration lists them (FR-G-12, FR-G-17).
+export const bindingList = z.object({
+  bindings: z
+    .array(
+      z
+        .object({
+          collection: z.object({ id: z.string(), name: z.string() }).readonly(),
+          address: z.string(),
+          branch: z.string(),
+          folder: z.string(),
+          fetchedAt: z.string().nullable(),
+          error: z.string().nullable(),
+        })
+        .readonly(),
+    )
+    .readonly(),
+})
+
+export type BindingList = z.infer<typeof bindingList>
 export type BindingChange = z.infer<typeof bindingChange>
 export type Binding = z.infer<typeof binding>

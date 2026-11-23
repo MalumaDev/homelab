@@ -26,7 +26,7 @@ import {
   ToggleButtonGroup,
 } from 'react-aria-components'
 import { segment, segments } from '../ui/styles.ts'
-import { Globe, Inbox, Info, KeyRound, ScrollText } from 'lucide-react'
+import { GitBranch, Globe, Inbox, Info, KeyRound, ScrollText } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 
 interface AccountMenuProps {
@@ -215,6 +215,16 @@ export const AccountMenu = ({
                   <KeyRound size={16} aria-hidden />
                   <Trans>Your git credentials</Trans>
                 </Link>
+                {me.isAdmin ? (
+                  <Link
+                    onPress={close}
+                    href="/admin/git"
+                    className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <GitBranch size={16} aria-hidden />
+                    <Trans>Git bindings and SSH hosts</Trans>
+                  </Link>
+                ) : null}
                 {me.isAdmin ? (
                   <Link
                     onPress={close}

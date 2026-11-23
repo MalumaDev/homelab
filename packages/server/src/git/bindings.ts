@@ -4,7 +4,13 @@
 // (AC-G-01-4); synced at once, then whenever the binding changes. The host's secret is made with the binding and
 // shown once; no credential is ever returned. Each change audited.
 import { createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
-import { binding, bindingChange, bindingMade, type BindingChange } from '@homelab/contract/bindings'
+import {
+  binding,
+  bindingChange,
+  bindingList,
+  bindingMade,
+  type BindingChange,
+} from '@homelab/contract/bindings'
 import { errorResponse } from '@homelab/contract/errors'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
@@ -490,6 +496,41 @@ export const registerBindings = (
               error: row.error,
             }
           : null,
+      }
+    },
+  )
+
+  // Every shared collection's binding, for the administration; a personal collection's are its owner's alone.
+  app.get(
+    '/api/bindings',
+    { schema: { response: { 200: bindingList, default: errorResponse } } },
+    async (request, _reply) => {
+      const member = await authenticate(request)
+      if (!member.isAdmin) throw httpError(403, 'only an administrator lists the bindings')
+      const rows = await db
+        .selectFrom('git_bindings')
+        .innerJoin('collections', 'collections.id', 'git_bindings.collection_id')
+        .select([
+          'collections.id as collection_id',
+          'collections.name',
+          'git_bindings.address',
+          'git_bindings.branch',
+          'git_bindings.folder',
+          'git_bindings.fetched_at',
+          'git_bindings.error',
+        ])
+        .where('collections.kind', '=', 'shared')
+        .orderBy('collections.name')
+        .execute()
+      return {
+        bindings: rows.map((row) => ({
+          collection: { id: row.collection_id, name: row.name },
+          address: row.address,
+          branch: row.branch,
+          folder: row.folder,
+          fetchedAt: row.fetched_at,
+          error: row.error,
+        })),
       }
     },
   )
