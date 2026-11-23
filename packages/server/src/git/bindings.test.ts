@@ -214,6 +214,28 @@ describe('git collections bound to a repository', { timeout: 20_000 }, () => {
     ).toBe(404)
   })
 
+  test('a credential deleted stops the bindings that use it, which its owner sees listed first', async () => {
+    const { as, call, host, gitCollection, credential, bind } = await setUp()
+    await host.repository('handbook')
+    const shared = await gitCollection('sub-admin', 'shared', 'Handbook')
+    const credentialId = await credential('sub-admin')
+    await bind('sub-admin', shared, {
+      address: host.address('handbook'),
+      branch: 'main',
+      credentialId,
+    })
+    const listed = await call(as('sub-admin'), 'GET', '/api/credentials')
+    expect(field(field(listed.json(), 'credentials'), '0')).toMatchObject({
+      usedBy: [{ id: shared, name: 'Handbook' }],
+      sharing: { members: [], groups: [] },
+    })
+    expect(
+      (await call(as('sub-admin'), 'DELETE', `/api/credentials/${credentialId}`)).statusCode,
+    ).toBe(204)
+    const read = await call(as('sub-admin'), 'GET', `/api/collections/${shared}/binding`)
+    expect(field(field(read.json(), 'details'), 'credential')).toBeNull()
+  })
+
   test('AC-G-06-1 a bound collection is read only by whom its roles let', async () => {
     const { as, call, host, gitCollection, credential, bind } = await setUp()
     await host.repository('handbook', { 'docs/Setup.md': '---\ntitle: Setup\n---\n\nText.\n' })

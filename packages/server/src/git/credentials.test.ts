@@ -104,6 +104,22 @@ describe('git credentials', () => {
     expect(names((await call(as('sub-coll-admin'), 'GET', '/api/credentials')).json())).toEqual([
       'CI token',
     ])
+    // Its owner sees whom it is shared with, by name; whom it is shared with does not.
+    expect(
+      field(
+        field((await call(as('sub-writer'), 'GET', '/api/credentials')).json(), 'credentials'),
+        '0',
+      ),
+    ).toMatchObject({
+      sharing: { members: [{ name: 'Collection admin' }], groups: [] },
+      usedBy: [],
+    })
+    expect(
+      field(
+        field((await call(as('sub-coll-admin'), 'GET', '/api/credentials')).json(), 'credentials'),
+        '0',
+      ),
+    ).toMatchObject({ sharing: null, usedBy: null, mine: false })
     expect((await call(as('sub-writer'), 'DELETE', `/api/credentials/${id}`)).statusCode).toBe(204)
     expect(names((await call(as('sub-coll-admin'), 'GET', '/api/credentials')).json())).toEqual([])
     const actions = await db

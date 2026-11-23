@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root.tsx'
 import { Route as IndexRouteImport } from './routes/index.tsx'
 import { Route as AboutRouteImport } from './routes/about.tsx'
 import { Route as ArchiveRouteImport } from './routes/archive.tsx'
+import { Route as CredentialsRouteImport } from './routes/credentials.tsx'
 import { Route as LinksRouteImport } from './routes/links.tsx'
 import { Route as SearchRouteImport } from './routes/search.tsx'
 import { Route as TrashRouteImport } from './routes/trash.tsx'
@@ -34,6 +35,11 @@ const AboutRoute = AboutRouteImport.update({
 const ArchiveRoute = ArchiveRouteImport.update({
   id: '/archive',
   path: '/archive',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CredentialsRoute = CredentialsRouteImport.update({
+  id: '/credentials',
+  path: '/credentials',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LinksRoute = LinksRouteImport.update({
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/archive': typeof ArchiveRoute
+  '/credentials': typeof CredentialsRoute
   '/links': typeof LinksRoute
   '/search': typeof SearchRoute
   '/trash': typeof TrashRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/archive': typeof ArchiveRoute
+  '/credentials': typeof CredentialsRoute
   '/links': typeof LinksRoute
   '/search': typeof SearchRoute
   '/trash': typeof TrashRoute
@@ -108,6 +116,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/archive': typeof ArchiveRoute
+  '/credentials': typeof CredentialsRoute
   '/links': typeof LinksRoute
   '/search': typeof SearchRoute
   '/trash': typeof TrashRoute
@@ -123,6 +132,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/archive'
+    | '/credentials'
     | '/links'
     | '/search'
     | '/trash'
@@ -136,6 +146,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/archive'
+    | '/credentials'
     | '/links'
     | '/search'
     | '/trash'
@@ -149,6 +160,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/archive'
+    | '/credentials'
     | '/links'
     | '/search'
     | '/trash'
@@ -163,6 +175,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   ArchiveRoute: typeof ArchiveRoute
+  CredentialsRoute: typeof CredentialsRoute
   LinksRoute: typeof LinksRoute
   SearchRoute: typeof SearchRoute
   TrashRoute: typeof TrashRoute
@@ -194,6 +207,13 @@ declare module '@tanstack/react-router' {
       path: '/archive'
       fullPath: '/archive'
       preLoaderRoute: typeof ArchiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/credentials': {
+      id: '/credentials'
+      path: '/credentials'
+      fullPath: '/credentials'
+      preLoaderRoute: typeof CredentialsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/links': {
@@ -259,6 +279,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   ArchiveRoute: ArchiveRoute,
+  CredentialsRoute: CredentialsRoute,
   LinksRoute: LinksRoute,
   SearchRoute: SearchRoute,
   TrashRoute: TrashRoute,

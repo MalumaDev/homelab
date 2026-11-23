@@ -101,37 +101,59 @@ export const registerCredentials = (
     async (request, _reply) => {
       const member = await authenticate(request)
       const rows = await usableCredentials(db, member).orderBy('git_credentials.name').execute()
+      const ownIds = ['', ...rows.filter((row) => row.owner_id === member.id).map((row) => row.id)]
+      // `''` keeps the lists from being empty, which SQL does not take.
       const shares = await db
         .selectFrom('git_credential_shares')
-        .select(['credential_id', 'subject_kind', 'subject'])
-        // `''` keeps the list from being empty, which SQL does not take.
-        .where('credential_id', 'in', [
-          '',
-          ...rows.filter((row) => row.owner_id === member.id).map((row) => row.id),
+        .leftJoin('members', (join) =>
+          join
+            .onRef('members.id', '=', 'git_credential_shares.subject')
+            .on('git_credential_shares.subject_kind', '=', 'member'),
+        )
+        .select([
+          'git_credential_shares.credential_id',
+          'git_credential_shares.subject_kind',
+          'git_credential_shares.subject',
+          'members.display_name',
         ])
-        .orderBy('subject')
+        .where('git_credential_shares.credential_id', 'in', ownIds)
+        .orderBy('git_credential_shares.subject')
         .execute()
-      const credentials = rows.map((row): Credential => ({
-        id: row.id,
-        name: row.name,
-        kind: row.kind === 'ssh' ? 'ssh' : 'token',
-        user: row.user_name,
-        owner: { id: row.owner_id, name: row.owner_name },
-        mine: row.owner_id === member.id,
-        // With whom it is shared, told to its owner only.
-        sharing:
-          row.owner_id === member.id
+      const uses = await db
+        .selectFrom('git_bindings')
+        .innerJoin('collections', 'collections.id', 'git_bindings.collection_id')
+        .select(['git_bindings.credential_id', 'collections.id', 'collections.name'])
+        .where('git_bindings.credential_id', 'in', ownIds)
+        .orderBy('collections.name')
+        .execute()
+      const credentials = rows.map((row): Credential => {
+        const mine = row.owner_id === member.id
+        const its = shares.filter((share) => share.credential_id === row.id)
+        return {
+          id: row.id,
+          name: row.name,
+          kind: row.kind === 'ssh' ? 'ssh' : 'token',
+          user: row.user_name,
+          owner: { id: row.owner_id, name: row.owner_name },
+          mine,
+          sharing: mine
             ? {
-                members: shares
-                  .filter((s) => s.credential_id === row.id && s.subject_kind === 'member')
-                  .map((s) => s.subject),
-                groups: shares
-                  .filter((s) => s.credential_id === row.id && s.subject_kind === 'group')
-                  .map((s) => s.subject),
+                members: its
+                  .filter((share) => share.subject_kind === 'member')
+                  .map((share) => ({ id: share.subject, name: share.display_name ?? '' })),
+                groups: its
+                  .filter((share) => share.subject_kind === 'group')
+                  .map((share) => share.subject),
               }
             : null,
-        createdAt: row.created_at,
-      }))
+          usedBy: mine
+            ? uses
+                .filter((use) => use.credential_id === row.id)
+                .map((use) => ({ id: use.id, name: use.name }))
+            : null,
+          createdAt: row.created_at,
+        }
+      })
       return { credentials }
     },
   )

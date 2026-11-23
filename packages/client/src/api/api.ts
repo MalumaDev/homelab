@@ -24,6 +24,11 @@ import type {
   CollectionDescription,
 } from '@homelab/contract/content'
 import type { Binding } from '@homelab/contract/bindings'
+import type {
+  CredentialList,
+  CredentialSharing,
+  NewCredential,
+} from '@homelab/contract/credentials'
 import type { ErrorResponse } from '@homelab/contract/errors'
 import type { DocumentShare, ShareLink, ShareList, SharedDocument } from '@homelab/contract/shares'
 import type { Density, Directory, Language, Me, Theme, Titles } from '@homelab/contract/identity'
@@ -327,6 +332,16 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<Pin>('GET', `/api/documents/${id(documentId)}/pin`),
     pin: async (documentId: string, pinning: boolean) =>
       request<undefined>(pinning ? 'PUT' : 'DELETE', `/api/documents/${id(documentId)}/pin`),
+    // The member's git credentials (FR-G-18): theirs and those shared with them, never a value.
+    credentials: async () => request<CredentialList>('GET', '/api/credentials'),
+    addCredential: async (credential: NewCredential) =>
+      request<{ id: string }>('POST', '/api/credentials', credential),
+    renameCredential: async (credentialId: string, name: string) =>
+      request<undefined>('PUT', `/api/credentials/${id(credentialId)}`, { name }),
+    shareCredential: async (credentialId: string, sharing: CredentialSharing) =>
+      request<undefined>('PUT', `/api/credentials/${id(credentialId)}/sharing`, sharing),
+    deleteCredential: async (credentialId: string) =>
+      request<undefined>('DELETE', `/api/credentials/${id(credentialId)}`),
     // A bound collection's git mark (FR-G-17), and a check for updates now (FR-G-03).
     binding: async (collectionId: string) =>
       request<Binding>('GET', `/api/collections/${id(collectionId)}/binding`),

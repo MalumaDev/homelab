@@ -30,6 +30,7 @@ describe('the api module', () => {
   test('callers reach the server only through typed endpoints, never a free-typed request', () => {
     const api = createApi({ release: '1.0.0', fetcher: recording([]).fetcher })
     expect(Object.keys(api).toSorted()).toEqual([
+      'addCredential',
       'answerInvitation',
       'approveSharing',
       'askAccess',
@@ -49,8 +50,10 @@ describe('the api module', () => {
       'createCollection',
       'createDocument',
       'createTemplate',
+      'credentials',
       'declineSharing',
       'deleteComment',
+      'deleteCredential',
       'deleteDocument',
       'deleteTemplate',
       'deleteThread',
@@ -80,6 +83,7 @@ describe('the api module', () => {
       'react',
       'readAllNotifications',
       'readNotification',
+      'renameCredential',
       'renameDocument',
       'reply',
       'resolveOverlap',
@@ -103,6 +107,7 @@ describe('the api module', () => {
       'setTitles',
       'settings',
       'share',
+      'shareCredential',
       'shares',
       'sharingRequest',
       'sharingRequests',

@@ -1,10 +1,10 @@
 ---
 id: TASK-108.8
 title: The git mark and its details in the interface
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-10 14:50'
-updated_date: '2026-11-23 17:40'
+updated_date: '2026-11-23 19:18'
 labels: []
 dependencies: []
 parent_task_id: TASK-108
