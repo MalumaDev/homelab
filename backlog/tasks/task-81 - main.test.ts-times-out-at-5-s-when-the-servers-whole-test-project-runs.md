@@ -1,9 +1,10 @@
 ---
 id: TASK-81
 title: main.test.ts times out at 5 s when the server's whole test project runs
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-12 21:23'
+updated_date: '2026-11-23 14:42'
 labels:
   - bug
 dependencies: []
@@ -20,3 +21,9 @@ packages/server/src/main.test.ts starts the server in a child process (spawnSync
 <!-- AC:BEGIN -->
 - [ ] #1 main.test.ts passes in ten full runs of pnpm run test, its time unchanged
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Cause found 2026-11-23: main.ts imported the whole server statically, so a configuration was checked only after every module was read; alone that took 8.1 s on this workstation that day (1.1 s on 2026-10-12), over Vitest's 5 s under load. The server's modules are now imported once the configuration is known to be whole: a refused configuration is said in 0.2 s. The test's time unchanged.
+<!-- SECTION:NOTES:END -->

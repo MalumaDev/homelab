@@ -57,6 +57,9 @@ const prebundled = [
 
 export default defineConfig({
   test: {
+    // Each browser project's server on a port below 49152: Vitest's own 63315 falls in the ports Windows reserves
+    // for Hyper-V once Docker or WSL runs (`listen EACCES ::1:63315`), and those ranges move from one start to the
+    // next.
     projects: [
       {
         test: {
@@ -72,6 +75,7 @@ export default defineConfig({
           name: 'browser',
           include: ['src/**/*.test.tsx'],
           browser: browser(),
+          api: { port: 41735 },
         },
         optimizeDeps: { include: prebundled },
       },
@@ -85,7 +89,7 @@ export default defineConfig({
           }),
         ],
         optimizeDeps: { include: prebundled },
-        test: { name: 'stories', browser: browser() },
+        test: { name: 'stories', browser: browser(), api: { port: 41736 } },
       },
     ],
   },
