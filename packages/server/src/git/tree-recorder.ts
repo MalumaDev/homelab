@@ -2,7 +2,7 @@
 // change to it, the files are laid out again from the database as the export lays them (data-model.md, "Document
 // files") and the difference committed, its author the member who made the change. A document's body is kept as
 // its file holds it, the last version's; a version writes its document's body anew, committed by its authors
-// (`Edit:`). Attachments are files of `docs/assets/`, each written by the first commit that links it and removed
+// (`Edit:`). Attachments are files of `<folder>/assets/` (`docs/assets/` unless a binding names another folder), each written by the first commit that links it and removed
 // by the one that drops its last link (decision-25 point 7). Before anything is laid out, what changed in the
 // repository outside the system is brought in (decision-25 point 9): each changed file merged into its document,
 // open or stored, as a version named after who made it; a new file a new document; a removed file's document to
@@ -13,7 +13,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import { join, posix } from 'node:path'
 import type { JSONContent } from '@tiptap/core'
 import type { FastifyRequest } from 'fastify'
-import type { Kysely } from 'kysely'
+import { sql, type Kysely } from 'kysely'
 import { errorResponse } from '@homelab/contract/errors'
 import { overlaps as overlapList } from '@homelab/contract/overlaps'
 import { z } from 'zod'
@@ -41,7 +41,7 @@ import type { Member } from '../identity/identity.ts'
 import type { LiveContent, MergeInto } from '../realtime/realtime.ts'
 import { recordVersion } from '../realtime/versions.ts'
 import type { DB } from '../storage/database-types.ts'
-import type { GitStore, Person } from './git-store.ts'
+import type { GitStore, Person, Remote, Repository } from './git-store.ts'
 
 // The routes that change a tree, and where each names its collection or document.
 const changes = new Map<string, 'collection' | 'document'>([
@@ -63,7 +63,7 @@ interface Laid {
 }
 
 // Every document of the collection not in the trash, where its file goes and what its front matter says.
-const layout = async (db: Kysely<DB>, collectionId: string) => {
+const layout = async (db: Kysely<DB>, collectionId: string, root: string) => {
   const rows = await db
     .selectFrom('documents')
     .select(['id', 'parent_id', 'title', 'status', 'icon', 'content', 'body', 'git_path'])
@@ -112,7 +112,7 @@ const layout = async (db: Kysely<DB>, collectionId: string) => {
       place(row.id, `${name}/`)
     }
   }
-  place(null, 'docs/')
+  place(null, `${root}/`)
   return { rows, laid }
 }
 
@@ -130,14 +130,15 @@ const fileText = async (dir: string, path: string | null): Promise<string | unde
   }
 }
 
-// Where a document's links to `docs/assets/` start from its file: `assets/` beside a top-level one, one `../`
+// Where a document's links to `<folder>/assets/` start from its file: `assets/` beside a top-level one, one `../`
 // more for each folder below.
-const assetsFrom = (path: string): string => `${'../'.repeat(path.split('/').length - 2)}assets/`
+const assetsFrom = (path: string, root: string): string =>
+  `${'../'.repeat(path.split('/').length - root.split('/').length - 1)}assets/`
 const assetLink = /\]\((?:\.\.\/)*assets\/([^)\s]+)\)/g
 
 // A body's links to the attachments made relative to where its file now is.
-const relinked = (body: string, path: string): string =>
-  body.replaceAll(assetLink, (_link, file: string) => `](${assetsFrom(path)}${file})`)
+const relinked = (body: string, path: string, root: string): string =>
+  body.replaceAll(assetLink, (_link, file: string) => `](${assetsFrom(path, root)}${file})`)
 
 // An attachment's file name as uploaded, unique among the collection's without case, a number before its
 // extension.
@@ -183,6 +184,15 @@ export interface GitDocuments {
   readonly bringIn: (documentId: string, member: Member) => Promise<void>
   // Once every commit asked for is made, for an orderly stop (AC-NFR-030-2).
   readonly drain: () => Promise<void>
+  // The collection synced with a remote branch (FR-G-02, FR-G-03; decision-28 points 2 to 4): its documents moved
+  // to `folder` if they are elsewhere; what the branch brings merged into them; the files laid out; the two
+  // histories joined by one commit; pushed. Whether anything was pushed.
+  readonly sync: (
+    collectionId: string,
+    remote: Remote,
+    folder: string,
+    member: Member,
+  ) => Promise<boolean>
 }
 
 const byId = z.object({ id: z.string() })
@@ -242,28 +252,21 @@ export const registerTreeRecorder = (
     }
   }
 
-  // What changed in the repository since the system's last commit, brought in; the documents it touched.
+  // The changes a commit `to` brings to the collection's folder since `from` merged into its documents, each file's
+  // text as `read` gives it: a file changed merged into its document, a new one a new document, one removed its
+  // document in the trash (FR-C-06). The documents touched.
   // ponytail: one version per document for all the commits found, named after the last one's author.
-  const bringIn = async (
+  const absorb = async (
     collectionId: string,
+    root: string,
+    repository: Repository,
+    from: string,
+    to: string,
+    read: (path: string) => Promise<string | undefined>,
     by: string,
-  ): Promise<{ readonly touched: ReadonlySet<string>; readonly head: string | null }> => {
+  ): Promise<Set<string>> => {
     const touched = new Set<string>()
-    const collection = await db
-      .selectFrom('collections')
-      .select(['storage', 'git_head'])
-      .where('id', '=', collectionId)
-      .executeTakeFirst()
-    const known = collection?.git_head ?? null
-    if (collection?.storage !== 'git' || known === null) return { touched, head: known }
-    const repository = git.open(collectionId)
-    await repository.commitWorkingTree(
-      { name: 'Outside homelab', email: '' },
-      'Changes made outside homelab',
-    )
-    const head = await repository.head()
-    if (head === known) return { touched, head }
-    const outside = await repository.authorOf(head)
+    const outside = await repository.authorOf(to)
     const at = now().toISOString()
     const rows = await db
       .selectFrom('documents')
@@ -271,8 +274,8 @@ export const registerTreeRecorder = (
       .where('collection_id', '=', collectionId)
       .where('template', '=', 0)
       .execute()
-    for (const change of await repository.changedSince(known, head)) {
-      if (!change.path.endsWith('.md') || change.path.startsWith('docs/assets/')) continue
+    for (const change of await repository.changedSince(from, to, root)) {
+      if (!change.path.endsWith('.md') || change.path.startsWith(`${root}/assets/`)) continue
       if (change.status === 'D') {
         const gone = rows.find((row) => row.git_path === change.path && row.status !== 'trashed')
         if (gone === undefined) continue
@@ -284,7 +287,7 @@ export const registerTreeRecorder = (
         touched.add(gone.id)
         continue
       }
-      const text = await fileText(repository.dir, change.path)
+      const text = await read(change.path)
       // A file that cannot be read is left as it is, for whoever wrote it to mend.
       const parsed =
         text === undefined ? undefined : parseFile(text, posix.basename(change.path, '.md'))
@@ -295,7 +298,7 @@ export const registerTreeRecorder = (
       )
       const row = rows.find((each) => each.id === parsed.fields.id)
       if (row !== undefined) {
-        const was = await repository.fileAt(known, change.from ?? change.path)
+        const was = await repository.fileAt(from, change.from ?? change.path)
         const base =
           was === undefined
             ? { type: 'doc', content: [] }
@@ -311,7 +314,7 @@ export const registerTreeRecorder = (
             .values({
               id: randomUUID(),
               document_id: row.id,
-              commit: head,
+              commit: to,
               base: JSON.stringify(overlap.base),
               ours: JSON.stringify(overlap.ours),
               theirs: JSON.stringify(overlap.theirs),
@@ -342,6 +345,37 @@ export const registerTreeRecorder = (
         .execute()
       touched.add(id)
     }
+    return touched
+  }
+
+  // What changed in the repository since the system's last commit, brought in; the documents it touched.
+  const bringIn = async (
+    collectionId: string,
+    by: string,
+  ): Promise<{ readonly touched: ReadonlySet<string>; readonly head: string | null }> => {
+    const collection = await db
+      .selectFrom('collections')
+      .select(['storage', 'git_head', 'git_folder'])
+      .where('id', '=', collectionId)
+      .executeTakeFirst()
+    const known = collection?.git_head ?? null
+    if (collection?.storage !== 'git' || known === null) return { touched: new Set(), head: known }
+    const repository = git.open(collectionId)
+    await repository.commitWorkingTree(
+      { name: 'Outside homelab', email: '' },
+      'Changes made outside homelab',
+    )
+    const head = await repository.head()
+    if (head === known) return { touched: new Set(), head }
+    const touched = await absorb(
+      collectionId,
+      collection.git_folder,
+      repository,
+      known,
+      head,
+      async (path) => fileText(repository.dir, path),
+      by,
+    )
     await db
       .updateTable('collections')
       .set({ git_head: head })
@@ -364,10 +398,11 @@ export const registerTreeRecorder = (
   ) => {
     const collection = await db
       .selectFrom('collections')
-      .select('storage')
+      .select(['storage', 'git_folder'])
       .where('id', '=', collectionId)
       .executeTakeFirst()
     if (collection?.storage !== 'git') return
+    const root = collection.git_folder
     const brought = await bringIn(collectionId, by)
     // A version of a document a change from outside was just merged into is taken again, merged.
     const current =
@@ -383,7 +418,7 @@ export const registerTreeRecorder = (
         ? version
         : { id: current.id, content: contentOf(current, live), subject: version?.subject }
     const repository = git.open(collectionId)
-    const { rows, laid } = await layout(db, collectionId)
+    const { rows, laid } = await layout(db, collectionId, root)
     const before = new Map(rows.map((row) => [row.id, row.git_path]))
     const members = await db.selectFrom('members').select(['id', 'email']).execute()
     // The collection's attachments and the edited document's, each with its file once it has one.
@@ -402,7 +437,7 @@ export const registerTreeRecorder = (
           .execute()
       ).map((row) => [row.id, row]),
     )
-    const onDisk = await filesIn(join(repository.dir, 'docs', 'assets'))
+    const onDisk = await filesIn(join(repository.dir, root, 'assets'))
     const taken = new Set(
       [
         ...onDisk,
@@ -416,7 +451,7 @@ export const registerTreeRecorder = (
       const row = assets.get(id)
       if (row === undefined) return undefined
       if (row.git_path !== null) return row.git_path
-      const path = `docs/assets/${assetName(row.name, taken)}`
+      const path = `${root}/assets/${assetName(row.name, taken)}`
       assets.set(id, { ...row, git_path: path })
       assigned.set(id, path)
       return path
@@ -428,7 +463,7 @@ export const registerTreeRecorder = (
         const found = assetPath(id)
         return found === undefined
           ? undefined
-          : `${assetsFrom(path)}${linkName(posix.basename(found))}`
+          : `${assetsFrom(path, root)}${linkName(posix.basename(found))}`
       },
     })
     // Where each document is laid out now, and which one each file was: links between them follow (FR-B-15).
@@ -452,7 +487,7 @@ export const registerTreeRecorder = (
                 contentOf(row ?? { id: document.id, content: null, body: '' }, live),
                 writing,
               )
-            : relinked(bodyOf(old), document.path)
+            : relinked(bodyOf(old), document.path, root)
       const linkedBody = rewriteLinks(body, (destination) => {
         const address = documentLinkOf(destination, origin)
         // A document the repository does not hold is its full address (AC-F-13-3).
@@ -524,7 +559,7 @@ export const registerTreeRecorder = (
       if (linkedTo.has(file) && (assigned.has(id) || !onDisk.includes(file)))
         writes.push([row.git_path, await readFile(join(attachments, id))])
     }
-    for (const file of onDisk) if (!linkedTo.has(file)) removes.push(`docs/assets/${file}`)
+    for (const file of onDisk) if (!linkedTo.has(file)) removes.push(`${root}/assets/${file}`)
     for (const row of rows)
       if (
         row.git_path !== null &&
@@ -685,6 +720,71 @@ export const registerTreeRecorder = (
     },
   )
 
+  const sync = async (collectionId: string, remote: Remote, into: string, member: Member) => {
+    let pushed = false
+    await queued(collectionId, async () => {
+      const author = person(member)
+      const repository = git.open(collectionId)
+      const { git_folder: was } = await db
+        .selectFrom('collections')
+        .select('git_folder')
+        .where('id', '=', collectionId)
+        .executeTakeFirstOrThrow()
+      if (was !== into) {
+        // The files laid out where they are, then the into renamed by one commit, and every path with it.
+        await record(collectionId, [author], member.id)
+        const moved = await repository.moveFolder(was, into, author)
+        const renamed = sql<string>`${into} || substr(git_path, ${was.length + 1})`
+        await db.transaction().execute(async (trx) => {
+          await trx
+            .updateTable('documents')
+            .set({ git_path: renamed })
+            .where('collection_id', '=', collectionId)
+            .where('git_path', 'like', `${was}/%`)
+            .execute()
+          await trx
+            .updateTable('attachments')
+            .set({ git_path: renamed })
+            .where('git_path', 'like', `${was}/%`)
+            .where('document_id', 'in', (inner) =>
+              inner.selectFrom('documents').select('id').where('collection_id', '=', collectionId),
+            )
+            .execute()
+          await trx
+            .updateTable('collections')
+            .set({ git_folder: into, ...(moved === undefined ? {} : { git_head: moved }) })
+            .where('id', '=', collectionId)
+            .execute()
+        })
+      }
+      const theirs = await repository.fetch(remote)
+      if (theirs !== undefined && !(await repository.contains(await repository.head(), theirs))) {
+        const base = await repository.base(await repository.head(), theirs)
+        await absorb(
+          collectionId,
+          into,
+          repository,
+          base,
+          theirs,
+          async (path) => repository.fileAt(theirs, path),
+          member.id,
+        )
+      }
+      await record(collectionId, [author], member.id)
+      const head = await repository.joined(theirs, into)
+      await db
+        .updateTable('collections')
+        .set({ git_head: head })
+        .where('id', '=', collectionId)
+        .execute()
+      if (head !== theirs) {
+        await repository.push(remote)
+        pushed = true
+      }
+    })
+    return pushed
+  }
+
   const placeOf = async (documentId: string) =>
     db
       .selectFrom('documents')
@@ -693,6 +793,7 @@ export const registerTreeRecorder = (
       .executeTakeFirst()
 
   return {
+    sync,
     drain: async () => {
       while (pending.size > 0) await Promise.all(pending)
     },

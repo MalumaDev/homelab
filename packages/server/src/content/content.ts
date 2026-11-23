@@ -137,11 +137,6 @@ export const registerContent = (
       if (kind === 'personal' && roles.length > 0) {
         throw httpError(400, 'a personal collection is shared by invitation, not roles')
       }
-      // A personal collection's repository is its owner's, bound with their own credential (FR-B-16, S9).
-      if (kind === 'personal' && storage === 'git')
-        throw httpError(400, 'a personal collection is not made in git yet', undefined, [
-          { path: 'storage', code: 'git_shared_only' },
-        ])
       const checked = await checkedRoles(db, roles)
       const id = randomUUID()
       // Its repository first, with its first commit; a repository left by a failure after is never used.

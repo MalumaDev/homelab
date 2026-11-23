@@ -47,6 +47,7 @@ import { registerRealtime } from './realtime/realtime.ts'
 import { registerAttachments } from './content/attachments.ts'
 import { registerExportHtml } from './content/export-html.ts'
 import { registerTemplates } from './content/templates.ts'
+import { registerBindings } from './git/bindings.ts'
 import { registerCredentials } from './git/credentials.ts'
 import { gitStore } from './git/git-store.ts'
 import { registerTreeRecorder } from './git/tree-recorder.ts'
@@ -447,14 +448,19 @@ export const buildApp = async ({
     notifier,
   )
   registerRoles(app, db, authenticator(db, config, now), now, accessChanged)
-  registerCredentials(
+  const sealing = await credentialsKey(config.dataDir)
+  registerCredentials(app, db, authenticator(db, config, now), sealing, now)
+  await registerSshHosts(app, db, authenticator(db, config, now), config.dataDir, scanSsh, now)
+  registerBindings(
     app,
     db,
     authenticator(db, config, now),
-    await credentialsKey(config.dataDir),
+    git,
+    gitDocuments,
+    sealing,
+    config.dataDir,
     now,
   )
-  await registerSshHosts(app, db, authenticator(db, config, now), config.dataDir, scanSsh, now)
   registerDocumentPermissions(app, db, authenticator(db, config, now), now, accessChanged)
   registerInvitations(app, db, authenticator(db, config, now), now, accessChanged)
   registerShares(app, db, authenticator(db, config, now), config, now, live)

@@ -3,9 +3,10 @@ id: TASK-108.5
 title: >-
   Bindings on the server: collections and subtrees bound to a repository's
   branch and folder
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-10 14:50'
+updated_date: '2026-11-23 13:54'
 labels: []
 dependencies: []
 parent_task_id: TASK-108

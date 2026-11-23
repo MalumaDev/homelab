@@ -37,6 +37,7 @@ import { memberDensity } from './0034-member-density.ts'
 import { documentLinks } from './0035-document-links.ts'
 import { gitCredentials } from './0036-git-credentials.ts'
 import { sshHosts } from './0037-ssh-hosts.ts'
+import { gitBindings } from './0038-git-bindings.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -76,4 +77,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0035-document-links': documentLinks,
   '0036-git-credentials': gitCredentials,
   '0037-ssh-hosts': sshHosts,
+  '0038-git-bindings': gitBindings,
 }

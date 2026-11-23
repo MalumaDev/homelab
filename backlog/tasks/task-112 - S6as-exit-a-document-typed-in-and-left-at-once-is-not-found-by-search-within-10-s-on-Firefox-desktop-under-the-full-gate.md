@@ -3,10 +3,10 @@ id: TASK-112
 title: >-
   S6a's exit: a document typed in and left at once is not found by search within
   10 s on Firefox desktop under the full gate
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-23 15:11'
-updated_date: '2026-11-23 15:25'
+updated_date: '2026-11-23 16:06'
 labels:
   - bug
 dependencies: []
