@@ -51,7 +51,19 @@ export const credential = z
     user: z.string().nullable(),
     owner: z.object({ id: z.string(), name: z.string() }).readonly(),
     mine: z.boolean(),
-    sharing: credentialSharing.nullable(),
+    // Told to its owner only: whom it is shared with, members by name, and the collections whose bindings use it,
+    // which stop when it is deleted (FR-G-18).
+    sharing: z
+      .object({
+        members: z.array(z.object({ id: z.string(), name: z.string() }).readonly()).readonly(),
+        groups: z.array(z.string()).readonly(),
+      })
+      .readonly()
+      .nullable(),
+    usedBy: z
+      .array(z.object({ id: z.string(), name: z.string() }).readonly())
+      .readonly()
+      .nullable(),
     createdAt: z.string(),
   })
   .readonly()
