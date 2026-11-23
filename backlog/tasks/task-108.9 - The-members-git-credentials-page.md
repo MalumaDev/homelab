@@ -1,10 +1,10 @@
 ---
 id: TASK-108.9
 title: The member's git credentials page
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-10 14:50'
-updated_date: '2026-11-23 19:22'
+updated_date: '2026-11-23 19:57'
 labels: []
 dependencies: []
 parent_task_id: TASK-108

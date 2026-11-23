@@ -3,9 +3,10 @@ id: TASK-108.10
 title: >-
   Binding in the interface: the administration's Git tab and a personal
   collection's owner
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-10 14:50'
+updated_date: '2026-11-23 19:58'
 labels: []
 dependencies: []
 parent_task_id: TASK-108

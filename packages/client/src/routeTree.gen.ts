@@ -17,6 +17,7 @@ import { Route as LinksRouteImport } from './routes/links.tsx'
 import { Route as SearchRouteImport } from './routes/search.tsx'
 import { Route as TrashRouteImport } from './routes/trash.tsx'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit.tsx'
+import { Route as AdminGitRouteImport } from './routes/admin.git.tsx'
 import { Route as AdminRequestsRouteImport } from './routes/admin.requests.tsx'
 import { Route as CollectionsCollectionIdRouteImport } from './routes/collections.$collectionId.tsx'
 import { Route as DocumentsDocumentIdRouteImport } from './routes/documents.$documentId.tsx'
@@ -62,6 +63,11 @@ const AdminAuditRoute = AdminAuditRouteImport.update({
   path: '/admin/audit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminGitRoute = AdminGitRouteImport.update({
+  id: '/admin/git',
+  path: '/admin/git',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRequestsRoute = AdminRequestsRouteImport.update({
   id: '/admin/requests',
   path: '/admin/requests',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/trash': typeof TrashRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/git': typeof AdminGitRoute
   '/admin/requests': typeof AdminRequestsRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/documents/$documentId': typeof DocumentsDocumentIdRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/trash': typeof TrashRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/git': typeof AdminGitRoute
   '/admin/requests': typeof AdminRequestsRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/documents/$documentId': typeof DocumentsDocumentIdRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/trash': typeof TrashRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/git': typeof AdminGitRoute
   '/admin/requests': typeof AdminRequestsRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/documents/$documentId': typeof DocumentsDocumentIdRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/trash'
     | '/admin/audit'
+    | '/admin/git'
     | '/admin/requests'
     | '/collections/$collectionId'
     | '/documents/$documentId'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/trash'
     | '/admin/audit'
+    | '/admin/git'
     | '/admin/requests'
     | '/collections/$collectionId'
     | '/documents/$documentId'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/trash'
     | '/admin/audit'
+    | '/admin/git'
     | '/admin/requests'
     | '/collections/$collectionId'
     | '/documents/$documentId'
@@ -180,6 +192,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   TrashRoute: typeof TrashRoute
   AdminAuditRoute: typeof AdminAuditRoute
+  AdminGitRoute: typeof AdminGitRoute
   AdminRequestsRoute: typeof AdminRequestsRoute
   CollectionsCollectionIdRoute: typeof CollectionsCollectionIdRoute
   DocumentsDocumentIdRoute: typeof DocumentsDocumentIdRoute
@@ -244,6 +257,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAuditRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/git': {
+      id: '/admin/git'
+      path: '/admin/git'
+      fullPath: '/admin/git'
+      preLoaderRoute: typeof AdminGitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/requests': {
       id: '/admin/requests'
       path: '/admin/requests'
@@ -284,6 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   TrashRoute: TrashRoute,
   AdminAuditRoute: AdminAuditRoute,
+  AdminGitRoute: AdminGitRoute,
   AdminRequestsRoute: AdminRequestsRoute,
   CollectionsCollectionIdRoute: CollectionsCollectionIdRoute,
   DocumentsDocumentIdRoute: DocumentsDocumentIdRoute,

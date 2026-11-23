@@ -236,6 +236,40 @@ describe('git collections bound to a repository', { timeout: 20_000 }, () => {
     expect(field(field(read.json(), 'details'), 'credential')).toBeNull()
   })
 
+  test('the administration lists every shared collection’s binding, its state and last check; to administrators only', async () => {
+    const { as, call, host, gitCollection, credential, bind } = await setUp()
+    await host.repository('handbook')
+    await host.repository('notes')
+    const shared = await gitCollection('sub-admin', 'shared', 'Handbook')
+    await bind('sub-admin', shared, {
+      address: host.address('handbook'),
+      branch: 'main',
+      credentialId: await credential('sub-admin'),
+    })
+    const mine = await gitCollection('sub-writer', 'personal', 'Notes')
+    await bind('sub-writer', mine, {
+      address: host.address('notes'),
+      branch: 'main',
+      credentialId: await credential('sub-writer'),
+    })
+    const listed = await call(as('sub-admin'), 'GET', '/api/bindings')
+    expect(listed.statusCode).toBe(200)
+    expect(listed.json()).toMatchObject({
+      bindings: [
+        {
+          collection: { id: shared, name: 'Handbook' },
+          address: host.address('handbook'),
+          branch: 'main',
+          folder: 'docs',
+          error: null,
+        },
+      ],
+    })
+    expect(typeof field(field(field(listed.json(), 'bindings'), '0'), 'fetchedAt')).toBe('string')
+    expect(JSON.stringify(listed.json())).not.toContain('Notes')
+    expect((await call(as('sub-writer'), 'GET', '/api/bindings')).statusCode).toBe(403)
+  })
+
   test('AC-G-06-1 a bound collection is read only by whom its roles let', async () => {
     const { as, call, host, gitCollection, credential, bind } = await setUp()
     await host.repository('handbook', { 'docs/Setup.md': '---\ntitle: Setup\n---\n\nText.\n' })

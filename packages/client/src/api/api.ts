@@ -23,7 +23,8 @@ import type {
   TemplateList,
   CollectionDescription,
 } from '@homelab/contract/content'
-import type { Binding } from '@homelab/contract/bindings'
+import type { Binding, BindingChange, BindingList } from '@homelab/contract/bindings'
+import type { ApprovedHost, HostScan } from '@homelab/contract/ssh-hosts'
 import type {
   CredentialList,
   CredentialSharing,
@@ -347,6 +348,27 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<Binding>('GET', `/api/collections/${id(collectionId)}/binding`),
     checkBinding: async (collectionId: string) =>
       request<undefined>('POST', `/api/collections/${id(collectionId)}/binding/check`),
+    // Binding a git collection, changing its binding and removing it (FR-G-01); the shared ones listed for the
+    // administration.
+    bind: async (collectionId: string, change: BindingChange) =>
+      request<{ id: string; hookSecret: string }>(
+        'POST',
+        `/api/collections/${id(collectionId)}/binding`,
+        change,
+      ),
+    changeBinding: async (collectionId: string, change: BindingChange) =>
+      request<undefined>('PUT', `/api/collections/${id(collectionId)}/binding`, change),
+    unbind: async (collectionId: string) =>
+      request<undefined>('DELETE', `/api/collections/${id(collectionId)}/binding`),
+    bindings: async () => request<BindingList>('GET', '/api/bindings'),
+    // Trusted SSH hosts, for administrators (FR-G-05).
+    sshHosts: async () => request<{ hosts: readonly ApprovedHost[] }>('GET', '/api/ssh-hosts'),
+    scanHost: async (host: string, port: number) =>
+      request<HostScan>('POST', '/api/ssh-hosts/scan', { host, port }),
+    approveHost: async (host: string, port: number, fingerprints: readonly string[]) =>
+      request<undefined>('POST', '/api/ssh-hosts', { host, port, fingerprints }),
+    removeHost: async (hostId: string) =>
+      request<undefined>('DELETE', `/api/ssh-hosts/${id(hostId)}`),
     // The documents linking to one, those the member may read (FR-F-14).
     linkedFrom: async (documentId: string) =>
       request<LinkedFrom>('GET', `/api/documents/${id(documentId)}/links`),

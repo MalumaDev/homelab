@@ -19,6 +19,8 @@ export interface GitBindingProps {
   readonly wait?: number | undefined
   readonly outcome?: 'checked' | 'failed' | undefined
   readonly onCheck: () => void
+  // The binding's settings, for whoever may change it.
+  readonly onSettings?: (() => void) | undefined
 }
 
 const Row = ({ term, children }: { readonly term: ReactNode; readonly children: ReactNode }) => (
@@ -36,6 +38,7 @@ export const GitBinding = ({
   wait,
   outcome,
   onCheck,
+  onSettings,
 }: GitBindingProps) => {
   const { t, i18n } = useLingui()
   const waitId = useId()
@@ -137,6 +140,17 @@ export const GitBinding = ({
                       </>
                     )}
                   </Button>
+                  {onSettings === undefined ? null : (
+                    <Button
+                      onPress={() => {
+                        close()
+                        onSettings()
+                      }}
+                      className="ml-2 min-h-6 text-[13px] text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent"
+                    >
+                      <Trans>Binding settings</Trans>
+                    </Button>
+                  )}
                 </div>
                 {wait === undefined ? null : (
                   <p id={waitId} className="m-0 text-[13px] text-muted">
