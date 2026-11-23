@@ -3,7 +3,7 @@
 // personal one, with a credential they may use. Bound only when the folder or the collection holds no document
 // (AC-G-01-4); synced at once, then whenever the binding changes. The host's secret is made with the binding and
 // shown once; no credential is ever returned. Each change audited.
-import { randomBytes, randomUUID } from 'node:crypto'
+import { createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { binding, bindingChange, bindingMade, type BindingChange } from '@homelab/contract/bindings'
 import { errorResponse } from '@homelab/contract/errors'
 import type { FastifyRequest } from 'fastify'
@@ -22,6 +22,10 @@ import { knownHostsPath } from './ssh-hosts.ts'
 import type { Actor, GitDocuments } from './tree-recorder.ts'
 
 const byId = z.object({ id: z.string().max(100) })
+
+// Two secrets compared in constant time.
+const same = (given: string, expected: string): boolean =>
+  given.length === expected.length && timingSafeEqual(Buffer.from(given), Buffer.from(expected))
 
 export const registerBindings = (
   app: App,
@@ -69,7 +73,7 @@ export const registerBindings = (
   // A version's commit pushed (FR-G-02), with its author's own credential first when the binding asks for it, the
   // binding's otherwise (FR-G-04); the author named by the commit either way. A push refused is kept as the
   // binding's error and tried again (decision-28 point 4); nothing is lost, the commit stays.
-  const pushFor = async (collectionId: string, memberId: string) => {
+  const syncAs = async (collectionId: string, memberId: string) => {
     const bound = await db
       .selectFrom('git_bindings')
       .leftJoin('git_credentials', 'git_credentials.id', 'git_bindings.credential_id')
@@ -122,9 +126,118 @@ export const registerBindings = (
       branch: bound.branch,
       auth: await credentialOf(used.id, used.kind, used.user_name),
     }
-    await synced(bound.id, collectionId, remote, bound.folder, actor).catch(() => undefined)
+    await synced(bound.id, collectionId, remote, bound.folder, actor)
   }
+  const pushFor = async (collectionId: string, memberId: string) =>
+    syncAs(collectionId, memberId).catch(() => undefined)
   documents.onRecorded(pushFor)
+
+  // Checks for changes in the repository (FR-G-03): one at a time for a binding, joined by whoever asks meanwhile;
+  // none within a minute of the last one's start. ponytail: kept in this process, as the git store's queues are.
+  const checks = new Map<
+    string,
+    { running?: Promise<void> | undefined; startedAt: number; later?: NodeJS.Timeout | undefined }
+  >()
+  const minute = 60_000
+  const check = async (
+    bindingId: string,
+    collectionId: string,
+    memberId: string,
+  ): Promise<void> => {
+    const state = checks.get(bindingId) ?? { startedAt: 0 }
+    checks.set(bindingId, state)
+    if (state.running !== undefined) return state.running
+    const left = state.startedAt + minute - Date.now()
+    if (left > 0)
+      throw httpError(429, 'a check ran less than a minute ago', 'check_too_soon', [
+        { path: 'check', code: 'too_soon', limit: Math.ceil(left / 1000) },
+      ])
+    state.startedAt = Date.now()
+    state.running = syncAs(collectionId, memberId).finally(() => {
+      state.running = undefined
+    })
+    return state.running
+  }
+  // The git host's call: a check now, or as soon as a minute has passed since the last, never lost.
+  const called = (bindingId: string, collectionId: string, memberId: string) => {
+    const state = checks.get(bindingId)
+    const left = state === undefined ? 0 : state.startedAt + minute - Date.now()
+    if (state?.running === undefined && left <= 0) {
+      void check(bindingId, collectionId, memberId).catch(() => undefined)
+      return
+    }
+    if (state === undefined || state.later !== undefined) return
+    state.later = setTimeout(
+      () => {
+        state.later = undefined
+        void check(bindingId, collectionId, memberId).catch(() => undefined)
+      },
+      Math.max(left, 1000),
+    )
+    state.later.unref()
+  }
+
+  // "Check for updates now", for whoever may read the bound collection (FR-G-17); answered once it is done.
+  app.post(
+    '/api/collections/:id/binding/check',
+    { schema: { params: byId, response: { 204: z.null(), default: errorResponse } } },
+    async (request, reply) => {
+      const member = await authenticate(request)
+      const place = await collectionOf(db, request.params.id)
+      if (place === undefined || !collectionRights(member, place).read)
+        throw httpError(404, 'no such collection')
+      const bound = await db
+        .selectFrom('git_bindings')
+        .select('id')
+        .where('collection_id', '=', request.params.id)
+        .executeTakeFirst()
+      if (bound === undefined) throw httpError(404, 'the collection is not bound')
+      await check(bound.id, request.params.id, member.id)
+      return reply.code(204).send(null)
+    },
+  )
+
+  // The git host's call (decision-28 point 8): no session; GitHub's, Gitea's and Forgejo's signature of the body or
+  // GitLab's token, each with the binding's secret, compared in constant time; anything else the same refusal.
+  void app.register((scope, _options, registered) => {
+    scope.removeAllContentTypeParsers()
+    scope.addContentTypeParser('*', { parseAs: 'buffer' }, (_request, body, done) => {
+      done(null, body)
+    })
+    scope.post(
+      '/api/git/hooks/:id',
+      {
+        config: { rateLimit: { max: 60, timeWindow: 60_000 } },
+        schema: { params: byId, response: { 202: z.null(), default: errorResponse } },
+      },
+      async (request, reply) => {
+        const refused = httpError(401, 'not the binding’s secret')
+        const bound = await db
+          .selectFrom('git_bindings')
+          .select(['id', 'collection_id', 'created_by', 'hook_secret'])
+          .where('id', '=', byId.parse(request.params).id)
+          .executeTakeFirst()
+        if (bound === undefined) throw refused
+        const secret = open(key, bound.id, bound.hook_secret)
+        const body = Buffer.isBuffer(request.body) ? request.body : Buffer.alloc(0)
+        const signature = request.headers['x-hub-signature-256']
+        const gitlab = request.headers['x-gitlab-token']
+        const signed =
+          typeof signature === 'string' &&
+          same(signature, `sha256=${createHmac('sha256', secret).update(body).digest('hex')}`)
+        const tokened = typeof gitlab === 'string' && same(gitlab, secret)
+        if (!signed && !tokened) throw refused
+        await db
+          .updateTable('git_bindings')
+          .set({ called_at: now().toISOString() })
+          .where('id', '=', bound.id)
+          .execute()
+        called(bound.id, bound.collection_id, bound.created_by)
+        return reply.code(202).send(null)
+      },
+    )
+    registered()
+  })
   // Bindings whose last push failed tried again every five minutes, as the member who bound them.
   const retry = setInterval(() => {
     void db

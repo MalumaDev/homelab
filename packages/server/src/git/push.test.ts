@@ -93,7 +93,10 @@ describe('versions pushed to the bound repository', { timeout: 30_000 }, () => {
     await edit('sub-admin', 'once taken')
     await pushed('Writer|Edit: Runbook')
     await pushed('Admin|Edit: Runbook')
-    const read = await call(as('sub-admin'), 'GET', `/api/collections/${collection}/binding`)
-    expect(field(read.json(), 'error')).toBeNull()
+    // The error cleared once the push is done, a moment after its commit reaches the host.
+    await eventually(async () => {
+      const read = await call(as('sub-admin'), 'GET', `/api/collections/${collection}/binding`)
+      return field(read.json(), 'error') === null
+    }, 15_000)
   })
 })

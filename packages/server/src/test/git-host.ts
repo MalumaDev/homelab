@@ -68,7 +68,7 @@ export const gitHost = async (token: string) => {
     const user = given.startsWith('Basic ')
       ? Buffer.from(given.slice(6), 'base64').toString().split(':')[0]
       : ''
-    calls.push(`${request.method ?? ''} ${url.pathname} ${user ?? ''}`)
+    calls.push(`${request.method ?? ''} ${url.pathname}${url.search} ${user ?? ''}`)
     const expected = `Basic ${Buffer.from(`git:${token}`).toString('base64')}`
     const anyUser =
       given.startsWith('Basic ') &&
