@@ -36,6 +36,8 @@ describe('the api module', () => {
       'askSharing',
       'audit',
       'auditExportAddress',
+      'binding',
+      'checkBinding',
       'checkCollection',
       'children',
       'collab',

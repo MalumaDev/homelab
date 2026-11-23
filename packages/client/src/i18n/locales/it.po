@@ -265,6 +265,10 @@ msgstr "Quasi weekend, {name}"
 msgid "Also here: {names}"
 msgstr "Qui anche: {names}"
 
+#: src/views/git-binding.tsx
+msgid "An administrator also sees the folder, the credential and the last error."
+msgstr "Un amministratore vede anche la cartella, la credenziale e l’ultimo errore."
+
 #: src/views/documents.tsx
 msgid "An empty document"
 msgstr "Un documento vuoto"
@@ -385,6 +389,10 @@ msgstr "Testo blu"
 msgid "Bold"
 msgstr "Grassetto"
 
+#: src/views/git-binding.tsx
+msgid "Branch"
+msgstr "Branch"
+
 #: src/views/documents.tsx
 msgid "Breadcrumbs"
 msgstr "Percorso"
@@ -464,10 +472,20 @@ msgid "Changed the settings"
 msgstr "Ha cambiato le impostazioni"
 
 #: src/views/editor/docbar.tsx
+#: src/views/git-binding.tsx
 msgid "Check for updates now"
 msgstr "Controlla aggiornamenti ora"
 
+#: src/views/git-binding.tsx
+msgid "Checked just now: whatever changed is brought in and merged."
+msgstr "Controllato ora: ciò che è cambiato è stato scaricato e unito."
+
+#: src/views/git-binding.tsx
+msgid "Checked less than a minute ago; you can check again in {wait} s."
+msgstr "Controllato meno di un minuto fa; puoi ricontrollare tra {wait} s."
+
 #: src/views/editor/docbar.tsx
+#: src/views/git-binding.tsx
 msgid "Checking…"
 msgstr "Controllo in corso…"
 
@@ -476,6 +494,7 @@ msgid "Clear filters"
 msgstr "Togli i filtri"
 
 #: src/views/access/access-dialogs.tsx
+#: src/views/git-binding.tsx
 #: src/views/history.tsx
 #: src/views/move-confirm.tsx
 #: src/views/overlaps.tsx
@@ -617,6 +636,10 @@ msgstr "Creati da me"
 #: src/views/home.tsx
 msgid "Created by you"
 msgstr "Creati da te"
+
+#: src/views/git-binding.tsx
+msgid "Credential"
+msgstr "Credenziale"
 
 #: src/views/history.tsx
 msgid "Current ({number})"
@@ -879,6 +902,10 @@ msgstr "Trova e sostituisci"
 msgid "Find in this document"
 msgstr "Trova in questo documento"
 
+#: src/views/git-binding.tsx
+msgid "Folder"
+msgstr "Cartella"
+
 #: src/shell/document-actions.tsx
 msgid "Follow changes"
 msgstr "Segui le modifiche"
@@ -896,12 +923,21 @@ msgid "From"
 msgstr "Dal"
 
 #: src/ui/git-mark.tsx
+#: src/views/git-binding.tsx
 msgid "Git"
 msgstr "Git"
 
 #: src/views/new-collection.tsx
 msgid "Git repository"
 msgstr "Repository git"
+
+#: src/views/git-binding.tsx
+msgid "Git: details"
+msgstr "Git: dettagli"
+
+#: src/views/git-binding.tsx
+msgid "Git: details, needs attention"
+msgstr "Git: dettagli, richiede attenzione"
 
 #: src/views/palette.tsx
 msgid "Go to home"
@@ -992,6 +1028,11 @@ msgstr "Cronologia"
 #: src/views/history.tsx
 msgid "History: {title}"
 msgstr "Cronologia: {title}"
+
+#. placeholder {0}: credential.name
+#: src/views/git-binding.tsx
+msgid "HTTPS token “{0}”"
+msgstr "Token HTTPS “{0}”"
 
 #: src/views/icon-picker.tsx
 msgid "Icon"
@@ -1126,6 +1167,22 @@ msgstr "Base di conoscenza"
 msgid "Language"
 msgstr "Lingua"
 
+#: src/views/git-binding.tsx
+msgid "Last call from the git host"
+msgstr "Ultima chiamata dall’host git"
+
+#: src/views/git-binding.tsx
+msgid "Last change brought in"
+msgstr "Ultima modifica scaricata"
+
+#: src/views/git-binding.tsx
+msgid "Last error"
+msgstr "Ultimo errore"
+
+#: src/views/git-binding.tsx
+msgid "Last push"
+msgstr "Ultimo push"
+
 #: src/shell/account-menu.tsx
 msgid "Layout"
 msgstr "Layout"
@@ -1245,6 +1302,10 @@ msgstr "Per ora non si può spostare un documento tra una collezione git e una c
 msgid "Name"
 msgstr "Nome"
 
+#: src/views/git-binding.tsx
+msgid "Never"
+msgstr "Mai"
+
 #: src/shell/new-collection-dialog.tsx
 msgid "New collection"
 msgstr "Nuova collezione"
@@ -1334,6 +1395,14 @@ msgstr "Ancora nessuna versione: la prima viene registrata quando il documento c
 #: src/views/access/access-editor.tsx
 msgid "Nobody yet."
 msgstr "Ancora nessuno."
+
+#: src/views/git-binding.tsx
+msgid "None"
+msgstr "Nessuno"
+
+#: src/views/git-binding.tsx
+msgid "None: deleted, the binding is stopped"
+msgstr "Nessuna: eliminata, il collegamento è fermo"
 
 #: src/ui/feedback.tsx
 msgid "Not found: it does not exist, or you may not open it."
@@ -1660,6 +1729,10 @@ msgstr "Rispondi"
 msgid "Reply to {firstAuthor}"
 msgstr "Rispondi a {firstAuthor}"
 
+#: src/views/git-binding.tsx
+msgid "Repository"
+msgstr "Repository"
+
 #: src/views/access-screen.tsx
 msgid "Request sent. You will be notified when access is granted."
 msgstr "Richiesta inviata. Ti avviseremo quando l’accesso sarà concesso."
@@ -1842,6 +1915,11 @@ msgstr "Qualcuno"
 msgid "Something went wrong."
 msgstr "Qualcosa è andato storto."
 
+#. placeholder {0}: credential.name
+#: src/views/git-binding.tsx
+msgid "SSH key “{0}”"
+msgstr "Chiave SSH “{0}”"
+
 #: src/views/documents.tsx
 msgid "Start from"
 msgstr "Parti da"
@@ -1933,6 +2011,10 @@ msgstr "Il passaggio è stato tolto; il commento resta sul documento."
 #: src/views/sharing.tsx
 msgid "The public links you may see. Revoking one stops it at once."
 msgstr "I link pubblici che puoi vedere. Revocarne uno lo ferma subito."
+
+#: src/views/git-binding.tsx
+msgid "The repository could not be reached; an administrator sees why."
+msgstr "Il repository non è raggiungibile; un amministratore ne vede il motivo."
 
 #: src/views/sharing.tsx
 msgid "The share was revoked, or the document was deleted."

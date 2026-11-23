@@ -44,6 +44,8 @@ interface DocumentsProps {
   readonly description?: ReactNode
   // Kept in a git repository (FR-B-02).
   readonly storage?: Storage
+  // A bound collection's own mark, with its details (FR-G-17); the plain one otherwise.
+  readonly gitMark?: ReactNode
 }
 
 // The icon beside a title: a button to change it when that is allowed.
@@ -89,6 +91,7 @@ export const Documents = ({
   emoji,
   description,
   storage,
+  gitMark,
 }: DocumentsProps) => (
   <section>
     {/* Beside the heading, not in it: the heading is the title alone. */}
@@ -97,7 +100,7 @@ export const Documents = ({
       <h1 className="mb-0">
         <EmojiText text={name} />
       </h1>
-      {storage === gitStorage ? <GitMark /> : null}
+      {storage === gitStorage ? (gitMark ?? <GitMark />) : null}
     </div>
     {yourRole === undefined ? null : <Role of={yourRole} />}
     {description}

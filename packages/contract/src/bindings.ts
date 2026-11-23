@@ -33,19 +33,26 @@ export const bindingChange = z.object({
 // The secret the git host calls with, shown when the binding is made (decision-28 point 8).
 export const bindingMade = z.object({ id: z.string(), hookSecret: z.string() })
 
+// As the git mark shows it (FR-G-17): to whoever reads the collection its repository, branch and last check;
+// to whoever may change the binding, its details too.
 export const binding = z
   .object({
-    id: z.string(),
     address: z.string(),
     branch: z.string(),
-    folder: z.string(),
-    perMember: z.boolean(),
-    // Its kind and name, never its value; none once deleted.
-    credential: z.object({ kind: z.enum(['token', 'ssh']), name: z.string() }).nullable(),
     fetchedAt: z.string().nullable(),
-    pushedAt: z.string().nullable(),
-    calledAt: z.string().nullable(),
-    error: z.string().nullable(),
+    details: z
+      .object({
+        id: z.string(),
+        folder: z.string(),
+        perMember: z.boolean(),
+        // Its kind and name, never its value; none once deleted.
+        credential: z.object({ kind: z.enum(['token', 'ssh']), name: z.string() }).nullable(),
+        pushedAt: z.string().nullable(),
+        calledAt: z.string().nullable(),
+        error: z.string().nullable(),
+      })
+      .readonly()
+      .nullable(),
   })
   .readonly()
 

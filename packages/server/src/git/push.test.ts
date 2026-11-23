@@ -87,7 +87,7 @@ describe('versions pushed to the bound repository', { timeout: 30_000 }, () => {
     await edit('sub-writer', 'while refused')
     await eventually(async () => {
       const read = await call(as('sub-admin'), 'GET', `/api/collections/${collection}/binding`)
-      return typeof field(read.json(), 'error') === 'string'
+      return typeof field(field(read.json(), 'details'), 'error') === 'string'
     }, 15_000)
     host.refuse(false)
     await edit('sub-admin', 'once taken')
@@ -96,7 +96,7 @@ describe('versions pushed to the bound repository', { timeout: 30_000 }, () => {
     // The error cleared once the push is done, a moment after its commit reaches the host.
     await eventually(async () => {
       const read = await call(as('sub-admin'), 'GET', `/api/collections/${collection}/binding`)
-      return field(read.json(), 'error') === null
+      return field(field(read.json(), 'details'), 'error') === null
     }, 15_000)
   })
 })

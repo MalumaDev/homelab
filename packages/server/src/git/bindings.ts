@@ -446,7 +446,10 @@ export const registerBindings = (
     { schema: { params: byId, response: { 200: binding, default: errorResponse } } },
     async (request, _reply) => {
       const member = await authenticate(request)
-      await bindable(member, request.params.id)
+      const place = await collectionOf(db, request.params.id)
+      if (place === undefined || !collectionRights(member, place).read)
+        throw httpError(404, 'no such collection')
+      const mayBind = place.kind === 'personal' ? place.ownerId === member.id : member.isAdmin
       const row = await db
         .selectFrom('git_bindings')
         .leftJoin('git_credentials', 'git_credentials.id', 'git_bindings.credential_id')
@@ -467,19 +470,26 @@ export const registerBindings = (
         .executeTakeFirst()
       if (row === undefined) throw httpError(404, 'the collection is not bound')
       return {
-        id: row.id,
         address: row.address,
         branch: row.branch,
-        folder: row.folder,
-        perMember: row.per_member === 1,
-        credential:
-          row.kind === null || row.name === null
-            ? null
-            : { kind: row.kind === 'ssh' ? ('ssh' as const) : ('token' as const), name: row.name },
         fetchedAt: row.fetched_at,
-        pushedAt: row.pushed_at,
-        calledAt: row.called_at,
-        error: row.error,
+        details: mayBind
+          ? {
+              id: row.id,
+              folder: row.folder,
+              perMember: row.per_member === 1,
+              credential:
+                row.kind === null || row.name === null
+                  ? null
+                  : {
+                      kind: row.kind === 'ssh' ? ('ssh' as const) : ('token' as const),
+                      name: row.name,
+                    },
+              pushedAt: row.pushed_at,
+              calledAt: row.called_at,
+              error: row.error,
+            }
+          : null,
       }
     },
   )

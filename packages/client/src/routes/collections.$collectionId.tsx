@@ -15,6 +15,7 @@ import { settingsKey, useEmojiOn, useIconChoice } from '../shell/icon-choice.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { ArchiveActions } from '../views/archive.tsx'
 import { Documents, NewDocument } from '../views/documents.tsx'
+import { GitBindingMark } from '../shell/git-binding-mark.tsx'
 import { Templates } from '../views/templates.tsx'
 import { CollectionDescription } from '../views/collection-description.tsx'
 
@@ -79,7 +80,12 @@ const CollectionPage = () => {
           name={name}
           {...(collection === undefined
             ? {}
-            : { yourRole: collection.role, icon: collection.icon, storage: collection.storage })}
+            : {
+                yourRole: collection.role,
+                icon: collection.icon,
+                storage: collection.storage,
+                gitMark: <GitBindingMark collectionId={collectionId} name={collection.name} />,
+              })}
           {...(administers
             ? {
                 emoji,
