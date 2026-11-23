@@ -26,6 +26,7 @@ describe('a document’s access control', () => {
             icon: null,
             cover: null,
             template: false,
+            git: false,
           }}
         />
       </QueryClientProvider>,
@@ -46,6 +47,7 @@ describe('a document’s access control', () => {
             icon: null,
             cover: null,
             template: false,
+            git: false,
           }}
         />
       </QueryClientProvider>,

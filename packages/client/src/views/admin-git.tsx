@@ -1,5 +1,5 @@
-// The administration's Git page, as the agreed prototype draws its Git tab: the shared collections' bindings, those
-// whose pushes fail first said, each opening its collection (FR-G-12, FR-G-17); the trusted SSH hosts, a host
+// The administration's Git page, as the agreed prototype draws its Git tab: the bindings in shared collections, those
+// whose pushes fail first said, each opening its collection, and a bound subtree its document (FR-G-12, FR-G-17); the trusted SSH hosts, a host
 // scanned and its fingerprints shown to be checked before it is approved (FR-G-05). A view.
 import type { BindingList } from '@homelab/contract/bindings'
 import type { ApprovedHost, HostScan } from '@homelab/contract/ssh-hosts'
@@ -11,6 +11,7 @@ import { ErrorNotice } from '../ui/feedback.tsx'
 import { control, danger, primary, secondary, tableCell, tableHead } from '../ui/styles.ts'
 import { timeAgo } from './notifications-data.ts'
 import { collectionHref, defaultPort } from './binding-data.ts'
+import { documentHref } from './sharing-data.ts'
 
 export interface AdminGitProps {
   readonly bindings: BindingList['bindings']
@@ -101,6 +102,17 @@ export const AdminGit = ({
                       >
                         {each.collection.name}
                       </Link>
+                      {each.document === null ? null : (
+                        <>
+                          {' › '}
+                          <Link
+                            href={documentHref(each.document.id)}
+                            className="text-accent hover:underline"
+                          >
+                            {each.document.title}
+                          </Link>
+                        </>
+                      )}
                     </td>
                     <td className={`${tableCell} break-all`}>
                       <code>{each.address}</code>

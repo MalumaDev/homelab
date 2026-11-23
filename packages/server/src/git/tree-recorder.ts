@@ -1,13 +1,14 @@
-// A git collection's tree kept in its repository (FR-B-02, AC-B-02-1; decision-25 points 5 to 7): after any
-// change to it, the files are laid out again from the database as the export lays them (data-model.md, "Document
-// files") and the difference committed, its author the member who made the change. A document's body is kept as
-// its file holds it, the last version's; a version writes its document's body anew, committed by its authors
-// (`Edit:`). Attachments are files of `<folder>/assets/` (`docs/assets/` unless a binding names another folder), each written by the first commit that links it and removed
-// by the one that drops its last link (decision-25 point 7). Before anything is laid out, what changed in the
-// repository outside the system is brought in (decision-25 point 9): each changed file merged into its document,
-// open or stored, as a version named after who made it; a new file a new document; a removed file's document to
-// the trash. Done after the answer, one collection at a time, so the repository always ends as the last state,
-// whatever failed before.
+// A part's tree kept in its repository (FR-B-02, AC-B-02-1; decision-25 points 5 to 7): a git collection's, or a
+// bound subtree's (`parts.ts`, FR-G-01). After any change to it, the files are laid out again from the database as
+// the export lays them (data-model.md, "Document files") and the difference committed, its author the member who
+// made the change. A document's body is kept as its file holds it, the last version's; a version writes its
+// document's body anew, committed by its authors (`Edit:`). Attachments are files of `<folder>/assets/`
+// (`docs/assets/` unless a binding names another folder), each written by the first commit that links it and
+// removed by the one that drops its last link (decision-25 point 7). Before anything is laid out, what changed in
+// the repository outside the system is brought in (decision-25 point 9): each changed file merged into its
+// document, open or stored, as a version named after who made it; a new file a new document; a removed file's
+// document to the trash. Done after the answer, one part at a time, so the repository always ends as the last
+// state, whatever failed before.
 import { randomUUID } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { join, posix } from 'node:path'
@@ -42,6 +43,7 @@ import type { LiveContent, MergeInto } from '../realtime/realtime.ts'
 import { recordVersion } from '../realtime/versions.ts'
 import type { DB } from '../storage/database-types.ts'
 import type { GitStore, Person, Remote, Repository } from './git-store.ts'
+import { documentsOf, keepPart, partAt, partOf, type Part } from './parts.ts'
 
 // The routes that change a tree, and where each names its collection or document.
 const changes = new Map<string, 'collection' | 'document'>([
@@ -62,29 +64,28 @@ interface Laid {
   readonly text: (body: string) => string
 }
 
-// Every document of the collection not in the trash, where its file goes and what its front matter says.
-const layout = async (db: Kysely<DB>, collectionId: string, root: string) => {
+// Every document of the part not in the trash, where its file goes and what its front matter says.
+const layout = async (db: Kysely<DB>, part: Part) => {
   const rows = await db
     .selectFrom('documents')
     .select(['id', 'parent_id', 'title', 'status', 'icon', 'content', 'body', 'git_path'])
-    .where('collection_id', '=', collectionId)
+    .where('id', 'in', documentsOf(part))
     .where('template', '=', 0)
     .orderBy('position')
     .orderBy('created_at')
     .execute()
   const tags = await db
     .selectFrom('document_tags')
-    .innerJoin('documents', 'documents.id', 'document_tags.document_id')
-    .select(['document_tags.document_id', 'document_tags.tag'])
-    .where('documents.collection_id', '=', collectionId)
-    .orderBy('document_tags.tag')
+    .select(['document_id', 'tag'])
+    .where('document_id', 'in', documentsOf(part))
+    .orderBy('tag')
     .execute()
   const laid: Laid[] = []
   const place = (parentId: string | null, folder: string) => {
     const siblings = rows.filter((row) => row.parent_id === parentId && row.status !== 'trashed')
     // At the top level `assets` is the attachments' folder, never a document's (decision-25 point 7).
     const names =
-      parentId === null
+      parentId === part.rootId
         ? uniqueNames(['assets', ...siblings.map((row) => row.title)]).slice(1)
         : uniqueNames(siblings.map((row) => row.title))
     for (const [order, row] of siblings.entries()) {
@@ -112,7 +113,7 @@ const layout = async (db: Kysely<DB>, collectionId: string, root: string) => {
       place(row.id, `${name}/`)
     }
   }
-  place(null, `${root}/`)
+  place(part.rootId, `${part.folder}/`)
   return { rows, laid }
 }
 
@@ -184,17 +185,17 @@ export interface GitDocuments {
   readonly bringIn: (documentId: string, member: Member) => Promise<void>
   // Once every commit asked for is made, for an orderly stop (AC-NFR-030-2).
   readonly drain: () => Promise<void>
-  // The collection synced with a remote branch (FR-G-02, FR-G-03; decision-28 points 2 to 4): its documents moved
-  // to `folder` if they are elsewhere; what the branch brings merged into them; the files laid out; the two
-  // histories joined by one commit; pushed. Whether anything was pushed.
-  readonly sync: (
-    collectionId: string,
-    remote: Remote,
-    folder: string,
-    by: Actor,
-  ) => Promise<boolean>
-  // Told of each commit a version or a change of the tree made, with the member who made it (FR-G-02).
-  readonly onRecorded: (listener: (collectionId: string, memberId: string) => Promise<void>) => void
+  // The part a key names (a git collection, or a bound subtree: `parts.ts`) synced with a remote branch (FR-G-02,
+  // FR-G-03; decision-28 points 2 to 4): its documents moved to `folder` if they are elsewhere; what the branch
+  // brings merged into them; the files laid out; the two histories joined by one commit; pushed. Whether anything
+  // was pushed.
+  readonly sync: (key: string, remote: Remote, folder: string, by: Actor) => Promise<boolean>
+  // Told of each commit a version or a change of the tree made, by the part's key, with the member who made it
+  // (FR-G-02).
+  readonly onRecorded: (listener: (key: string, memberId: string) => Promise<void>) => void
+  // A subtree unbound (AC-G-01-3), in its turn: its documents keep their bodies in the database, no longer files,
+  // and its repository goes; `then` runs before anything else is laid out.
+  readonly release: (key: string, then: () => Promise<void>) => Promise<void>
 }
 
 // The member a sync acts for: their name and address author what it commits.
@@ -224,11 +225,11 @@ export const registerTreeRecorder = (
 ): GitDocuments => {
   // A file's links to the collection's documents made addresses in the system, by the files they name; a full
   // address the system's own, from the root.
-  const linksIn = async (collectionId: string, path: string, body: string): Promise<string> => {
+  const linksIn = async (part: Part, path: string, body: string): Promise<string> => {
     const files = await db
       .selectFrom('documents')
       .select(['id', 'git_path'])
-      .where('collection_id', '=', collectionId)
+      .where('id', 'in', documentsOf(part))
       .where('git_path', 'is not', null)
       .execute()
     return rewriteLinks(body, (destination) => {
@@ -266,21 +267,21 @@ export const registerTreeRecorder = (
   // document in the trash (FR-C-06). The documents touched.
   // ponytail: one version per document for all the commits found, named after the last one's author.
   const absorb = async (
-    collectionId: string,
-    root: string,
+    part: Part,
     repository: Repository,
     from: string,
     to: string,
     read: (path: string) => Promise<string | undefined>,
     by: string,
   ): Promise<Set<string>> => {
+    const root = part.folder
     const touched = new Set<string>()
     const outside = await repository.authorOf(to)
     const at = now().toISOString()
     const rows = await db
       .selectFrom('documents')
       .select(['id', 'parent_id', 'title', 'status', 'git_path'])
-      .where('collection_id', '=', collectionId)
+      .where('id', 'in', documentsOf(part))
       .where('template', '=', 0)
       .execute()
     for (const change of await repository.changedSince(from, to, root)) {
@@ -302,7 +303,7 @@ export const registerTreeRecorder = (
         text === undefined ? undefined : parseFile(text, posix.basename(change.path, '.md'))
       if (parsed === undefined) continue
       const theirs = fromGitBody(
-        await linksIn(collectionId, change.path, parsed.body),
+        await linksIn(part, change.path, parsed.body),
         await readingFor(change.path),
       )
       const row = rows.find((each) => each.id === parsed.fields.id)
@@ -312,7 +313,7 @@ export const registerTreeRecorder = (
           was === undefined
             ? { type: 'doc', content: [] }
             : fromGitBody(
-                await linksIn(collectionId, change.from ?? change.path, bodyOf(was)),
+                await linksIn(part, change.from ?? change.path, bodyOf(was)),
                 await readingFor(change.from ?? change.path),
               )
         const merged = await mergeInto(row.id, base, theirs)
@@ -335,14 +336,15 @@ export const registerTreeRecorder = (
       }
       // A new file: a new document where its folder says, its identifier written back by the next commit.
       const parent = rows.find((each) => each.git_path === `${posix.dirname(change.path)}.md`)
-      const siblings = rows.filter((each) => each.parent_id === (parent?.id ?? null)).length
+      const parentId = parent?.id ?? part.rootId
+      const siblings = rows.filter((each) => each.parent_id === parentId).length
       const id = randomUUID()
       await db
         .insertInto('documents')
         .values({
           id,
-          collection_id: collectionId,
-          parent_id: parent?.id ?? null,
+          collection_id: part.collectionId,
+          parent_id: parentId,
           title: parsed.fields.title,
           position: siblings,
           created_by: by,
@@ -359,17 +361,12 @@ export const registerTreeRecorder = (
 
   // What changed in the repository since the system's last commit, brought in; the documents it touched.
   const bringIn = async (
-    collectionId: string,
+    part: Part,
     by: string,
   ): Promise<{ readonly touched: ReadonlySet<string>; readonly head: string | null }> => {
-    const collection = await db
-      .selectFrom('collections')
-      .select(['storage', 'git_head', 'git_folder'])
-      .where('id', '=', collectionId)
-      .executeTakeFirst()
-    const known = collection?.git_head ?? null
-    if (collection?.storage !== 'git' || known === null) return { touched: new Set(), head: known }
-    const repository = git.open(collectionId)
+    const known = part.head
+    if (known === null) return { touched: new Set(), head: known }
+    const repository = git.open(part.key)
     await repository.commitWorkingTree(
       { name: 'Outside homelab', email: '' },
       'Changes made outside homelab',
@@ -377,26 +374,21 @@ export const registerTreeRecorder = (
     const head = await repository.head()
     if (head === known) return { touched: new Set(), head }
     const touched = await absorb(
-      collectionId,
-      collection.git_folder,
+      part,
       repository,
       known,
       head,
       async (path) => fileText(repository.dir, path),
       by,
     )
-    await db
-      .updateTable('collections')
-      .set({ git_head: head })
-      .where('id', '=', collectionId)
-      .execute()
+    await keepPart(db, part, { head })
     return { touched, head }
   }
 
   // ponytail: the whole tree laid out again on every change; per-document writes if collections grow past
   // thousands of documents.
   const record = async (
-    collectionId: string,
+    key: string,
     authors: readonly Person[],
     by: string,
     version?: {
@@ -405,14 +397,10 @@ export const registerTreeRecorder = (
       readonly subject?: string | undefined
     },
   ) => {
-    const collection = await db
-      .selectFrom('collections')
-      .select(['storage', 'git_folder'])
-      .where('id', '=', collectionId)
-      .executeTakeFirst()
-    if (collection?.storage !== 'git') return
-    const root = collection.git_folder
-    const brought = await bringIn(collectionId, by)
+    const part = await partOf(db, key)
+    if (part === undefined) return
+    const root = part.folder
+    const brought = await bringIn(part, by)
     // A version of a document a change from outside was just merged into is taken again, merged.
     const current =
       version === undefined || !brought.touched.has(version.id)
@@ -426,8 +414,8 @@ export const registerTreeRecorder = (
       current === undefined
         ? version
         : { id: current.id, content: contentOf(current, live), subject: version?.subject }
-    const repository = git.open(collectionId)
-    const { rows, laid } = await layout(db, collectionId, root)
+    const repository = git.open(key)
+    const { rows, laid } = await layout(db, part)
     const before = new Map(rows.map((row) => [row.id, row.git_path]))
     const members = await db.selectFrom('members').select(['id', 'email']).execute()
     // The collection's attachments and the edited document's, each with its file once it has one.
@@ -439,7 +427,7 @@ export const registerTreeRecorder = (
           .select(['attachments.id', 'attachments.name', 'attachments.git_path'])
           .where((w) =>
             w.or([
-              w('documents.collection_id', '=', collectionId),
+              w('documents.id', 'in', documentsOf(part)),
               w('attachments.id', 'in', [...(edited ? attachmentsIn(edited.content) : []), '']),
             ]),
           )
@@ -602,20 +590,16 @@ export const registerTreeRecorder = (
       // The last commit known only when nothing came from outside between the one brought in and ours; else
       // the next bring-in looks again, and our own changes merge with themselves, changing nothing.
       if (head !== undefined && (await repository.parentOf(head)) === brought.head)
-        await trx
-          .updateTable('collections')
-          .set({ git_head: head })
-          .where('id', '=', collectionId)
-          .execute()
+        await keepPart(trx, part, { head })
     })
   }
 
-  // One collection at a time: each record reads the tree as it is when its turn comes.
+  // One part at a time: each record reads the tree as it is when its turn comes.
   const queues = new Map<string, Promise<void>>()
-  const queued = async (collectionId: string, work: () => Promise<void>): Promise<void> => {
-    const result = (queues.get(collectionId) ?? Promise.resolve()).then(work)
+  const queued = async (key: string, work: () => Promise<void>): Promise<void> => {
+    const result = (queues.get(key) ?? Promise.resolve()).then(work)
     queues.set(
-      collectionId,
+      key,
       result.catch((error: unknown) => {
         app.log.error({ err: error }, 'a git collection’s tree was not committed')
       }),
@@ -633,8 +617,8 @@ export const registerTreeRecorder = (
     void settled.then(() => pending.delete(settled))
   }
   // Queued without waiting: a failure is logged by the queue.
-  const later = (collectionId: string, work: () => Promise<void>) => {
-    track(queued(collectionId, work))
+  const later = (key: string, work: () => Promise<void>) => {
+    track(queued(key, work))
   }
 
   app.addHook('onResponse', async (request, reply) => {
@@ -644,21 +628,13 @@ export const registerTreeRecorder = (
     const id: unknown =
       typeof params === 'object' && params !== null ? Reflect.get(params, 'id') : undefined
     if (typeof id !== 'string') return
-    const collectionId =
-      where === 'collection'
-        ? id
-        : (
-            await db
-              .selectFrom('documents')
-              .select('collection_id')
-              .where('id', '=', id)
-              .executeTakeFirst()
-          )?.collection_id
-    if (collectionId === undefined) return
+    // A collection's top level is a git collection's part; a document is in its part, or is a subtree's bound one.
+    const key = where === 'collection' ? id : (await partAt(db, id))?.key
+    if (key === undefined) return
     const member = await authenticate(request)
-    later(collectionId, async () => {
-      await record(collectionId, [person(member)], member.id)
-      told(collectionId, member.id)
+    later(key, async () => {
+      await record(key, [person(member)], member.id)
+      told(key, member.id)
     })
   })
 
@@ -734,54 +710,49 @@ export const registerTreeRecorder = (
 
   // Told after each commit a member's change or version made, outside the queue's turn that made it.
   // What they do is waited for by an orderly stop, as the commits are.
-  const listeners = new Set<(collectionId: string, memberId: string) => Promise<void>>()
-  const told = (collectionId: string, memberId: string) => {
-    for (const listener of listeners) track(listener(collectionId, memberId))
+  const listeners = new Set<(key: string, memberId: string) => Promise<void>>()
+  const told = (key: string, memberId: string) => {
+    for (const listener of listeners) track(listener(key, memberId))
   }
 
-  const sync = async (collectionId: string, remote: Remote, into: string, by: Actor) => {
+  const sync = async (key: string, remote: Remote, into: string, by: Actor) => {
     let pushed = false
-    await queued(collectionId, async () => {
+    await queued(key, async () => {
       const author = { name: by.name, email: by.email ?? '' }
-      const repository = git.open(collectionId)
-      const { git_folder: was } = await db
-        .selectFrom('collections')
-        .select('git_folder')
-        .where('id', '=', collectionId)
-        .executeTakeFirstOrThrow()
+      const repository = git.open(key)
+      const found = await partOf(db, key)
+      if (found === undefined) throw new Error('not a part of a repository')
+      const was = found.folder
       if (was !== into) {
         // The files laid out where they are, then the into renamed by one commit, and every path with it.
-        await record(collectionId, [author], by.id)
+        await record(key, [author], by.id)
         const moved = await repository.moveFolder(was, into, author)
         const renamed = sql<string>`${into} || substr(git_path, ${was.length + 1})`
         await db.transaction().execute(async (trx) => {
           await trx
             .updateTable('documents')
             .set({ git_path: renamed })
-            .where('collection_id', '=', collectionId)
+            .where('id', 'in', documentsOf(found))
             .where('git_path', 'like', `${was}/%`)
             .execute()
           await trx
             .updateTable('attachments')
             .set({ git_path: renamed })
             .where('git_path', 'like', `${was}/%`)
-            .where('document_id', 'in', (inner) =>
-              inner.selectFrom('documents').select('id').where('collection_id', '=', collectionId),
-            )
+            .where('document_id', 'in', documentsOf(found))
             .execute()
-          await trx
-            .updateTable('collections')
-            .set({ git_folder: into, ...(moved === undefined ? {} : { git_head: moved }) })
-            .where('id', '=', collectionId)
-            .execute()
+          await keepPart(trx, found, {
+            folder: into,
+            ...(moved === undefined ? {} : { head: moved }),
+          })
         })
       }
+      const part = { ...found, folder: into }
       const theirs = await repository.fetch(remote)
       if (theirs !== undefined && !(await repository.contains(await repository.head(), theirs))) {
         const base = await repository.base(await repository.head(), theirs)
         await absorb(
-          collectionId,
-          into,
+          part,
           repository,
           base,
           theirs,
@@ -789,13 +760,9 @@ export const registerTreeRecorder = (
           by.id,
         )
       }
-      await record(collectionId, [author], by.id)
+      await record(key, [author], by.id)
       const head = await repository.joined(theirs, into)
-      await db
-        .updateTable('collections')
-        .set({ git_head: head })
-        .where('id', '=', collectionId)
-        .execute()
+      await keepPart(db, part, { head })
       if (head !== theirs) {
         await repository.push(remote)
         pushed = true
@@ -804,15 +771,27 @@ export const registerTreeRecorder = (
     return pushed
   }
 
-  const placeOf = async (documentId: string) =>
-    db
-      .selectFrom('documents')
-      .select(['collection_id', 'git_path'])
-      .where('id', '=', documentId)
-      .executeTakeFirst()
-
   return {
     sync,
+    release: async (key, then) =>
+      queued(key, async () => {
+        const part = await partOf(db, key)
+        if (part?.rootId == null) return
+        await db.transaction().execute(async (trx) => {
+          await trx
+            .updateTable('documents')
+            .set({ git_path: null })
+            .where('id', 'in', documentsOf(part))
+            .execute()
+          await trx
+            .updateTable('attachments')
+            .set({ git_path: null })
+            .where('document_id', 'in', documentsOf(part))
+            .execute()
+        })
+        await then()
+        await git.remove(key)
+      }),
     onRecorded: (listener) => {
       listeners.add(listener)
     },
@@ -820,10 +799,10 @@ export const registerTreeRecorder = (
       while (pending.size > 0) await Promise.all(pending)
     },
     version: (documentId, content, authors, subject) => {
-      const asked = placeOf(documentId).then(
+      const asked = partAt(db, documentId).then(
         (found) => {
           if (found === undefined) return
-          later(found.collection_id, async () => {
+          later(found.key, async () => {
             const named = await db
               .selectFrom('members')
               .select(['id', 'display_name', 'email'])
@@ -834,12 +813,12 @@ export const registerTreeRecorder = (
                 .filter((member) => member.id === id)
                 .map((member) => ({ name: member.display_name, email: member.email ?? '' })),
             )
-            await record(found.collection_id, people, authors[0] ?? '', {
+            await record(found.key, people, authors[0] ?? '', {
               id: documentId,
               content,
               subject,
             })
-            told(found.collection_id, authors[0] ?? '')
+            told(found.key, authors[0] ?? '')
           })
         },
         (error: unknown) => {
@@ -849,21 +828,24 @@ export const registerTreeRecorder = (
       track(asked)
     },
     fromFile: async (documentId) => {
-      const found = await placeOf(documentId)
-      if (found?.git_path == null) return undefined
-      const text = await fileText(git.open(found.collection_id).dir, found.git_path)
+      const part = await partAt(db, documentId)
+      const found = await db
+        .selectFrom('documents')
+        .select('git_path')
+        .where('id', '=', documentId)
+        .executeTakeFirst()
+      if (part === undefined || found?.git_path == null) return undefined
+      const text = await fileText(git.open(part.key).dir, found.git_path)
       if (text === undefined) return undefined
       return fromGitBody(
-        await linksIn(found.collection_id, found.git_path, bodyOf(text)),
+        await linksIn(part, found.git_path, bodyOf(text)),
         await readingFor(found.git_path),
       )
     },
     bringIn: async (documentId, member) => {
-      const found = await placeOf(documentId)
+      const found = await partAt(db, documentId)
       if (found === undefined) return
-      await queued(found.collection_id, async () =>
-        record(found.collection_id, [person(member)], member.id),
-      )
+      await queued(found.key, async () => record(found.key, [person(member)], member.id))
     },
   }
 }

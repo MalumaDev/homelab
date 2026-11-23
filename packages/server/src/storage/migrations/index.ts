@@ -38,6 +38,7 @@ import { documentLinks } from './0035-document-links.ts'
 import { gitCredentials } from './0036-git-credentials.ts'
 import { sshHosts } from './0037-ssh-hosts.ts'
 import { gitBindings } from './0038-git-bindings.ts'
+import { subtreeBindings } from './0039-subtree-bindings.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -78,4 +79,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0036-git-credentials': gitCredentials,
   '0037-ssh-hosts': sshHosts,
   '0038-git-bindings': gitBindings,
+  '0039-subtree-bindings': subtreeBindings,
 }

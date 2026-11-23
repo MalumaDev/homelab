@@ -1,8 +1,9 @@
-// Bindings (components.md `git`; FR-G-01, FR-G-04, FR-G-06; decision-28): a git collection bound to a branch and a
-// folder of an external repository, by the system's administrators for a shared one and by its owner for a
-// personal one, with a credential they may use. Bound only when the folder or the collection holds no document
-// (AC-G-01-4); synced at once, then whenever the binding changes. The host's secret is made with the binding and
-// shown once; no credential is ever returned. Each change audited.
+// Bindings (components.md `git`; FR-G-01, FR-G-04, FR-G-06; decision-28): a git collection, or one document's subtree
+// in a database collection, bound to a branch and a folder of an external repository, by the system's administrators
+// in a shared collection and by its owner in a personal one, with a credential they may use. A subtree's documents
+// live in a repository of the binding's own (`parts.ts`); a part inside another, or holding one, is refused. Bound
+// only when the folder or the part holds no document (AC-G-01-4); synced at once, then whenever the binding changes.
+// The host's secret is made with the binding and shown once; no credential is ever returned. Each change audited.
 import { createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import {
   binding,
@@ -15,14 +16,15 @@ import { errorResponse } from '@homelab/contract/errors'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
 import { z } from 'zod'
-import { collectionOf } from '../access/places.ts'
-import { collectionRights } from '../access/rights.ts'
+import { collectionOf, documentAt } from '../access/places.ts'
+import { collectionRights, type Place } from '../access/rights.ts'
 import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
 import { usableCredentials } from './credentials.ts'
 import type { GitStore, Remote } from './git-store.ts'
+import { documentsOf, holdsBinding, partAt } from './parts.ts'
 import { open, seal } from './sealed.ts'
 import { knownHostsPath } from './ssh-hosts.ts'
 import type { Actor, GitDocuments } from './tree-recorder.ts'
@@ -32,6 +34,25 @@ const byId = z.object({ id: z.string().max(100) })
 // Two secrets compared in constant time.
 const same = (given: string, expected: string): boolean =>
   given.length === expected.length && timingSafeEqual(Buffer.from(given), Buffer.from(expected))
+
+// What a binding is of: a collection, or a document's subtree; its key names its part (`parts.ts`).
+type Kind = 'collections' | 'documents'
+interface Target {
+  readonly key: string
+  readonly collectionId: string
+  readonly documentId: string | null
+  readonly mayBind: boolean
+}
+
+// Who binds: the system's administrators in a shared collection, its owner in a personal one (FR-G-01, OQ-034).
+const binds = (member: Member, collection: Place['collection']): boolean =>
+  collection.kind === 'personal' ? collection.ownerId === member.id : member.isAdmin
+
+// What the audit names: the collection, or the bound document.
+const audited = (target: Target) => ({
+  kind: target.documentId === null ? 'collection' : 'document',
+  id: target.key,
+})
 
 export const registerBindings = (
   app: App,
@@ -43,24 +64,56 @@ export const registerBindings = (
   dataDir: string,
   now: () => Date,
 ): void => {
-  // The git collection, when the member may bind it: a shared one by the system's administrators, a personal one by
-  // its owner. One they may not read does not exist for them.
-  const bindable = async (member: Member, collectionId: string) => {
-    const place = await collectionOf(db, collectionId)
-    if (place === undefined || !collectionRights(member, place).read)
-      throw httpError(404, 'no such collection')
-    const allowed = place.kind === 'personal' ? place.ownerId === member.id : member.isAdmin
-    if (!allowed)
-      throw httpError(403, 'only an administrator, or a personal collection’s owner, binds it')
-    const row = await db
-      .selectFrom('collections')
-      .select(['storage'])
-      .where('id', '=', collectionId)
-      .executeTakeFirstOrThrow()
-    // ponytail: a database collection's subtree binds with S9a step 5b.
-    if (row.storage !== 'git') throw httpError(400, 'only a git collection is bound yet', 'not_git')
-    return place
+  // What the member reads; one they may not read does not exist for them.
+  const targetOf = async (member: Member, kind: Kind, id: string): Promise<Target> => {
+    if (kind === 'collections') {
+      const place = await collectionOf(db, id)
+      if (place === undefined || !collectionRights(member, place).read)
+        throw httpError(404, 'no such collection')
+      return { key: id, collectionId: id, documentId: null, mayBind: binds(member, place) }
+    }
+    const found = await documentAt(db, member, id)
+    if (found === undefined) throw httpError(404, 'no such document')
+    return {
+      key: id,
+      collectionId: found.located.collectionId,
+      documentId: id,
+      mayBind: binds(member, found.located.collection),
+    }
   }
+
+  // What the member may bind: a git collection, or a document's subtree in a database collection.
+  const bindable = async (member: Member, kind: Kind, id: string): Promise<Target> => {
+    const target = await targetOf(member, kind, id)
+    if (!target.mayBind)
+      throw httpError(403, 'only an administrator, or a personal collection’s owner, binds it')
+    if (kind === 'collections') {
+      const row = await db
+        .selectFrom('collections')
+        .select(['storage'])
+        .where('id', '=', id)
+        .executeTakeFirstOrThrow()
+      if (row.storage !== 'git')
+        throw httpError(400, 'a database collection binds one document’s subtree', 'not_git')
+    }
+    return target
+  }
+
+  // The bindings with their credentials, and the one of a part.
+  const withCredentials = () =>
+    db
+      .selectFrom('git_bindings')
+      .leftJoin('git_credentials', 'git_credentials.id', 'git_bindings.credential_id')
+  const boundBy = (partKey: string) =>
+    withCredentials().where((w) =>
+      w.or([
+        w('git_bindings.document_id', '=', partKey),
+        w.and([
+          w('git_bindings.collection_id', '=', partKey),
+          w('git_bindings.document_id', 'is', null),
+        ]),
+      ]),
+    )
 
   // The remote as the member reaches it, with a credential they may use.
   const remoteOf = async (member: Member, change: BindingChange): Promise<Remote> => {
@@ -79,10 +132,8 @@ export const registerBindings = (
   // A version's commit pushed (FR-G-02), with its author's own credential first when the binding asks for it, the
   // binding's otherwise (FR-G-04); the author named by the commit either way. A push refused is kept as the
   // binding's error and tried again (decision-28 point 4); nothing is lost, the commit stays.
-  const syncAs = async (collectionId: string, memberId: string) => {
-    const bound = await db
-      .selectFrom('git_bindings')
-      .leftJoin('git_credentials', 'git_credentials.id', 'git_bindings.credential_id')
+  const syncAs = async (partKey: string, memberId: string) => {
+    const bound = await boundBy(partKey)
       .select([
         'git_bindings.id',
         'git_bindings.address',
@@ -93,7 +144,6 @@ export const registerBindings = (
         'git_credentials.kind',
         'git_credentials.user_name',
       ])
-      .where('git_bindings.collection_id', '=', collectionId)
       .executeTakeFirst()
     if (bound === undefined) return
     const actor = await db
@@ -132,10 +182,10 @@ export const registerBindings = (
       branch: bound.branch,
       auth: await credentialOf(used.id, used.kind, used.user_name),
     }
-    await synced(bound.id, collectionId, remote, bound.folder, actor)
+    await synced(bound.id, partKey, remote, bound.folder, actor)
   }
-  const pushFor = async (collectionId: string, memberId: string) =>
-    syncAs(collectionId, memberId).catch(() => undefined)
+  const pushFor = async (partKey: string, memberId: string) =>
+    syncAs(partKey, memberId).catch(() => undefined)
   documents.onRecorded(pushFor)
 
   // Checks for changes in the repository (FR-G-03): one at a time for a binding, joined by whoever asks meanwhile;
@@ -145,11 +195,7 @@ export const registerBindings = (
     { running?: Promise<void> | undefined; startedAt: number; later?: NodeJS.Timeout | undefined }
   >()
   const minute = 60_000
-  const check = async (
-    bindingId: string,
-    collectionId: string,
-    memberId: string,
-  ): Promise<void> => {
+  const check = async (bindingId: string, partKey: string, memberId: string): Promise<void> => {
     const state = checks.get(bindingId) ?? { startedAt: 0 }
     checks.set(bindingId, state)
     if (state.running !== undefined) return state.running
@@ -159,49 +205,29 @@ export const registerBindings = (
         { path: 'check', code: 'too_soon', limit: Math.ceil(left / 1000) },
       ])
     state.startedAt = Date.now()
-    state.running = syncAs(collectionId, memberId).finally(() => {
+    state.running = syncAs(partKey, memberId).finally(() => {
       state.running = undefined
     })
     return state.running
   }
   // The git host's call: a check now, or as soon as a minute has passed since the last, never lost.
-  const called = (bindingId: string, collectionId: string, memberId: string) => {
+  const called = (bindingId: string, partKey: string, memberId: string) => {
     const state = checks.get(bindingId)
     const left = state === undefined ? 0 : state.startedAt + minute - Date.now()
     if (state?.running === undefined && left <= 0) {
-      void check(bindingId, collectionId, memberId).catch(() => undefined)
+      void check(bindingId, partKey, memberId).catch(() => undefined)
       return
     }
     if (state === undefined || state.later !== undefined) return
     state.later = setTimeout(
       () => {
         state.later = undefined
-        void check(bindingId, collectionId, memberId).catch(() => undefined)
+        void check(bindingId, partKey, memberId).catch(() => undefined)
       },
       Math.max(left, 1000),
     )
     state.later.unref()
   }
-
-  // "Check for updates now", for whoever may read the bound collection (FR-G-17); answered once it is done.
-  app.post(
-    '/api/collections/:id/binding/check',
-    { schema: { params: byId, response: { 204: z.null(), default: errorResponse } } },
-    async (request, reply) => {
-      const member = await authenticate(request)
-      const place = await collectionOf(db, request.params.id)
-      if (place === undefined || !collectionRights(member, place).read)
-        throw httpError(404, 'no such collection')
-      const bound = await db
-        .selectFrom('git_bindings')
-        .select('id')
-        .where('collection_id', '=', request.params.id)
-        .executeTakeFirst()
-      if (bound === undefined) throw httpError(404, 'the collection is not bound')
-      await check(bound.id, request.params.id, member.id)
-      return reply.code(204).send(null)
-    },
-  )
 
   // The git host's call (decision-28 point 8): no session; GitHub's, Gitea's and Forgejo's signature of the body or
   // GitLab's token, each with the binding's secret, compared in constant time; anything else the same refusal.
@@ -220,7 +246,7 @@ export const registerBindings = (
         const refused = httpError(401, 'not the binding’s secret')
         const bound = await db
           .selectFrom('git_bindings')
-          .select(['id', 'collection_id', 'created_by', 'hook_secret'])
+          .select(['id', 'collection_id', 'document_id', 'created_by', 'hook_secret'])
           .where('id', '=', byId.parse(request.params).id)
           .executeTakeFirst()
         if (bound === undefined) throw refused
@@ -238,7 +264,7 @@ export const registerBindings = (
           .set({ called_at: now().toISOString() })
           .where('id', '=', bound.id)
           .execute()
-        called(bound.id, bound.collection_id, bound.created_by)
+        called(bound.id, bound.document_id ?? bound.collection_id, bound.created_by)
         return reply.code(202).send(null)
       },
     )
@@ -248,11 +274,12 @@ export const registerBindings = (
   const retry = setInterval(() => {
     void db
       .selectFrom('git_bindings')
-      .select(['collection_id', 'created_by'])
+      .select(['collection_id', 'document_id', 'created_by'])
       .where('error', 'is not', null)
       .execute()
       .then(async (failed) => {
-        for (const each of failed) await pushFor(each.collection_id, each.created_by)
+        for (const each of failed)
+          await pushFor(each.document_id ?? each.collection_id, each.created_by)
       })
   }, 300_000)
   retry.unref()
@@ -281,13 +308,13 @@ export const registerBindings = (
   // Synced, what happened kept for the git mark (FR-G-17); a remote that refused told as git said it.
   const synced = async (
     bindingId: string,
-    collectionId: string,
+    partKey: string,
     remote: Remote,
     folder: string,
     by: Actor,
   ) => {
     try {
-      const pushed = await documents.sync(collectionId, remote, folder, by)
+      const pushed = await documents.sync(partKey, remote, folder, by)
       const at = now().toISOString()
       await db
         .updateTable('git_bindings')
@@ -306,201 +333,253 @@ export const registerBindings = (
     }
   }
 
-  app.post(
-    '/api/collections/:id/binding',
-    {
-      schema: {
-        params: byId,
-        body: bindingChange,
-        response: { 201: bindingMade, default: errorResponse },
+  for (const kind of ['collections', 'documents'] as const) {
+    const at = `/api/${kind}/:id/binding`
+
+    // "Check for updates now", for whoever may read the bound part (FR-G-17); answered once it is done.
+    app.post(
+      `${at}/check`,
+      { schema: { params: byId, response: { 204: z.null(), default: errorResponse } } },
+      async (request, reply) => {
+        const member = await authenticate(request)
+        const target = await targetOf(member, kind, request.params.id)
+        const bound = await boundBy(target.key).select('git_bindings.id').executeTakeFirst()
+        if (bound === undefined) throw httpError(404, 'not bound')
+        await check(bound.id, target.key, member.id)
+        return reply.code(204).send(null)
       },
-    },
-    async (request, reply) => {
-      const member = await authenticate(request)
-      const collectionId = request.params.id
-      await bindable(member, collectionId)
-      const change = request.body
-      const remote = await remoteOf(member, change)
-      const bound = await db
-        .selectFrom('git_bindings')
-        .select('id')
-        .where('collection_id', '=', collectionId)
-        .executeTakeFirst()
-      if (bound !== undefined)
-        throw httpError(409, 'the collection is bound already', 'already_bound')
-      // One side empty (AC-G-01-4): the folder's files on the branch, and the collection's documents.
-      const repository = git.open(collectionId)
-      let theirs: string | undefined
-      try {
-        theirs = await repository.fetch(remote)
-      } catch (error) {
-        throw httpError(
-          502,
-          error instanceof Error ? error.message : 'the remote refused',
-          'remote_refused',
-        )
-      }
-      const files =
-        theirs === undefined
-          ? []
-          : (await repository.filesIn(theirs, change.folder)).filter(
-              (path) => path.endsWith('.md') && !path.startsWith(`${change.folder}/assets/`),
-            )
-      const held = await db
-        .selectFrom('documents')
-        .select('id')
-        .where('collection_id', '=', collectionId)
-        .where('template', '=', 0)
-        .where('status', '!=', 'trashed')
-        .executeTakeFirst()
-      if (files.length > 0 && held !== undefined)
-        throw httpError(
-          409,
-          'the folder and the collection both hold documents',
-          'both_hold_documents',
-        )
-      const id = randomUUID()
-      const hookSecret = randomBytes(32).toString('base64url')
-      await withAudit(
-        db,
-        async (trx) =>
-          trx
-            .insertInto('git_bindings')
-            .values({
-              id,
-              collection_id: collectionId,
-              address: change.address,
-              branch: change.branch,
-              folder: change.folder,
-              credential_id: change.credentialId,
-              per_member: change.perMember ? 1 : 0,
-              hook_secret: seal(key, id, hookSecret),
-              created_by: member.id,
-              created_at: now().toISOString(),
-            })
-            .execute(),
-        () => ({
-          actor: { member: member.id },
-          action: 'binding.create',
-          target: { kind: 'collection', id: collectionId },
-          outcome: 'done',
-        }),
-        now,
-      )
-      try {
-        await synced(id, collectionId, remote, change.folder, member)
-      } catch (error) {
-        // A binding whose first sync fails is not kept: nothing was pushed.
-        await db.deleteFrom('git_bindings').where('id', '=', id).execute()
-        throw error
-      }
-      return reply.code(201).send({ id, hookSecret })
-    },
-  )
+    )
 
-  // Repository, branch, folder or credential changed, by whoever may bind the collection; synced at once.
-  app.put(
-    '/api/collections/:id/binding',
-    {
-      schema: {
-        params: byId,
-        body: bindingChange,
-        response: { 204: z.null(), default: errorResponse },
+    app.post(
+      at,
+      {
+        schema: {
+          params: byId,
+          body: bindingChange,
+          response: { 201: bindingMade, default: errorResponse },
+        },
       },
-    },
-    async (request, reply) => {
-      const member = await authenticate(request)
-      const collectionId = request.params.id
-      await bindable(member, collectionId)
-      const found = await db
-        .selectFrom('git_bindings')
-        .select('id')
-        .where('collection_id', '=', collectionId)
-        .executeTakeFirst()
-      if (found === undefined) throw httpError(404, 'the collection is not bound')
-      const change = request.body
-      const remote = await remoteOf(member, change)
-      await withAudit(
-        db,
-        async (trx) =>
-          trx
-            .updateTable('git_bindings')
-            .set({
-              address: change.address,
-              branch: change.branch,
-              folder: change.folder,
-              credential_id: change.credentialId,
-              per_member: change.perMember ? 1 : 0,
-            })
-            .where('id', '=', found.id)
-            .execute(),
-        () => ({
-          actor: { member: member.id },
-          action: 'binding.change',
-          target: { kind: 'collection', id: collectionId },
-          outcome: 'done',
-        }),
-        now,
-      )
-      await synced(found.id, collectionId, remote, change.folder, member)
-      return reply.code(204).send(null)
-    },
-  )
+      async (request, reply) => {
+        const member = await authenticate(request)
+        const target = await bindable(member, kind, request.params.id)
+        const change = request.body
+        const remote = await remoteOf(member, change)
+        if ((await boundBy(target.key).select('git_bindings.id').executeTakeFirst()) !== undefined)
+          throw httpError(409, 'bound already', 'already_bound')
+        const subtree = target.documentId !== null
+        // Not inside a git collection or a bound subtree, nor holding a bound subtree (AC-G-01-1).
+        if (
+          subtree &&
+          ((await partAt(db, target.key)) !== undefined || (await holdsBinding(db, target.key)))
+        )
+          throw httpError(409, 'a part inside a binding, or holding one', 'nested_binding')
+        const part = {
+          key: target.key,
+          collectionId: target.collectionId,
+          rootId: target.documentId,
+          folder: change.folder,
+          head: null,
+        }
+        // A subtree's repository is the binding's own, made with it.
+        if (subtree) await git.remove(target.key)
+        const repository = subtree ? await git.create(target.key) : git.open(target.key)
+        const dropped = async () => {
+          if (subtree) await git.remove(target.key)
+        }
+        // One side empty (AC-G-01-4): the folder's files on the branch, and the part's documents.
+        let theirs: string | undefined
+        try {
+          theirs = await repository.fetch(remote)
+        } catch (error) {
+          await dropped()
+          throw httpError(
+            502,
+            error instanceof Error ? error.message : 'the remote refused',
+            'remote_refused',
+          )
+        }
+        const files =
+          theirs === undefined
+            ? []
+            : (await repository.filesIn(theirs, change.folder)).filter(
+                (path) => path.endsWith('.md') && !path.startsWith(`${change.folder}/assets/`),
+              )
+        const held = await db
+          .selectFrom('documents')
+          .select('id')
+          .where('id', 'in', documentsOf(part))
+          .where('template', '=', 0)
+          .where('status', '!=', 'trashed')
+          .executeTakeFirst()
+        if (files.length > 0 && held !== undefined) {
+          await dropped()
+          throw httpError(409, 'the folder and the part both hold documents', 'both_hold_documents')
+        }
+        const id = randomUUID()
+        const hookSecret = randomBytes(32).toString('base64url')
+        const head = subtree ? await repository.head() : null
+        await withAudit(
+          db,
+          async (trx) =>
+            trx
+              .insertInto('git_bindings')
+              .values({
+                id,
+                collection_id: target.collectionId,
+                document_id: target.documentId,
+                address: change.address,
+                branch: change.branch,
+                folder: change.folder,
+                credential_id: change.credentialId,
+                per_member: change.perMember ? 1 : 0,
+                hook_secret: seal(key, id, hookSecret),
+                created_by: member.id,
+                created_at: now().toISOString(),
+                ...(subtree ? { git_head: head, git_folder: change.folder } : {}),
+              })
+              .execute(),
+          () => ({
+            actor: { member: member.id },
+            action: 'binding.create',
+            target: audited(target),
+            outcome: 'done',
+          }),
+          now,
+        )
+        try {
+          await synced(id, target.key, remote, change.folder, member)
+        } catch (error) {
+          // A binding whose first sync fails is not kept: nothing was pushed.
+          await db.deleteFrom('git_bindings').where('id', '=', id).execute()
+          await dropped()
+          throw error
+        }
+        return reply.code(201).send({ id, hookSecret })
+      },
+    )
 
-  app.get(
-    '/api/collections/:id/binding',
-    { schema: { params: byId, response: { 200: binding, default: errorResponse } } },
-    async (request, _reply) => {
-      const member = await authenticate(request)
-      const place = await collectionOf(db, request.params.id)
-      if (place === undefined || !collectionRights(member, place).read)
-        throw httpError(404, 'no such collection')
-      const mayBind = place.kind === 'personal' ? place.ownerId === member.id : member.isAdmin
-      const row = await db
-        .selectFrom('git_bindings')
-        .leftJoin('git_credentials', 'git_credentials.id', 'git_bindings.credential_id')
-        .select([
-          'git_bindings.id',
-          'git_bindings.address',
-          'git_bindings.branch',
-          'git_bindings.folder',
-          'git_bindings.per_member',
-          'git_bindings.fetched_at',
-          'git_bindings.pushed_at',
-          'git_bindings.called_at',
-          'git_bindings.error',
-          'git_credentials.kind',
-          'git_credentials.name',
-        ])
-        .where('git_bindings.collection_id', '=', request.params.id)
-        .executeTakeFirst()
-      if (row === undefined) throw httpError(404, 'the collection is not bound')
-      return {
-        address: row.address,
-        branch: row.branch,
-        fetchedAt: row.fetched_at,
-        details: mayBind
-          ? {
-              id: row.id,
-              folder: row.folder,
-              perMember: row.per_member === 1,
-              credential:
-                row.kind === null || row.name === null
-                  ? null
-                  : {
-                      kind: row.kind === 'ssh' ? ('ssh' as const) : ('token' as const),
-                      name: row.name,
-                    },
-              pushedAt: row.pushed_at,
-              calledAt: row.called_at,
-              error: row.error,
-            }
-          : null,
-      }
-    },
-  )
+    // Repository, branch, folder or credential changed, by whoever may bind the part; synced at once.
+    app.put(
+      at,
+      {
+        schema: {
+          params: byId,
+          body: bindingChange,
+          response: { 204: z.null(), default: errorResponse },
+        },
+      },
+      async (request, reply) => {
+        const member = await authenticate(request)
+        const target = await bindable(member, kind, request.params.id)
+        const found = await boundBy(target.key).select('git_bindings.id').executeTakeFirst()
+        if (found === undefined) throw httpError(404, 'not bound')
+        const change = request.body
+        const remote = await remoteOf(member, change)
+        await withAudit(
+          db,
+          async (trx) =>
+            trx
+              .updateTable('git_bindings')
+              .set({
+                address: change.address,
+                branch: change.branch,
+                folder: change.folder,
+                credential_id: change.credentialId,
+                per_member: change.perMember ? 1 : 0,
+              })
+              .where('id', '=', found.id)
+              .execute(),
+          () => ({
+            actor: { member: member.id },
+            action: 'binding.change',
+            target: audited(target),
+            outcome: 'done',
+          }),
+          now,
+        )
+        await synced(found.id, target.key, remote, change.folder, member)
+        return reply.code(204).send(null)
+      },
+    )
 
-  // Every shared collection's binding, for the administration; a personal collection's are its owner's alone.
+    app.get(
+      at,
+      { schema: { params: byId, response: { 200: binding, default: errorResponse } } },
+      async (request, _reply) => {
+        const member = await authenticate(request)
+        const target = await targetOf(member, kind, request.params.id)
+        const row = await boundBy(target.key)
+          .select([
+            'git_bindings.id',
+            'git_bindings.address',
+            'git_bindings.branch',
+            'git_bindings.folder',
+            'git_bindings.per_member',
+            'git_bindings.fetched_at',
+            'git_bindings.pushed_at',
+            'git_bindings.called_at',
+            'git_bindings.error',
+            'git_credentials.kind',
+            'git_credentials.name',
+          ])
+          .executeTakeFirst()
+        if (row === undefined) throw httpError(404, 'not bound')
+        return {
+          address: row.address,
+          branch: row.branch,
+          fetchedAt: row.fetched_at,
+          details: target.mayBind
+            ? {
+                id: row.id,
+                folder: row.folder,
+                perMember: row.per_member === 1,
+                credential:
+                  row.kind === null || row.name === null
+                    ? null
+                    : {
+                        kind: row.kind === 'ssh' ? ('ssh' as const) : ('token' as const),
+                        name: row.name,
+                      },
+                pushedAt: row.pushed_at,
+                calledAt: row.called_at,
+                error: row.error,
+              }
+            : null,
+        }
+      },
+    )
+
+    // Unbound: a git collection keeps its repository and its documents (FR-G-01, FR-B-01); a subtree's documents
+    // stay in the database, unbound, and its repository goes (AC-G-01-3).
+    app.delete(
+      at,
+      { schema: { params: byId, response: { 204: z.null(), default: errorResponse } } },
+      async (request, reply) => {
+        const member = await authenticate(request)
+        const target = await bindable(member, kind, request.params.id)
+        const removed = await boundBy(target.key).select('git_bindings.id').executeTakeFirst()
+        if (removed === undefined) throw httpError(404, 'not bound')
+        const unbind = async () => {
+          await withAudit(
+            db,
+            async (trx) => trx.deleteFrom('git_bindings').where('id', '=', removed.id).execute(),
+            () => ({
+              actor: { member: member.id },
+              action: 'binding.remove',
+              target: audited(target),
+              outcome: 'done',
+            }),
+            now,
+          )
+        }
+        if (target.documentId === null) await unbind()
+        else await documents.release(target.key, unbind)
+        return reply.code(204).send(null)
+      },
+    )
+  }
+
+  // Every binding in a shared collection, for the administration; a personal collection's are its owner's alone.
   app.get(
     '/api/bindings',
     { schema: { response: { 200: bindingList, default: errorResponse } } },
@@ -510,9 +589,12 @@ export const registerBindings = (
       const rows = await db
         .selectFrom('git_bindings')
         .innerJoin('collections', 'collections.id', 'git_bindings.collection_id')
+        .leftJoin('documents', 'documents.id', 'git_bindings.document_id')
         .select([
           'collections.id as collection_id',
           'collections.name',
+          'documents.id as document_id',
+          'documents.title',
           'git_bindings.address',
           'git_bindings.branch',
           'git_bindings.folder',
@@ -521,10 +603,15 @@ export const registerBindings = (
         ])
         .where('collections.kind', '=', 'shared')
         .orderBy('collections.name')
+        .orderBy('documents.title')
         .execute()
       return {
         bindings: rows.map((row) => ({
           collection: { id: row.collection_id, name: row.name },
+          document:
+            row.document_id === null || row.title === null
+              ? null
+              : { id: row.document_id, title: row.title },
           address: row.address,
           branch: row.branch,
           folder: row.folder,
@@ -532,35 +619,6 @@ export const registerBindings = (
           error: row.error,
         })),
       }
-    },
-  )
-
-  // Unbound: a git collection keeps its repository and its documents (FR-G-01, FR-B-01).
-  app.delete(
-    '/api/collections/:id/binding',
-    { schema: { params: byId, response: { 204: z.null(), default: errorResponse } } },
-    async (request, reply) => {
-      const member = await authenticate(request)
-      const collectionId = request.params.id
-      await bindable(member, collectionId)
-      const removed = await db
-        .selectFrom('git_bindings')
-        .select('id')
-        .where('collection_id', '=', collectionId)
-        .executeTakeFirst()
-      if (removed === undefined) throw httpError(404, 'the collection is not bound')
-      await withAudit(
-        db,
-        async (trx) => trx.deleteFrom('git_bindings').where('id', '=', removed.id).execute(),
-        () => ({
-          actor: { member: member.id },
-          action: 'binding.remove',
-          target: { kind: 'collection', id: collectionId },
-          outcome: 'done',
-        }),
-        now,
-      )
-      return reply.code(204).send(null)
     },
   )
 }

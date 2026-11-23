@@ -21,7 +21,6 @@ import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { AccessScreen } from '../views/access-screen.tsx'
 import { DocumentPage } from '../views/documents.tsx'
 import { PreviousNext } from '../views/outline.tsx'
-import { gitStorage } from '../views/kinds.ts'
 import { TemplateNotice } from '../views/templates.tsx'
 
 const DocumentRoute = () => {
@@ -111,7 +110,7 @@ const DocumentRoute = () => {
                     documentId={documentId}
                     collectionId={document.data.collectionId}
                     me={me.data}
-                    profile={collection?.storage === gitStorage ? gitProfile : fullProfile}
+                    profile={document.data.git ? gitProfile : fullProfile}
                     {...(document.data.editable
                       ? {
                           onCover: (attachmentId: string) => {

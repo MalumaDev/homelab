@@ -137,6 +137,8 @@ export interface GitBindings {
   error: string | null;
   fetched_at: string | null;
   folder: string;
+  git_folder: string | null;
+  git_head: string | null;
   hook_secret: string;
   id: string;
   per_member: Generated<number>;

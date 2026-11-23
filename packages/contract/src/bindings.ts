@@ -1,4 +1,4 @@
-// A git collection bound to a branch of an external repository (FR-G-01, FR-G-04; interfaces.md, bindings).
+// A git collection, or a document's subtree, bound to a branch of an external repository (FR-G-01, FR-G-04; interfaces.md, bindings).
 import { z } from 'zod'
 
 // An address git reaches over HTTPS or SSH only (decision-28 points 1 and 2): never an option, a file or a local path.
@@ -56,13 +56,15 @@ export const binding = z
   })
   .readonly()
 
-// The shared collections' bindings, as the administration lists them (FR-G-12, FR-G-17).
+// The bindings in shared collections, as the administration lists them (FR-G-12, FR-G-17).
 export const bindingList = z.object({
   bindings: z
     .array(
       z
         .object({
           collection: z.object({ id: z.string(), name: z.string() }).readonly(),
+          // The bound document, when it is one subtree of the collection (FR-G-01).
+          document: z.object({ id: z.string(), title: z.string() }).readonly().nullable(),
           address: z.string(),
           branch: z.string(),
           folder: z.string(),
