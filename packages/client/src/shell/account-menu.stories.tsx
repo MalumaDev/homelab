@@ -105,6 +105,10 @@ export const ForAnAdministrator: Story = {
       'href',
       '/admin/audit',
     )
+    await expect(screen.getByRole('link', { name: 'Members and groups' })).toHaveAttribute(
+      'href',
+      '/admin/members',
+    )
     await expect(screen.getByRole('link', { name: 'About' })).toBeVisible()
     // Chosen, the menu closes: left open, it covered the page it led to (S4 step 10).
     await userEvent.click(screen.getByRole('link', { name: 'Audit' }))

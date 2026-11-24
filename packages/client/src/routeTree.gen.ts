@@ -18,6 +18,7 @@ import { Route as SearchRouteImport } from './routes/search.tsx'
 import { Route as TrashRouteImport } from './routes/trash.tsx'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit.tsx'
 import { Route as AdminGitRouteImport } from './routes/admin.git.tsx'
+import { Route as AdminMembersRouteImport } from './routes/admin.members.tsx'
 import { Route as AdminRequestsRouteImport } from './routes/admin.requests.tsx'
 import { Route as CollectionsCollectionIdRouteImport } from './routes/collections.$collectionId.tsx'
 import { Route as DocumentsDocumentIdRouteImport } from './routes/documents.$documentId.tsx'
@@ -68,6 +69,11 @@ const AdminGitRoute = AdminGitRouteImport.update({
   path: '/admin/git',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminMembersRoute = AdminMembersRouteImport.update({
+  id: '/admin/members',
+  path: '/admin/members',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRequestsRoute = AdminRequestsRouteImport.update({
   id: '/admin/requests',
   path: '/admin/requests',
@@ -99,6 +105,7 @@ export interface FileRoutesByFullPath {
   '/trash': typeof TrashRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/git': typeof AdminGitRoute
+  '/admin/members': typeof AdminMembersRoute
   '/admin/requests': typeof AdminRequestsRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/documents/$documentId': typeof DocumentsDocumentIdRoute
@@ -114,6 +121,7 @@ export interface FileRoutesByTo {
   '/trash': typeof TrashRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/git': typeof AdminGitRoute
+  '/admin/members': typeof AdminMembersRoute
   '/admin/requests': typeof AdminRequestsRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/documents/$documentId': typeof DocumentsDocumentIdRoute
@@ -130,6 +138,7 @@ export interface FileRoutesById {
   '/trash': typeof TrashRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/git': typeof AdminGitRoute
+  '/admin/members': typeof AdminMembersRoute
   '/admin/requests': typeof AdminRequestsRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/documents/$documentId': typeof DocumentsDocumentIdRoute
@@ -147,6 +156,7 @@ export interface FileRouteTypes {
     | '/trash'
     | '/admin/audit'
     | '/admin/git'
+    | '/admin/members'
     | '/admin/requests'
     | '/collections/$collectionId'
     | '/documents/$documentId'
@@ -162,6 +172,7 @@ export interface FileRouteTypes {
     | '/trash'
     | '/admin/audit'
     | '/admin/git'
+    | '/admin/members'
     | '/admin/requests'
     | '/collections/$collectionId'
     | '/documents/$documentId'
@@ -177,6 +188,7 @@ export interface FileRouteTypes {
     | '/trash'
     | '/admin/audit'
     | '/admin/git'
+    | '/admin/members'
     | '/admin/requests'
     | '/collections/$collectionId'
     | '/documents/$documentId'
@@ -193,6 +205,7 @@ export interface RootRouteChildren {
   TrashRoute: typeof TrashRoute
   AdminAuditRoute: typeof AdminAuditRoute
   AdminGitRoute: typeof AdminGitRoute
+  AdminMembersRoute: typeof AdminMembersRoute
   AdminRequestsRoute: typeof AdminRequestsRoute
   CollectionsCollectionIdRoute: typeof CollectionsCollectionIdRoute
   DocumentsDocumentIdRoute: typeof DocumentsDocumentIdRoute
@@ -264,6 +277,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminGitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/members': {
+      id: '/admin/members'
+      path: '/admin/members'
+      fullPath: '/admin/members'
+      preLoaderRoute: typeof AdminMembersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/requests': {
       id: '/admin/requests'
       path: '/admin/requests'
@@ -305,6 +325,7 @@ const rootRouteChildren: RootRouteChildren = {
   TrashRoute: TrashRoute,
   AdminAuditRoute: AdminAuditRoute,
   AdminGitRoute: AdminGitRoute,
+  AdminMembersRoute: AdminMembersRoute,
   AdminRequestsRoute: AdminRequestsRoute,
   CollectionsCollectionIdRoute: CollectionsCollectionIdRoute,
   DocumentsDocumentIdRoute: DocumentsDocumentIdRoute,

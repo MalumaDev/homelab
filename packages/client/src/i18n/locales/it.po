@@ -16,6 +16,11 @@ msgstr "(non c’è più)"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# risultato} other {# risultati}}"
 
+#. placeholder {0}: each.members.length
+#: src/views/admin-members.tsx
+msgid "{0} members"
+msgstr "{0} membri"
+
 #: src/views/sharing-requests.tsx
 msgid "{by} declined making this collection shared: “{reason}”"
 msgstr "{by} ha rifiutato di rendere condivisa questa collezione: “{reason}”"
@@ -266,6 +271,10 @@ msgstr "Aggiunto"
 #: src/views/audit.tsx
 msgid "Administration"
 msgstr "Amministrazione"
+
+#: src/views/admin-members.tsx
+msgid "Administrator"
+msgstr "Amministratore"
 
 #: src/views/audit.tsx
 msgid "Agent"
@@ -889,6 +898,7 @@ msgstr "Fatto"
 msgid "Drag {0}"
 msgstr "Trascina {0}"
 
+#: src/views/admin-members.tsx
 #: src/views/person-card.tsx
 msgid "E-mail"
 msgstr "E-mail"
@@ -1098,6 +1108,7 @@ msgstr "Testo verde"
 msgid "group"
 msgstr "gruppo"
 
+#: src/views/admin-members.tsx
 #: src/views/person-card.tsx
 msgid "Groups"
 msgstr "Gruppi"
@@ -1310,6 +1321,10 @@ msgstr "Ultimo errore"
 msgid "Last push"
 msgstr "Ultimo push"
 
+#: src/views/admin-members.tsx
+msgid "Last sign-in"
+msgstr "Ultimo accesso"
+
 #: src/views/admin-git.tsx
 msgid "Last sync"
 msgstr "Ultima sincronizzazione"
@@ -1383,6 +1398,23 @@ msgstr "Rendere condivisa questa collezione adesso? Non si torna indietro."
 #: src/views/notifications.tsx
 msgid "Mark all as read"
 msgstr "Segna tutte come lette"
+
+#: src/views/admin-members.tsx
+msgid "Member"
+msgstr "Membro"
+
+#: src/views/admin-members.tsx
+msgid "Members"
+msgstr "Membri"
+
+#: src/shell/account-menu.tsx
+#: src/views/admin-members.tsx
+msgid "Members and groups"
+msgstr "Membri e gruppi"
+
+#: src/views/admin-members.tsx
+msgid "Members and groups are managed at the identity provider. This list shows what it reported at each member’s last sign-in."
+msgstr "Membri e gruppi si gestiscono nel provider di identità. Qui c’è quanto ha comunicato all’ultimo accesso di ciascun membro."
 
 #: src/shell/document-actions.tsx
 msgid "More actions"
@@ -1507,6 +1539,10 @@ msgstr "Nessuna icona per “{typed}”."
 #: src/views/find-bar.tsx
 msgid "No match"
 msgstr "Nessun risultato"
+
+#: src/views/admin-members.tsx
+msgid "No member matches."
+msgstr "Nessun membro corrisponde."
 
 #: src/views/notifications.tsx
 msgid "No notifications. Mentions, comments and changes to documents you follow appear here."
@@ -2057,6 +2093,10 @@ msgstr "Cerca in tutti i documenti che puoi leggere"
 #: src/views/icon-picker.tsx
 msgid "Search icons"
 msgstr "Cerca un’icona"
+
+#: src/views/admin-members.tsx
+msgid "Search members"
+msgstr "Cerca membri"
 
 #: src/views/search.tsx
 msgid "Search needs the connection. Documents available offline still open from the tree."
