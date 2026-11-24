@@ -298,8 +298,13 @@ export interface Sessions {
 }
 
 export interface Settings {
+  accent_dark: string | null;
+  accent_light: string | null;
   emoji: Generated<number>;
   id: Generated<number | null>;
+  logo_at: string | null;
+  logo_type: string | null;
+  name: string | null;
   sharing_approval: Generated<number>;
 }
 
