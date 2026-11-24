@@ -255,6 +255,9 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<SearchResults>('GET', `/api/search?${queryOf(query)}`),
     setDocumentIcon: async (documentId: string, icon: Icon | null) =>
       request<undefined>('PUT', `/api/documents/${id(documentId)}/icon`, { icon }),
+    // Its collection administrators rename a collection; a personal one, its owner (FR-A-07).
+    renameCollection: async (collectionId: string, name: string) =>
+      request<undefined>('PUT', `/api/collections/${id(collectionId)}/name`, { name }),
     setCollectionIcon: async (collectionId: string, icon: Icon | null) =>
       request<undefined>('PUT', `/api/collections/${id(collectionId)}/icon`, { icon }),
     // A ticket that opens one document in real time once (FR-C-03, FR-C-12).

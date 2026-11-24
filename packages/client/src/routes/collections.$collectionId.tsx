@@ -5,9 +5,10 @@ import type {
   CollectionDescription as CollectionDescriptionValue,
   NewDocument as NewDocumentChoice,
 } from '@homelab/contract/content'
-import { Trans } from '@lingui/react/macro'
+import { Trans, useLingui } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
 import { api } from '../api/client.ts'
 import { CollectionSharing } from '../shell/collection-sharing.tsx'
 import { CollectionAccess } from '../shell/access.tsx'
@@ -19,9 +20,11 @@ import { collectionTarget } from '../views/binding-data.ts'
 import { Documents, NewDocument } from '../views/documents.tsx'
 import { GitBindingMark } from '../shell/git-binding-mark.tsx'
 import { Templates } from '../views/templates.tsx'
+import { TitleDialog } from '../shell/title-dialog.tsx'
 import { CollectionDescription } from '../views/collection-description.tsx'
 
 const CollectionPage = () => {
+  const { t } = useLingui()
   const { collectionId } = Route.useParams()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -66,6 +69,15 @@ const CollectionPage = () => {
     mutationFn: async (archive: File) => api.importArchive(collectionId, archive),
     onSuccess: async () => queryClient.invalidateQueries(),
   })
+  const [renaming, setRenaming] = useState(false)
+  // Renamed, every list that names it is read again: the sidebar, the administration's.
+  const rename = useMutation({
+    mutationFn: async (chosen: string) => api.renameCollection(collectionId, chosen),
+    onSuccess: async () => {
+      setRenaming(false)
+      await queryClient.invalidateQueries()
+    },
+  })
   const icon = useIconChoice(async (chosen) => api.setCollectionIcon(collectionId, chosen))
   const collection = collections.data?.collections.find((each) => each.id === collectionId)
   // A collection's administrators, or a personal collection's owner, change its icon (FR-B-20).
@@ -106,6 +118,10 @@ const CollectionPage = () => {
                 onIcon: (chosen) => {
                   icon.mutate(chosen)
                 },
+                onRename: () => {
+                  rename.reset()
+                  setRenaming(true)
+                },
               }
             : {})}
           documents={documents.data.documents}
@@ -128,6 +144,19 @@ const CollectionPage = () => {
         />
       )}
       {icon.isError ? <ErrorNotice error={icon.error} /> : null}
+      <TitleDialog
+        isOpen={renaming}
+        heading={t`Rename ${name}`}
+        action={t`Rename`}
+        defaultTitle={name}
+        onClose={() => {
+          setRenaming(false)
+        }}
+        onSubmit={(chosen) => {
+          rename.mutate(chosen)
+        }}
+        {...(rename.isError ? { error: rename.error } : {})}
+      />
       {collection === undefined ? null : (
         <ArchiveActions
           exportAddress={api.exportAddress(collectionId)}

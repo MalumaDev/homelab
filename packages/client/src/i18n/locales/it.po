@@ -2179,9 +2179,11 @@ msgstr "Togli l’etichetta {name}"
 msgid "Removed"
 msgstr "Tolto"
 
+#: src/routes/collections.$collectionId.tsx
 #: src/shell/sidebar-tree.tsx
 #: src/shell/sidebar.tsx
 #: src/views/credentials.tsx
+#: src/views/documents.tsx
 msgid "Rename"
 msgstr "Rinomina"
 
@@ -2198,6 +2200,10 @@ msgstr "Rinomina {0}"
 #: src/shell/sidebar.tsx
 msgid "Rename {askedTitle}"
 msgstr "Rinomina {askedTitle}"
+
+#: src/routes/collections.$collectionId.tsx
+msgid "Rename {name}"
+msgstr "Rinomina {name}"
 
 #: src/views/audit.tsx
 msgid "Renamed a collection"

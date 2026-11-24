@@ -1,10 +1,10 @@
 ---
 id: TASK-108.20
 title: A personal collection given to another member or archived
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-24 06:22'
-updated_date: '2026-11-24 20:53'
+updated_date: '2026-11-24 21:31'
 labels: []
 dependencies: []
 parent_task_id: TASK-108

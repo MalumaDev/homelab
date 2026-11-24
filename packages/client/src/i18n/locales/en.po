@@ -2179,9 +2179,11 @@ msgstr "Remove the tag {name}"
 msgid "Removed"
 msgstr "Removed"
 
+#: src/routes/collections.$collectionId.tsx
 #: src/shell/sidebar-tree.tsx
 #: src/shell/sidebar.tsx
 #: src/views/credentials.tsx
+#: src/views/documents.tsx
 msgid "Rename"
 msgstr "Rename"
 
@@ -2198,6 +2200,10 @@ msgstr "Rename {0}"
 #: src/shell/sidebar.tsx
 msgid "Rename {askedTitle}"
 msgstr "Rename {askedTitle}"
+
+#: src/routes/collections.$collectionId.tsx
+msgid "Rename {name}"
+msgstr "Rename {name}"
 
 #: src/views/audit.tsx
 msgid "Renamed a collection"
