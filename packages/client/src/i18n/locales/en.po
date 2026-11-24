@@ -16,6 +16,11 @@ msgstr "(gone)"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# result} other {# results}}"
 
+#. placeholder {0}: each.members.length
+#: src/views/admin-members.tsx
+msgid "{0} members"
+msgstr "{0} members"
+
 #: src/views/sharing-requests.tsx
 msgid "{by} declined making this collection shared: “{reason}”"
 msgstr "{by} declined making this collection shared: “{reason}”"
@@ -266,6 +271,10 @@ msgstr "Added"
 #: src/views/audit.tsx
 msgid "Administration"
 msgstr "Administration"
+
+#: src/views/admin-members.tsx
+msgid "Administrator"
+msgstr "Administrator"
 
 #: src/views/audit.tsx
 msgid "Agent"
@@ -889,6 +898,7 @@ msgstr "Done"
 msgid "Drag {0}"
 msgstr "Drag {0}"
 
+#: src/views/admin-members.tsx
 #: src/views/person-card.tsx
 msgid "E-mail"
 msgstr "E-mail"
@@ -1098,6 +1108,7 @@ msgstr "Green text"
 msgid "group"
 msgstr "group"
 
+#: src/views/admin-members.tsx
 #: src/views/person-card.tsx
 msgid "Groups"
 msgstr "Groups"
@@ -1310,6 +1321,10 @@ msgstr "Last error"
 msgid "Last push"
 msgstr "Last push"
 
+#: src/views/admin-members.tsx
+msgid "Last sign-in"
+msgstr "Last sign-in"
+
 #: src/views/admin-git.tsx
 msgid "Last sync"
 msgstr "Last sync"
@@ -1383,6 +1398,23 @@ msgstr "Make this collection shared now? It cannot be undone."
 #: src/views/notifications.tsx
 msgid "Mark all as read"
 msgstr "Mark all as read"
+
+#: src/views/admin-members.tsx
+msgid "Member"
+msgstr "Member"
+
+#: src/views/admin-members.tsx
+msgid "Members"
+msgstr "Members"
+
+#: src/shell/account-menu.tsx
+#: src/views/admin-members.tsx
+msgid "Members and groups"
+msgstr "Members and groups"
+
+#: src/views/admin-members.tsx
+msgid "Members and groups are managed at the identity provider. This list shows what it reported at each member’s last sign-in."
+msgstr "Members and groups are managed at the identity provider. This list shows what it reported at each member’s last sign-in."
 
 #: src/shell/document-actions.tsx
 msgid "More actions"
@@ -1507,6 +1539,10 @@ msgstr "No icon matches “{typed}”."
 #: src/views/find-bar.tsx
 msgid "No match"
 msgstr "No match"
+
+#: src/views/admin-members.tsx
+msgid "No member matches."
+msgstr "No member matches."
 
 #: src/views/notifications.tsx
 msgid "No notifications. Mentions, comments and changes to documents you follow appear here."
@@ -2057,6 +2093,10 @@ msgstr "Search every document you may read"
 #: src/views/icon-picker.tsx
 msgid "Search icons"
 msgstr "Search icons"
+
+#: src/views/admin-members.tsx
+msgid "Search members"
+msgstr "Search members"
 
 #: src/views/search.tsx
 msgid "Search needs the connection. Documents available offline still open from the tree."
