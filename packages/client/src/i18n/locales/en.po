@@ -220,6 +220,7 @@ msgstr "Access for people added"
 msgid "Account: {0}"
 msgstr "Account: {0}"
 
+#: src/views/admin-collections.tsx
 #: src/views/audit.tsx
 msgid "Action"
 msgstr "Action"
@@ -609,7 +610,13 @@ msgstr "Collection"
 msgid "Collection administrator"
 msgstr "Collection administrator"
 
+#: src/views/admin-collections.tsx
+msgid "Collection admins"
+msgstr "Collection admins"
+
 #: src/routes/__root.tsx
+#: src/shell/account-menu.tsx
+#: src/views/admin-collections.tsx
 msgid "Collections"
 msgstr "Collections"
 
@@ -739,6 +746,7 @@ msgstr "Current ({number})"
 msgid "Dark"
 msgstr "Dark"
 
+#: src/views/admin-collections.tsx
 #: src/views/new-collection.tsx
 msgid "Database"
 msgstr "Database"
@@ -866,6 +874,7 @@ msgstr "Document"
 msgid "Document: {0}"
 msgstr "Document: {0}"
 
+#: src/views/admin-collections.tsx
 #: src/views/palette.tsx
 msgid "Documents"
 msgstr "Documents"
@@ -949,6 +958,7 @@ msgstr "Every document is a markdown file and every version is a commit, readabl
 
 #: src/shell/access.tsx
 #: src/views/access/access-editor.tsx
+#: src/views/admin-collections.tsx
 msgid "Every member"
 msgstr "Every member"
 
@@ -1050,6 +1060,7 @@ msgstr "Git binding of “{name}”"
 msgid "Git bindings and SSH hosts"
 msgstr "Git bindings and SSH hosts"
 
+#: src/views/admin-collections.tsx
 #: src/views/new-collection.tsx
 msgid "Git repository"
 msgstr "Git repository"
@@ -1416,6 +1427,15 @@ msgstr "Members and groups"
 msgid "Members and groups are managed at the identity provider. This list shows what it reported at each member’s last sign-in."
 msgstr "Members and groups are managed at the identity provider. This list shows what it reported at each member’s last sign-in."
 
+#: src/views/admin-collections.tsx
+msgid "Members and roles"
+msgstr "Members and roles"
+
+#. placeholder {0}: each.name
+#: src/views/admin-collections.tsx
+msgid "Members and roles of {0}"
+msgstr "Members and roles of {0}"
+
 #: src/shell/document-actions.tsx
 msgid "More actions"
 msgstr "More actions"
@@ -1461,6 +1481,7 @@ msgstr "Moved a document to the trash"
 msgid "Moving a document between a git collection and a database collection is not possible yet."
 msgstr "Moving a document between a git collection and a database collection is not possible yet."
 
+#: src/views/admin-collections.tsx
 #: src/views/credentials.tsx
 #: src/views/new-collection.tsx
 msgid "Name"
@@ -1569,6 +1590,10 @@ msgstr "No requests waiting."
 msgid "No shared collection is bound yet. A git collection is bound from its page."
 msgstr "No shared collection is bound yet. A git collection is bound from its page."
 
+#: src/views/admin-collections.tsx
+msgid "No shared collection yet."
+msgstr "No shared collection yet."
+
 #: src/views/templates.tsx
 msgid "No templates yet. A template is a document new ones can start from."
 msgstr "No templates yet. A template is a document new ones can start from."
@@ -1584,6 +1609,10 @@ msgstr "Nobody yet."
 #: src/views/git-binding.tsx
 msgid "None"
 msgstr "None"
+
+#: src/views/admin-collections.tsx
+msgid "none, falls to administrators"
+msgstr "none, falls to administrators"
 
 #: src/views/git-binding.tsx
 msgid "None: deleted, the binding is stopped"
@@ -2138,6 +2167,10 @@ msgstr "Shared"
 msgid "shared by {0}"
 msgstr "shared by {0}"
 
+#: src/views/admin-collections.tsx
+msgid "Shared collections. Personal collections are not listed: an administrator reaches one only through emergency access."
+msgstr "Shared collections. Personal collections are not listed: an administrator reaches one only through emergency access."
+
 #: src/views/credentials.tsx
 msgid "Shared with"
 msgstr "Shared with"
@@ -2213,6 +2246,7 @@ msgstr "Still at it, {name}?"
 msgid "Stop following"
 msgstr "Stop following"
 
+#: src/views/admin-collections.tsx
 #: src/views/new-collection.tsx
 msgid "Storage"
 msgstr "Storage"

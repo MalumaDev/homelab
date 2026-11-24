@@ -17,6 +17,7 @@ import { Route as LinksRouteImport } from './routes/links.tsx'
 import { Route as SearchRouteImport } from './routes/search.tsx'
 import { Route as TrashRouteImport } from './routes/trash.tsx'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit.tsx'
+import { Route as AdminCollectionsRouteImport } from './routes/admin.collections.tsx'
 import { Route as AdminGitRouteImport } from './routes/admin.git.tsx'
 import { Route as AdminMembersRouteImport } from './routes/admin.members.tsx'
 import { Route as AdminRequestsRouteImport } from './routes/admin.requests.tsx'
@@ -64,6 +65,11 @@ const AdminAuditRoute = AdminAuditRouteImport.update({
   path: '/admin/audit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminCollectionsRoute = AdminCollectionsRouteImport.update({
+  id: '/admin/collections',
+  path: '/admin/collections',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminGitRoute = AdminGitRouteImport.update({
   id: '/admin/git',
   path: '/admin/git',
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/trash': typeof TrashRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/collections': typeof AdminCollectionsRoute
   '/admin/git': typeof AdminGitRoute
   '/admin/members': typeof AdminMembersRoute
   '/admin/requests': typeof AdminRequestsRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/trash': typeof TrashRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/collections': typeof AdminCollectionsRoute
   '/admin/git': typeof AdminGitRoute
   '/admin/members': typeof AdminMembersRoute
   '/admin/requests': typeof AdminRequestsRoute
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/trash': typeof TrashRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/collections': typeof AdminCollectionsRoute
   '/admin/git': typeof AdminGitRoute
   '/admin/members': typeof AdminMembersRoute
   '/admin/requests': typeof AdminRequestsRoute
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/trash'
     | '/admin/audit'
+    | '/admin/collections'
     | '/admin/git'
     | '/admin/members'
     | '/admin/requests'
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/trash'
     | '/admin/audit'
+    | '/admin/collections'
     | '/admin/git'
     | '/admin/members'
     | '/admin/requests'
@@ -187,6 +198,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/trash'
     | '/admin/audit'
+    | '/admin/collections'
     | '/admin/git'
     | '/admin/members'
     | '/admin/requests'
@@ -204,6 +216,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   TrashRoute: typeof TrashRoute
   AdminAuditRoute: typeof AdminAuditRoute
+  AdminCollectionsRoute: typeof AdminCollectionsRoute
   AdminGitRoute: typeof AdminGitRoute
   AdminMembersRoute: typeof AdminMembersRoute
   AdminRequestsRoute: typeof AdminRequestsRoute
@@ -270,6 +283,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAuditRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/collections': {
+      id: '/admin/collections'
+      path: '/admin/collections'
+      fullPath: '/admin/collections'
+      preLoaderRoute: typeof AdminCollectionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/git': {
       id: '/admin/git'
       path: '/admin/git'
@@ -324,6 +344,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   TrashRoute: TrashRoute,
   AdminAuditRoute: AdminAuditRoute,
+  AdminCollectionsRoute: AdminCollectionsRoute,
   AdminGitRoute: AdminGitRoute,
   AdminMembersRoute: AdminMembersRoute,
   AdminRequestsRoute: AdminRequestsRoute,
