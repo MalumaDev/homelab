@@ -14,6 +14,10 @@ export const notificationKind = z.enum([
   'sharing-approved',
   'sharing-declined',
   'sharing-done',
+  // A personal collection opened through emergency access, with the reason, and a link of it revoked there (FR-A-20,
+  // FR-A-18); told to its owner.
+  'emergency-access',
+  'emergency-revoke',
 ])
 
 // What a notification is about: a document, or a collection (FR-E-08).

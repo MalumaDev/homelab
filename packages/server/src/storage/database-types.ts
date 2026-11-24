@@ -125,6 +125,15 @@ export interface DocumentTags {
   tag: string;
 }
 
+export interface EmergencyAccess {
+  collection_id: string;
+  ends_at: string;
+  id: string;
+  member_id: string;
+  reason: string;
+  started_at: string;
+}
+
 export interface GitBindings {
   address: string;
   branch: string;
@@ -394,6 +403,7 @@ export interface DB {
   document_links: DocumentLinks;
   document_tags: DocumentTags;
   documents: Documents;
+  emergency_access: EmergencyAccess;
   git_bindings: GitBindings;
   git_credential_shares: GitCredentialShares;
   git_credentials: GitCredentials;

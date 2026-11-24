@@ -16,7 +16,7 @@ const grace: Who = { id: 'grace', groups: ['editors'], isAdmin: false }
 const admin: Who = { id: 'root', groups: ['admins'], isAdmin: true }
 
 const shared = (grants: readonly Grant[], ...ancestors: readonly (readonly Grant[])[]): Place => ({
-  collection: { kind: 'shared', ownerId: null, grants },
+  collection: { id: 'c', kind: 'shared', ownerId: null, grants },
   documents: ancestors.map((own) => ({ grants: own })),
 })
 
@@ -71,7 +71,7 @@ describe('the access rule', () => {
 
   test('a personal collection: its owner may do everything, anyone else nothing, administrators included (FR-A-06)', () => {
     const place: Place = {
-      collection: { kind: 'personal', ownerId: 'ada', grants: [] },
+      collection: { id: 'c', kind: 'personal', ownerId: 'ada', grants: [] },
       documents: [{ grants: [] }],
     }
     expect(rightsAt(ada, place)).toEqual({ read: true, edit: true, administer: true })

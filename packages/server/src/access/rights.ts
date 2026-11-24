@@ -20,10 +20,13 @@ export interface Who {
   readonly id: string
   readonly groups: readonly string[]
   readonly isAdmin: boolean
+  // The personal collections an administrator reads through emergency access, while it lasts (FR-A-20).
+  readonly emergency?: readonly string[]
 }
 
 export interface Place {
   readonly collection: {
+    readonly id: string
     readonly kind: 'personal' | 'shared'
     readonly ownerId: string | null
     readonly grants: readonly Grant[]
@@ -39,6 +42,7 @@ export interface Rights {
 }
 
 const all: Rights = { read: true, edit: true, administer: true }
+const readOnly: Rights = { read: true, edit: false, administer: false }
 
 const names = (who: Who, subject: Subject): boolean =>
   subject.kind === 'everyone' ||
@@ -62,13 +66,24 @@ export const collectionRights = (who: Who, collection: Place['collection']): Rig
   // A personal collection is its owner's, and whoever they invited; never an administrator's as such
   // (FR-B-16, FR-A-06, FR-A-19).
   if (collection.kind === 'personal') {
-    return collection.ownerId === who.id ? all : granted(who, collection.grants)
+    if (collection.ownerId === who.id) return all
+    const own = granted(who, collection.grants)
+    // Through emergency access, an administrator reads it and edits nothing (FR-A-20).
+    return !own.read && throughEmergency(who, collection) ? readOnly : own
   }
   // Administrators, and a collection's own administrators, see and change everything in it (FR-A-06,
   // FR-A-07, FR-A-12).
   if (who.isAdmin || named(who, collection.grants, 'admin')) return all
   return granted(who, collection.grants)
 }
+
+// An administrator reaches a personal collection they have no role in only through emergency access (FR-A-20).
+export const throughEmergency = (who: Who, collection: Place['collection']): boolean =>
+  collection.kind === 'personal' &&
+  collection.ownerId !== who.id &&
+  who.isAdmin &&
+  (who.emergency ?? []).includes(collection.id) &&
+  !granted(who, collection.grants).read
 
 // One step down: a document's own grants narrow what its parent allows, never widen it.
 export const narrow = (who: Who, above: Rights, grants: readonly Grant[]): Rights => {

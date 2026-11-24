@@ -180,3 +180,34 @@ export const Sharing: Story = {
     await expect(items[3]).toHaveTextContent('Grace Example made Recipes shared')
   },
 }
+
+export const Emergency: Story = {
+  name: 'AC-A-20-2 AC-A-18-4 an owner told their collection was opened through emergency access, with the reason, and a link revoked there',
+  args: {
+    list: {
+      notifications: [
+        {
+          ...made('e2', 'emergency-revoke', false, 1),
+          about: { kind: 'collection', id: 'c1', title: 'Ada’s notes' },
+        },
+        {
+          ...made('e1', 'emergency-access', false, 2, 'Owner on leave, the payroll is due'),
+          about: { kind: 'collection', id: 'c1', title: 'Ada’s notes' },
+        },
+      ],
+      unread: 2,
+    },
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Notifications, 2 unread' }))
+    const panel = within(await screen.findByRole('dialog', { name: 'Notifications' }))
+    const items = panel.getAllByRole('listitem')
+    await expect(items[0]).toHaveTextContent(
+      'Grace Example revoked a link of Ada’s notes through emergency access',
+    )
+    await expect(items[1]).toHaveTextContent(
+      'Grace Example opened Ada’s notes through emergency access',
+    )
+    await expect(items[1]).toHaveTextContent('Owner on leave, the payroll is due')
+  },
+}

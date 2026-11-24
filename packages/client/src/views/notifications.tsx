@@ -73,6 +73,18 @@ const Sentence = ({
         {who} made {link} shared
       </Trans>
     )
+  if (notification.kind === 'emergency-access')
+    return (
+      <Trans>
+        {who} opened {link} through emergency access
+      </Trans>
+    )
+  if (notification.kind === 'emergency-revoke')
+    return (
+      <Trans>
+        {who} revoked a link of {link} through emergency access
+      </Trans>
+    )
   if (notification.kind === 'comment')
     return (
       <Trans>

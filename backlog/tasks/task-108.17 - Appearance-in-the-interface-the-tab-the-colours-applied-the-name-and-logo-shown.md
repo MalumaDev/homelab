@@ -3,10 +3,10 @@ id: TASK-108.17
 title: >-
   Appearance in the interface: the tab, the colours applied, the name and logo
   shown
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-24 06:21'
-updated_date: '2026-11-24 14:34'
+updated_date: '2026-11-24 15:15'
 labels: []
 dependencies: []
 parent_task_id: TASK-108

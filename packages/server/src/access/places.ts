@@ -153,6 +153,7 @@ export const placesOf = async (
           ? 'archived'
           : 'active',
       collection: {
+        id: first.collection,
         kind: first.kind === 'personal' ? 'personal' : 'shared',
         ownerId: first.owner_id,
         grants:
@@ -200,12 +201,14 @@ export const collectionOf = async (
   if (first === undefined) return undefined
   if (first.kind === 'personal') {
     return {
+      id: collectionId,
       kind: 'personal',
       ownerId: first.owner_id,
       grants: await invitationGrants(db, collectionId),
     }
   }
   return {
+    id: collectionId,
     kind: 'shared',
     ownerId: first.owner_id,
     grants: grants(

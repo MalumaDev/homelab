@@ -159,6 +159,14 @@ msgstr "{who} made {link} shared"
 msgid "{who} mentioned you in {link}"
 msgstr "{who} mentioned you in {link}"
 
+#: src/views/notifications.tsx
+msgid "{who} opened {link} through emergency access"
+msgstr "{who} opened {link} through emergency access"
+
+#: src/views/notifications.tsx
+msgid "{who} revoked a link of {link} through emergency access"
+msgstr "{who} revoked a link of {link} through emergency access"
+
 #: src/views/admin-git.tsx
 msgid "A binding over SSH connects only to a host approved here."
 msgstr "A binding over SSH connects only to a host approved here."
