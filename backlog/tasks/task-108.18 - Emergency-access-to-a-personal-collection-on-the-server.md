@@ -1,10 +1,10 @@
 ---
 id: TASK-108.18
 title: Emergency access to a personal collection on the server
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-24 06:21'
-updated_date: '2026-11-24 15:17'
+updated_date: '2026-11-24 16:15'
 labels: []
 dependencies: []
 parent_task_id: TASK-108

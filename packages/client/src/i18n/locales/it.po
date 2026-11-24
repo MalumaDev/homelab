@@ -268,6 +268,7 @@ msgid "Account: {0}"
 msgstr "Account: {0}"
 
 #: src/views/admin-collections.tsx
+#: src/views/admin-personal.tsx
 #: src/views/audit.tsx
 msgid "Action"
 msgstr "Azione"
@@ -535,6 +536,7 @@ msgstr "Può usarla"
 #: src/shell/access.tsx
 #: src/shell/title-dialog.tsx
 #: src/views/access/access-dialogs.tsx
+#: src/views/admin-personal.tsx
 #: src/views/binding-form.tsx
 #: src/views/comments.tsx
 #: src/views/credentials.tsx
@@ -773,6 +775,10 @@ msgstr "Crea modello"
 msgid "Created {created} · {0}"
 msgstr "Creato il {created} · {0}"
 
+#: src/views/admin-personal.tsx
+msgid "Created {created} · {views, plural, one {# view} other {# views}}"
+msgstr "Creato il {created} · {views, plural, one {# visualizzazione} other {# visualizzazioni}}"
+
 #: src/views/audit.tsx
 msgid "Created a collection"
 msgstr "Ha creato una collezione"
@@ -992,6 +998,24 @@ msgstr "Modifica nel testo"
 msgid "Edit tags"
 msgstr "Modifica le etichette"
 
+#: src/shell/emergency.tsx
+msgid "Emergency access"
+msgstr "Accesso d’emergenza"
+
+#. placeholder {0}: asking?.name ?? ''
+#. placeholder {0}: each.name
+#: src/views/admin-personal.tsx
+msgid "Emergency access to {0}"
+msgstr "Accesso d’emergenza a {0}"
+
+#: src/views/admin-personal.tsx
+msgid "Emergency access to {name}, {owner}’s: read-only, {left, plural, one {# minute left} other {# minutes left}}."
+msgstr "Accesso d’emergenza a {name}, di {owner}: sola lettura, {left, plural, one {resta # minuto} other {restano # minuti}}."
+
+#: src/views/admin-personal.tsx
+msgid "Emergency access…"
+msgstr "Accesso d’emergenza…"
+
 #: src/views/icon-picker.tsx
 msgid "Emoji"
 msgstr "Emoji"
@@ -1007,6 +1031,10 @@ msgstr "Icone emoji per tutti"
 #: src/views/about.tsx
 msgid "Emoji names: <0>emojibase-data</0> (MIT), from the <1>Unicode CLDR</1> data (Unicode License v3)."
 msgstr "Nomi delle emoji: <0>emojibase-data</0> (MIT), dai dati <1>Unicode CLDR</1> (Unicode License v3)."
+
+#: src/views/admin-personal.tsx
+msgid "End now"
+msgstr "Termina ora"
 
 #: src/shell/account-menu.tsx
 msgid "English"
@@ -1303,6 +1331,10 @@ msgstr "Ha importato in una collezione"
 msgid "In at once"
 msgstr "Entra subito"
 
+#: src/views/admin-personal.tsx
+msgid "In emergency access"
+msgstr "In accesso d’emergenza"
+
 #: src/views/access/access-dialogs.tsx
 msgid "Included"
 msgstr "Incluso"
@@ -1520,6 +1552,10 @@ msgstr "Membri e ruoli"
 msgid "Members and roles of {0}"
 msgstr "Membri e ruoli di {0}"
 
+#: src/views/admin-personal.tsx
+msgid "Members with access"
+msgstr "Membri con accesso"
+
 #: src/shell/document-actions.tsx
 msgid "More actions"
 msgstr "Altre azioni"
@@ -1566,6 +1602,7 @@ msgid "Moving a document between a git collection and a database collection is n
 msgstr "Per ora non si può spostare un documento tra una collezione git e una collezione nel database."
 
 #: src/views/admin-collections.tsx
+#: src/views/admin-personal.tsx
 #: src/views/credentials.tsx
 #: src/views/new-collection.tsx
 msgid "Name"
@@ -1683,6 +1720,10 @@ msgstr "Nessuno trovato."
 #: src/views/comments.tsx
 msgid "No one of that name."
 msgstr "Nessuno con questo nome."
+
+#: src/views/admin-personal.tsx
+msgid "No personal collection yet."
+msgstr "Ancora nessuna collezione personale."
 
 #: src/views/sharing-requests.tsx
 msgid "No requests waiting."
@@ -1805,6 +1846,10 @@ msgstr "È condiviso solo questo documento."
 msgid "Only you can see a personal collection, and those you invite. It is private within the system, not from whoever runs the server."
 msgstr "Una collezione personale la vedi solo tu, insieme a chi inviti. È privata all'interno del sistema, non per chi gestisce il server."
 
+#: src/views/admin-personal.tsx
+msgid "Open"
+msgstr "Apri"
+
 #: src/shell/nav-drawer.tsx
 msgid "Open navigation"
 msgstr "Apri la navigazione"
@@ -1834,6 +1879,7 @@ msgstr "Riduci rientro"
 msgid "Outline"
 msgstr "Struttura"
 
+#: src/views/admin-personal.tsx
 #: src/views/documents.tsx
 #: src/views/person-card.tsx
 msgid "Owner"
@@ -1868,6 +1914,11 @@ msgstr "Permessi"
 #: src/views/new-collection.tsx
 msgid "Personal"
 msgstr "Personale"
+
+#: src/shell/account-menu.tsx
+#: src/views/admin-personal.tsx
+msgid "Personal collections"
+msgstr "Collezioni personali"
 
 #: src/views/sharing-requests.tsx
 msgid "Personal collections their owners ask to make shared. You see who would have which role, not their documents."
@@ -1977,6 +2028,11 @@ msgstr "Lettore"
 #: src/views/access/access-dialogs.tsx
 msgid "Readers read and comment; writers also create, edit, move and narrow documents; collection administrators also give these roles. Without a collection administrator, the system’s administrators are."
 msgstr "I lettori leggono e commentano; gli scrittori creano, modificano, spostano e restringono anche i documenti; gli amministratori della collezione assegnano anche questi ruoli. Senza un amministratore della collezione, lo sono gli amministratori del sistema."
+
+#. placeholder {0}: asking?.owner.name ?? ''
+#: src/views/admin-personal.tsx
+msgid "Reason, told to {0}"
+msgstr "Motivo, comunicato a {0}"
 
 #: src/views/sharing-requests.tsx
 msgid "Reason, told to {owner} (optional)"
@@ -2164,6 +2220,7 @@ msgstr "ripristinata dalla versione {0}"
 msgid "Restricted document"
 msgstr "Documento riservato"
 
+#: src/views/admin-personal.tsx
 #: src/views/sharing.tsx
 msgid "Revoke"
 msgstr "Revoca"
@@ -2172,6 +2229,7 @@ msgstr "Revoca"
 msgid "Revoke link"
 msgstr "Revoca il link"
 
+#: src/views/admin-personal.tsx
 #: src/views/sharing.tsx
 msgid "Revoke the link to {title}"
 msgstr "Revoca il link a {title}"
@@ -2284,6 +2342,10 @@ msgstr "Condividi “{0}”"
 msgid "Share {0}"
 msgstr "Condividi {0}"
 
+#: src/views/admin-personal.tsx
+msgid "Share links"
+msgstr "Link di condivisione"
+
 #: src/shell/sidebar.tsx
 #: src/views/new-collection.tsx
 msgid "Shared"
@@ -2360,6 +2422,10 @@ msgstr "Chiave SSH"
 #: src/views/git-binding.tsx
 msgid "SSH key “{0}”"
 msgstr "Chiave SSH “{0}”"
+
+#: src/views/admin-personal.tsx
+msgid "Start emergency access"
+msgstr "Avvia l’accesso d’emergenza"
 
 #: src/views/documents.tsx
 msgid "Start from"
@@ -2494,6 +2560,10 @@ msgstr "Le due versioni sono state modificate nel frattempo: resta quello che c�
 msgid "The version could not be restored. Try again."
 msgstr "Non è stato possibile ripristinare la versione. Riprova."
 
+#: src/views/admin-personal.tsx
+msgid "Their content is their owners’. You open one only through emergency access: with a reason, told to its owner, read-only and for a limited time, every document you open audited."
+msgstr "Il loro contenuto è dei proprietari. Ne apri una solo con l’accesso d’emergenza: con un motivo, comunicato al proprietario, in sola lettura e per un tempo limitato, con ogni documento aperto registrato nell’audit."
+
 #: src/shell/account-menu.tsx
 msgid "Theme"
 msgstr "Tema"
@@ -2517,6 +2587,10 @@ msgstr "Quest’area è per gli amministratori"
 #: src/views/documents.tsx
 msgid "This collection has no documents yet."
 msgstr "Questa collezione non ha ancora documenti."
+
+#: src/views/admin-personal.tsx
+msgid "This collection has no live link."
+msgstr "Questa collezione non ha link attivi."
 
 #: src/views/comments.tsx
 msgid "This comment was deleted."
@@ -2775,6 +2849,10 @@ msgstr "Ti serve l’accesso a questo documento"
 #: src/shell/access.tsx
 msgid "You will no longer see it. Its owner can invite you again."
 msgstr "Non la vedrai più. Il proprietario può invitarti di nuovo."
+
+#: src/views/admin-personal.tsx
+msgid "You will read it, and change nothing, for {minutes, plural, one {# minute} other {# minutes}}. Its owner is told, with the reason; every document you open is audited."
+msgstr "La leggerai, senza cambiare nulla, per {minutes, plural, one {# minuto} other {# minuti}}. Il proprietario viene avvisato, con il motivo; ogni documento che apri è registrato nell’audit."
 
 #: src/shell/account-menu.tsx
 #: src/views/credentials.tsx
