@@ -2,7 +2,7 @@
 // reload prompt, and the member's language, theme and long titles applied to the page (FR-G-13,
 // FR-F-06, FR-F-11, FR-F-12).
 import type { Density, Language, Theme, Titles } from '@homelab/contract/identity'
-import { Trans, useLingui } from '@lingui/react/macro'
+import { useLingui } from '@lingui/react/macro'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Outlet, createRootRoute, useRouter, useRouterState } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
@@ -18,16 +18,19 @@ import { useNarrow } from '../shell/narrow.ts'
 import { Sidebar } from '../shell/sidebar.tsx'
 import { currentItem, isPublicPage } from '../shell/tree-data.ts'
 import { applyDensity, applyTheme, applyTitles } from '../shell/theme.ts'
+import { useAppearance } from '../shell/appearance.ts'
+import type { Appearance } from '@homelab/contract/appearance'
+import { Brand } from '../ui/brand.tsx'
 import { ReloadPrompt } from '../ui/reload-prompt.tsx'
 
-// The provider's own session stays (FR-A-05), so the next sign-in asks it to show its login.
+// The provider's own session stays (FR-A-05), so signing in again asks it to show its login.
 const signOut = () => {
   void api.signOut().then(() => {
-    window.location.assign('/auth/login?prompt=login')
+    window.location.assign('/signed-out')
   })
 }
 
-const Shell = () => {
+const Shell = ({ appearance }: { readonly appearance: Appearance | undefined }) => {
   const { t, i18n } = useLingui()
   const me = useQuery({ queryKey: ['me'], queryFn: api.me })
   const queryClient = useQueryClient()
@@ -109,8 +112,8 @@ const Shell = () => {
               }}
             />
           ) : null}
-          <span className="flex-1 font-display text-xl">
-            <Trans>Knowledge base</Trans>
+          <span className="flex min-w-0 flex-1">
+            {appearance === undefined ? null : <Brand {...appearance} />}
           </span>
           {me.data === undefined ? null : (
             <CommandPalette
@@ -165,8 +168,9 @@ const Shell = () => {
   )
 }
 
-// A share link's page stands alone: no session, no top bar, no sidebar (FR-A-16).
-const Public = () => {
+// A share link's page, and the one shown once signed out, stand alone: no session, no top bar, no sidebar
+// (FR-A-16); the system's name and logo above them (FR-G-19).
+const Public = ({ appearance }: { readonly appearance: Appearance | undefined }) => {
   const { i18n } = useLingui()
   useEffect(() => {
     void activate(browserLanguage())
@@ -174,6 +178,9 @@ const Public = () => {
   return (
     <I18nProvider locale={i18n.locale}>
       <main className="min-h-screen bg-bg">
+        <header className="flex min-h-[52px] items-center border-b border-line px-4 py-2">
+          {appearance === undefined ? null : <Brand {...appearance} />}
+        </header>
         <Outlet />
       </main>
     </I18nProvider>
@@ -182,7 +189,8 @@ const Public = () => {
 
 const Root = () => {
   const page = useRouterState({ select: (state) => state.location.pathname })
-  return isPublicPage(page) ? <Public /> : <Shell />
+  const appearance = useAppearance()
+  return isPublicPage(page) ? <Public appearance={appearance} /> : <Shell appearance={appearance} />
 }
 
 export const Route = createRootRoute({ component: Root })

@@ -16,10 +16,23 @@ msgstr "(gone)"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# result} other {# results}}"
 
+#. placeholder {0}: surfaceName(check.surface)
+#. placeholder {1}: themeName(theme).toLowerCase()
+#. placeholder {2}: ratioText(check.ratio)
+#. placeholder {3}: String(check.needs)
+#: src/views/admin-appearance.tsx
+msgid "{0} ({1}): {2}:1, needs {3}:1"
+msgstr "{0} ({1}): {2}:1, needs {3}:1"
+
 #. placeholder {0}: each.members.length
 #: src/views/admin-members.tsx
 msgid "{0} members"
 msgstr "{0} members"
+
+#. placeholder {0}: themeName(theme)
+#: src/views/admin-appearance.tsx
+msgid "{0}: write the colour as # and six hexadecimal digits."
+msgstr "{0}: write the colour as # and six hexadecimal digits."
 
 #: src/views/sharing-requests.tsx
 msgid "{by} declined making this collection shared: “{reason}”"
@@ -166,6 +179,18 @@ msgstr "A drawing (SVG) cannot be a cover; choose a photo or picture."
 msgid "A knowledge base for your team: nested documents, shared by group, with their history."
 msgstr "A knowledge base for your team: nested documents, shared by group, with their history."
 
+#: src/views/admin-appearance.tsx
+msgid "A link"
+msgstr "A link"
+
+#: src/views/admin-appearance.tsx
+msgid "A logo is a PNG, JPEG or WebP image."
+msgstr "A logo is a PNG, JPEG or WebP image."
+
+#: src/views/admin-appearance.tsx
+msgid "A logo is at most 1 MB."
+msgstr "A logo is at most 1 MB."
+
 #: src/views/access/access-dialogs.tsx
 msgid "A member you invite gets in once they accept; a group’s members get in at once. A personal collection is never open to every member."
 msgstr "A member you invite gets in once they accept; a group’s members get in at once. A personal collection is never open to every member."
@@ -186,6 +211,10 @@ msgstr "A new week, {name}"
 msgid "A paragraph you changed was also changed outside homelab. Both versions are kept in the text, one after the other."
 msgstr "A paragraph you changed was also changed outside homelab. Both versions are kept in the text, one after the other."
 
+#: src/views/admin-appearance.tsx
+msgid "A square PNG, JPEG or WebP image of at most 1 MB; it shows at 22 pixels."
+msgstr "A square PNG, JPEG or WebP image of at most 1 MB; it shows at 22 pixels."
+
 #: src/views/templates.tsx
 msgid "A template: new documents of this collection can start from it."
 msgstr "A template: new documents of this collection can start from it."
@@ -194,6 +223,16 @@ msgstr "A template: new documents of this collection can start from it."
 #: src/views/about.tsx
 msgid "About"
 msgstr "About"
+
+#. placeholder {0}: themeName(theme).toLowerCase()
+#: src/views/admin-appearance.tsx
+msgid "Accent colour, {0}"
+msgstr "Accent colour, {0}"
+
+#. placeholder {0}: themeName(theme).toLowerCase()
+#: src/views/admin-appearance.tsx
+msgid "Accent colour, {0}, as hexadecimal"
+msgstr "Accent colour, {0}, as hexadecimal"
 
 #: src/views/invitations.tsx
 msgid "Accept"
@@ -317,6 +356,11 @@ msgstr "Any tag"
 msgid "Anyone with the link reads this document, without signing in: not its children, comments or history."
 msgstr "Anyone with the link reads this document, without signing in: not its children, comments or history."
 
+#: src/shell/account-menu.tsx
+#: src/views/admin-appearance.tsx
+msgid "Appearance"
+msgstr "Appearance"
+
 #: src/views/sharing-requests.tsx
 msgid "Approve"
 msgstr "Approve"
@@ -404,6 +448,10 @@ msgstr "Audit"
 #: src/views/audit.tsx
 msgid "Audit entries"
 msgstr "Audit entries"
+
+#: src/views/admin-appearance.tsx
+msgid "Back to the default colours"
+msgstr "Back to the default colours"
 
 #: src/views/overlaps.tsx
 msgid "Before"
@@ -562,6 +610,10 @@ msgstr "Checking…"
 msgid "Choose a credential"
 msgstr "Choose a credential"
 
+#: src/views/admin-appearance.tsx
+msgid "Choose an image"
+msgstr "Choose an image"
+
 #: src/views/audit.tsx
 msgid "Clear filters"
 msgstr "Clear filters"
@@ -623,6 +675,10 @@ msgstr "Collections"
 #: src/views/tags.tsx
 msgid "Colour of the tag {name}"
 msgstr "Colour of the tag {name}"
+
+#: src/views/admin-appearance.tsx
+msgid "Colours saved for everyone."
+msgstr "Colours saved for everyone."
 
 #: src/shell/account-menu.tsx
 msgid "Comfortable"
@@ -745,6 +801,10 @@ msgstr "Current ({number})"
 #: src/shell/account-menu.tsx
 msgid "Dark"
 msgstr "Dark"
+
+#: src/views/admin-appearance.tsx
+msgid "Dark theme"
+msgstr "Dark theme"
 
 #: src/views/admin-collections.tsx
 #: src/views/new-collection.tsx
@@ -994,6 +1054,10 @@ msgstr "Exported the audit"
 msgid "Failed"
 msgstr "Failed"
 
+#: src/views/admin-appearance.tsx
+msgid "Fails"
+msgstr "Fails"
+
 #: src/views/editor/editor.tsx
 msgid "File"
 msgstr "File"
@@ -1024,6 +1088,14 @@ msgstr "Fingerprint (SHA-256)"
 #: src/views/admin-git.tsx
 msgid "Fingerprints offered by {0}:{1}"
 msgstr "Fingerprints offered by {0}:{1}"
+
+#: src/views/admin-appearance.tsx
+msgid "Focus"
+msgstr "Focus"
+
+#: src/views/admin-appearance.tsx
+msgid "focus ring on the sidebar"
+msgstr "focus ring on the sidebar"
 
 #: src/views/binding-form.tsx
 #: src/views/git-binding.tsx
@@ -1308,10 +1380,6 @@ msgstr "Keep yours"
 msgid "Kind"
 msgstr "Kind"
 
-#: src/routes/__root.tsx
-msgid "Knowledge base"
-msgstr "Knowledge base"
-
 #: src/shell/account-menu.tsx
 msgid "Language"
 msgstr "Language"
@@ -1368,6 +1436,10 @@ msgstr "Left a collection"
 msgid "Light"
 msgstr "Light"
 
+#: src/views/admin-appearance.tsx
+msgid "Light theme"
+msgstr "Light theme"
+
 #: src/views/comments.tsx
 msgid "Like"
 msgstr "Like"
@@ -1397,6 +1469,10 @@ msgstr "Linked from"
 #: src/views/person-card.tsx
 msgid "Loading…"
 msgstr "Loading…"
+
+#: src/views/admin-appearance.tsx
+msgid "Logo"
+msgstr "Logo"
 
 #: src/views/sharing-requests.tsx
 msgid "Make it shared"
@@ -1487,6 +1563,23 @@ msgstr "Moving a document between a git collection and a database collection is 
 msgid "Name"
 msgstr "Name"
 
+#: src/views/admin-appearance.tsx
+msgid "Name and logo"
+msgstr "Name and logo"
+
+#: src/views/admin-appearance.tsx
+msgid "Name and logo saved for everyone."
+msgstr "Name and logo saved for everyone."
+
+#: src/views/admin-appearance.tsx
+msgid "Name shown"
+msgstr "Name shown"
+
+#. placeholder {0}: String(check.needs)
+#: src/views/admin-appearance.tsx
+msgid "needs {0}:1"
+msgstr "needs {0}:1"
+
 #: src/views/admin-git.tsx
 msgid "Needs attention:"
 msgstr "Needs attention:"
@@ -1502,6 +1595,7 @@ msgstr "New collection"
 
 #: src/routes/collections.$collectionId.tsx
 #: src/shell/sidebar-tree.tsx
+#: src/views/admin-appearance.tsx
 msgid "New document"
 msgstr "New document"
 
@@ -1662,6 +1756,14 @@ msgstr "Numbered list"
 msgid "Offline: reconnecting…"
 msgstr "Offline: reconnecting…"
 
+#: src/views/admin-appearance.tsx
+msgid "on panels"
+msgstr "on panels"
+
+#: src/views/admin-appearance.tsx
+msgid "on the page"
+msgstr "on the page"
+
 #: src/views/comments.tsx
 msgid "On the selection"
 msgstr "On the selection"
@@ -1786,6 +1888,11 @@ msgstr "Port"
 #: src/views/tags.tsx
 msgid "Press Enter to add it."
 msgstr "Press Enter to add it."
+
+#. placeholder {0}: themeName(theme).toLowerCase()
+#: src/views/admin-appearance.tsx
+msgid "Preview, {0}"
+msgstr "Preview, {0}"
 
 #: src/views/outline.tsx
 msgid "Previous"
@@ -1922,6 +2029,10 @@ msgstr "Remove the binding"
 #: src/views/audit.tsx
 msgid "Remove the filter on {0}"
 msgstr "Remove the filter on {0}"
+
+#: src/views/admin-appearance.tsx
+msgid "Remove the logo"
+msgstr "Remove the logo"
 
 #: src/views/tags.tsx
 msgid "Remove the tag {name}"
@@ -2083,6 +2194,14 @@ msgstr "Save"
 msgid "Save description"
 msgstr "Save description"
 
+#: src/views/admin-appearance.tsx
+msgid "Save the colours"
+msgstr "Save the colours"
+
+#: src/views/admin-appearance.tsx
+msgid "Save the name"
+msgstr "Save the name"
+
 #: src/views/editor/docbar.tsx
 msgid "Saved"
 msgstr "Saved"
@@ -2196,6 +2315,14 @@ msgstr "Show resolved threads ({resolved})"
 msgid "Show the passage: {0}"
 msgstr "Show the passage: {0}"
 
+#: src/views/admin-appearance.tsx
+msgid "Shown in the top bar, the browser tab, public pages and the page shown once signed out."
+msgstr "Shown in the top bar, the browser tab, public pages and the page shown once signed out."
+
+#: src/views/signed-out.tsx
+msgid "Sign in again"
+msgstr "Sign in again"
+
 #: src/shell/account-menu.tsx
 msgid "Sign out"
 msgstr "Sign out"
@@ -2303,6 +2430,14 @@ msgstr "Templates"
 msgid "Text"
 msgstr "Text"
 
+#: src/views/admin-appearance.tsx
+msgid "text on the colour"
+msgstr "text on the colour"
+
+#: src/views/admin-appearance.tsx
+msgid "The accent colour: links, primary actions, selection and the focus ring use it. A colour that fails WCAG 2.2 AA on a surface is refused."
+msgstr "The accent colour: links, primary actions, selection and the focus ring use it. A colour that fails WCAG 2.2 AA on a surface is refused."
+
 #: src/views/archive.tsx
 msgid "The archive was refused and nothing was imported: {reason}."
 msgstr "The archive was refused and nothing was imported: {reason}."
@@ -2318,6 +2453,10 @@ msgstr "The documents under it go with it, and it takes the permissions of where
 #: src/views/archive.tsx
 msgid "the folder it is in matches no document"
 msgstr "the folder it is in matches no document"
+
+#: src/views/admin-appearance.tsx
+msgid "The logo in use"
+msgstr "The logo in use"
 
 #: src/views/comments.tsx
 msgid "The passage was removed; the comment stays on the document."
@@ -2592,6 +2731,10 @@ msgstr "Writer"
 #: src/views/tags.tsx
 msgid "Yellow"
 msgstr "Yellow"
+
+#: src/views/signed-out.tsx
+msgid "You are signed out"
+msgstr "You are signed out"
 
 #: src/views/editor/docbar.tsx
 msgid "You can no longer edit this document: what you typed since was not saved."

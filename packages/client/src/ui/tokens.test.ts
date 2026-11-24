@@ -1,5 +1,10 @@
 import { readFileSync } from 'node:fs'
-import { accentChecks, contrast, surfaces } from '@homelab/contract/appearance'
+import {
+  accentChecks,
+  contrast,
+  interfaceAccents,
+  surfaces,
+} from '@homelab/contract/appearance-rules'
 import { describe, expect, test } from 'vitest'
 
 // The eight hues of tags and icons (FR-B-10, FR-B-20): each one's text on its own tint meets WCAG 2.2 AA
@@ -7,9 +12,10 @@ import { describe, expect, test } from 'vitest'
 const css = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8')
 const hues = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple']
 
-// The value of a token in a block of tokens.css: the first rule (light) or the dark one.
+// The value of a token in a block of tokens.css: the first rule (light) or the dark one; an accent's is its
+// fallback, the interface's own.
 const valueIn = (block: string, name: string): string => {
-  const found = new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`).exec(block)
+  const found = new RegExp(`--${name}:\\s*(?:var\\(--[a-z-]+,\\s*)?(#[0-9a-f]{6})`).exec(block)
   if (found?.[1] === undefined) throw new Error(`--${name} is missing`)
   return found[1]
 }
@@ -37,6 +43,7 @@ describe('the surfaces an accent is checked on', () => {
       panels: valueIn(block, 'raised'),
       sidebar: valueIn(block, 'sunken'),
     })
+    expect(valueIn(block, 'accent')).toBe(interfaceAccents[theme])
     for (const check of accentChecks(theme, valueIn(block, 'accent')))
       expect(check.ratio).toBeGreaterThanOrEqual(check.needs)
   })

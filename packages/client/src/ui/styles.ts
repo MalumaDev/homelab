@@ -47,6 +47,8 @@ export const tableCell = 'border-b border-line px-3 py-2.5 align-middle'
 
 // Text that says less than its neighbours: a value no longer there.
 export const mutedText = 'text-muted'
+// A panel of its own within a page, as the prototype's cards.
+export const panelCard = 'grid content-start gap-3 rounded-panel border border-line bg-raised p-4'
 // The command palette's choices, their groups' headings and the keys it names (FR-F-08).
 export const paletteOption =
   'flex min-h-9 cursor-default items-center gap-2.5 rounded-control px-2 text-[14px] text-ink outline-none data-focused:bg-selection'

@@ -1,7 +1,8 @@
 /*
  * The interface's design tokens: direction A (decision-17). This file is the product's; the copy agreed in
  * the design iteration stays in docs/design/tokens.css for the prototype. Every colour has a light value on
- * the first rule and a dark value in both dark blocks.
+ * the first rule and a dark value in both dark blocks. The accent is the administrator's when one is set
+ * (`--system-accent-light`, `--system-accent-dark` and theirs, set on the page by shell/appearance.ts, FR-G-16).
  */
 
 :root {
@@ -12,9 +13,9 @@
   --ink-muted: #6b675e;
   --line: #e4e1da;
   --control: #8a8478;
-  --accent: #2450d8;
-  --accent-strong: #1c3fb0;
-  --on-accent: #ffffff;
+  --accent: var(--system-accent-light, #2450d8);
+  --accent-strong: var(--system-accent-strong-light, #1c3fb0);
+  --on-accent: var(--system-on-accent-light, #ffffff);
   --danger: #b3261e;
   --on-danger: #ffffff;
   --success: #146c43;
@@ -75,9 +76,9 @@
     --ink-muted: #a39e93;
     --line: #35322c;
     --control: #7d776d;
-    --accent: #7ea0ff;
-    --accent-strong: #a3bcff;
-    --on-accent: #10162a;
+    --accent: var(--system-accent-dark, #7ea0ff);
+    --accent-strong: var(--system-accent-strong-dark, #a3bcff);
+    --on-accent: var(--system-on-accent-dark, #10162a);
     --danger: #ff8a7f;
     --on-danger: #2a0b08;
     --success: #6fd39a;
@@ -114,9 +115,9 @@
   --ink-muted: #a39e93;
   --line: #35322c;
   --control: #7d776d;
-  --accent: #7ea0ff;
-  --accent-strong: #a3bcff;
-  --on-accent: #10162a;
+  --accent: var(--system-accent-dark, #7ea0ff);
+  --accent-strong: var(--system-accent-strong-dark, #a3bcff);
+  --on-accent: var(--system-on-accent-dark, #10162a);
   --danger: #ff8a7f;
   --on-danger: #2a0b08;
   --success: #6fd39a;

@@ -68,7 +68,9 @@ test('AC-G-13-1 a member who chooses Italian finds it again at the next sign-in'
   await expect(page.getByRole('button', { name: /^Notifiche/ })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'it')
   await page.getByRole('button', { name: 'Esci' }).click()
-  // The provider shows its login again (prompt=login), so the member chooses who signs in.
+  // The page shown once signed out leads back to the provider, which shows its login again (prompt=login), so the
+  // member chooses who signs in.
+  await page.getByRole('link', { name: /Sign in again|Accedi di nuovo/ }).click()
   await page.getByRole('button', { name: 'Carla Example' }).click()
   await expect(page.getByRole('button', { name: /^Notifiche/ })).toBeVisible()
   await accessible(page)
@@ -82,6 +84,7 @@ test('AC-F-12-1 a member who chooses the dark interface finds it again at the ne
   await page.getByRole('radio', { name: /Dark|Scuro/ }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.getByRole('button', { name: /Sign out|Esci/ }).click()
+  await page.getByRole('link', { name: /Sign in again|Accedi di nuovo/ }).click()
   await page.getByRole('button', { name: 'Carla Example' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await accessible(page)

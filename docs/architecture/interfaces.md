@@ -12,7 +12,7 @@ as an OpenAPI document generated from the Zod contracts; no client is generated 
 | Interface | Who uses it | Authentication | Serves |
 |---|---|---|---|
 | HTTP API (JSON), `/api/…` | Web client | Session cookie; Fetch Metadata / `Origin` check on changes | Areas A to G |
-| Sign-in, `/auth/login`, `/auth/callback`, `/auth/logout` | Browser | OIDC code flow with PKCE | FR-A-01 to FR-A-05, decision-5 |
+| Sign-in, `/auth/login`, `/auth/callback`, `/auth/logout` | Browser | OIDC code flow with PKCE; once signed out, the page `/signed-out` (opened without a session, the system's name and logo above it) leads back to `/auth/login?prompt=login` | FR-A-01 to FR-A-05, FR-G-19, decision-5 |
 | Real-time, WebSocket `/api/collab` | Web client | A ticket from the session (`POST /api/documents/{id}/collab`: one document, once, for a minute; says whether it is read-only; rate limited, `HOMELAB_COLLAB_RATE` a minute, 120 by default); the right checked on connect and on every change, the client told with a stateless `read-only` message when it is gone; after each store every client told how far each one's changes are stored (a stateless `stored` message with each client's Yjs clock), so that the bar says saved only once stored (AC-C-09-2); who is here named by the server from the member's record, with their identifier for their card (FR-E-15), never as the client claims, and never as an agent (agents arrive with S8) | FR-C-03 to FR-C-05, FR-C-12, FR-E-15, decision-2, decision-21 |
 | MCP, `/mcp` (Streamable HTTP, revision 2026-07-28) | AI agents | Personal bearer token, scope read or read-write | FR-G-07 to FR-G-10, FR-G-14, decision-7 |
 | Share links, `/s/{token}` and its API | External viewers | The token is the grant | FR-A-15 to FR-A-18 |

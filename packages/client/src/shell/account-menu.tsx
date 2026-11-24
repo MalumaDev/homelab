@@ -33,6 +33,7 @@ import {
   Inbox,
   Info,
   KeyRound,
+  Palette,
   ScrollText,
   Users,
 } from 'lucide-react'
@@ -242,6 +243,16 @@ export const AccountMenu = ({
                   >
                     <FolderOpen size={16} aria-hidden />
                     <Trans>Collections</Trans>
+                  </Link>
+                ) : null}
+                {me.isAdmin ? (
+                  <Link
+                    onPress={close}
+                    href="/admin/appearance"
+                    className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <Palette size={16} aria-hidden />
+                    <Trans>Appearance</Trans>
                   </Link>
                 ) : null}
                 {me.isAdmin ? (

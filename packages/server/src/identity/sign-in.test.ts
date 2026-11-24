@@ -25,6 +25,12 @@ describe('sign-in', () => {
     expect(target.searchParams.get('nonce')).toBeTruthy()
   })
 
+  test('the page shown once signed out opens without a session, with the way back in (FR-A-05, FR-G-19)', async () => {
+    const { server } = await setUp()
+    const page = await server.inject('/signed-out')
+    expect(page.headers.location).toBeUndefined()
+  })
+
   test('AC-A-01-2 there is no other way to sign in', async () => {
     const { server, db } = await setUp()
     const attempt = await server.inject({

@@ -59,7 +59,8 @@ export const moveOnly: DropOperation[] = ['move']
 export const dropOperation = (allowed: boolean): DropOperation => (allowed ? 'move' : 'cancel')
 
 // A share link's page, shown without the shell (FR-A-16).
-export const isPublicPage = (pathname: string): boolean => pathname.startsWith('/s/')
+export const isPublicPage = (pathname: string): boolean =>
+  pathname.startsWith('/s/') || pathname === '/signed-out'
 
 // What an archived, trashed, restored or deleted document changes on the screens: itself, the tree's
 // lists, the archive and the trash (FR-B-07).

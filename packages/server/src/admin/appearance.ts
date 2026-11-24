@@ -4,16 +4,14 @@
 // WebP image of at most 1 MB, its type found from its bytes (decision-22), kept in the data directory.
 import { rename, rm, writeFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { accents, appearance, appearanceName } from '@homelab/contract/appearance'
 import {
   accentChecks,
-  accents,
-  appearance,
-  appearanceName,
   defaultName,
   logoLimit,
   logoTypes,
   type Theme,
-} from '@homelab/contract/appearance'
+} from '@homelab/contract/appearance-rules'
 import { errorResponse } from '@homelab/contract/errors'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
