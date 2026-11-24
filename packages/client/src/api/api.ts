@@ -45,6 +45,7 @@ import type { Passage, ReactionKind, Thread, ThreadList } from '@homelab/contrac
 import type { NotificationList, Subscription } from '@homelab/contract/notifications'
 import type { PersonCard } from '@homelab/contract/people'
 import type { AdminMembers } from '@homelab/contract/admin-members'
+import type { AdminCollections } from '@homelab/contract/admin-collections'
 import type { Home, LinkedFrom, Pin } from '@homelab/contract/home'
 import type { SearchQuery, SearchResults } from '@homelab/contract/search'
 import type {
@@ -322,6 +323,7 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<SharingAnswer>('POST', `/api/collections/${id(collectionId)}/sharing-request`),
     sharingRequests: async () => request<SharingRequestList>('GET', '/api/admin/sharing-requests'),
     adminMembers: async () => request<AdminMembers>('GET', '/api/admin/members'),
+    adminCollections: async () => request<AdminCollections>('GET', '/api/admin/collections'),
     approveSharing: async (requestId: string) =>
       request<undefined>('POST', `/api/admin/sharing-requests/${id(requestId)}/approve`),
     declineSharing: async (requestId: string, reason: string | null) =>

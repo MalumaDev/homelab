@@ -26,7 +26,16 @@ import {
   ToggleButtonGroup,
 } from 'react-aria-components'
 import { segment, segments } from '../ui/styles.ts'
-import { GitBranch, Globe, Inbox, Info, KeyRound, ScrollText, Users } from 'lucide-react'
+import {
+  FolderOpen,
+  GitBranch,
+  Globe,
+  Inbox,
+  Info,
+  KeyRound,
+  ScrollText,
+  Users,
+} from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 
 interface AccountMenuProps {
@@ -223,6 +232,16 @@ export const AccountMenu = ({
                   >
                     <Users size={16} aria-hidden />
                     <Trans>Members and groups</Trans>
+                  </Link>
+                ) : null}
+                {me.isAdmin ? (
+                  <Link
+                    onPress={close}
+                    href="/admin/collections"
+                    className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <FolderOpen size={16} aria-hidden />
+                    <Trans>Collections</Trans>
                   </Link>
                 ) : null}
                 {me.isAdmin ? (

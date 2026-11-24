@@ -42,7 +42,7 @@ export const role = z.object({ right, subject })
 export const roleList = z.object({ roles: z.array(role).max(500).readonly() })
 
 // As listed: a member is shown with their name.
-const subjectView = z.discriminatedUnion('kind', [
+export const subjectView = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('everyone') }),
   z.object({ kind: z.literal('group'), name: z.string() }),
   z.object({ kind: z.literal('member'), id: z.string(), name: z.string() }),

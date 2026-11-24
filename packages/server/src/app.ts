@@ -34,6 +34,7 @@ import { registerTags } from './content/tags.ts'
 import { registerIcons } from './content/icons.ts'
 import { registerSettings } from './admin/settings.ts'
 import { registerAdminMembers } from './admin/admin-members.ts'
+import { registerAdminCollections } from './admin/admin-collections.ts'
 import { registerAuditRead } from './audit/audit-read.ts'
 import { removeExpired } from './audit/audit.ts'
 import { registerExportImport } from './content/export-import.ts'
@@ -400,6 +401,7 @@ export const buildApp = async ({
   registerIcons(app, db, authenticator(db, config, now), now)
   registerSettings(app, db, authenticator(db, config, now), config.importLimit, now)
   registerAdminMembers(app, db, authenticator(db, config, now), config.oidc.adminGroup)
+  registerAdminCollections(app, db, authenticator(db, config, now))
   registerAuditRead(app, db, authenticator(db, config, now), now)
   // The audit's entries older than the retention removed at start and once a day (FR-D-10, AC-D-10-2).
   const expire = () => {
