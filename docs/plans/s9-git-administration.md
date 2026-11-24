@@ -1,6 +1,6 @@
 # S9: git sync and administration
 
-Status: Approved by the owner 2026-11-10 with its five proposals as written. Task: task-108 (S9a's subtasks task-108.1 to task-108.12). **S9a done, 2026-11-24**; S9b to be planned. Open from S9a, as tasks: task-109 (the image's git against the flaws of 2026-11-10), task-113 (WebKit desktop under the full gate on Windows). Over SSH the exit runs against a real sshd in `ssh-docker.test.ts`, not in a browser: see step 11's evidence.
+Status: Approved by the owner 2026-11-10 with its five proposals as written. Task: task-108 (S9a's subtasks task-108.1 to task-108.12). **S9a done, 2026-11-24**. S9b planned 2026-11-24, its four proposals chosen by the owner as written; subtasks task-108.13 to task-108.21. Open from S9a, as tasks: task-109 (the image's git against the flaws of 2026-11-10), task-113 (WebKit desktop under the full gate on Windows). Over SSH the exit runs against a real sshd in `ssh-docker.test.ts`, not in a browser: see step 11's evidence.
 
 The ninth slice of [implementation-plan.md](implementation-plan.md): a collection, or one document's subtree, is bound
 to a branch of an external git repository; every version recorded in it is pushed there, and what changes there is
@@ -78,6 +78,67 @@ Linux only, in the container, as AC-NFR-014-2's test is (task-70.15).
 | 9 | **The credentials page** as the prototype: the member's own and those shared with them, add, rename, share, delete | Stories of each state | AC-G-18-1 (interface) | Stories with axe; the catalogue republished |
 | 10 | **Binding in the interface**: the administration's Git tab as the prototype (bindings, those needing attention, trusted SSH hosts), and a personal collection's owner binding it from its page | Stories of each state | AC-G-01-1, AC-G-01-2, AC-G-05-1 (interface) | Stories with axe; the catalogue republished |
 | 11 | **End to end and closure**: the exit end to end against the test git host, desktop and 360 px; S9a closed | The exit's criteria end to end | — | `make verify`; S9a closed (AGENTS.md §12.2) |
+
+## S9b: administration
+
+Its four proposals chosen by the owner 2026-11-24, as written. The administration's other tabs: the members and their groups (FR-G-11), the
+shared collections (FR-G-12), the appearance, its accent colours (FR-G-16) and the system's name and logo (FR-G-19);
+then a personal collection reached by an administrator only through emergency access (FR-A-20, with its share links,
+AC-A-18-4), and given to another member or archived without being read (FR-B-17).
+
+**Exit:** an administrator lists the members with the groups the provider last reported, and finds no way to change
+them; lists the shared collections and changes one's name and roles, which its members see; sets accent colours,
+refused with the measured ratio when one fails, used by every member once saved; sets a name and a logo that every
+member, and anyone opening a public link, sees instead of homelab; opens a personal collection only through emergency
+access, with a reason, reading and never editing it, its links listed and one revoked, until the time runs out, its
+owner told and every document opened audited; gives a personal collection to another member, never to themselves,
+without reading it, both told; none of it reachable by a member who is not an administrator; all of it in the agreed
+design, in Italian and English, by keyboard, at 360 px.
+
+### What the owner decides before S9b
+
+The research (FR-G-11, FR-G-12, FR-G-16, FR-G-19, FR-A-18, FR-A-20, FR-B-17 and their criteria; the prototype's
+administration, `docs/design/shell.html`; what the server and the client already have) found what they settle and four
+points they do not.
+
+Settled, built as designed or as already there: the prototype draws the Collections tab (the shared collections with
+storage, collection administrators and documents; personal ones never listed there), Members and groups (searched,
+each member with their groups and last sign-in, the groups with their members, the provider named as where they are
+managed) and Appearance (an accent colour for each theme, each surface's contrast measured as it is typed, refused
+with the ratio and the surface; a preview; back to the default; emoji as icons, FR-B-20). The server already keeps
+each member's groups and last sign-in (`members`), lets the system's administrators rename a shared collection and
+change its roles (`collectionRights`), and holds the settings emoji and sharing approval use (`/api/settings`). The
+Git tab is S9a's. The emergency access time is a setting of the server (`HOMELAB_EMERGENCY_MINUTES`, 60 by default).
+
+| Question | Proposal | What it changes |
+|---|---|---|
+| Where emergency access and giving a personal collection away happen. The prototype has neither screen; its Collections tab says a personal collection is reached "only through emergency access" | **A fifth tab, Personal collections**: each with its owner, name and number of members with access, nothing more (FR-A-20); per row "Emergency access…" (a reason asked, the time said), "Give to another member…" and "Archive…" (a reason asked, FR-B-17). In emergency access the collection opens read-only under a banner with the time left, "End now", and its share links in a section of their own, each revocable (AC-A-18-4). Drawn first as stories, seen by the owner in the catalogue | The administration's tabs; the stories of step 7 |
+| What archiving a personal collection means (FR-B-17). A collection cannot be archived today; documents can (FR-B-07) | **Read-only for everyone, gone from the sidebars**: its owner and those invited find it on their Archive page and read it, no one edits it, its links stop working; an administrator restores it from the Personal collections tab, with a reason, the owner told. Alternative: drop archiving from FR-B-17 and keep giving away only | FR-B-17 and a criterion (step 1) |
+| Where the name and logo show (FR-G-19). It names "the sign-in page", but signing in happens at the identity provider, outside the system | **Everywhere the system draws**: the sidebar, the browser tab's title and icon, a public link's page and the page a member meets once signed out; the provider's own page is not the system's. FR-G-19 says so | FR-G-19 (step 1) |
+| What a logo may be. Nothing says | **A PNG, JPEG or WebP image up to 1 MB**, its type read from its bytes as attachments are (decision-22), shown at 32 px; no SVG, which would need its own cleaning. The name 1 to 40 characters | FR-G-19 and a criterion (step 1) |
+
+### Criteria
+
+In S9b: AC-G-11-1, AC-G-12-1, AC-G-16-1, AC-G-16-2, AC-G-19-1, AC-A-20-1, AC-A-20-2, AC-A-18-4, AC-B-17-1, and those
+step 1 adds (archiving, the logo).
+
+Every new endpoint joins the authorisation matrix (NFR-015) with the roles of S2a.
+
+### Steps (S9b)
+
+Each step is one subtask of the plan's task and one branch (`feature/s9b-<n>-<slug>`).
+
+| # | Step | Starts from | Closes | Verification |
+|---|---|---|---|---|
+| 1 | **Requirements changed first** (task-108.13; the steps after it are task-108.14 to task-108.21, in order), as the owner chose: FR-B-17's archiving, FR-G-19's places and logo, their criteria; `tools/doclint.py trace` | (documents) | — | The owner's approval |
+| 2 | **Members and groups**: `GET /api/admin/members`, each member's groups and last sign-in, and the groups with their members, for administrators; the tab, searched | `admin-members.test.ts` AC-G-11-1 | AC-G-11-1 | The matrix; stories with axe |
+| 3 | **Collections**: `GET /api/admin/collections`, the shared ones with storage, collection administrators and documents; the tab, a new shared collection made from it, a collection's name and roles changed through the dialogs its page already has | `admin-collections.test.ts` AC-G-12-1 | AC-G-12-1 | The matrix; stories with axe |
+| 4 | **Appearance on the server**: accent colours checked against each surface by one contrast function the client shares (`contract`), refused with the ratio and the surface; the name and the logo kept (the logo in the data directory), read without a session by public pages | `appearance.test.ts` AC-G-16-2, AC-G-19-1 | Those on the server | The matrix; the audit |
+| 5 | **Appearance in the interface**: the tab, each surface measured as it is typed, the preview, emoji as icons; the colours applied as the tokens' variables (allowed by the content security policy, decision-23), the name and logo in the sidebar, the tab, public pages and the signed-out page | Stories AC-G-16-1, AC-G-16-2 | AC-G-16-1, AC-G-16-2, AC-G-19-1 | Stories with axe; the catalogue |
+| 6 | **Emergency access on the server**: the personal collections listed with owner, name and members only; access started with a reason (refused without), read-only, for the configured time; its start and every document opened audited, the owner notified; its share links listed and revoked (AC-A-18-4) | `emergency.test.ts` AC-A-20-1, AC-A-20-2, AC-A-18-4 | Those | The matrix; the audit |
+| 7 | **Emergency access in the interface**: the Personal collections tab, the reason, the banner with the time left and "End now", the links' section | Stories | AC-A-20-1's screens | Stories with axe; the catalogue, seen by the owner |
+| 8 | **A personal collection given away or archived** (FR-B-17): to another member, never oneself, with a reason, nothing read; both members notified; archived and restored as step 1 says | `give-away.test.ts` AC-B-17-1 | AC-B-17-1 and step 1's | The matrix; the audit; stories |
+| 9 | **End to end and closure**: the exit on every browser and size; S9b and the plan closed | The exit's criteria end to end | — | `make verify`; the plan closed (AGENTS.md §12.2) |
 
 ## Risks
 
