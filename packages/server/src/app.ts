@@ -35,6 +35,7 @@ import { registerIcons } from './content/icons.ts'
 import { registerSettings } from './admin/settings.ts'
 import { registerAdminMembers } from './admin/admin-members.ts'
 import { registerAdminCollections } from './admin/admin-collections.ts'
+import { registerAppearance } from './admin/appearance.ts'
 import { registerAuditRead } from './audit/audit-read.ts'
 import { removeExpired } from './audit/audit.ts'
 import { registerExportImport } from './content/export-import.ts'
@@ -116,6 +117,7 @@ export interface Violation {
   readonly path: string
   readonly code: string
   readonly limit?: number
+  readonly measured?: number
 }
 
 // The bound a too long or too short value broke, as Zod reports it.
@@ -402,6 +404,8 @@ export const buildApp = async ({
   registerSettings(app, db, authenticator(db, config, now), config.importLimit, now)
   registerAdminMembers(app, db, authenticator(db, config, now), config.oidc.adminGroup)
   registerAdminCollections(app, db, authenticator(db, config, now))
+  // After the attachments, whose octet-stream parser the logo's upload uses.
+  registerAppearance(app, db, authenticator(db, config, now), config.dataDir, now)
   registerAuditRead(app, db, authenticator(db, config, now), now)
   // The audit's entries older than the retention removed at start and once a day (FR-D-10, AC-D-10-2).
   const expire = () => {

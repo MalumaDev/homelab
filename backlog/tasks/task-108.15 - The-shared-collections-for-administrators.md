@@ -1,10 +1,10 @@
 ---
 id: TASK-108.15
 title: The shared collections for administrators
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-24 06:21'
-updated_date: '2026-11-24 12:02'
+updated_date: '2026-11-24 12:25'
 labels: []
 dependencies: []
 parent_task_id: TASK-108

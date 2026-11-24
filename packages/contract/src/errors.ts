@@ -6,6 +6,8 @@ export const violation = z.object({
   code: z.string(),
   // The bound broken, for a value too long or too short (FR-B-18).
   limit: z.number().optional(),
+  // The value measured against that bound, for an accent colour's contrast (FR-G-16).
+  measured: z.number().optional(),
 })
 
 export const errorResponse = z.object({
