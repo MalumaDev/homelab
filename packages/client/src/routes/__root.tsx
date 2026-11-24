@@ -19,6 +19,7 @@ import { Sidebar } from '../shell/sidebar.tsx'
 import { currentItem, isPublicPage } from '../shell/tree-data.ts'
 import { applyDensity, applyTheme, applyTitles } from '../shell/theme.ts'
 import { useAppearance } from '../shell/appearance.ts'
+import { EmergencyBanner } from '../shell/emergency.tsx'
 import type { Appearance } from '@homelab/contract/appearance'
 import { Brand } from '../ui/brand.tsx'
 import { ReloadPrompt } from '../ui/reload-prompt.tsx'
@@ -144,6 +145,7 @@ const Shell = ({ appearance }: { readonly appearance: Appearance | undefined }) 
             />
           )}
         </header>
+        {me.data?.isAdmin === true ? <EmergencyBanner isAdmin /> : null}
         <ReloadPrompt
           stale={useStaleRelease()}
           onReload={() => {

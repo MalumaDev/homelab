@@ -93,7 +93,7 @@ export const registerEmergency = (
             window === undefined ? null : { startedAt: window.started_at, endsAt: window.ends_at },
         })
       }
-      return { collections }
+      return { collections, minutes }
     },
   )
 

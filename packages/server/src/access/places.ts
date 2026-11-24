@@ -242,6 +242,10 @@ export const readableCollections = async (db: Kysely<DB>, who: Who) =>
     .where((w) =>
       w.or([
         w.and([w('kind', '=', 'personal'), w('owner_id', '=', who.id)]),
+        // Opened through emergency access, while it lasts (FR-A-20): read-only, as `rights.ts` says.
+        ...(who.isAdmin && (who.emergency ?? []).length > 0
+          ? [w.and([w('kind', '=', 'personal'), w('collections.id', 'in', who.emergency ?? [])])]
+          : []),
         // Invited: by name and accepted, or through a group the member is in; and not left.
         w.and([
           w('kind', '=', 'personal'),

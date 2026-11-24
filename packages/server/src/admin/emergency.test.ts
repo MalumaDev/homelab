@@ -36,10 +36,11 @@ const setUp = async () => {
 describe('emergency access', () => {
   test('AC-A-20-1 refused without a reason; with one the collection is read, never edited, until the configured time runs out', async () => {
     const { as, call, notes, first, start, later, memberId } = await setUp()
-    const listed = listOf(
-      (await call(as('sub-admin'), 'GET', '/api/admin/personal-collections')).json(),
-      'collections',
-    )
+    const answer: unknown = (
+      await call(as('sub-admin'), 'GET', '/api/admin/personal-collections')
+    ).json()
+    expect(field(answer, 'minutes')).toBe(60)
+    const listed = listOf(answer, 'collections')
     expect(listed).toEqual([
       {
         id: notes,
@@ -59,6 +60,12 @@ describe('emergency access', () => {
       endsAt: '2026-11-24T10:00:00.000Z',
     })
     expect((await call(as('sub-admin'), 'GET', `/api/documents/${first}`)).statusCode).toBe(200)
+    // Among the collections the administrator opens, a reader's, while it lasts.
+    const opened = listOf(
+      (await call(as('sub-admin'), 'GET', '/api/collections')).json(),
+      'collections',
+    ).filter((each) => field(each, 'id') === notes)
+    expect(opened.map((each) => field(each, 'role'))).toEqual(['reader'])
     expect(
       (await call(as('sub-admin'), 'PUT', `/api/documents/${first}/title`, { title: 'Changed' }))
         .statusCode,
@@ -72,6 +79,9 @@ describe('emergency access', () => {
     ).toBe(403)
     later(61)
     expect((await call(as('sub-admin'), 'GET', `/api/documents/${first}`)).statusCode).toBe(404)
+    expect(
+      JSON.stringify((await call(as('sub-admin'), 'GET', '/api/collections')).json()),
+    ).not.toContain(notes)
   })
 
   test('AC-A-20-2 the start with its reason and every document opened are audited, and the owner is told the reason', async () => {

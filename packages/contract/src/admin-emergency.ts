@@ -13,7 +13,11 @@ export const personalCollection = z.object({
   emergency: emergencyWindow.nullable(),
 })
 
-export const personalCollections = z.object({ collections: z.array(personalCollection) })
+export const personalCollections = z.object({
+  collections: z.array(personalCollection),
+  // How long an emergency access lasts, as the deployment sets it.
+  minutes: z.number().int().positive(),
+})
 
 export const reasonLimit = 500
 export const emergencyStart = z.object({ reason: z.string().trim().min(1).max(reasonLimit) })

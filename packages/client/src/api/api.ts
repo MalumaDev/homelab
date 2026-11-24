@@ -37,6 +37,7 @@ import type { Hue, TagList } from '@homelab/contract/tags'
 import type { Icon } from '@homelab/contract/icons'
 import type { SettingsChange, SettingsView } from '@homelab/contract/settings'
 import type { Accents, Appearance } from '@homelab/contract/appearance'
+import type { EmergencyWindow, PersonalCollections } from '@homelab/contract/admin-emergency'
 import type { ImportResult } from '@homelab/contract/archive'
 import type { Attachment } from '@homelab/contract/attachments'
 import type { Overlap } from '@homelab/contract/overlaps'
@@ -430,6 +431,24 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
     uploadLogo: async (file: File) =>
       request<undefined>('PUT', '/api/appearance/logo', file, () => undefined),
     removeLogo: async () => request<undefined>('DELETE', '/api/appearance/logo'),
+    // Personal collections for administrators, opened only through emergency access (FR-A-20, FR-A-18).
+    personalCollections: async () =>
+      request<PersonalCollections>('GET', '/api/admin/personal-collections'),
+    startEmergency: async (collectionId: string, reason: string) =>
+      request<EmergencyWindow>(
+        'POST',
+        `/api/admin/personal-collections/${id(collectionId)}/emergency`,
+        { reason },
+      ),
+    endEmergency: async (collectionId: string) =>
+      request<undefined>('DELETE', `/api/admin/personal-collections/${id(collectionId)}/emergency`),
+    emergencyShares: async (collectionId: string) =>
+      request<ShareList>('GET', `/api/admin/personal-collections/${id(collectionId)}/shares`),
+    revokeEmergencyShare: async (collectionId: string, shareId: string) =>
+      request<undefined>(
+        'DELETE',
+        `/api/admin/personal-collections/${id(collectionId)}/shares/${id(shareId)}`,
+      ),
     colourTag: async (name: string, hue: Hue) =>
       request<undefined>('PUT', `/api/tags/${id(name)}`, { hue }),
     revokeShare: async (shareId: string) =>

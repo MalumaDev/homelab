@@ -22,6 +22,7 @@ import { Route as AdminAuditRouteImport } from './routes/admin.audit.tsx'
 import { Route as AdminCollectionsRouteImport } from './routes/admin.collections.tsx'
 import { Route as AdminGitRouteImport } from './routes/admin.git.tsx'
 import { Route as AdminMembersRouteImport } from './routes/admin.members.tsx'
+import { Route as AdminPersonalRouteImport } from './routes/admin.personal.tsx'
 import { Route as AdminRequestsRouteImport } from './routes/admin.requests.tsx'
 import { Route as CollectionsCollectionIdRouteImport } from './routes/collections.$collectionId.tsx'
 import { Route as DocumentsDocumentIdRouteImport } from './routes/documents.$documentId.tsx'
@@ -92,6 +93,11 @@ const AdminMembersRoute = AdminMembersRouteImport.update({
   path: '/admin/members',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminPersonalRoute = AdminPersonalRouteImport.update({
+  id: '/admin/personal',
+  path: '/admin/personal',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRequestsRoute = AdminRequestsRouteImport.update({
   id: '/admin/requests',
   path: '/admin/requests',
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/admin/collections': typeof AdminCollectionsRoute
   '/admin/git': typeof AdminGitRoute
   '/admin/members': typeof AdminMembersRoute
+  '/admin/personal': typeof AdminPersonalRoute
   '/admin/requests': typeof AdminRequestsRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/documents/$documentId': typeof DocumentsDocumentIdRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/admin/collections': typeof AdminCollectionsRoute
   '/admin/git': typeof AdminGitRoute
   '/admin/members': typeof AdminMembersRoute
+  '/admin/personal': typeof AdminPersonalRoute
   '/admin/requests': typeof AdminRequestsRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/documents/$documentId': typeof DocumentsDocumentIdRoute
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/admin/collections': typeof AdminCollectionsRoute
   '/admin/git': typeof AdminGitRoute
   '/admin/members': typeof AdminMembersRoute
+  '/admin/personal': typeof AdminPersonalRoute
   '/admin/requests': typeof AdminRequestsRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/documents/$documentId': typeof DocumentsDocumentIdRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/admin/collections'
     | '/admin/git'
     | '/admin/members'
+    | '/admin/personal'
     | '/admin/requests'
     | '/collections/$collectionId'
     | '/documents/$documentId'
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/admin/collections'
     | '/admin/git'
     | '/admin/members'
+    | '/admin/personal'
     | '/admin/requests'
     | '/collections/$collectionId'
     | '/documents/$documentId'
@@ -225,6 +236,7 @@ export interface FileRouteTypes {
     | '/admin/collections'
     | '/admin/git'
     | '/admin/members'
+    | '/admin/personal'
     | '/admin/requests'
     | '/collections/$collectionId'
     | '/documents/$documentId'
@@ -245,6 +257,7 @@ export interface RootRouteChildren {
   AdminCollectionsRoute: typeof AdminCollectionsRoute
   AdminGitRoute: typeof AdminGitRoute
   AdminMembersRoute: typeof AdminMembersRoute
+  AdminPersonalRoute: typeof AdminPersonalRoute
   AdminRequestsRoute: typeof AdminRequestsRoute
   CollectionsCollectionIdRoute: typeof CollectionsCollectionIdRoute
   DocumentsDocumentIdRoute: typeof DocumentsDocumentIdRoute
@@ -344,6 +357,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMembersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/personal': {
+      id: '/admin/personal'
+      path: '/admin/personal'
+      fullPath: '/admin/personal'
+      preLoaderRoute: typeof AdminPersonalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/requests': {
       id: '/admin/requests'
       path: '/admin/requests'
@@ -389,6 +409,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminCollectionsRoute: AdminCollectionsRoute,
   AdminGitRoute: AdminGitRoute,
   AdminMembersRoute: AdminMembersRoute,
+  AdminPersonalRoute: AdminPersonalRoute,
   AdminRequestsRoute: AdminRequestsRoute,
   CollectionsCollectionIdRoute: CollectionsCollectionIdRoute,
   DocumentsDocumentIdRoute: DocumentsDocumentIdRoute,
