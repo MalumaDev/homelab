@@ -16,10 +16,23 @@ msgstr "(non c’è più)"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# risultato} other {# risultati}}"
 
+#. placeholder {0}: surfaceName(check.surface)
+#. placeholder {1}: themeName(theme).toLowerCase()
+#. placeholder {2}: ratioText(check.ratio)
+#. placeholder {3}: String(check.needs)
+#: src/views/admin-appearance.tsx
+msgid "{0} ({1}): {2}:1, needs {3}:1"
+msgstr "{0} ({1}): {2}:1, serve {3}:1"
+
 #. placeholder {0}: each.members.length
 #: src/views/admin-members.tsx
 msgid "{0} members"
 msgstr "{0} membri"
+
+#. placeholder {0}: themeName(theme)
+#: src/views/admin-appearance.tsx
+msgid "{0}: write the colour as # and six hexadecimal digits."
+msgstr "{0}: scrivi il colore come # e sei cifre esadecimali."
 
 #: src/views/sharing-requests.tsx
 msgid "{by} declined making this collection shared: “{reason}”"
@@ -166,6 +179,18 @@ msgstr "Un disegno (SVG) non può essere una copertina; scegli una foto o un'imm
 msgid "A knowledge base for your team: nested documents, shared by group, with their history."
 msgstr "Una base di conoscenza per il tuo team: documenti annidati, condivisi per gruppo, con la loro storia."
 
+#: src/views/admin-appearance.tsx
+msgid "A link"
+msgstr "Un link"
+
+#: src/views/admin-appearance.tsx
+msgid "A logo is a PNG, JPEG or WebP image."
+msgstr "Un logo è un’immagine PNG, JPEG o WebP."
+
+#: src/views/admin-appearance.tsx
+msgid "A logo is at most 1 MB."
+msgstr "Un logo è di 1 MB al massimo."
+
 #: src/views/access/access-dialogs.tsx
 msgid "A member you invite gets in once they accept; a group’s members get in at once. A personal collection is never open to every member."
 msgstr "Un membro invitato entra quando accetta; i membri di un gruppo entrano subito. Una collezione personale non si apre mai a tutti i membri."
@@ -186,6 +211,10 @@ msgstr "Una nuova settimana, {name}"
 msgid "A paragraph you changed was also changed outside homelab. Both versions are kept in the text, one after the other."
 msgstr "Un paragrafo che hai modificato è stato modificato anche fuori da homelab. Nel testo restano entrambe le versioni, una dopo l’altra."
 
+#: src/views/admin-appearance.tsx
+msgid "A square PNG, JPEG or WebP image of at most 1 MB; it shows at 22 pixels."
+msgstr "Un’immagine PNG, JPEG o WebP quadrata di 1 MB al massimo; si vede a 22 pixel."
+
 #: src/views/templates.tsx
 msgid "A template: new documents of this collection can start from it."
 msgstr "Un modello: i nuovi documenti di questa collezione possono partire da qui."
@@ -194,6 +223,16 @@ msgstr "Un modello: i nuovi documenti di questa collezione possono partire da qu
 #: src/views/about.tsx
 msgid "About"
 msgstr "Informazioni"
+
+#. placeholder {0}: themeName(theme).toLowerCase()
+#: src/views/admin-appearance.tsx
+msgid "Accent colour, {0}"
+msgstr "Colore d’accento, {0}"
+
+#. placeholder {0}: themeName(theme).toLowerCase()
+#: src/views/admin-appearance.tsx
+msgid "Accent colour, {0}, as hexadecimal"
+msgstr "Colore d’accento, {0}, in esadecimale"
 
 #: src/views/invitations.tsx
 msgid "Accept"
@@ -317,6 +356,11 @@ msgstr "Qualsiasi etichetta"
 msgid "Anyone with the link reads this document, without signing in: not its children, comments or history."
 msgstr "Chiunque abbia il link legge questo documento, senza accedere: non i suoi figli, i commenti o la storia."
 
+#: src/shell/account-menu.tsx
+#: src/views/admin-appearance.tsx
+msgid "Appearance"
+msgstr "Aspetto"
+
 #: src/views/sharing-requests.tsx
 msgid "Approve"
 msgstr "Approva"
@@ -404,6 +448,10 @@ msgstr "Audit"
 #: src/views/audit.tsx
 msgid "Audit entries"
 msgstr "Voci dell’audit"
+
+#: src/views/admin-appearance.tsx
+msgid "Back to the default colours"
+msgstr "Torna ai colori predefiniti"
 
 #: src/views/overlaps.tsx
 msgid "Before"
@@ -562,6 +610,10 @@ msgstr "Controllo in corso…"
 msgid "Choose a credential"
 msgstr "Scegli una credenziale"
 
+#: src/views/admin-appearance.tsx
+msgid "Choose an image"
+msgstr "Scegli un’immagine"
+
 #: src/views/audit.tsx
 msgid "Clear filters"
 msgstr "Togli i filtri"
@@ -623,6 +675,10 @@ msgstr "Collezioni"
 #: src/views/tags.tsx
 msgid "Colour of the tag {name}"
 msgstr "Colore dell’etichetta {name}"
+
+#: src/views/admin-appearance.tsx
+msgid "Colours saved for everyone."
+msgstr "Colori salvati per tutti."
 
 #: src/shell/account-menu.tsx
 msgid "Comfortable"
@@ -745,6 +801,10 @@ msgstr "Attuale ({number})"
 #: src/shell/account-menu.tsx
 msgid "Dark"
 msgstr "Scuro"
+
+#: src/views/admin-appearance.tsx
+msgid "Dark theme"
+msgstr "Tema scuro"
 
 #: src/views/admin-collections.tsx
 #: src/views/new-collection.tsx
@@ -994,6 +1054,10 @@ msgstr "Ha esportato l’audit"
 msgid "Failed"
 msgstr "Non riuscita"
 
+#: src/views/admin-appearance.tsx
+msgid "Fails"
+msgstr "Non passa"
+
 #: src/views/editor/editor.tsx
 msgid "File"
 msgstr "File"
@@ -1024,6 +1088,14 @@ msgstr "Impronta (SHA-256)"
 #: src/views/admin-git.tsx
 msgid "Fingerprints offered by {0}:{1}"
 msgstr "Impronte offerte da {0}:{1}"
+
+#: src/views/admin-appearance.tsx
+msgid "Focus"
+msgstr "Focus"
+
+#: src/views/admin-appearance.tsx
+msgid "focus ring on the sidebar"
+msgstr "anello del focus sulla barra laterale"
 
 #: src/views/binding-form.tsx
 #: src/views/git-binding.tsx
@@ -1308,10 +1380,6 @@ msgstr "Tieni la tua"
 msgid "Kind"
 msgstr "Tipo"
 
-#: src/routes/__root.tsx
-msgid "Knowledge base"
-msgstr "Base di conoscenza"
-
 #: src/shell/account-menu.tsx
 msgid "Language"
 msgstr "Lingua"
@@ -1368,6 +1436,10 @@ msgstr "Ha lasciato una collezione"
 msgid "Light"
 msgstr "Chiaro"
 
+#: src/views/admin-appearance.tsx
+msgid "Light theme"
+msgstr "Tema chiaro"
+
 #: src/views/comments.tsx
 msgid "Like"
 msgstr "Mi piace"
@@ -1397,6 +1469,10 @@ msgstr "Collegato da"
 #: src/views/person-card.tsx
 msgid "Loading…"
 msgstr "Caricamento…"
+
+#: src/views/admin-appearance.tsx
+msgid "Logo"
+msgstr "Logo"
 
 #: src/views/sharing-requests.tsx
 msgid "Make it shared"
@@ -1487,6 +1563,23 @@ msgstr "Per ora non si può spostare un documento tra una collezione git e una c
 msgid "Name"
 msgstr "Nome"
 
+#: src/views/admin-appearance.tsx
+msgid "Name and logo"
+msgstr "Nome e logo"
+
+#: src/views/admin-appearance.tsx
+msgid "Name and logo saved for everyone."
+msgstr "Nome e logo salvati per tutti."
+
+#: src/views/admin-appearance.tsx
+msgid "Name shown"
+msgstr "Nome mostrato"
+
+#. placeholder {0}: String(check.needs)
+#: src/views/admin-appearance.tsx
+msgid "needs {0}:1"
+msgstr "serve {0}:1"
+
 #: src/views/admin-git.tsx
 msgid "Needs attention:"
 msgstr "Richiede attenzione:"
@@ -1502,6 +1595,7 @@ msgstr "Nuova collezione"
 
 #: src/routes/collections.$collectionId.tsx
 #: src/shell/sidebar-tree.tsx
+#: src/views/admin-appearance.tsx
 msgid "New document"
 msgstr "Nuovo documento"
 
@@ -1662,6 +1756,14 @@ msgstr "Elenco numerato"
 msgid "Offline: reconnecting…"
 msgstr "Offline: riconnessione…"
 
+#: src/views/admin-appearance.tsx
+msgid "on panels"
+msgstr "sui pannelli"
+
+#: src/views/admin-appearance.tsx
+msgid "on the page"
+msgstr "sulla pagina"
+
 #: src/views/comments.tsx
 msgid "On the selection"
 msgstr "Sulla selezione"
@@ -1786,6 +1888,11 @@ msgstr "Porta"
 #: src/views/tags.tsx
 msgid "Press Enter to add it."
 msgstr "Premi Invio per aggiungerla."
+
+#. placeholder {0}: themeName(theme).toLowerCase()
+#: src/views/admin-appearance.tsx
+msgid "Preview, {0}"
+msgstr "Anteprima, {0}"
 
 #: src/views/outline.tsx
 msgid "Previous"
@@ -1922,6 +2029,10 @@ msgstr "Togli il collegamento"
 #: src/views/audit.tsx
 msgid "Remove the filter on {0}"
 msgstr "Togli il filtro su {0}"
+
+#: src/views/admin-appearance.tsx
+msgid "Remove the logo"
+msgstr "Togli il logo"
 
 #: src/views/tags.tsx
 msgid "Remove the tag {name}"
@@ -2083,6 +2194,14 @@ msgstr "Salva"
 msgid "Save description"
 msgstr "Salva la descrizione"
 
+#: src/views/admin-appearance.tsx
+msgid "Save the colours"
+msgstr "Salva i colori"
+
+#: src/views/admin-appearance.tsx
+msgid "Save the name"
+msgstr "Salva il nome"
+
 #: src/views/editor/docbar.tsx
 msgid "Saved"
 msgstr "Salvato"
@@ -2196,6 +2315,14 @@ msgstr "Mostra le discussioni risolte ({resolved})"
 msgid "Show the passage: {0}"
 msgstr "Mostra il passaggio: {0}"
 
+#: src/views/admin-appearance.tsx
+msgid "Shown in the top bar, the browser tab, public pages and the page shown once signed out."
+msgstr "Si vedono nella barra in alto, nella scheda del browser, nelle pagine pubbliche e nella pagina mostrata dopo l’uscita."
+
+#: src/views/signed-out.tsx
+msgid "Sign in again"
+msgstr "Accedi di nuovo"
+
 #: src/shell/account-menu.tsx
 msgid "Sign out"
 msgstr "Esci"
@@ -2303,6 +2430,14 @@ msgstr "Modelli"
 msgid "Text"
 msgstr "Testo"
 
+#: src/views/admin-appearance.tsx
+msgid "text on the colour"
+msgstr "testo sul colore"
+
+#: src/views/admin-appearance.tsx
+msgid "The accent colour: links, primary actions, selection and the focus ring use it. A colour that fails WCAG 2.2 AA on a surface is refused."
+msgstr "Il colore d’accento: lo usano i link, le azioni principali, la selezione e l’anello del focus. Un colore che non rispetta WCAG 2.2 AA su una superficie è rifiutato."
+
 #: src/views/archive.tsx
 msgid "The archive was refused and nothing was imported: {reason}."
 msgstr "L’archivio è stato rifiutato e non è stato importato nulla: {reason}."
@@ -2318,6 +2453,10 @@ msgstr "I documenti sotto di lui vanno con lui, e prende i permessi del posto in
 #: src/views/archive.tsx
 msgid "the folder it is in matches no document"
 msgstr "la cartella in cui si trova non corrisponde a nessun documento"
+
+#: src/views/admin-appearance.tsx
+msgid "The logo in use"
+msgstr "Il logo in uso"
 
 #: src/views/comments.tsx
 msgid "The passage was removed; the comment stays on the document."
@@ -2592,6 +2731,10 @@ msgstr "Scrittore"
 #: src/views/tags.tsx
 msgid "Yellow"
 msgstr "Giallo"
+
+#: src/views/signed-out.tsx
+msgid "You are signed out"
+msgstr "Sei uscito"
 
 #: src/views/editor/docbar.tsx
 msgid "You can no longer edit this document: what you typed since was not saved."

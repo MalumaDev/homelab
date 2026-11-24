@@ -290,3 +290,14 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   its branch, the task set back to In Progress.
 - **Rule:** a gated command ends with the gate's chain (`make check && git commit …`), nothing after it; its log is
   read in a separate call. Before a merge, the branch's last commit is checked to be the step's.
+
+## L-031 A contract module with zod schemas breaks the page's security policy (2026-11-24)
+
+- **What happened:** S9b step 5's gate failed in every end-to-end test: `script-src eval` reported from the client's
+  `appearance` chunk. The client imported a function from `@homelab/contract/appearance`, whose zod object schemas,
+  made as the module loads, try `new Function` to see whether they may compile themselves; the strict CSP
+  (decision-23) refuses it and reports it.
+- **Rule:** the client imports only types from a contract module that makes zod schemas; values it needs at run time
+  (rules, limits, pure functions) live in a module without zod (`appearance-rules.ts`). Stories do not catch it: only
+  the end-to-end policy watch does, so run one end-to-end spec before the full gate when the client starts importing a
+  value from `contract`.

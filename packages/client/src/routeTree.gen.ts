@@ -15,7 +15,9 @@ import { Route as ArchiveRouteImport } from './routes/archive.tsx'
 import { Route as CredentialsRouteImport } from './routes/credentials.tsx'
 import { Route as LinksRouteImport } from './routes/links.tsx'
 import { Route as SearchRouteImport } from './routes/search.tsx'
+import { Route as SignedOutRouteImport } from './routes/signed-out.tsx'
 import { Route as TrashRouteImport } from './routes/trash.tsx'
+import { Route as AdminAppearanceRouteImport } from './routes/admin.appearance.tsx'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit.tsx'
 import { Route as AdminCollectionsRouteImport } from './routes/admin.collections.tsx'
 import { Route as AdminGitRouteImport } from './routes/admin.git.tsx'
@@ -55,9 +57,19 @@ const SearchRoute = SearchRouteImport.update({
   path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SignedOutRoute = SignedOutRouteImport.update({
+  id: '/signed-out',
+  path: '/signed-out',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TrashRoute = TrashRouteImport.update({
   id: '/trash',
   path: '/trash',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminAppearanceRoute = AdminAppearanceRouteImport.update({
+  id: '/admin/appearance',
+  path: '/admin/appearance',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminAuditRoute = AdminAuditRouteImport.update({
@@ -108,7 +120,9 @@ export interface FileRoutesByFullPath {
   '/credentials': typeof CredentialsRoute
   '/links': typeof LinksRoute
   '/search': typeof SearchRoute
+  '/signed-out': typeof SignedOutRoute
   '/trash': typeof TrashRoute
+  '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/collections': typeof AdminCollectionsRoute
   '/admin/git': typeof AdminGitRoute
@@ -125,7 +139,9 @@ export interface FileRoutesByTo {
   '/credentials': typeof CredentialsRoute
   '/links': typeof LinksRoute
   '/search': typeof SearchRoute
+  '/signed-out': typeof SignedOutRoute
   '/trash': typeof TrashRoute
+  '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/collections': typeof AdminCollectionsRoute
   '/admin/git': typeof AdminGitRoute
@@ -143,7 +159,9 @@ export interface FileRoutesById {
   '/credentials': typeof CredentialsRoute
   '/links': typeof LinksRoute
   '/search': typeof SearchRoute
+  '/signed-out': typeof SignedOutRoute
   '/trash': typeof TrashRoute
+  '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/collections': typeof AdminCollectionsRoute
   '/admin/git': typeof AdminGitRoute
@@ -162,7 +180,9 @@ export interface FileRouteTypes {
     | '/credentials'
     | '/links'
     | '/search'
+    | '/signed-out'
     | '/trash'
+    | '/admin/appearance'
     | '/admin/audit'
     | '/admin/collections'
     | '/admin/git'
@@ -179,7 +199,9 @@ export interface FileRouteTypes {
     | '/credentials'
     | '/links'
     | '/search'
+    | '/signed-out'
     | '/trash'
+    | '/admin/appearance'
     | '/admin/audit'
     | '/admin/collections'
     | '/admin/git'
@@ -196,7 +218,9 @@ export interface FileRouteTypes {
     | '/credentials'
     | '/links'
     | '/search'
+    | '/signed-out'
     | '/trash'
+    | '/admin/appearance'
     | '/admin/audit'
     | '/admin/collections'
     | '/admin/git'
@@ -214,7 +238,9 @@ export interface RootRouteChildren {
   CredentialsRoute: typeof CredentialsRoute
   LinksRoute: typeof LinksRoute
   SearchRoute: typeof SearchRoute
+  SignedOutRoute: typeof SignedOutRoute
   TrashRoute: typeof TrashRoute
+  AdminAppearanceRoute: typeof AdminAppearanceRoute
   AdminAuditRoute: typeof AdminAuditRoute
   AdminCollectionsRoute: typeof AdminCollectionsRoute
   AdminGitRoute: typeof AdminGitRoute
@@ -269,11 +295,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/signed-out': {
+      id: '/signed-out'
+      path: '/signed-out'
+      fullPath: '/signed-out'
+      preLoaderRoute: typeof SignedOutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/trash': {
       id: '/trash'
       path: '/trash'
       fullPath: '/trash'
       preLoaderRoute: typeof TrashRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/appearance': {
+      id: '/admin/appearance'
+      path: '/admin/appearance'
+      fullPath: '/admin/appearance'
+      preLoaderRoute: typeof AdminAppearanceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/audit': {
@@ -342,7 +382,9 @@ const rootRouteChildren: RootRouteChildren = {
   CredentialsRoute: CredentialsRoute,
   LinksRoute: LinksRoute,
   SearchRoute: SearchRoute,
+  SignedOutRoute: SignedOutRoute,
   TrashRoute: TrashRoute,
+  AdminAppearanceRoute: AdminAppearanceRoute,
   AdminAuditRoute: AdminAuditRoute,
   AdminCollectionsRoute: AdminCollectionsRoute,
   AdminGitRoute: AdminGitRoute,

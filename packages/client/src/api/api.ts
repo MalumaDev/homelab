@@ -36,6 +36,7 @@ import type { Density, Directory, Language, Me, Theme, Titles } from '@homelab/c
 import type { Hue, TagList } from '@homelab/contract/tags'
 import type { Icon } from '@homelab/contract/icons'
 import type { SettingsChange, SettingsView } from '@homelab/contract/settings'
+import type { Accents, Appearance } from '@homelab/contract/appearance'
 import type { ImportResult } from '@homelab/contract/archive'
 import type { Attachment } from '@homelab/contract/attachments'
 import type { Overlap } from '@homelab/contract/overlaps'
@@ -76,10 +77,12 @@ export class ApiError extends Error {
     this.violations = Array.isArray(violations)
       ? violations.map((item: unknown) => {
           const limit = field(item, 'limit')
+          const measured = field(item, 'measured')
           return {
             path: text(field(item, 'path')),
             code: text(field(item, 'code')),
             ...(typeof limit === 'number' ? { limit } : {}),
+            ...(typeof measured === 'number' ? { measured } : {}),
           }
         })
       : []
@@ -418,6 +421,15 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
     settings: async () => request<SettingsView>('GET', '/api/settings'),
     setSettings: async (settings: SettingsChange) =>
       request<undefined>('PUT', '/api/settings', settings),
+    // The system's name, accent colours and logo, read without a session (FR-G-16, FR-G-19); changed by administrators.
+    appearance: async () => request<Appearance>('GET', '/api/appearance'),
+    setSystemName: async (name: string) =>
+      request<undefined>('PUT', '/api/appearance/name', { name }),
+    setAccents: async (accents: Accents) =>
+      request<undefined>('PUT', '/api/appearance/accent', accents),
+    uploadLogo: async (file: File) =>
+      request<undefined>('PUT', '/api/appearance/logo', file, () => undefined),
+    removeLogo: async () => request<undefined>('DELETE', '/api/appearance/logo'),
     colourTag: async (name: string, hue: Hue) =>
       request<undefined>('PUT', `/api/tags/${id(name)}`, { hue }),
     revokeShare: async (shareId: string) =>

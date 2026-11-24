@@ -3,10 +3,10 @@ id: TASK-108.16
 title: >-
   Appearance on the server: accent colours checked for contrast, the system's
   name and logo
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-24 06:21'
-updated_date: '2026-11-24 13:40'
+updated_date: '2026-11-24 14:26'
 labels: []
 dependencies: []
 parent_task_id: TASK-108
