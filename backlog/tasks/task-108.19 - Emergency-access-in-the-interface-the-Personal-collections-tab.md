@@ -1,10 +1,10 @@
 ---
 id: TASK-108.19
 title: 'Emergency access in the interface: the Personal collections tab'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-24 06:21'
-updated_date: '2026-11-24 16:15'
+updated_date: '2026-11-24 17:12'
 labels: []
 dependencies: []
 parent_task_id: TASK-108

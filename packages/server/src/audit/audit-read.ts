@@ -46,6 +46,12 @@ const entries = async (
         .onRef('emergency_access.id', '=', 'audit.target_id')
         .on('audit.target_kind', '=', 'emergency'),
     )
+    // A personal collection given away, archived or restored, by its reason (FR-B-17).
+    .leftJoin('collection_changes', (join) =>
+      join
+        .onRef('collection_changes.id', '=', 'audit.target_id')
+        .on('audit.target_kind', '=', 'collection-change'),
+    )
     .select([
       'audit.id',
       'audit.at',
@@ -63,6 +69,7 @@ const entries = async (
             'collections.name',
             'named.display_name',
             'emergency_access.reason',
+            'collection_changes.reason',
           )
           .as('target_title'),
     ])

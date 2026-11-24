@@ -211,3 +211,36 @@ export const Emergency: Story = {
     await expect(items[1]).toHaveTextContent('Owner on leave, the payroll is due')
   },
 }
+
+export const GivenOrArchived: Story = {
+  name: 'AC-B-17-1 AC-B-17-2 an owner told their collection was given away, archived and restored, with the reason',
+  args: {
+    list: {
+      notifications: [
+        {
+          ...made('g3', 'collection-restored', false, 1, 'Needed again'),
+          about: { kind: 'collection', id: 'c1', title: 'Ada’s notes' },
+        },
+        {
+          ...made('g2', 'collection-archived', false, 2, 'Project over'),
+          about: { kind: 'collection', id: 'c1', title: 'Ada’s notes' },
+        },
+        {
+          ...made('g1', 'collection-given', false, 3, 'Ada left the team'),
+          about: { kind: 'collection', id: 'c1', title: 'Ada’s notes' },
+        },
+      ],
+      unread: 3,
+    },
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Notifications, 3 unread' }))
+    const panel = within(await screen.findByRole('dialog', { name: 'Notifications' }))
+    const items = panel.getAllByRole('listitem')
+    await expect(items[0]).toHaveTextContent('Grace Example restored Ada’s notes')
+    await expect(items[1]).toHaveTextContent('Grace Example archived Ada’s notes')
+    await expect(items[1]).toHaveTextContent('Project over')
+    await expect(items[2]).toHaveTextContent('Grace Example gave Ada’s notes to a new owner')
+    await expect(items[2]).toHaveTextContent('Ada left the team')
+  },
+}

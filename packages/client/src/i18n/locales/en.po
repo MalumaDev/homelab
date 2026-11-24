@@ -132,6 +132,10 @@ msgid "{who} approved making {link} shared"
 msgstr "{who} approved making {link} shared"
 
 #: src/views/notifications.tsx
+msgid "{who} archived {link}"
+msgstr "{who} archived {link}"
+
+#: src/views/notifications.tsx
 msgid "{who} asks for access to {link}"
 msgstr "{who} asks for access to {link}"
 
@@ -152,6 +156,10 @@ msgid "{who} declined making {link} shared"
 msgstr "{who} declined making {link} shared"
 
 #: src/views/notifications.tsx
+msgid "{who} gave {link} to a new owner"
+msgstr "{who} gave {link} to a new owner"
+
+#: src/views/notifications.tsx
 msgid "{who} made {link} shared"
 msgstr "{who} made {link} shared"
 
@@ -162,6 +170,10 @@ msgstr "{who} mentioned you in {link}"
 #: src/views/notifications.tsx
 msgid "{who} opened {link} through emergency access"
 msgstr "{who} opened {link} through emergency access"
+
+#: src/views/notifications.tsx
+msgid "{who} restored {link}"
+msgstr "{who} restored {link}"
 
 #: src/views/notifications.tsx
 msgid "{who} revoked a link of {link} through emergency access"
@@ -345,6 +357,14 @@ msgstr "Also here: {names}"
 msgid "An administrator also sees the folder, the credential and the last error."
 msgstr "An administrator also sees the folder, the credential and the last error."
 
+#: src/views/lifecycle.tsx
+msgid "An administrator archived them: you read them, no one changes them, and their links do not open until an administrator restores them."
+msgstr "An administrator archived them: you read them, no one changes them, and their links do not open until an administrator restores them."
+
+#: src/views/lifecycle.tsx
+msgid "An administrator archived this collection: everyone reads it, no one changes it, and its links do not open, until an administrator restores it."
+msgstr "An administrator archived this collection: everyone reads it, no one changes it, and its links do not open, until an administrator restores it."
+
 #: src/views/documents.tsx
 msgid "An empty document"
 msgstr "An empty document"
@@ -393,6 +413,19 @@ msgstr "Approved"
 msgid "Archive"
 msgstr "Archive"
 
+#: src/views/admin-personal.tsx
+msgid "Archive {askedName}"
+msgstr "Archive {askedName}"
+
+#: src/views/admin-personal.tsx
+msgid "Archive it"
+msgstr "Archive it"
+
+#: src/views/admin-personal.tsx
+msgid "Archive…"
+msgstr "Archive…"
+
+#: src/views/admin-personal.tsx
 #: src/views/search.tsx
 msgid "Archived"
 msgstr "Archived"
@@ -400,6 +433,10 @@ msgstr "Archived"
 #: src/views/audit.tsx
 msgid "Archived a document"
 msgstr "Archived a document"
+
+#: src/views/lifecycle.tsx
+msgid "Archived collections"
+msgstr "Archived collections"
 
 #: src/views/lifecycle.tsx
 msgid "Archived documents are hidden from the tree; they can be unarchived."
@@ -619,6 +656,10 @@ msgstr "Checking…"
 #: src/views/binding-form.tsx
 msgid "Choose a credential"
 msgstr "Choose a credential"
+
+#: src/views/admin-personal.tsx
+msgid "Choose a member"
+msgstr "Choose a member"
 
 #: src/views/admin-appearance.tsx
 msgid "Choose an image"
@@ -1002,11 +1043,14 @@ msgstr "Edit tags"
 msgid "Emergency access"
 msgstr "Emergency access"
 
-#. placeholder {0}: asking?.name ?? ''
 #. placeholder {0}: each.name
 #: src/views/admin-personal.tsx
 msgid "Emergency access to {0}"
 msgstr "Emergency access to {0}"
+
+#: src/views/admin-personal.tsx
+msgid "Emergency access to {askedName}"
+msgstr "Emergency access to {askedName}"
 
 #: src/views/admin-personal.tsx
 msgid "Emergency access to {name}, {owner}’s: read-only, {left, plural, one {# minute left} other {# minutes left}}."
@@ -1061,6 +1105,10 @@ msgstr "Every member"
 #: src/views/audit.tsx
 msgid "Every sign-in and every change: who did it, when, and how it ended. Entries cannot be changed."
 msgstr "Every sign-in and every change: who did it, when, and how it ended. Entries cannot be changed."
+
+#: src/views/admin-personal.tsx
+msgid "Everyone with access still reads it; no one changes it, it leaves every sidebar and its links stop working, until it is restored. {owner} is told, with the reason."
+msgstr "Everyone with access still reads it; no one changes it, it leaves every sidebar and its links stop working, until it is restored. {owner} is told, with the reason."
 
 #: src/views/archive.tsx
 msgid "Export"
@@ -1180,6 +1228,18 @@ msgstr "Git: details"
 #: src/views/git-binding.tsx
 msgid "Git: details, needs attention"
 msgstr "Git: details, needs attention"
+
+#: src/views/admin-personal.tsx
+msgid "Give {askedName} to another member"
+msgstr "Give {askedName} to another member"
+
+#: src/views/admin-personal.tsx
+msgid "Give it"
+msgstr "Give it"
+
+#: src/views/admin-personal.tsx
+msgid "Give to another member…"
+msgstr "Give to another member…"
 
 #: src/views/palette.tsx
 msgid "Go to home"
@@ -1362,6 +1422,10 @@ msgstr "Invite to {name}"
 #: src/views/audit.tsx
 msgid "Invited someone"
 msgstr "Invited someone"
+
+#: src/views/admin-personal.tsx
+msgid "It can be changed again and its links work again. {owner} is told, with the reason."
+msgstr "It can be changed again and its links work again. {owner} is told, with the reason."
 
 #: src/views/move-confirm.tsx
 msgid "It goes into another collection: the people who may read it can change."
@@ -1560,6 +1624,11 @@ msgstr "Members with access"
 msgid "More actions"
 msgstr "More actions"
 
+#. placeholder {0}: each.name
+#: src/views/admin-personal.tsx
+msgid "More for {0}"
+msgstr "More for {0}"
+
 #: src/views/editor/float-bar.tsx
 msgid "More formatting"
 msgstr "More formatting"
@@ -1651,6 +1720,10 @@ msgstr "New document in {askedTitle}"
 #: src/shell/sidebar-tree.tsx
 msgid "New document inside"
 msgstr "New document inside"
+
+#: src/views/admin-personal.tsx
+msgid "New owner"
+msgstr "New owner"
 
 #: src/views/templates.tsx
 msgid "New template"
@@ -2029,10 +2102,9 @@ msgstr "Reader"
 msgid "Readers read and comment; writers also create, edit, move and narrow documents; collection administrators also give these roles. Without a collection administrator, the system’s administrators are."
 msgstr "Readers read and comment; writers also create, edit, move and narrow documents; collection administrators also give these roles. Without a collection administrator, the system’s administrators are."
 
-#. placeholder {0}: asking?.owner.name ?? ''
 #: src/views/admin-personal.tsx
-msgid "Reason, told to {0}"
-msgstr "Reason, told to {0}"
+msgid "Reason, told to {owner}"
+msgstr "Reason, told to {owner}"
 
 #: src/views/sharing-requests.tsx
 msgid "Reason, told to {owner} (optional)"
@@ -2190,10 +2262,15 @@ msgstr "Resolve the overlap"
 msgid "Resolved by {resolver}"
 msgstr "Resolved by {resolver}"
 
+#: src/views/admin-personal.tsx
 #: src/views/history.tsx
 #: src/views/lifecycle.tsx
 msgid "Restore"
 msgstr "Restore"
+
+#: src/views/admin-personal.tsx
+msgid "Restore {askedName}"
+msgstr "Restore {askedName}"
 
 #: src/views/history.tsx
 msgid "Restore version {from}"
@@ -2202,6 +2279,10 @@ msgstr "Restore version {from}"
 #: src/views/history.tsx
 msgid "Restore version {from}? It is recorded as version {next}; every later version stays in the history."
 msgstr "Restore version {from}? It is recorded as version {next}; every later version stays in the history."
+
+#: src/views/admin-personal.tsx
+msgid "Restore…"
+msgstr "Restore…"
 
 #: src/views/audit.tsx
 msgid "Restored a document"
@@ -2845,6 +2926,10 @@ msgstr "you may not edit where it goes"
 #: src/views/access-screen.tsx
 msgid "You need access to this document"
 msgstr "You need access to this document"
+
+#: src/views/admin-personal.tsx
+msgid "You read nothing in it. It becomes the chosen member’s; {owner} and they are told, with the reason."
+msgstr "You read nothing in it. It becomes the chosen member’s; {owner} and they are told, with the reason."
 
 #: src/shell/access.tsx
 msgid "You will no longer see it. Its owner can invite you again."

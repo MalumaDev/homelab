@@ -449,6 +449,16 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
         'DELETE',
         `/api/admin/personal-collections/${id(collectionId)}/shares/${id(shareId)}`,
       ),
+    giveCollection: async (collectionId: string, to: string, reason: string) =>
+      request<undefined>('POST', `/api/admin/personal-collections/${id(collectionId)}/owner`, {
+        to,
+        reason,
+      }),
+    archiveCollection: async (collectionId: string, archived: boolean, reason: string) =>
+      request<undefined>('PUT', `/api/admin/personal-collections/${id(collectionId)}/archived`, {
+        archived,
+        reason,
+      }),
     colourTag: async (name: string, hue: Hue) =>
       request<undefined>('PUT', `/api/tags/${id(name)}`, { hue }),
     revokeShare: async (shareId: string) =>

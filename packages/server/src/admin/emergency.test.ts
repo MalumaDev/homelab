@@ -48,6 +48,7 @@ describe('emergency access', () => {
         owner: { id: await memberId('sub-reader'), name: 'Reader' },
         members: 1,
         emergency: null,
+        archived: false,
       },
     ])
     expect((await call(as('sub-admin'), 'GET', `/api/documents/${first}`)).statusCode).toBe(404)

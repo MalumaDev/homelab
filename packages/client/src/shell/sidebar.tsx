@@ -163,7 +163,7 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
     if (node.kind === 'collection') {
       const kind = collections.data?.collections.find((each) => each.id === node.id)?.kind
       const ids = (collections.data?.collections ?? [])
-        .filter((each) => each.kind === kind)
+        .filter((each) => each.kind === kind && !each.archived)
         .map((each) => each.id)
       const place = neighbour(ids, node.id, by)
       if (place !== undefined) order.mutate({ ids: [node.id], ...place })
@@ -238,8 +238,9 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
   const tree = (kind: Collection['kind'], label: string) => (
     <SidebarTree
       label={label}
+      // An archived collection is in no sidebar, only on the Archive page (FR-B-17).
       nodes={(collections.data?.collections ?? [])
-        .filter((each) => each.kind === kind)
+        .filter((each) => each.kind === kind && !each.archived)
         .map(collectionNode)}
       childrenOf={(id) => children.get(id)}
       expanded={expanded}

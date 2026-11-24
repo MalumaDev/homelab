@@ -85,6 +85,25 @@ const Sentence = ({
         {who} revoked a link of {link} through emergency access
       </Trans>
     )
+  // A personal collection given away, archived or restored by an administrator (FR-B-17).
+  if (notification.kind === 'collection-given')
+    return (
+      <Trans>
+        {who} gave {link} to a new owner
+      </Trans>
+    )
+  if (notification.kind === 'collection-archived')
+    return (
+      <Trans>
+        {who} archived {link}
+      </Trans>
+    )
+  if (notification.kind === 'collection-restored')
+    return (
+      <Trans>
+        {who} restored {link}
+      </Trans>
+    )
   if (notification.kind === 'comment')
     return (
       <Trans>

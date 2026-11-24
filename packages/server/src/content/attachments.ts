@@ -250,7 +250,13 @@ export const registerAttachments = (
         .where('revoked_at', 'is', null)
         .executeTakeFirst()
       const documentId = share?.document_id
-      if (documentId === undefined || (await placeOf(db, documentId))?.status === 'trashed')
+      const place = documentId === undefined ? undefined : await placeOf(db, documentId)
+      // Gone with a trashed document, and while its collection is archived (FR-B-17).
+      if (
+        documentId === undefined ||
+        place?.status === 'trashed' ||
+        place?.collection.archived === true
+      )
         throw httpError(404, 'no such attachment')
       const row = await db
         .selectFrom('attachments')

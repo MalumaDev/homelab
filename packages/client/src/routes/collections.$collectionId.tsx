@@ -14,6 +14,7 @@ import { CollectionAccess } from '../shell/access.tsx'
 import { settingsKey, useEmojiOn, useIconChoice } from '../shell/icon-choice.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { ArchiveActions } from '../views/archive.tsx'
+import { ArchivedCollectionNotice } from '../views/lifecycle.tsx'
 import { collectionTarget } from '../views/binding-data.ts'
 import { Documents, NewDocument } from '../views/documents.tsx'
 import { GitBindingMark } from '../shell/git-binding-mark.tsx'
@@ -75,6 +76,7 @@ const CollectionPage = () => {
       {documents.isPending || description.isPending ? <Loading /> : null}
       {documents.isError ? <ErrorNotice error={documents.error} /> : null}
       {describe.isError ? <ErrorNotice error={describe.error} /> : null}
+      {collection?.archived === true ? <ArchivedCollectionNotice /> : null}
       {/* Drawn once the description is known too: arriving later, it pushed down what is below, and a press
           begun on the import button ended elsewhere (task-106). */}
       {documents.data === undefined || description.isPending ? null : (

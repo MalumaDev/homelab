@@ -30,6 +30,8 @@ export interface Place {
     readonly kind: 'personal' | 'shared'
     readonly ownerId: string | null
     readonly grants: readonly Grant[]
+    // Archived by an administrator: read-only for everyone (FR-B-17).
+    readonly archived?: boolean
   }
   // From the top-level document down to the place itself; empty for the collection's top level.
   readonly documents: readonly { readonly grants: readonly Grant[] }[]
@@ -61,8 +63,13 @@ const granted = (who: Who, grants: readonly Grant[]): Rights => {
   return { read: edit || named(who, grants, 'read'), edit, administer: false }
 }
 
-// What a member may do at a collection's top level.
+// What a member may do at a collection's top level; in an archived one, read at most (FR-B-17).
 export const collectionRights = (who: Who, collection: Place['collection']): Rights => {
+  const rights = unarchived(who, collection)
+  return collection.archived === true ? { ...rights, edit: false, administer: false } : rights
+}
+
+const unarchived = (who: Who, collection: Place['collection']): Rights => {
   // A personal collection is its owner's, and whoever they invited; never an administrator's as such
   // (FR-B-16, FR-A-06, FR-A-19).
   if (collection.kind === 'personal') {
@@ -102,6 +109,8 @@ export const roleOf = (
   who: Who,
   collection: Place['collection'],
 ): 'owner' | 'admin' | 'writer' | 'reader' => {
+  // Archived, everyone reads it only (FR-B-17).
+  if (collection.archived === true) return 'reader'
   if (collection.kind === 'personal' && collection.ownerId === who.id) return 'owner'
   const rights = collectionRights(who, collection)
   if (rights.administer) return 'admin'

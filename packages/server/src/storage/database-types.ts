@@ -51,6 +51,15 @@ export interface AuditPurge {
   id: Generated<number | null>;
 }
 
+export interface CollectionChanges {
+  action: string;
+  at: string;
+  collection_id: string;
+  id: string;
+  member_id: string;
+  reason: string;
+}
+
 export interface CollectionOrder {
   collection_id: string;
   member_id: string;
@@ -58,6 +67,7 @@ export interface CollectionOrder {
 }
 
 export interface Collections {
+  archived_at: string | null;
   created_at: string;
   description: string | null;
   git_folder: Generated<string>;
@@ -395,6 +405,7 @@ export interface DB {
   attachments: Attachments;
   audit: Audit;
   audit_purge: AuditPurge;
+  collection_changes: CollectionChanges;
   collection_order: CollectionOrder;
   collections: Collections;
   comment_reactions: CommentReactions;
