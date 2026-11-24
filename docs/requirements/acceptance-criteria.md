@@ -255,6 +255,11 @@ not from whoever runs the server.
 gives no reason, then it is refused; when they give it to another member with a reason, then that member owns it, the administrator has
 read none of its documents, the action is audited with its reason, and both members are notified.
 
+**AC-B-17-2 (FR-B-17)** Given a personal collection with a share link, when an administrator archives it with a reason,
+then it is in no sidebar, its owner reads it from their Archive page and cannot change it, and the link no longer
+opens; when an administrator restores it with a reason, then its owner changes it again; both actions are audited with
+their reasons and the owner is notified of each.
+
 **AC-B-21-1 (FR-B-21)** Given a personal collection, when a member who is not its owner asks to make it
 shared, then it is refused; when its owner asks, then every administrator is told, and until one
 answers the collection stays personal and no administrator reads it.
@@ -714,6 +719,9 @@ neither of them ever sees its value.
 
 **AC-G-19-1 (FR-G-19)** Given an administrator who sets the name "Example Co" and a logo, when any member
 opens the system, or anyone opens a public link, then they see that name and logo instead of homelab.
+
+**AC-G-19-2 (FR-G-19)** Given an administrator who sets an SVG logo, a PNG over 1 MB, a file named .png that is not an
+image, or a name of 41 characters, then each is refused, saying why, and the name and logo in use stay.
 
 **AC-G-14-1 (FR-G-14)** Given a read-only token, when an agent asks the MCP server for its tools, then
 only reading tools are offered, each with a description and its inputs; given a read-and-write token,

@@ -3,9 +3,10 @@ id: TASK-108.13
 title: >-
   S9b requirements changed first: a personal collection archived read-only, the
   name and logo where the system draws, the logo's formats
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-24 06:21'
+updated_date: '2026-11-24 07:23'
 labels: []
 dependencies: []
 parent_task_id: TASK-108
