@@ -8,7 +8,9 @@ import { buildApp } from '../packages/server/src/app.ts'
 import { loadConfig } from '../packages/server/src/config/config.ts'
 import { migrate, openDatabase } from '../packages/server/src/storage/database.ts'
 import { migrations } from '../packages/server/src/storage/migrations/index.ts'
+import { serveGitHost } from '../packages/server/src/test/git-https.ts'
 import { developmentAccounts, startProvider } from '../packages/server/src/test/oidc-provider.ts'
+import { hostPort, hostToken } from './git-host.ts'
 
 export const appPort = 8180
 const idpPort = 9180
@@ -40,6 +42,12 @@ const config = loadConfig(
     HOMELAB_COLLAB_RATE: '10000',
   },
   (path) => readFileSync(path, 'utf8'),
+)
+// The test git host, over HTTPS, its certificate trusted by this process's git alone (S9a's exit).
+await serveGitHost(
+  hostToken,
+  process.env['E2E_HOST_DIR'] ?? mkdtempSync(join(tmpdir(), 'homelab-e2e-host-')),
+  hostPort,
 )
 const db = openDatabase(join(dataDir, 'homelab.db'))
 await migrate(db, migrations)

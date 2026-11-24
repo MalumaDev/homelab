@@ -14,6 +14,7 @@ import { CollectionAccess } from '../shell/access.tsx'
 import { settingsKey, useEmojiOn, useIconChoice } from '../shell/icon-choice.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { ArchiveActions } from '../views/archive.tsx'
+import { collectionTarget } from '../views/binding-data.ts'
 import { Documents, NewDocument } from '../views/documents.tsx'
 import { GitBindingMark } from '../shell/git-binding-mark.tsx'
 import { Templates } from '../views/templates.tsx'
@@ -87,7 +88,7 @@ const CollectionPage = () => {
                 storage: collection.storage,
                 gitMark: (
                   <GitBindingMark
-                    collectionId={collectionId}
+                    target={collectionTarget(collectionId)}
                     name={collection.name}
                     mayBind={
                       collection.kind === 'personal'

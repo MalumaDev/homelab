@@ -22,6 +22,8 @@ export const developmentAccounts: ReadonlyMap<string, Account> = new Map([
   // An administrator with many collections of her own, for the long-page test alone (task-89), so that no other
   // test's pages grow with them.
   ['ivy', { name: 'Ivy Example', email: 'ivy@example.test', groups: ['kb-admins'] }],
+  // A reader in Italian for S9a's exit alone (e2e/s9a-exit.spec.ts), her language changing no other test.
+  ['nina', { name: 'Nina Example', email: 'nina@example.test', groups: ['staff'] }],
 ])
 
 export const clientId = 'homelab'

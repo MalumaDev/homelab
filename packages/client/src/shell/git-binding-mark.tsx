@@ -1,19 +1,20 @@
-// A git collection's mark on its page (FR-B-02, FR-G-17): bound, its details and "Check for updates now", and for
-// whoever may change the binding its settings; not bound, the plain mark, and "Connect to git…" for whoever may
-// bind it (FR-G-01): the system's administrators for a shared collection, its owner for a personal one.
-// A container.
+// A bound part's mark on its page (FR-B-02, FR-G-17), a git collection's or a database collection's subtree's on its
+// bound document: bound, its details and "Check for updates now", and for whoever may change the binding its
+// settings; not bound, a git collection's plain mark, and "Connect to git…" for whoever may bind it (FR-G-01): the
+// system's administrators for a shared collection, its owner for a personal one. A container.
 import type { BindingChange } from '@homelab/contract/bindings'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Button } from 'react-aria-components'
-import { ApiError } from '../api/api.ts'
+import { ApiError, type BindingTarget } from '../api/api.ts'
 import { api } from '../api/client.ts'
 import { GitMark } from '../ui/git-mark.tsx'
 import { secondary } from '../ui/styles.ts'
 import { bindingKeyOf, changeOf, hookAddress } from '../views/binding-data.ts'
 import { BindingForm } from '../views/binding-form.tsx'
 import { credentialsKey } from '../views/credentials-data.ts'
+import { listKeyOf } from './tree-data.ts'
 import { GitBinding } from '../views/git-binding.tsx'
 
 // A check's outcomes, by name: words the view says, not these.
@@ -23,20 +24,20 @@ const checkedOutcome = 'checked'
 const failedOutcome = 'failed'
 
 export const GitBindingMark = ({
-  collectionId,
+  target,
   name,
   mayBind,
 }: {
-  readonly collectionId: string
+  readonly target: BindingTarget
   readonly name: string
   readonly mayBind: boolean
 }) => {
   const { t } = useLingui()
   const queryClient = useQueryClient()
-  const bindingKey = bindingKeyOf(collectionId)
+  const bindingKey = bindingKeyOf(target.id)
   const binding = useQuery({
     queryKey: bindingKey,
-    queryFn: async () => api.binding(collectionId),
+    queryFn: async () => api.binding(target),
     retry: false,
   })
   const [editing, setEditing] = useState(false)
@@ -50,10 +51,13 @@ export const GitBindingMark = ({
   const [made, setMade] = useState<{ hookAddress: string; hookSecret: string }>()
   const changed = async () => {
     await queryClient.invalidateQueries({ queryKey: bindingKey })
-    await queryClient.invalidateQueries({ queryKey: ['documents', collectionId] })
+    // The documents brought in, under the collection or the bound document.
+    await queryClient.invalidateQueries({
+      queryKey: listKeyOf(target.id, target.kind === 'collections'),
+    })
   }
   const check = useMutation({
-    mutationFn: async () => api.checkBinding(collectionId),
+    mutationFn: async () => api.checkBinding(target),
     onSuccess: async () => {
       setOutcome(checkedOutcome)
       await changed()
@@ -68,7 +72,7 @@ export const GitBindingMark = ({
   const bound = binding.data !== undefined
   const save = useMutation({
     mutationFn: async (change: BindingChange) =>
-      bound ? api.changeBinding(collectionId, change) : api.bind(collectionId, change),
+      bound ? api.changeBinding(target, change) : api.bind(target, change),
     onSuccess: async (answer) => {
       if (answer !== undefined)
         setMade({
@@ -80,7 +84,7 @@ export const GitBindingMark = ({
     },
   })
   const unbind = useMutation({
-    mutationFn: async () => api.unbind(collectionId),
+    mutationFn: async () => api.unbind(target),
     onSuccess: async () => {
       setEditing(false)
       await changed()
@@ -138,7 +142,7 @@ export const GitBindingMark = ({
   if (binding.data === undefined)
     return (
       <>
-        <GitMark />
+        {target.kind === 'collections' ? <GitMark /> : null}
         {mayBind && binding.isError ? (
           <Button
             className={secondary}

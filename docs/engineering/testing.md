@@ -69,7 +69,7 @@ detail) says the behaviour only. A test verifies at most one criterion; a criter
   ("Saved" from the change before): the page or the file read again until it holds the change (L-020).
 - A document's text is read without the other people's cursors and names the editor draws among it.
 - An end-to-end test that leaves state other tests would meet (many collections, a language) signs in with an
-  account of its own (`developmentAccounts`: Carla, Ivy); the shared accounts' pages stay as every test
+  account of its own (`developmentAccounts`: Carla, Ivy, Nina); the shared accounts' pages stay as every test
   expects them (S3b step 12).
 - The six browsers run at once against one server, signed in as the same members: what one run does to a member
   (a notification marked read, the bell's count) another sees. A test names what it made with its project and the
