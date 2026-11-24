@@ -85,6 +85,7 @@ export const registerContent = (
                   storage: row.storage === 'git' ? ('git' as const) : ('database' as const),
                   role: roleOf(member, place),
                   icon: iconOf(row.icon),
+                  archived: row.archived_at !== null,
                 },
               ]
         }),
@@ -174,6 +175,7 @@ export const registerContent = (
         storage,
         role: kind === 'personal' ? 'owner' : 'admin',
         icon: null,
+        archived: false,
       })
     },
   )

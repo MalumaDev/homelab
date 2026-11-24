@@ -116,6 +116,7 @@ export const placesOf = async (
       'collections.id as collection',
       'collections.kind',
       'collections.owner_id',
+      'collections.archived_at',
     ])
     .orderBy('chain.start')
     .orderBy('chain.depth', 'desc')
@@ -156,6 +157,7 @@ export const placesOf = async (
         id: first.collection,
         kind: first.kind === 'personal' ? 'personal' : 'shared',
         ownerId: first.owner_id,
+        archived: first.archived_at !== null,
         grants:
           first.kind === 'personal'
             ? (invited.get(first.collection) ?? [])
@@ -191,6 +193,7 @@ export const collectionOf = async (
     .select([
       'collections.kind',
       'collections.owner_id',
+      'collections.archived_at',
       'permissions.right',
       'permissions.subject_kind',
       'permissions.subject',
@@ -204,6 +207,7 @@ export const collectionOf = async (
       id: collectionId,
       kind: 'personal',
       ownerId: first.owner_id,
+      archived: first.archived_at !== null,
       grants: await invitationGrants(db, collectionId),
     }
   }
@@ -238,6 +242,7 @@ export const readableCollections = async (db: Kysely<DB>, who: Who) =>
       'collections.kind',
       'collections.storage',
       'collections.icon',
+      'collections.archived_at',
     ])
     .where((w) =>
       w.or([

@@ -207,6 +207,9 @@ export const registerShares = (
           'documents.body',
           'documents.content',
         ])
+        // An archived collection's links stop working, until it is restored (FR-B-17).
+        .innerJoin('collections', 'collections.id', 'documents.collection_id')
+        .where('collections.archived_at', 'is', null)
         .where('shares.token', '=', request.params.token)
         .where('shares.revoked_at', 'is', null)
         .executeTakeFirst()

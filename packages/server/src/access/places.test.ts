@@ -76,6 +76,7 @@ describe('loading a place from the database', () => {
       id: 'c1',
       kind: 'shared',
       ownerId: null,
+      archived: false,
       grants: [{ right: 'read', subject: { kind: 'everyone' } }],
     })
     expect(place?.documents).toEqual([

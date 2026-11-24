@@ -6,6 +6,7 @@ import { Archive, RotateCcw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button, Link } from 'react-aria-components'
 import { action, danger, secondary } from '../ui/styles.ts'
+import { collectionHref } from './binding-data.ts'
 import { documentHref, shortDate } from './sharing-data.ts'
 import { EmojiText } from '../ui/emoji-text.tsx'
 
@@ -99,13 +100,28 @@ export const StatusNotice = ({ status, own, editable, onRestore, onDelete }: Sta
   )
 }
 
+// A personal collection an administrator archived (FR-B-17): read only, by everyone, until restored.
+export const ArchivedCollectionNotice = () => (
+  <div className="my-3 flex gap-3 rounded-panel border border-line bg-sunken p-3 text-[14px]">
+    <Archive size={18} aria-hidden className="mt-0.5 shrink-0 text-muted" />
+    <p className="m-0">
+      <Trans>
+        An administrator archived this collection: everyone reads it, no one changes it, and its
+        links do not open, until an administrator restores it.
+      </Trans>
+    </p>
+  </div>
+)
+
 interface StatusListProps {
   readonly status: 'archived' | 'trashed'
   readonly documents: readonly Readonly<Listed['documents'][number]>[]
+  // Personal collections an administrator archived, read-only until restored (FR-B-17).
+  readonly collections?: readonly { readonly id: string; readonly name: string }[]
 }
 
 // The archived or trashed documents a member may read, each the one moved there (FR-B-07).
-export const StatusList = ({ status, documents }: StatusListProps) => {
+export const StatusList = ({ status, documents, collections = [] }: StatusListProps) => {
   const { i18n } = useLingui()
   const trashed = status === 'trashed'
   return (
@@ -118,7 +134,32 @@ export const StatusList = ({ status, documents }: StatusListProps) => {
           <Trans>Archived documents are hidden from the tree; they can be unarchived.</Trans>
         )}
       </p>
-      {documents.length === 0 ? (
+      {collections.length === 0 ? null : (
+        <section aria-labelledby="archived-collections" className="grid gap-2">
+          <h2 id="archived-collections" className="m-0 text-[15px]">
+            <Trans>Archived collections</Trans>
+          </h2>
+          <p className="m-0 text-[14px] text-muted">
+            <Trans>
+              An administrator archived them: you read them, no one changes them, and their links do
+              not open until an administrator restores them.
+            </Trans>
+          </p>
+          <ul className="grid divide-y divide-line rounded-panel border border-line">
+            {collections.map((collection) => (
+              <li key={collection.id} className="px-3 py-2">
+                <Link
+                  href={collectionHref(collection.id)}
+                  className="font-semibold hover:underline"
+                >
+                  <EmojiText text={collection.name} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {documents.length === 0 && collections.length > 0 ? null : documents.length === 0 ? (
         <p className="text-muted">
           {trashed ? <Trans>The trash is empty.</Trans> : <Trans>Nothing is archived.</Trans>}
         </p>

@@ -22,6 +22,8 @@ export const collection = z.object({
   role: z.enum(['owner', 'admin', 'writer', 'reader']),
   // Its icon, or none for the default (FR-B-20).
   icon: icon.nullable(),
+  // Archived by an administrator (FR-B-17): read-only, on the Archive page, in no sidebar.
+  archived: z.boolean(),
 })
 
 // Who a role or a permission names (FR-A-07, FR-A-08).

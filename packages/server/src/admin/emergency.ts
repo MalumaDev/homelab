@@ -3,17 +3,20 @@
 // the configured time (`HOMELAB_EMERGENCY_MINUTES`); the start audited with its reason, the owner told. While it lasts
 // the collection's share links are listed and may be revoked, audited and the owner told. Reading itself goes through
 // the usual routes: the member's emergency access is a right of `access/rights.ts`, every document opened audited by
-// `content`.
+// `content`. A personal collection is also given to another member, archived and restored here, with a reason, nothing
+// in it read (FR-B-17).
 import { randomUUID } from 'node:crypto'
 import {
+  archivedChange,
   emergencyStart,
   emergencyWindow,
+  newOwner,
   personalCollections,
 } from '@homelab/contract/admin-emergency'
 import { errorResponse } from '@homelab/contract/errors'
 import { shareList } from '@homelab/contract/shares'
 import type { FastifyRequest } from 'fastify'
-import type { Kysely } from 'kysely'
+import type { Kysely, Transaction } from 'kysely'
 import { z } from 'zod'
 import { collectionOf } from '../access/places.ts'
 import { collectionRights } from '../access/rights.ts'
@@ -72,6 +75,7 @@ export const registerEmergency = (
           'collections.name',
           'members.id as owner',
           'members.display_name',
+          'collections.archived_at',
         ])
         .where('collections.kind', '=', 'personal')
         .orderBy('collections.name')
@@ -91,6 +95,7 @@ export const registerEmergency = (
           members: everyone.filter((who) => collectionRights(who, collection).read).length,
           emergency:
             window === undefined ? null : { startedAt: window.started_at, endsAt: window.ends_at },
+          archived: row.archived_at !== null,
         })
       }
       return { collections, minutes }
@@ -252,6 +257,120 @@ export const registerEmergency = (
         { kind: 'collection', id: request.params.id },
         member.id,
         null,
+        [collection.ownerId],
+      )
+      return reply.code(204).send(null)
+    },
+  )
+
+  // A change by an administrator, with its reason, in one transaction with its audit entry (FR-B-17).
+  const changed = async (
+    member: Member,
+    collectionId: string,
+    action: 'give' | 'archive' | 'restore',
+    reason: string,
+    apply: (trx: Transaction<DB>) => Promise<unknown>,
+  ) => {
+    const id = randomUUID()
+    await withAudit(
+      db,
+      async (trx) => {
+        await trx
+          .insertInto('collection_changes')
+          .values({
+            id,
+            collection_id: collectionId,
+            member_id: member.id,
+            action,
+            reason,
+            at: now().toISOString(),
+          })
+          .execute()
+        await apply(trx)
+      },
+      () => ({
+        actor: { member: member.id },
+        action: `collection.${action}`,
+        target: { kind: 'collection-change', id },
+        outcome: 'done',
+      }),
+      now,
+    )
+  }
+
+  // Given to another member, never the administrator themselves; the owner and the new owner told (AC-B-17-1).
+  app.post(
+    '/api/admin/personal-collections/:id/owner',
+    {
+      schema: {
+        params: byId,
+        body: newOwner,
+        response: { 204: z.null(), default: errorResponse },
+      },
+    },
+    async (request, reply) => {
+      const member = await admin(request)
+      const collection = await personal(request.params.id)
+      const { to, reason } = request.body
+      if (to === member.id) throw httpError(400, 'an administrator never gives one to themselves')
+      if (to === collection.ownerId) throw httpError(400, 'it is already theirs')
+      const found = await db
+        .selectFrom('members')
+        .select('id')
+        .where('id', '=', to)
+        .executeTakeFirst()
+      if (found === undefined) throw httpError(404, 'no such member')
+      await changed(member, request.params.id, 'give', reason, async (trx) =>
+        trx
+          .updateTable('collections')
+          .set({ owner_id: to })
+          .where('id', '=', request.params.id)
+          .execute(),
+      )
+      await notifier.send(
+        'collection-given',
+        { kind: 'collection', id: request.params.id },
+        member.id,
+        reason,
+        [collection.ownerId, to],
+      )
+      return reply.code(204).send(null)
+    },
+  )
+
+  // Archived, read-only for everyone and in no sidebar, or restored; the owner told (AC-B-17-2).
+  app.put(
+    '/api/admin/personal-collections/:id/archived',
+    {
+      schema: {
+        params: byId,
+        body: archivedChange,
+        response: { 204: z.null(), default: errorResponse },
+      },
+    },
+    async (request, reply) => {
+      const member = await admin(request)
+      const collection = await personal(request.params.id)
+      const { archived, reason } = request.body
+      if ((collection.archived === true) === archived)
+        throw httpError(409, archived ? 'already archived' : 'not archived')
+      await changed(
+        member,
+        request.params.id,
+        archived ? 'archive' : 'restore',
+        reason,
+        async (trx) =>
+          trx
+            .updateTable('collections')
+            .set({ archived_at: archived ? now().toISOString() : null })
+            .where('id', '=', request.params.id)
+            .execute(),
+      )
+      await notifier.send(
+        archived ? 'collection-archived' : 'collection-restored',
+        { kind: 'collection', id: request.params.id },
+        member.id,
+        reason,
         [collection.ownerId],
       )
       return reply.code(204).send(null)

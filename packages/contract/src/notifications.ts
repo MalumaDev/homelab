@@ -18,6 +18,11 @@ export const notificationKind = z.enum([
   // FR-A-18); told to its owner.
   'emergency-access',
   'emergency-revoke',
+  // A personal collection given to another member, archived or restored by an administrator, with the reason
+  // (FR-B-17); told to its owner, and when given to the new owner too.
+  'collection-given',
+  'collection-archived',
+  'collection-restored',
 ])
 
 // What a notification is about: a document, or a collection (FR-E-08).

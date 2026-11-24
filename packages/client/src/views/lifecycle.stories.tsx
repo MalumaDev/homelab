@@ -2,7 +2,7 @@
 // prototype; each story is also a test, with axe (decision-18).
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent, within } from 'storybook/test'
-import { StatusList, StatusNotice } from './lifecycle.tsx'
+import { ArchivedCollectionNotice, StatusList, StatusNotice } from './lifecycle.tsx'
 
 const meta = {
   component: StatusNotice,
@@ -91,5 +91,27 @@ export const EmptyArchive: StoryObj<typeof StatusList> = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { name: 'Archive' })).toBeVisible()
     await expect(canvas.getByText('Nothing is archived.')).toBeVisible()
+  },
+}
+
+export const ArchivedCollections: StoryObj<typeof StatusList> = {
+  name: 'AC-B-17-2 an archived personal collection on the Archive page',
+  render: (args) => <StatusList {...args} />,
+  args: { status: 'archived', documents: [], collections: [{ id: 'c-notes', name: 'Notes' }] },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('heading', { name: 'Archived collections' })).toBeVisible()
+    await expect(canvas.getByRole('link', { name: 'Notes' })).toHaveAttribute(
+      'href',
+      '/collections/c-notes',
+    )
+    await expect(canvas.queryByText('Nothing is archived.')).toBeNull()
+  },
+}
+
+export const ArchivedCollection: StoryObj<typeof ArchivedCollectionNotice> = {
+  name: 'AC-B-17-2 an archived collection says it is read-only',
+  render: () => <ArchivedCollectionNotice />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/no one changes it/)).toBeVisible()
   },
 }

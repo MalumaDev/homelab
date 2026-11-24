@@ -1,16 +1,56 @@
 // The administration's Personal collections page (FR-A-20, FR-A-18): each collection with its owner, name and number
 // of members with access, nothing more; opened only through emergency access, its reason asked and its time said;
 // while it lasts, the time left, the way in, "End now" and the collection's links in a section of their own, each
-// revocable. A view.
+// revocable. Each is also given to another member, or archived and restored, with a reason, nothing in it read
+// (FR-B-17). A view.
 import type { PersonalCollection } from '@homelab/contract/admin-emergency'
 import type { ShareList } from '@homelab/contract/shares'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
-import { ShieldAlert, Lock } from 'lucide-react'
+import {
+  Archive,
+  ChevronDown,
+  Ellipsis,
+  Lock,
+  RotateCcw,
+  ShieldAlert,
+  UserRound,
+} from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { Button, Form, Label, Link, TextArea, TextField } from 'react-aria-components'
-import { danger, primary, secondary, tableCell, tableHead, textArea } from '../ui/styles.ts'
+import {
+  Button,
+  Form,
+  Label,
+  Link,
+  ListBox,
+  ListBoxItem,
+  Menu,
+  MenuItem,
+  MenuTrigger,
+  Popover,
+  Select,
+  SelectValue,
+  TextArea,
+  TextField,
+} from 'react-aria-components'
+import {
+  control,
+  danger,
+  iconButton,
+  menuItem,
+  primary,
+  secondary,
+  tableCell,
+  tableHead,
+  textArea,
+} from '../ui/styles.ts'
 import { AccessDialog } from './access/access-dialogs.tsx'
-import { inEmergency, minutesLeft } from './admin-personal-data.ts'
+import {
+  emergencyAction,
+  inEmergency,
+  isPersonalAction,
+  minutesLeft,
+  type PersonalAction,
+} from './admin-personal-data.ts'
 import { collectionHref } from './binding-data.ts'
 import { shortDate } from './sharing-data.ts'
 
@@ -23,6 +63,10 @@ export interface AdminPersonalProps {
   readonly onEnd: (collection: PersonalCollection) => void
   // Each collection in emergency access's links section, by its identifier, from the container.
   readonly links: Readonly<Record<string, ReactNode>>
+  // Who a collection may be given to: every member but the administrator.
+  readonly members: readonly { readonly id: string; readonly name: string }[]
+  readonly onGive: (collection: PersonalCollection, to: string, reason: string) => void
+  readonly onArchive: (collection: PersonalCollection, archived: boolean, reason: string) => void
 }
 
 export const AdminPersonal = ({
@@ -32,11 +76,66 @@ export const AdminPersonal = ({
   onStart,
   onEnd,
   links,
+  members,
+  onGive,
+  onArchive,
 }: AdminPersonalProps) => {
   const { t } = useLingui()
-  const [asking, setAsking] = useState<PersonalCollection>()
+  const [asking, setAsking] = useState<{
+    readonly collection: PersonalCollection
+    readonly action: PersonalAction
+  }>()
   const [reason, setReason] = useState('')
+  const [to, setTo] = useState('')
   const open = collections.filter((each) => inEmergency(each, now))
+  const ask = (collection: PersonalCollection, action: PersonalAction) => {
+    setReason('')
+    setTo('')
+    setAsking({ collection, action })
+  }
+  const asked = asking?.collection
+  const askedName = asked?.name ?? ''
+  const owner = asked?.owner.name ?? ''
+  const action = asking?.action
+  const ready = reason.trim() !== '' && (action !== 'give' || to !== '')
+  const headings: Record<PersonalAction, string> = {
+    emergency: t`Emergency access to ${askedName}`,
+    give: t`Give ${askedName} to another member`,
+    archive: t`Archive ${askedName}`,
+    restore: t`Restore ${askedName}`,
+  }
+  const submits: Record<PersonalAction, ReactNode> = {
+    emergency: <Trans>Start emergency access</Trans>,
+    give: <Trans>Give it</Trans>,
+    archive: <Trans>Archive it</Trans>,
+    restore: <Trans>Restore</Trans>,
+  }
+  const explained: Record<PersonalAction, ReactNode> = {
+    emergency: (
+      <Trans>
+        You will read it, and change nothing, for{' '}
+        <Plural value={minutes} one="# minute" other="# minutes" />. Its owner is told, with the
+        reason; every document you open is audited.
+      </Trans>
+    ),
+    give: (
+      <Trans>
+        You read nothing in it. It becomes the chosen member’s; {owner} and they are told, with the
+        reason.
+      </Trans>
+    ),
+    archive: (
+      <Trans>
+        Everyone with access still reads it; no one changes it, it leaves every sidebar and its
+        links stop working, until it is restored. {owner} is told, with the reason.
+      </Trans>
+    ),
+    restore: (
+      <Trans>
+        It can be changed again and its links work again. {owner} is told, with the reason.
+      </Trans>
+    ),
+  }
   return (
     <section className="grid gap-5">
       <header className="grid gap-1">
@@ -78,27 +177,65 @@ export const AdminPersonal = ({
           <tbody>
             {collections.map((each) => (
               <tr key={each.id}>
-                <td className={tableCell}>{each.name}</td>
+                <td className={tableCell}>
+                  {each.name}
+                  {each.archived ? (
+                    <span className="ml-2 text-[13px] text-muted">
+                      <Trans>Archived</Trans>
+                    </span>
+                  ) : null}
+                </td>
                 <td className={tableCell}>{each.owner.name}</td>
                 <td className={tableCell}>{each.members}</td>
                 <td className={`${tableCell} text-end`}>
-                  {inEmergency(each, now) ? (
-                    <span className="text-[13px] text-muted">
-                      <Trans>In emergency access</Trans>
-                    </span>
-                  ) : (
-                    <Button
-                      onPress={() => {
-                        setReason('')
-                        setAsking(each)
-                      }}
-                      aria-label={t`Emergency access to ${each.name}`}
-                      className={`inline-flex items-center gap-1.5 whitespace-nowrap ${secondary}`}
-                    >
-                      <ShieldAlert size={16} aria-hidden />
-                      <Trans>Emergency access…</Trans>
-                    </Button>
-                  )}
+                  <div className="inline-flex items-center gap-2">
+                    {inEmergency(each, now) ? (
+                      <span className="text-[13px] text-muted">
+                        <Trans>In emergency access</Trans>
+                      </span>
+                    ) : (
+                      <Button
+                        onPress={() => {
+                          ask(each, emergencyAction)
+                        }}
+                        aria-label={t`Emergency access to ${each.name}`}
+                        className={`inline-flex items-center gap-1.5 whitespace-nowrap ${secondary}`}
+                      >
+                        <ShieldAlert size={16} aria-hidden />
+                        <Trans>Emergency access…</Trans>
+                      </Button>
+                    )}
+                    <MenuTrigger>
+                      <Button aria-label={t`More for ${each.name}`} className={iconButton}>
+                        <Ellipsis size={16} aria-hidden />
+                      </Button>
+                      <Popover className="rounded-panel border border-line bg-raised p-1 shadow-raise">
+                        <Menu
+                          aria-label={t`More for ${each.name}`}
+                          onAction={(key) => {
+                            if (isPersonalAction(key)) ask(each, key)
+                          }}
+                          className="grid min-w-52 text-[14px] outline-none"
+                        >
+                          <MenuItem id="give" className={`gap-2 ${menuItem}`}>
+                            <UserRound size={16} aria-hidden />
+                            <Trans>Give to another member…</Trans>
+                          </MenuItem>
+                          {each.archived ? (
+                            <MenuItem id="restore" className={`gap-2 ${menuItem}`}>
+                              <RotateCcw size={16} aria-hidden />
+                              <Trans>Restore…</Trans>
+                            </MenuItem>
+                          ) : (
+                            <MenuItem id="archive" className={`gap-2 ${menuItem}`}>
+                              <Archive size={16} aria-hidden />
+                              <Trans>Archive…</Trans>
+                            </MenuItem>
+                          )}
+                        </Menu>
+                      </Popover>
+                    </MenuTrigger>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -121,7 +258,7 @@ export const AdminPersonal = ({
         </section>
       ))}
       <AccessDialog
-        heading={t`Emergency access to ${asking?.name ?? ''}`}
+        heading={action === undefined ? '' : headings[action]}
         isOpen={asking !== undefined}
         onClose={() => {
           setAsking(undefined)
@@ -131,17 +268,52 @@ export const AdminPersonal = ({
           className="grid gap-3"
           onSubmit={(event) => {
             event.preventDefault()
-            if (asking !== undefined && reason.trim() !== '') onStart(asking, reason.trim())
+            const why = reason.trim()
+            if (asked !== undefined && ready) {
+              if (action === 'emergency') onStart(asked, why)
+              if (action === 'give') onGive(asked, to, why)
+              if (action === 'archive' || action === 'restore')
+                onArchive(asked, action === 'archive', why)
+            }
             setAsking(undefined)
           }}
         >
-          <p className="m-0 text-[14px]">
-            <Trans>
-              You will read it, and change nothing, for{' '}
-              <Plural value={minutes} one="# minute" other="# minutes" />. Its owner is told, with
-              the reason; every document you open is audited.
-            </Trans>
-          </p>
+          <p className="m-0 text-[14px]">{action === undefined ? null : explained[action]}</p>
+          {action === 'give' ? (
+            <Select
+              value={to === '' ? null : to}
+              onChange={(key) => {
+                setTo(typeof key === 'string' ? key : '')
+              }}
+              placeholder={t`Choose a member`}
+              isRequired
+              className="grid gap-1"
+            >
+              <Label className="text-[13px] font-semibold">
+                <Trans>New owner</Trans>
+              </Label>
+              <Button className={`${control} flex items-center justify-between gap-2 text-left`}>
+                <SelectValue />
+                <ChevronDown size={16} aria-hidden />
+              </Button>
+              <Popover className="min-w-64 rounded-panel border border-line bg-raised p-1 shadow-raise">
+                <ListBox className="max-h-64 overflow-auto text-[14px] outline-none">
+                  {members
+                    .filter((member) => member.id !== asked?.owner.id)
+                    .map((member) => (
+                      <ListBoxItem
+                        key={member.id}
+                        id={member.id}
+                        textValue={member.name}
+                        className={menuItem}
+                      >
+                        {member.name}
+                      </ListBoxItem>
+                    ))}
+                </ListBox>
+              </Popover>
+            </Select>
+          ) : null}
           <TextField
             value={reason}
             onChange={setReason}
@@ -150,7 +322,7 @@ export const AdminPersonal = ({
             className="grid gap-1"
           >
             <Label className="text-[13px] font-semibold">
-              <Trans>Reason, told to {asking?.owner.name ?? ''}</Trans>
+              <Trans>Reason, told to {owner}</Trans>
             </Label>
             <TextArea rows={3} className={textArea} />
           </TextField>
@@ -163,8 +335,8 @@ export const AdminPersonal = ({
             >
               <Trans>Cancel</Trans>
             </Button>
-            <Button type="submit" className={danger} isDisabled={reason.trim() === ''}>
-              <Trans>Start emergency access</Trans>
+            <Button type="submit" className={danger} isDisabled={!ready}>
+              {action === undefined ? null : submits[action]}
             </Button>
           </div>
         </Form>

@@ -12,6 +12,7 @@ describe('the order of collections', () => {
       storage: 'database',
       role: 'reader',
       icon: null,
+      archived: false,
     })
     expect(node.may.move).toBe(true)
   })

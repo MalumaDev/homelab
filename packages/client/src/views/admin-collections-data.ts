@@ -13,4 +13,5 @@ export const administeredCollection = (listed: AdminCollection): Collection => (
   storage: listed.storage,
   role: 'admin',
   icon: null,
+  archived: false,
 })
