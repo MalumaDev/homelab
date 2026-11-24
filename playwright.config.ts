@@ -11,6 +11,8 @@ const image = process.env['E2E_TARGET'] === 'image'
 // The server's data directory, made once and known to the tests (each worker reads this file again, with the
 // variable already set), so that a test changes a git collection's files as someone outside would.
 process.env['E2E_DATA_DIR'] ??= mkdtempSync(join(tmpdir(), 'homelab-e2e-'))
+// The test git host's bare repositories (e2e/git-host.ts), made by the tests and served over HTTPS beside the server.
+process.env['E2E_HOST_DIR'] ??= mkdtempSync(join(tmpdir(), 'homelab-e2e-host-'))
 
 const sizes = [
   { name: 'desktop', viewport: { width: 1280, height: 800 } },

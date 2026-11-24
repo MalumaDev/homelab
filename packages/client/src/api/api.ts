@@ -142,6 +142,14 @@ const queryOf = (
     ...more,
   }).toString()
 
+// What a binding is of (FR-G-01): a git collection, or a database collection's subtree by its bound document.
+export interface BindingTarget {
+  readonly kind: 'collections' | 'documents'
+  readonly id: string
+}
+const bindingPath = (target: BindingTarget): string =>
+  `/api/${target.kind}/${encodeURIComponent(target.id)}/binding`
+
 export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => {
   let stale = false
 
@@ -343,23 +351,18 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<undefined>('PUT', `/api/credentials/${id(credentialId)}/sharing`, sharing),
     deleteCredential: async (credentialId: string) =>
       request<undefined>('DELETE', `/api/credentials/${id(credentialId)}`),
-    // A bound collection's git mark (FR-G-17), and a check for updates now (FR-G-03).
-    binding: async (collectionId: string) =>
-      request<Binding>('GET', `/api/collections/${id(collectionId)}/binding`),
-    checkBinding: async (collectionId: string) =>
-      request<undefined>('POST', `/api/collections/${id(collectionId)}/binding/check`),
-    // Binding a git collection, changing its binding and removing it (FR-G-01); the shared ones listed for the
-    // administration.
-    bind: async (collectionId: string, change: BindingChange) =>
-      request<{ id: string; hookSecret: string }>(
-        'POST',
-        `/api/collections/${id(collectionId)}/binding`,
-        change,
-      ),
-    changeBinding: async (collectionId: string, change: BindingChange) =>
-      request<undefined>('PUT', `/api/collections/${id(collectionId)}/binding`, change),
-    unbind: async (collectionId: string) =>
-      request<undefined>('DELETE', `/api/collections/${id(collectionId)}/binding`),
+    // A bound part's git mark (FR-G-17), and a check for updates now (FR-G-03): a collection's, or a subtree's by its
+    // bound document.
+    binding: async (target: BindingTarget) => request<Binding>('GET', bindingPath(target)),
+    checkBinding: async (target: BindingTarget) =>
+      request<undefined>('POST', `${bindingPath(target)}/check`),
+    // Binding a git collection or a database collection's subtree, changing its binding and removing it (FR-G-01);
+    // the shared ones listed for the administration.
+    bind: async (target: BindingTarget, change: BindingChange) =>
+      request<{ id: string; hookSecret: string }>('POST', bindingPath(target), change),
+    changeBinding: async (target: BindingTarget, change: BindingChange) =>
+      request<undefined>('PUT', bindingPath(target), change),
+    unbind: async (target: BindingTarget) => request<undefined>('DELETE', bindingPath(target)),
     bindings: async () => request<BindingList>('GET', '/api/bindings'),
     // Trusted SSH hosts, for administrators (FR-G-05).
     sshHosts: async () => request<{ hosts: readonly ApprovedHost[] }>('GET', '/api/ssh-hosts'),

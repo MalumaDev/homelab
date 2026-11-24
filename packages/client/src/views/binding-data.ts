@@ -1,6 +1,7 @@
 // Values the binding screens need that are not words of the interface (frontend.md: the translation lint checks
 // every word of the views).
 import type { BindingChange } from '@homelab/contract/bindings'
+import type { BindingTarget } from '../api/api.ts'
 
 // FR-G-01's defaults: the branch most repositories start with, and the folder unless another is given.
 export const defaultBranch = 'main'
@@ -42,5 +43,9 @@ export const defaultPort = 22
 export const collectionHref = (collectionId: string): string => `/collections/${collectionId}`
 export const addressExample = 'https://git.example.test/team/handbook.git'
 
-// A collection's binding, as the git mark reads it.
-export const bindingKeyOf = (collectionId: string) => ['binding', collectionId]
+// A part's binding, as the git mark reads it: a collection's, or a subtree's by its bound document.
+export const bindingKeyOf = (partId: string) => ['binding', partId]
+
+// What a binding is of: a git collection, or a database collection's subtree by its bound document.
+export const collectionTarget = (id: string): BindingTarget => ({ kind: 'collections', id })
+export const documentTarget = (id: string): BindingTarget => ({ kind: 'documents', id })
