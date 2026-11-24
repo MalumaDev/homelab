@@ -40,6 +40,12 @@ const entries = async (
     .leftJoin('members as named', (join) =>
       join.onRef('named.id', '=', 'audit.target_id').on('audit.target_kind', '=', 'member'),
     )
+    // An emergency access by its reason (AC-A-20-2).
+    .leftJoin('emergency_access', (join) =>
+      join
+        .onRef('emergency_access.id', '=', 'audit.target_id')
+        .on('audit.target_kind', '=', 'emergency'),
+    )
     .select([
       'audit.id',
       'audit.at',
@@ -56,6 +62,7 @@ const entries = async (
             row.case().when('held.id', 'is not', null).then(row.ref('documents.title')).end(),
             'collections.name',
             'named.display_name',
+            'emergency_access.reason',
           )
           .as('target_title'),
     ])

@@ -55,6 +55,13 @@ const schema = z
     HOMELAB_SIGN_IN_LIMIT: z.coerce.number().int().positive().default(20),
     // Opens of share links per address and minute (NFR-012).
     HOMELAB_SHARE_LIMIT: z.coerce.number().int().positive().default(60),
+    // How long an administrator's emergency access to a personal collection lasts, in minutes (FR-A-20).
+    HOMELAB_EMERGENCY_MINUTES: z.coerce
+      .number()
+      .int()
+      .positive()
+      .max(24 * 60)
+      .default(60),
     // The largest archive a member may import, in bytes (NFR-017, decision-19 point 7): 500 MB.
     HOMELAB_IMPORT_LIMIT: z.coerce.number().int().positive().default(500_000_000),
     // Real-time tickets per address and minute: one each time a member opens a document (NFR-012).
@@ -122,6 +129,7 @@ export const loadConfig = (env: Env, readFile: ReadFile) => {
     sessionHours: settings.HOMELAB_SESSION_HOURS,
     signInLimit: settings.HOMELAB_SIGN_IN_LIMIT,
     shareLimit: settings.HOMELAB_SHARE_LIMIT,
+    emergencyMinutes: settings.HOMELAB_EMERGENCY_MINUTES,
     importLimit: settings.HOMELAB_IMPORT_LIMIT,
     importRate: settings.HOMELAB_IMPORT_RATE,
     collabRate: settings.HOMELAB_COLLAB_RATE,

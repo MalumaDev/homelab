@@ -29,7 +29,7 @@ import {
   readableChildren,
   readableCollections,
 } from '../access/places.ts'
-import { collectionRights, roleOf } from '../access/rights.ts'
+import { collectionRights, roleOf, throughEmergency } from '../access/rights.ts'
 import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Member } from '../identity/identity.ts'
@@ -351,7 +351,20 @@ export const registerContent = (
         .where('documents.id', '=', request.params.id)
         .executeTakeFirst()
       if (row === undefined) throw httpError(404, 'no such document')
-      await viewed(member.id, row.id)
+      // Read through emergency access, each opening is audited and is not the administrator's own reading (FR-A-20).
+      if (throughEmergency(member, found.located.collection))
+        await withAudit(
+          db,
+          async () => Promise.resolve(),
+          () => ({
+            actor: { member: member.id },
+            action: 'emergency.read',
+            target: { kind: 'document', id: row.id },
+            outcome: 'done',
+          }),
+          now,
+        )
+      else await viewed(member.id, row.id)
       // Whoever reads a document reads every document above it (FR-A-09), so their titles may show.
       const above = found.located.path.slice(0, -1)
       const titles =

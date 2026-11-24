@@ -48,6 +48,8 @@ export interface Member {
   readonly email: string | null
   readonly isAdmin: boolean
   readonly groups: readonly string[]
+  // The personal collections an administrator reads through emergency access, while it lasts (FR-A-20).
+  readonly emergency?: readonly string[]
   readonly language: Language
   readonly theme: Theme
   readonly titles: Titles
@@ -82,11 +84,21 @@ export const memberOf = async (
     .executeTakeFirst()
   if (row === undefined) return undefined
   const groups: unknown = JSON.parse(row.groups)
+  const isAdmin = Array.isArray(groups) && groups.includes(config.oidc.adminGroup)
+  const emergency = isAdmin
+    ? await db
+        .selectFrom('emergency_access')
+        .select('collection_id')
+        .where('member_id', '=', row.id)
+        .where('ends_at', '>', now().toISOString())
+        .execute()
+    : []
   return {
     id: row.id,
     name: row.display_name,
     email: row.email,
-    isAdmin: Array.isArray(groups) && groups.includes(config.oidc.adminGroup),
+    isAdmin,
+    emergency: emergency.map((each) => each.collection_id),
     groups: Array.isArray(groups)
       ? groups.filter((group): group is string => typeof group === 'string')
       : [],

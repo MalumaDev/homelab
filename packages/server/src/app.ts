@@ -36,6 +36,7 @@ import { registerSettings } from './admin/settings.ts'
 import { registerAdminMembers } from './admin/admin-members.ts'
 import { registerAdminCollections } from './admin/admin-collections.ts'
 import { registerAppearance } from './admin/appearance.ts'
+import { registerEmergency } from './admin/emergency.ts'
 import { registerAuditRead } from './audit/audit-read.ts'
 import { removeExpired } from './audit/audit.ts'
 import { registerExportImport } from './content/export-import.ts'
@@ -448,6 +449,7 @@ export const buildApp = async ({
     now,
     notifier,
   )
+  registerEmergency(app, db, authenticator(db, config, now), notifier, config.emergencyMinutes, now)
   registerSharingRequests(
     app,
     db,

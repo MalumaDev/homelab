@@ -73,6 +73,7 @@ describe('loading a place from the database', () => {
     const db = await setUp()
     const place = await placeOf(db, 'grandchild')
     expect(place?.collection).toEqual({
+      id: 'c1',
       kind: 'shared',
       ownerId: null,
       grants: [{ right: 'read', subject: { kind: 'everyone' } }],
