@@ -18,6 +18,8 @@ export const me = z.object({
   name: z.string(),
   email: z.string().nullable(),
   isAdmin: z.boolean(),
+  // A temporary password to change before anything else (FR-A-22).
+  mustChangePassword: z.boolean(),
   language,
   theme,
   titles,

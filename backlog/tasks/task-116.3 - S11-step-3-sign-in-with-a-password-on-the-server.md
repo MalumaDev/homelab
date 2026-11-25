@@ -1,10 +1,10 @@
 ---
 id: TASK-116.3
 title: 'S11 step 3: sign-in with a password on the server'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-25 09:42'
-updated_date: '2026-11-25 12:12'
+updated_date: '2026-11-25 12:50'
 labels: []
 dependencies: []
 parent_task_id: TASK-116

@@ -4,11 +4,12 @@
 import { argon2, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { errorResponse } from '@homelab/contract/errors'
 import { passwordChange, passwordSignIn } from '@homelab/contract/identity'
-import type { Kysely } from 'kysely'
+import { sql, type Kysely } from 'kysely'
 import { z } from 'zod'
 import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Config } from '../config/config.ts'
+import type { Notifier } from '../content/notifications.ts'
 import type { DB } from '../storage/database-types.ts'
 import { authenticator, newSessionToken, openSession, sessionCookie, signedIn } from './identity.ts'
 
@@ -75,7 +76,8 @@ export const passwordMatches = async (password: string, stored: string): Promise
   return derived.length === expected.length && timingSafeEqual(derived, expected)
 }
 
-// A local account, its member made with it: the name and groups given, the password kept as a hash.
+// A local account, its member made with it: the name and groups given, the password kept as a hash; inside the
+// caller's transaction, when it has one.
 export const makeAccount = async (
   db: Kysely<DB>,
   account: {
@@ -89,31 +91,29 @@ export const makeAccount = async (
 ): Promise<string> => {
   const id = randomUUID()
   const hash = await hashPassword(account.password)
-  await db.transaction().execute(async (trx) => {
-    await trx
-      .insertInto('members')
-      .values({
-        id,
-        // Never a provider's subject: an unguessable one of the system's own (FR-A-21).
-        subject: `local:${randomUUID()}`,
-        display_name: account.name,
-        email: null,
-        created_at: at,
-        last_sign_in_at: at,
-        groups: JSON.stringify(account.groups),
-      })
-      .execute()
-    await trx
-      .insertInto('local_accounts')
-      .values({
-        member_id: id,
-        username: account.username.toLowerCase(),
-        password_hash: hash,
-        must_change: account.mustChange === true ? 1 : 0,
-        created_at: at,
-      })
-      .execute()
-  })
+  await db
+    .insertInto('members')
+    .values({
+      id,
+      // Never a provider's subject: an unguessable one of the system's own (FR-A-21).
+      subject: `local:${randomUUID()}`,
+      display_name: account.name,
+      email: null,
+      created_at: at,
+      last_sign_in_at: at,
+      groups: JSON.stringify(account.groups),
+    })
+    .execute()
+  await db
+    .insertInto('local_accounts')
+    .values({
+      member_id: id,
+      username: account.username.toLowerCase(),
+      password_hash: hash,
+      must_change: account.mustChange === true ? 1 : 0,
+      created_at: at,
+    })
+    .execute()
   return id
 }
 
@@ -123,6 +123,7 @@ export const registerPasswords = (
   db: Kysely<DB>,
   now: () => Date,
   secure: boolean,
+  notifier: Notifier,
 ): void => {
   // Checked against for a username that does not exist, so both answers take about the same time (FR-A-24).
   const nobody = hashPassword(randomBytes(16).toString('base64'))
@@ -159,10 +160,11 @@ export const registerPasswords = (
       if (account.paused_until !== null && account.paused_until > at.toISOString()) throw refused()
       if (!right) {
         const failures = account.failures + 1
+        const paused = failures >= pauseAfter
         await db
           .updateTable('local_accounts')
           .set(
-            failures >= pauseAfter
+            paused
               ? {
                   failures: 0,
                   paused_until: new Date(at.getTime() + pauseMinutes * 60_000).toISOString(),
@@ -171,6 +173,19 @@ export const registerPasswords = (
           )
           .where('member_id', '=', account.member_id)
           .execute()
+        // The administrators told (FR-A-24).
+        if (paused) {
+          const administrators = await sql<{ id: string }>`
+            select distinct members.id as id from members, json_each(members.groups)
+            where json_each.value = ${config.adminGroup}`.execute(db)
+          await notifier.send(
+            'account-paused',
+            { kind: 'member', id: account.member_id },
+            null,
+            null,
+            administrators.rows.map((row) => row.id),
+          )
+        }
         throw refused()
       }
       const groups: unknown = JSON.parse(account.groups)

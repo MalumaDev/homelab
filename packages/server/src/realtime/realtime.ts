@@ -386,7 +386,7 @@ export const registerRealtime = (
 
   // Every open connection checked again against its member's rights now, emergency access read afresh: closed once
   // they may no longer read the document, read-only and told once they may no longer change it (FR-A-20,
-  // FR-B-17, task-114). Run at each store's interval, so a right lost by any route, or by time running out, is
+  // FR-B-17, task-114), or once they have no session left (FR-A-21). Run at each store's interval, so a right lost by any route, or by time running out, is
   // lost within seconds while the document stays open.
   // ponytail: one query per open connection each interval; per-collection events if many connections stay open.
   const recheck = async (): Promise<void> => {
@@ -397,7 +397,14 @@ export const registerRealtime = (
         const member = context.member.isAdmin
           ? { ...context.member, emergency: await emergencyOf(db, context.member.id, now) }
           : context.member
-        const found = await documentAt(db, member, documentName)
+        // A member with no session left, signed out everywhere or disabled, reads nothing more (FR-A-21).
+        const session = await db
+          .selectFrom('sessions')
+          .select('member_id')
+          .where('member_id', '=', member.id)
+          .where('expires_at', '>', now().toISOString())
+          .executeTakeFirst()
+        const found = session === undefined ? undefined : await documentAt(db, member, documentName)
         if (found !== undefined && (connection.readOnly || mayWrite(found))) continue
         // The client stops taking typing, as for a lost edit right (FR-C-12), before it is let go.
         connection.readOnly = true

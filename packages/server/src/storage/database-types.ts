@@ -222,6 +222,7 @@ export interface Members {
 }
 
 export interface Notifications {
+  about_member: string | null;
   actor_member: string | null;
   collection_id: string | null;
   created_at: string;

@@ -26,6 +26,7 @@ import { z } from 'zod'
 import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Config } from '../config/config.ts'
+import type { Notifier } from '../content/notifications.ts'
 import type { DB } from '../storage/database-types.ts'
 import { registerPasswords } from './passwords.ts'
 
@@ -51,6 +52,8 @@ export interface Member {
   readonly groups: readonly string[]
   // The personal collections an administrator reads through emergency access, while it lasts (FR-A-20).
   readonly emergency?: readonly string[]
+  // A local account's temporary password, to change before anything else (FR-A-22).
+  readonly mustChangePassword: boolean
   readonly language: Language
   readonly theme: Theme
   readonly titles: Titles
@@ -84,7 +87,10 @@ export const memberOf = async (
   const row = await db
     .selectFrom('sessions')
     .innerJoin('members', 'members.id', 'sessions.member_id')
+    .leftJoin('local_accounts', 'local_accounts.member_id', 'members.id')
     .select([
+      'local_accounts.must_change',
+      'local_accounts.disabled_at',
       'members.id',
       'members.display_name',
       'members.email',
@@ -98,7 +104,8 @@ export const memberOf = async (
     // A session past its time is no session (FR-A-04).
     .where('sessions.expires_at', '>', now().toISOString())
     .executeTakeFirst()
-  if (row === undefined) return undefined
+  // A disabled local account has no session (FR-A-21).
+  if (row === undefined || row.disabled_at !== null) return undefined
   const groups: unknown = JSON.parse(row.groups)
   const isAdmin = Array.isArray(groups) && groups.includes(config.adminGroup)
   return {
@@ -107,6 +114,7 @@ export const memberOf = async (
     email: row.email,
     isAdmin,
     emergency: isAdmin ? await emergencyOf(db, row.id, now) : [],
+    mustChangePassword: row.must_change === 1,
     groups: Array.isArray(groups)
       ? groups.filter((group): group is string => typeof group === 'string')
       : [],
@@ -133,12 +141,24 @@ const returnAddress = (asked: string | undefined, publicUrl: URL): string => {
     : '/'
 }
 
+const changing = new Set(['GET /api/me', 'PUT /api/me/password'])
+
 // The member of the request, or a 401 (the API's own check; pages are guarded in app.ts).
 export const authenticator =
   (db: Kysely<DB>, config: Config, now: () => Date) =>
   async (request: FastifyRequest): Promise<Member> => {
     const member = await memberOf(db, config, request, now)
     if (member === undefined) throw httpError(401, 'no session')
+    // A temporary password: nothing but reading who one is and changing it (FR-A-22).
+    if (
+      member.mustChangePassword &&
+      !changing.has(`${request.method} ${request.routeOptions.url ?? ''}`)
+    )
+      throw httpError(
+        403,
+        'the temporary password must be changed first',
+        'password-change-required',
+      )
     return member
   }
 
@@ -150,10 +170,11 @@ export const registerIdentity = (
   config: Config,
   db: Kysely<DB>,
   now: () => Date,
+  notifier: Notifier,
 ): void => {
   const secure = config.publicUrl.protocol === 'https:'
   // A local account's password (FR-A-21, FR-A-22, FR-A-24).
-  if (config.localAccounts) registerPasswords(app, config, db, now, secure)
+  if (config.localAccounts) registerPasswords(app, config, db, now, secure, notifier)
   // The provider's routes only where sign-in goes through one (FR-A-02).
   const settings = config.oidc
   if (settings !== undefined) registerProvider(app, config, settings, db, now, secure)
