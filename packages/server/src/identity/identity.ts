@@ -27,6 +27,7 @@ import { httpError, type App } from '../app.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { Config } from '../config/config.ts'
 import type { DB } from '../storage/database-types.ts'
+import { registerPasswords } from './passwords.ts'
 
 export const sessionCookie = 'homelab_session'
 const signInCookie = 'homelab_sign_in'
@@ -99,7 +100,7 @@ export const memberOf = async (
     .executeTakeFirst()
   if (row === undefined) return undefined
   const groups: unknown = JSON.parse(row.groups)
-  const isAdmin = Array.isArray(groups) && groups.includes(config.oidc.adminGroup)
+  const isAdmin = Array.isArray(groups) && groups.includes(config.adminGroup)
   return {
     id: row.id,
     name: row.display_name,
@@ -151,162 +152,11 @@ export const registerIdentity = (
   now: () => Date,
 ): void => {
   const secure = config.publicUrl.protocol === 'https:'
-  const redirectUri = new URL('/auth/callback', config.publicUrl).href
-  let discovered: Promise<oidc.Configuration> | undefined
-  // Discovery at first use, so the server starts while the provider is down (readiness reports it).
-  const provider = async (): Promise<oidc.Configuration> => {
-    discovered ??= oidc
-      .discovery(
-        config.oidc.issuer,
-        config.oidc.clientId,
-        config.oidc.clientSecret,
-        undefined,
-        config.oidc.issuer.protocol === 'http:'
-          ? // Plain HTTP only for a provider on this machine; the configuration refuses any other.
-            // oxlint-disable-next-line typescript/no-deprecated -- marked deprecated only to stand out (openid-client)
-            { execute: [oidc.allowInsecureRequests] }
-          : {},
-      )
-      .catch((error: unknown) => {
-        discovered = undefined
-        throw error
-      })
-    return discovered
-  }
-
-  app.get(
-    '/auth/login',
-    {
-      config: { rateLimit: { max: config.signInLimit, timeWindow: 60_000 } },
-      schema: {
-        // `prompt=login` after a sign-out: the provider's session lives on (FR-A-05), so it is asked
-        // to show its login rather than sign the same person in again unseen.
-        querystring: z.object({
-          returnTo: z.string().optional(),
-          prompt: z.literal('login').optional(),
-        }),
-        response: { 302: redirect, default: errorResponse },
-      },
-    },
-    async (request, reply) => {
-      const verifier = oidc.randomPKCECodeVerifier()
-      const state = oidc.randomState()
-      const nonce = oidc.randomNonce()
-      await db
-        .insertInto('sign_ins')
-        .values({
-          state,
-          code_verifier: verifier,
-          nonce,
-          return_to: returnAddress(request.query.returnTo, config.publicUrl),
-          created_at: now().toISOString(),
-        })
-        .execute()
-      const target = oidc.buildAuthorizationUrl(await provider(), {
-        redirect_uri: redirectUri,
-        scope: config.oidc.scopes,
-        code_challenge: await oidc.calculatePKCECodeChallenge(verifier),
-        code_challenge_method: 'S256',
-        state,
-        nonce,
-        ...(request.query.prompt === undefined ? {} : { prompt: request.query.prompt }),
-      })
-      // Binds the sign-in to this browser: the callback must come back with the same state.
-      reply.setCookie(signInCookie, state, {
-        path: '/auth',
-        httpOnly: true,
-        secure,
-        sameSite: 'lax',
-        maxAge: 600,
-      })
-      return reply.redirect(target.href)
-    },
-  )
-
-  app.get(
-    '/auth/callback',
-    { schema: { response: { 302: redirect, default: errorResponse } } },
-    async (request, reply) => {
-      const state = request.cookies[signInCookie] ?? ''
-      const pending = await db
-        .deleteFrom('sign_ins')
-        .where('state', '=', state)
-        .returningAll()
-        .executeTakeFirst()
-      reply.clearCookie(signInCookie, { path: '/auth' })
-      if (pending === undefined) throw httpError(400, 'no sign-in in progress in this browser')
-      const tokens = await oidc.authorizationCodeGrant(
-        await provider(),
-        new URL(request.url, config.publicUrl),
-        {
-          pkceCodeVerifier: pending.code_verifier,
-          expectedState: state,
-          expectedNonce: pending.nonce,
-        },
-      )
-      const claims = tokens.claims()
-      if (claims === undefined) throw httpError(400, 'the provider sent no ID token')
-      const subject = claims.sub
-      const email = text(claims['email']) ?? null
-      const name = text(claims['name']) ?? text(claims['preferred_username']) ?? email ?? subject
-      const groupsClaim: unknown = claims[config.oidc.groupsClaim]
-      const groups = Array.isArray(groupsClaim)
-        ? groupsClaim.filter((group) => typeof group === 'string')
-        : []
-      const token = randomBytes(32).toString('base64url')
-      const signedInAt = now()
-      const memberId = await withAudit(
-        db,
-        async (trx) => {
-          const member = await trx
-            .insertInto('members')
-            .values({
-              id: randomUUID(),
-              subject,
-              display_name: name,
-              email,
-              created_at: signedInAt.toISOString(),
-              last_sign_in_at: signedInAt.toISOString(),
-              // Kept past the session, for a group's mention (FR-E-06).
-              groups: JSON.stringify(groups),
-            })
-            .onConflict((conflict) =>
-              conflict.column('subject').doUpdateSet({
-                display_name: name,
-                email,
-                last_sign_in_at: signedInAt.toISOString(),
-                groups: JSON.stringify(groups),
-              }),
-            )
-            .returning('id')
-            .executeTakeFirstOrThrow()
-          await trx
-            .insertInto('sessions')
-            .values({
-              token_hash: hash(token),
-              member_id: member.id,
-              groups: JSON.stringify(groups),
-              created_at: signedInAt.toISOString(),
-              expires_at: new Date(
-                signedInAt.getTime() + config.sessionHours * 3_600_000,
-              ).toISOString(),
-            })
-            .execute()
-          return member.id
-        },
-        (id) => ({
-          actor: { member: id },
-          action: 'member.sign-in',
-          target: { kind: 'member', id },
-          outcome: 'done',
-        }),
-        now,
-      )
-      request.log.info({ member: memberId }, 'signed in')
-      reply.setCookie(sessionCookie, token, { path: '/', httpOnly: true, secure, sameSite: 'lax' })
-      return reply.redirect(pending.return_to)
-    },
-  )
+  // A local account's password (FR-A-21, FR-A-22, FR-A-24).
+  if (config.localAccounts) registerPasswords(app, config, db, now, secure)
+  // The provider's routes only where sign-in goes through one (FR-A-02).
+  const settings = config.oidc
+  if (settings !== undefined) registerProvider(app, config, settings, db, now, secure)
 
   app.get(
     '/api/me',
@@ -427,6 +277,190 @@ export const registerIdentity = (
       }
       reply.clearCookie(sessionCookie, { path: '/', httpOnly: true, secure, sameSite: 'lax' })
       return reply.code(204).send(null)
+    },
+  )
+}
+
+// A session's cookie value: random, only its SHA-256 kept (NFR-014).
+export const newSessionToken = (): string => randomBytes(32).toString('base64url')
+
+// A session opened for a member with the groups they signed in with, for the configured time (FR-A-04).
+export const openSession = async (
+  trx: Kysely<DB>,
+  config: Pick<Config, 'sessionHours'>,
+  token: string,
+  memberId: string,
+  groups: readonly string[],
+  at: number,
+): Promise<void> => {
+  await trx
+    .insertInto('sessions')
+    .values({
+      token_hash: hash(token),
+      member_id: memberId,
+      groups: JSON.stringify(groups),
+      created_at: new Date(at).toISOString(),
+      expires_at: new Date(at + config.sessionHours * 3_600_000).toISOString(),
+    })
+    .execute()
+}
+
+// The audit entry of a sign-in, by either way (FR-D-08).
+export const signedIn = (id: string) =>
+  ({
+    actor: { member: id },
+    action: 'member.sign-in',
+    target: { kind: 'member', id },
+    outcome: 'done',
+  }) as const
+
+// Sign-in through the team's OIDC provider, with the authorisation code flow and PKCE (FR-A-01, decision-5).
+const registerProvider = (
+  app: App,
+  config: Config,
+  settings: NonNullable<Config['oidc']>,
+  db: Kysely<DB>,
+  now: () => Date,
+  secure: boolean,
+): void => {
+  const redirectUri = new URL('/auth/callback', config.publicUrl).href
+  let discovered: Promise<oidc.Configuration> | undefined
+  // Discovery at first use, so the server starts while the provider is down (readiness reports it).
+  const provider = async (): Promise<oidc.Configuration> => {
+    discovered ??= oidc
+      .discovery(
+        settings.issuer,
+        settings.clientId,
+        settings.clientSecret,
+        undefined,
+        settings.issuer.protocol === 'http:'
+          ? // Plain HTTP only for a provider on this machine; the configuration refuses any other.
+            // oxlint-disable-next-line typescript/no-deprecated -- marked deprecated only to stand out (openid-client)
+            { execute: [oidc.allowInsecureRequests] }
+          : {},
+      )
+      .catch((error: unknown) => {
+        discovered = undefined
+        throw error
+      })
+    return discovered
+  }
+
+  app.get(
+    '/auth/login',
+    {
+      config: { rateLimit: { max: config.signInLimit, timeWindow: 60_000 } },
+      schema: {
+        // `prompt=login` after a sign-out: the provider's session lives on (FR-A-05), so it is asked
+        // to show its login rather than sign the same person in again unseen.
+        querystring: z.object({
+          returnTo: z.string().optional(),
+          prompt: z.literal('login').optional(),
+        }),
+        response: { 302: redirect, default: errorResponse },
+      },
+    },
+    async (request, reply) => {
+      const verifier = oidc.randomPKCECodeVerifier()
+      const state = oidc.randomState()
+      const nonce = oidc.randomNonce()
+      await db
+        .insertInto('sign_ins')
+        .values({
+          state,
+          code_verifier: verifier,
+          nonce,
+          return_to: returnAddress(request.query.returnTo, config.publicUrl),
+          created_at: now().toISOString(),
+        })
+        .execute()
+      const target = oidc.buildAuthorizationUrl(await provider(), {
+        redirect_uri: redirectUri,
+        scope: settings.scopes,
+        code_challenge: await oidc.calculatePKCECodeChallenge(verifier),
+        code_challenge_method: 'S256',
+        state,
+        nonce,
+        ...(request.query.prompt === undefined ? {} : { prompt: request.query.prompt }),
+      })
+      // Binds the sign-in to this browser: the callback must come back with the same state.
+      reply.setCookie(signInCookie, state, {
+        path: '/auth',
+        httpOnly: true,
+        secure,
+        sameSite: 'lax',
+        maxAge: 600,
+      })
+      return reply.redirect(target.href)
+    },
+  )
+
+  app.get(
+    '/auth/callback',
+    { schema: { response: { 302: redirect, default: errorResponse } } },
+    async (request, reply) => {
+      const state = request.cookies[signInCookie] ?? ''
+      const pending = await db
+        .deleteFrom('sign_ins')
+        .where('state', '=', state)
+        .returningAll()
+        .executeTakeFirst()
+      reply.clearCookie(signInCookie, { path: '/auth' })
+      if (pending === undefined) throw httpError(400, 'no sign-in in progress in this browser')
+      const tokens = await oidc.authorizationCodeGrant(
+        await provider(),
+        new URL(request.url, config.publicUrl),
+        {
+          pkceCodeVerifier: pending.code_verifier,
+          expectedState: state,
+          expectedNonce: pending.nonce,
+        },
+      )
+      const claims = tokens.claims()
+      if (claims === undefined) throw httpError(400, 'the provider sent no ID token')
+      const subject = claims.sub
+      const email = text(claims['email']) ?? null
+      const name = text(claims['name']) ?? text(claims['preferred_username']) ?? email ?? subject
+      const groupsClaim: unknown = claims[settings.groupsClaim]
+      const groups = Array.isArray(groupsClaim)
+        ? groupsClaim.filter((group) => typeof group === 'string')
+        : []
+      const token = newSessionToken()
+      const signedInAt = now()
+      const memberId = await withAudit(
+        db,
+        async (trx) => {
+          const member = await trx
+            .insertInto('members')
+            .values({
+              id: randomUUID(),
+              subject,
+              display_name: name,
+              email,
+              created_at: signedInAt.toISOString(),
+              last_sign_in_at: signedInAt.toISOString(),
+              // Kept past the session, for a group's mention (FR-E-06).
+              groups: JSON.stringify(groups),
+            })
+            .onConflict((conflict) =>
+              conflict.column('subject').doUpdateSet({
+                display_name: name,
+                email,
+                last_sign_in_at: signedInAt.toISOString(),
+                groups: JSON.stringify(groups),
+              }),
+            )
+            .returning('id')
+            .executeTakeFirstOrThrow()
+          await openSession(trx, config, token, member.id, groups, signedInAt.getTime())
+          return member.id
+        },
+        signedIn,
+        now,
+      )
+      request.log.info({ member: memberId }, 'signed in')
+      reply.setCookie(sessionCookie, token, { path: '/', httpOnly: true, secure, sameSite: 'lax' })
+      return reply.redirect(pending.return_to)
     },
   )
 }

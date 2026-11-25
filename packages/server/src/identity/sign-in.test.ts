@@ -40,6 +40,13 @@ describe('sign-in', () => {
     })
     expect(attempt.statusCode).toBe(404)
     expect(attempt.cookies).toEqual([])
+    // Local accounts are off unless switched on (FR-A-02).
+    const password = await server.inject({
+      method: 'POST',
+      url: '/auth/password',
+      body: { username: 'someone', password: 'a long enough guess' },
+    })
+    expect(password.statusCode).toBe(404)
     const columns = await sql<{
       name: string
     }>`select name from pragma_table_info('members')`.execute(db)

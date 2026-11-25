@@ -196,6 +196,17 @@ export interface Invitations {
   subject_kind: string;
 }
 
+export interface LocalAccounts {
+  created_at: string;
+  disabled_at: string | null;
+  failures: Generated<number>;
+  member_id: string;
+  must_change: Generated<number>;
+  password_hash: string;
+  paused_until: string | null;
+  username: string;
+}
+
 export interface Members {
   created_at: string;
   density: string | null;
@@ -420,6 +431,7 @@ export interface DB {
   git_credentials: GitCredentials;
   invitation_leaves: InvitationLeaves;
   invitations: Invitations;
+  local_accounts: LocalAccounts;
   members: Members;
   notifications: Notifications;
   overlaps: Overlaps;
