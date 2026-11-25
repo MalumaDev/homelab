@@ -147,6 +147,10 @@ they can no longer read it.
 audit holds the start with its reason and both openings, and the owner has a notification with the
 reason.
 
+**AC-A-20-3 (FR-A-20)** Given an administrator with a document of the collection open through emergency
+access, when the access is ended, or its time runs out, then within seconds the document's connection is
+closed and nothing more of it reaches them.
+
 ## B. Organising content
 
 **AC-B-01-1 (FR-B-01)** Given an administrator, when they create a collection with git storage and
@@ -259,6 +263,11 @@ read none of its documents, the action is audited with its reason, and both memb
 then it is in no sidebar, its owner reads it from their Archive page and cannot change it, and the link no longer
 opens; when an administrator restores it with a reason, then its owner changes it again; both actions are audited with
 their reasons and the owner is notified of each.
+
+**AC-B-17-3 (FR-B-17)** Given a personal collection whose owner has a document open and has invited a
+member, when an administrator archives it, then within seconds the owner's connection turns read-only and
+they are told, nothing they type after is kept, and the owner can neither invite anyone nor withdraw the
+invitation; when it is given to another member, the former owner's open connection closes.
 
 **AC-B-21-1 (FR-B-21)** Given a personal collection, when a member who is not its owner asks to make it
 shared, then it is refused; when its owner asks, then every administrator is told, and until one

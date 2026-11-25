@@ -1,10 +1,10 @@
 ---
 id: TASK-64
 title: Rename a collection from its page
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-08 07:54'
-updated_date: '2026-11-24 22:51'
+updated_date: '2026-11-25 07:26'
 labels: []
 dependencies: []
 ordinal: 93000
