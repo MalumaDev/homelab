@@ -56,6 +56,21 @@ export interface Member {
   readonly density: Density
 }
 
+// The personal collections an administrator reads through emergency access now (FR-A-20).
+export const emergencyOf = async (
+  db: Kysely<DB>,
+  memberId: string,
+  now: () => Date,
+): Promise<string[]> => {
+  const rows = await db
+    .selectFrom('emergency_access')
+    .select('collection_id')
+    .where('member_id', '=', memberId)
+    .where('ends_at', '>', now().toISOString())
+    .execute()
+  return rows.map((each) => each.collection_id)
+}
+
 // The member of the request's session, or undefined.
 export const memberOf = async (
   db: Kysely<DB>,
@@ -85,20 +100,12 @@ export const memberOf = async (
   if (row === undefined) return undefined
   const groups: unknown = JSON.parse(row.groups)
   const isAdmin = Array.isArray(groups) && groups.includes(config.oidc.adminGroup)
-  const emergency = isAdmin
-    ? await db
-        .selectFrom('emergency_access')
-        .select('collection_id')
-        .where('member_id', '=', row.id)
-        .where('ends_at', '>', now().toISOString())
-        .execute()
-    : []
   return {
     id: row.id,
     name: row.display_name,
     email: row.email,
     isAdmin,
-    emergency: emergency.map((each) => each.collection_id),
+    emergency: isAdmin ? await emergencyOf(db, row.id, now) : [],
     groups: Array.isArray(groups)
       ? groups.filter((group): group is string => typeof group === 'string')
       : [],
