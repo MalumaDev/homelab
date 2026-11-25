@@ -1,6 +1,6 @@
 # S11: local accounts
 
-Status: **Proposed, 2026-11-25**, awaiting the owner's approval. Task: task-116.
+Status: **Approved by the owner 2026-11-25** with its five proposals, the second as the owner changed it (groups offered from OIDC's). Task: task-116 (subtasks task-116.1 to task-116.8).
 
 A slice added by the owner on 2026-11-25, outside the order of [implementation-plan.md](implementation-plan.md): homelab
 can be used without an OIDC provider. An administrator gives members accounts with a username and a password kept by
