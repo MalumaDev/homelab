@@ -3,10 +3,10 @@ id: TASK-115
 title: >-
   Decide whether an archived personal collection's owner may still invite and
   withdraw invitations
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-24 22:50'
-updated_date: '2026-11-25 08:08'
+updated_date: '2026-11-25 08:31'
 labels: []
 dependencies: []
 ordinal: 251000

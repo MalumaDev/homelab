@@ -3,10 +3,10 @@ id: TASK-114
 title: >-
   A real-time connection loses what it may do as soon as emergency access ends
   or its collection is archived
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-24 22:50'
-updated_date: '2026-11-25 08:08'
+updated_date: '2026-11-25 08:31'
 labels: []
 dependencies: []
 ordinal: 250000
