@@ -29,6 +29,7 @@ import type { Config } from '../config/config.ts'
 import type { Notifier } from '../content/notifications.ts'
 import type { DB } from '../storage/database-types.ts'
 import { registerPasswords } from './passwords.ts'
+import { registerSetup } from './setup.ts'
 
 export const sessionCookie = 'homelab_session'
 const signInCookie = 'homelab_sign_in'
@@ -174,7 +175,10 @@ export const registerIdentity = (
 ): void => {
   const secure = config.publicUrl.protocol === 'https:'
   // A local account's password (FR-A-21, FR-A-22, FR-A-24).
-  if (config.localAccounts) registerPasswords(app, config, db, now, secure, notifier)
+  if (config.localAccounts) {
+    registerPasswords(app, config, db, now, secure, notifier)
+    registerSetup(app, config, db, now, secure)
+  }
   // The provider's routes only where sign-in goes through one (FR-A-02).
   const settings = config.oidc
   if (settings !== undefined) registerProvider(app, config, settings, db, now, secure)
