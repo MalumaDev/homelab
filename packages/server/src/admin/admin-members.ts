@@ -14,6 +14,7 @@ export const registerAdminMembers = (
   db: Kysely<DB>,
   authenticate: (request: FastifyRequest) => Promise<Member>,
   adminGroup: string,
+  now: () => Date,
 ): void => {
   app.get(
     '/api/admin/members',
@@ -23,8 +24,18 @@ export const registerAdminMembers = (
       if (!viewer.isAdmin) throw httpError(403, 'only an administrator lists the members')
       const rows = await db
         .selectFrom('members')
-        .select(['id', 'display_name', 'email', 'groups', 'last_sign_in_at'])
-        .orderBy('display_name')
+        .leftJoin('local_accounts', 'local_accounts.member_id', 'members.id')
+        .select([
+          'members.id',
+          'members.display_name',
+          'members.email',
+          'members.groups',
+          'members.last_sign_in_at',
+          'local_accounts.username',
+          'local_accounts.disabled_at',
+          'local_accounts.paused_until',
+        ])
+        .orderBy('members.display_name')
         .execute()
       const members = rows.map((row) => {
         const groups = storedGroups(row.groups)
@@ -35,6 +46,14 @@ export const registerAdminMembers = (
           groups,
           lastSignInAt: row.last_sign_in_at,
           isAdmin: groups.includes(adminGroup),
+          account:
+            row.username === null
+              ? null
+              : {
+                  username: row.username,
+                  disabled: row.disabled_at !== null,
+                  paused: row.paused_until !== null && row.paused_until > now().toISOString(),
+                },
         }
       })
       const byGroup = new Map<string, string[]>()

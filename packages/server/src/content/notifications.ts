@@ -48,7 +48,7 @@ export interface Notifier {
 
 // What a notification is about, by its identifier.
 export interface Target {
-  readonly kind: 'document' | 'collection'
+  readonly kind: 'document' | 'collection' | 'member'
   readonly id: string
 }
 
@@ -119,11 +119,17 @@ export const registerNotifications = (
             .select('title')
             .where('id', '=', about.id)
             .executeTakeFirst()
-        : await db
-            .selectFrom('collections')
-            .select('name as title')
-            .where('id', '=', about.id)
-            .executeTakeFirst()
+        : about.kind === 'collection'
+          ? await db
+              .selectFrom('collections')
+              .select('name as title')
+              .where('id', '=', about.id)
+              .executeTakeFirst()
+          : await db
+              .selectFrom('members')
+              .select('display_name as title')
+              .where('id', '=', about.id)
+              .executeTakeFirst()
     const by =
       actor === null
         ? undefined
@@ -162,6 +168,7 @@ export const registerNotifications = (
             kind,
             document_id: about.kind === 'document' ? about.id : null,
             collection_id: about.kind === 'collection' ? about.id : null,
+            about_member: about.kind === 'member' ? about.id : null,
             title: document.title,
             actor_member: by?.id ?? null,
             text: notification.text,
@@ -245,6 +252,7 @@ export const registerNotifications = (
           'notifications.kind',
           'notifications.document_id',
           'notifications.collection_id',
+          'notifications.about_member',
           'notifications.title',
           'notifications.actor_member',
           'members.display_name',
@@ -262,9 +270,11 @@ export const registerNotifications = (
           id: row.id,
           kind: notificationKind.parse(row.kind),
           about:
-            row.document_id === null
-              ? { kind: 'collection' as const, id: row.collection_id ?? '', title: row.title }
-              : { kind: 'document' as const, id: row.document_id, title: row.title },
+            row.document_id !== null
+              ? { kind: 'document' as const, id: row.document_id, title: row.title }
+              : row.about_member !== null
+                ? { kind: 'member' as const, id: row.about_member, title: row.title }
+                : { kind: 'collection' as const, id: row.collection_id ?? '', title: row.title },
           actor:
             row.actor_member === null
               ? null

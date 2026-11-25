@@ -13,6 +13,7 @@ const meta = {
       name: 'Ada Example',
       email: 'ada@example.test',
       isAdmin: false,
+      mustChangePassword: false,
       language: 'en',
       theme: 'device',
       titles: 'cut',

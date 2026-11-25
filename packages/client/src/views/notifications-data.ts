@@ -23,13 +23,16 @@ export const notificationsKey = ['notifications']
 export const subscriptionKey = (documentId: string) => ['subscription', documentId]
 
 // Where a notification leads: its document; its collection; a request to make a collection shared, the
-// administration's requests, as the administrators may not open a personal collection (FR-B-21).
+// administration's requests, as the administrators may not open a personal collection (FR-B-21); a member, the
+// administration's members (FR-A-24).
 export const hrefOf = (notification: Notification): string =>
   notification.kind === 'sharing-request'
     ? '/admin/requests'
-    : notification.about.kind === 'collection'
-      ? `/collections/${encodeURIComponent(notification.about.id)}`
-      : documentHref(notification.about.id)
+    : notification.about.kind === 'member'
+      ? '/admin/members'
+      : notification.about.kind === 'collection'
+        ? `/collections/${encodeURIComponent(notification.about.id)}`
+        : documentHref(notification.about.id)
 
 // How often the unread count is read again, besides on opening and on the window's focus (S5 plan step 8).
 export const countEvery = 60_000

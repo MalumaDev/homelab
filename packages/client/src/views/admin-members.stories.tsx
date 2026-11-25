@@ -17,6 +17,7 @@ const meta = {
           groups: ['staff'],
           lastSignInAt: '2026-11-24T09:00:00Z',
           isAdmin: false,
+          account: null,
         },
         {
           id: 'm-grace',
@@ -25,6 +26,7 @@ const meta = {
           groups: ['kb-admins', 'staff'],
           lastSignInAt: '2026-11-23T10:00:00Z',
           isAdmin: true,
+          account: null,
         },
         {
           id: 'm-dora',
@@ -33,6 +35,7 @@ const meta = {
           groups: ['editors', 'staff'],
           lastSignInAt: '2026-11-20T10:00:00Z',
           isAdmin: false,
+          account: null,
         },
       ],
       groups: [

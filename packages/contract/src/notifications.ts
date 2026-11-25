@@ -23,12 +23,14 @@ export const notificationKind = z.enum([
   'collection-given',
   'collection-archived',
   'collection-restored',
+  // A local account paused after 10 wrong passwords (FR-A-24); told to the administrators.
+  'account-paused',
 ])
 
 // What a notification is about: a document, or a collection (FR-E-08).
 export const about = z
   .object({
-    kind: z.enum(['document', 'collection']),
+    kind: z.enum(['document', 'collection', 'member']),
     id: z.string(),
     title: z.string(),
   })
