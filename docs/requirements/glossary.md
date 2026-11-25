@@ -9,7 +9,8 @@ glossary (AGENTS.md §7.2). Where the legacy word differs, it is given.
 | Term | Meaning | Legacy term |
 |---|---|---|
 | Workspace | One deployment and everything in it; one team per deployment (ASM-002). | Workspace |
-| Member | A person signed in through the team's OIDC provider (FR-A-01). | User |
+| Member | A person signed in through the team's OIDC provider or with a local account (FR-A-01). | User |
+| Local account | A username and password the system keeps for a member, made by an administrator, with the groups they gave it (FR-A-21). | Built-in account |
 | Group | A group the provider reports for a member; used for permissions and mentions. | Group |
 | Administrator | A member of the configured administrator group (FR-A-06). | Admin |
 | Reader | A member who may read a document but not edit it; a reader may comment (FR-A-10). | — |

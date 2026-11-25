@@ -1,9 +1,10 @@
 ---
 id: TASK-116.1
 title: 'S11 step 1: the requirements changed for local accounts, approved by the owner'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-25 09:42'
+updated_date: '2026-11-25 11:07'
 labels: []
 dependencies: []
 parent_task_id: TASK-116
