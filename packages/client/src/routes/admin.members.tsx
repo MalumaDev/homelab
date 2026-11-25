@@ -10,6 +10,7 @@ import { adminMembersKey } from '../views/admin-members-data.ts'
 const MembersRoute = () => {
   const members = useQuery({ queryKey: adminMembersKey, queryFn: api.adminMembers })
   const ways = useQuery({ queryKey: ['sign-in-ways'], queryFn: api.signInWays })
+  const me = useQuery({ queryKey: ['me'], queryFn: api.me })
   const queryClient = useQueryClient()
   // Each change read back into the list once done.
   const then = async (asked: Promise<unknown>) => {
@@ -33,6 +34,7 @@ const MembersRoute = () => {
           listed={members.data}
           now={new Date(members.dataUpdatedAt)}
           {...(ways.data?.password === true ? { accounts } : {})}
+          {...(me.data === undefined ? {} : { selfId: me.data.id })}
         />
       )}
     </div>

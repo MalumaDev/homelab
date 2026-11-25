@@ -164,6 +164,32 @@ describe('local accounts administered', () => {
     ).toContainEqual(['account-paused', 'Nina Example'])
   })
 
+  test('AC-A-21-3 an administrator cannot disable their own account', async () => {
+    const { call, make, signIn, as, accounts } = await setUp()
+    const root = idOf(
+      await make('sub-admin', {
+        username: 'root',
+        name: 'Root Example',
+        groups: ['kb-admins'],
+        password: temporary,
+      }),
+    )
+    const first = await signIn('root', temporary)
+    await call(first.session, 'PUT', '/api/me/password', {
+      current: temporary,
+      password: 'the root long password',
+    })
+    const { session } = await signIn('root', 'the root long password')
+    const own = await call(session, 'PUT', `${accounts}/${root}/disabled`, { disabled: true })
+    expect([own.statusCode, field(own.json(), 'code')]).toEqual([409, 'own-account'])
+    expect((await call(session, 'GET', '/api/me')).statusCode).toBe(200)
+    // Another administrator may.
+    expect(
+      (await call(as('sub-admin'), 'PUT', `${accounts}/${root}/disabled`, { disabled: true }))
+        .statusCode,
+    ).toBe(204)
+  })
+
   test('NFR-015 accounts are administered by administrators only', async () => {
     const { as, call, accounts, nina } = await setUp()
     const routes: readonly (readonly ['POST' | 'PUT', string, object])[] = [

@@ -125,6 +125,9 @@ export const registerAccounts = (
       const by = await administrator(request)
       const id = await account(request.params.id)
       const { disabled } = request.body
+      // Never one's own: the last administrator would lock everyone out (AC-A-21-3).
+      if (disabled && id === by.id)
+        throw httpError(409, 'an administrator does not disable their own account', 'own-account')
       await audited(by.id, disabled ? 'account.disable' : 'account.enable', id, async (trx) => {
         await trx
           .updateTable('local_accounts')

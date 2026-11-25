@@ -3,10 +3,10 @@ id: TASK-116
 title: >-
   Members sign in with a username and password kept by the system, beside or
   instead of the OIDC provider
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-25 08:03'
-updated_date: '2026-11-25 09:42'
+updated_date: '2026-11-25 19:24'
 labels: []
 dependencies: []
 ordinal: 252000
