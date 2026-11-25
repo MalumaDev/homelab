@@ -2,7 +2,7 @@
 id: decision-29
 title: 'Passwords kept with Argon2id from node:crypto, no library'
 date: '2026-11-25 11:31'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -38,6 +38,8 @@ its own tables and sessions, a second copy of decision-5's, and was set aside wh
 (task-116).
 
 ## Decision
+
+Accepted by the owner on 2026-11-25.
 
 1. A password is kept as an **Argon2id** hash from **`node:crypto`'s `argon2`**, called asynchronously (on libuv's
    thread pool, never blocking the event loop), with no library: **19 MiB of memory (19456 KiB), 2 passes,
