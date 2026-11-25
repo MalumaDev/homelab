@@ -55,6 +55,15 @@ export const passwordSignIn = z.object({
 // A member's own password changed, by giving the current one (FR-A-22).
 export const passwordChange = z.object({ current: z.string().max(512), password: newPassword })
 
+// Whether the first administrator is still to be made, and how (FR-A-23).
+export const setupNeeded = z.object({ needed: z.boolean() })
+export const firstAdministrator = z.object({
+  code: z.string().max(64),
+  username,
+  name: z.string().trim().min(1).max(200),
+  password: newPassword,
+})
+
 export const directoryQuery = z.object({ q: z.string().trim().min(1).max(100) })
 
 export const directory = z.object({
