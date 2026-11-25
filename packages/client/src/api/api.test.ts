@@ -97,6 +97,7 @@ describe('the api module', () => {
       'readNotification',
       'removeHost',
       'removeLogo',
+      'renameCollection',
       'renameCredential',
       'renameDocument',
       'reply',

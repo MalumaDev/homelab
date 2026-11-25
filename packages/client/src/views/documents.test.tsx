@@ -181,6 +181,24 @@ describe('the documents of a collection', () => {
     expect(await accessibilityViolations()).toEqual([])
   })
 
+  test('AC-G-12-1 its administrators rename it; others are not offered to', async () => {
+    const reader = await show(<Documents name="Team" yourRole="reader" documents={[]} />)
+    expect(reader.getByRole('button', { name: 'Rename' }).elements()).toEqual([])
+    let asked = false
+    const screen = await show(
+      <Documents
+        name="Team"
+        documents={[]}
+        onRename={() => {
+          asked = true
+        }}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Rename' }))
+    expect(asked).toBe(true)
+    expect(await accessibilityViolations()).toEqual([])
+  })
+
   test('the collection page says the member’s role', async () => {
     const screen = await show(<Documents name="Team" yourRole="reader" documents={[]} />)
     await expect.element(screen.getByText('Your role: Reader')).toBeVisible()

@@ -46,6 +46,8 @@ interface DocumentsProps {
   readonly storage?: Storage
   // A bound collection's own mark, with its details (FR-G-17); the plain one otherwise.
   readonly gitMark?: ReactNode
+  // Given to whoever may rename it: its collection administrators, a personal one's owner (FR-A-07).
+  readonly onRename?: () => void
 }
 
 // The icon beside a title: a button to change it when that is allowed.
@@ -92,6 +94,7 @@ export const Documents = ({
   description,
   storage,
   gitMark,
+  onRename,
 }: DocumentsProps) => (
   <section>
     {/* Beside the heading, not in it: the heading is the title alone. */}
@@ -101,6 +104,11 @@ export const Documents = ({
         <EmojiText text={name} />
       </h1>
       {storage === gitStorage ? (gitMark ?? <GitMark />) : null}
+      {onRename === undefined ? null : (
+        <Button onPress={onRename} className={quiet}>
+          <Trans>Rename</Trans>
+        </Button>
+      )}
     </div>
     {yourRole === undefined ? null : <Role of={yourRole} />}
     {description}
@@ -111,7 +119,8 @@ export const Documents = ({
     ) : (
       <ul>
         {documents.map((document) => (
-          <li key={document.id} className="flex items-center gap-2">
+          // 24 px a row: a link's target never closer to the next than WCAG 2.5.8 allows.
+          <li key={document.id} className="flex min-h-6 items-center gap-2">
             <ItemIcon icon={document.icon} folder={document.hasChildren} />
             <Link href={`/documents/${encodeURIComponent(document.id)}`}>
               <EmojiText text={document.title} />
