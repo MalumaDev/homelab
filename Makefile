@@ -5,7 +5,7 @@
 # Where `python3` is not the interpreter (Windows): make PYTHON=python verify
 PYTHON ?= python3
 
-.PHONY: help verify-fast verify check docs code deps build e2e e2e-image docs-legacy g2-exit
+.PHONY: help verify-fast verify check docs code deps build e2e e2e-image linux-tests docs-legacy g2-exit
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -45,6 +45,10 @@ e2e: build ## End-to-end on Chromium, Firefox and WebKit, desktop and 360 px, wi
 e2e-image: ## The end-to-end tests against the container image behind Caddy; needs Docker (decision-8)
 	docker compose -f e2e/image/compose.yaml up --detach --build --wait
 	E2E_TARGET=image pnpm exec playwright test; status=$$?; 	docker compose -f e2e/image/compose.yaml down --volumes; exit $$status
+
+linux-tests: ## The server's tests on Linux in the image's Node, what Windows skips included (task-118); needs Docker
+	docker build --target linux-tests --tag homelab-linux-tests .
+	docker run --rm homelab-linux-tests
 
 docs-legacy: ## Legacy citations too; needs ../homelab-v2 beside this repository
 	$(PYTHON) tools/doclint.py check --legacy
