@@ -13,7 +13,8 @@ type Check = z.infer<typeof check>
 
 const readiness = z.object({
   status: z.enum(['ready', 'unavailable']),
-  checks: z.object({ database: check, dataDirectory: check, identityProvider: check }),
+  // The provider only where sign-in goes through one (FR-A-02).
+  checks: z.object({ database: check, dataDirectory: check, identityProvider: check.optional() }),
 })
 
 const passes = async (probe: Promise<unknown>): Promise<Check> => {
@@ -53,7 +54,9 @@ export const registerHealth = (app: App, config: Config, db: Kysely<DB>): void =
     const checks = {
       database: await passes(sql`select 1`.execute(db)),
       dataDirectory: await passes(writable(config.dataDir)),
-      identityProvider: await passes(discoveryAnswers(config.oidc.issuer)),
+      ...(config.oidc === undefined
+        ? {}
+        : { identityProvider: await passes(discoveryAnswers(config.oidc.issuer)) }),
     }
     const ready = Object.values(checks).every((result) => result === 'ok')
     return reply

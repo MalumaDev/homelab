@@ -287,7 +287,10 @@ export const buildApp = async ({
       ) || request.url === '/signed-out'
     if (request.method !== 'GET' || free) return undefined
     if ((await memberOf(db, config, request, now)) !== undefined) return undefined
-    return reply.redirect(`/auth/login?returnTo=${encodeURIComponent(request.url)}`)
+    // With no provider, the page that offers the way in (FR-A-02).
+    return reply.redirect(
+      `${config.oidc === undefined ? '/signed-out' : '/auth/login'}?returnTo=${encodeURIComponent(request.url)}`,
+    )
   })
 
   app.addHook('onSend', (request, reply, payload, done) => {
@@ -382,11 +385,11 @@ export const buildApp = async ({
     app,
     db,
     authenticator(db, config, now),
-    config.oidc.adminGroup,
+    config.adminGroup,
     now,
     channels,
   )
-  registerPeople(app, db, authenticator(db, config, now), config.oidc.adminGroup)
+  registerPeople(app, db, authenticator(db, config, now), config.adminGroup)
   const { live, mergeInto, versionNow, restore, tell } = registerRealtime(
     app,
     db,
@@ -404,7 +407,7 @@ export const buildApp = async ({
   registerTags(app, db, authenticator(db, config, now), now)
   registerIcons(app, db, authenticator(db, config, now), now)
   registerSettings(app, db, authenticator(db, config, now), config.importLimit, now)
-  registerAdminMembers(app, db, authenticator(db, config, now), config.oidc.adminGroup)
+  registerAdminMembers(app, db, authenticator(db, config, now), config.adminGroup)
   registerAdminCollections(app, db, authenticator(db, config, now))
   // After the attachments, whose octet-stream parser the logo's upload uses.
   registerAppearance(app, db, authenticator(db, config, now), config.dataDir, now)
@@ -445,19 +448,12 @@ export const buildApp = async ({
     app,
     db,
     authenticator(db, config, now),
-    config.oidc.adminGroup,
+    config.adminGroup,
     now,
     notifier,
   )
   registerEmergency(app, db, authenticator(db, config, now), notifier, config.emergencyMinutes, now)
-  registerSharingRequests(
-    app,
-    db,
-    authenticator(db, config, now),
-    config.oidc.adminGroup,
-    now,
-    notifier,
-  )
+  registerSharingRequests(app, db, authenticator(db, config, now), config.adminGroup, now, notifier)
   registerRoles(app, db, authenticator(db, config, now), now, accessChanged)
   const sealing = await credentialsKey(config.dataDir)
   registerCredentials(app, db, authenticator(db, config, now), sealing, now)

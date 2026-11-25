@@ -31,6 +31,28 @@ export const titlesChoice = z.object({ titles })
 export const densityChoice = z.object({ density })
 
 // Members by name or e-mail address and groups by name, for the fields that name who gets a role or a permission (FR-A-07).
+// A local account's username: letters, digits, `.`, `_` and `-`, compared whatever its case (FR-A-21).
+export const username = z.string().regex(/^[\p{L}\p{N}._-]{1,64}$/u)
+
+// A local account's new password: 12 to 128 characters of any kind, counted as characters (FR-A-22, NIST SP
+// 800-63B); never a rule on their kinds.
+export const newPassword = z.string().refine(
+  (value) => {
+    const length = Array.from(value.normalize('NFC')).length
+    return length >= 12 && length <= 128
+  },
+  { message: 'from 12 to 128 characters' },
+)
+
+// A sign-in with a local account; a password of any length the rule ever allowed, bounded (FR-A-24).
+export const passwordSignIn = z.object({
+  username: z.string().max(64),
+  password: z.string().max(512),
+})
+
+// A member's own password changed, by giving the current one (FR-A-22).
+export const passwordChange = z.object({ current: z.string().max(512), password: newPassword })
+
 export const directoryQuery = z.object({ q: z.string().trim().min(1).max(100) })
 
 export const directory = z.object({

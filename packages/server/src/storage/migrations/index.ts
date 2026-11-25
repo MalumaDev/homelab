@@ -42,6 +42,7 @@ import { subtreeBindings } from './0039-subtree-bindings.ts'
 import { appearance } from './0040-appearance.ts'
 import { emergencyAccess } from './0041-emergency-access.ts'
 import { collectionChanges } from './0042-collection-changes.ts'
+import { localAccounts } from './0043-local-accounts.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -86,4 +87,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0040-appearance': appearance,
   '0041-emergency-access': emergencyAccess,
   '0042-collection-changes': collectionChanges,
+  '0043-local-accounts': localAccounts,
 }

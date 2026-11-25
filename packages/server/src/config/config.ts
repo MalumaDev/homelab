@@ -23,6 +23,9 @@ const issuerUrl = url.refine(
     value.protocol === 'https:' || ['127.0.0.1', 'localhost', '[::1]'].includes(value.hostname),
   { message: 'must use https unless the provider runs on this machine' },
 )
+// A setting left empty is a setting not given.
+const unset = <T extends z.ZodType>(type: T) =>
+  z.preprocess((value) => (value === '' ? undefined : value), type.optional())
 const list = z
   .string()
   .default('')
@@ -83,19 +86,40 @@ const schema = z
     ),
     // Imports per address and minute (NFR-012).
     HOMELAB_IMPORT_RATE: z.coerce.number().int().positive().default(10),
-    HOMELAB_OIDC_ISSUER: issuerUrl,
-    HOMELAB_OIDC_CLIENT_ID: required,
-    HOMELAB_OIDC_CLIENT_SECRET: required,
+    // Sign-in through the provider when its issuer, client and secret are given (FR-A-02).
+    HOMELAB_OIDC_ISSUER: unset(issuerUrl),
+    HOMELAB_OIDC_CLIENT_ID: unset(required),
+    HOMELAB_OIDC_CLIENT_SECRET: unset(required),
     HOMELAB_OIDC_GROUPS_CLAIM: required.default('groups'),
-    HOMELAB_OIDC_ADMIN_GROUP: required,
     HOMELAB_OIDC_SCOPES: required.default('openid profile email groups'),
+    // Accounts the system keeps (FR-A-21), off unless switched on.
+    HOMELAB_LOCAL_ACCOUNTS: z.enum(['true', 'false']).default('false'),
+    // The administrators' group, for both ways (FR-A-06); its earlier name still read.
+    HOMELAB_ADMIN_GROUP: unset(required),
+    HOMELAB_OIDC_ADMIN_GROUP: unset(required),
     NODE_ENV: z.string().optional(),
   })
   .refine(
     (settings) =>
-      settings.NODE_ENV !== 'production' || settings.HOMELAB_OIDC_ISSUER.protocol === 'https:',
+      settings.NODE_ENV !== 'production' || settings.HOMELAB_OIDC_ISSUER?.protocol !== 'http:',
     { path: ['HOMELAB_OIDC_ISSUER'], message: 'must use https in production' },
   )
+
+// The ways of signing in, checked on the settings as given, so they are named even beside other problems
+// (FR-A-02): the provider's three settings together or none, local accounts or the provider, one administrator
+// group.
+const given = (env: Env, name: string): boolean => (env[name] ?? '').trim() !== ''
+const signInProblems = (env: Env): string[] => {
+  const provider = ['HOMELAB_OIDC_ISSUER', 'HOMELAB_OIDC_CLIENT_ID', 'HOMELAB_OIDC_CLIENT_SECRET']
+  const problems = provider.some((name) => given(env, name))
+    ? provider.filter((name) => !given(env, name))
+    : env['HOMELAB_LOCAL_ACCOUNTS'] === 'true'
+      ? []
+      : ['HOMELAB_LOCAL_ACCOUNTS']
+  if (!given(env, 'HOMELAB_ADMIN_GROUP') && !given(env, 'HOMELAB_OIDC_ADMIN_GROUP'))
+    problems.push('HOMELAB_ADMIN_GROUP')
+  return problems
+}
 
 const secrets = ['HOMELAB_OIDC_CLIENT_SECRET'] as const
 
@@ -110,12 +134,15 @@ const withSecretFiles = (env: Env, readFile: ReadFile): Env => {
 }
 
 export const loadConfig = (env: Env, readFile: ReadFile) => {
-  const parsed = schema.safeParse(withSecretFiles(env, readFile))
-  if (!parsed.success) {
-    // Names only: a value may be a secret.
-    throw new ConfigError(
-      parsed.error.issues.map((issue) => `${issue.path.join('.')}: missing or not valid`),
-    )
+  const resolved = withSecretFiles(env, readFile)
+  const parsed = schema.safeParse(resolved)
+  // Names only: a value may be a secret.
+  const problems = [
+    ...(parsed.success ? [] : parsed.error.issues.map((issue) => issue.path.join('.'))),
+    ...signInProblems(resolved),
+  ]
+  if (!parsed.success || problems.length > 0) {
+    throw new ConfigError(problems.map((name) => `${name}: missing or not valid`))
   }
   const settings = parsed.data
   return {
@@ -144,14 +171,20 @@ export const loadConfig = (env: Env, readFile: ReadFile) => {
     uploadRate: settings.HOMELAB_UPLOAD_RATE,
     collabDebounce: settings.HOMELAB_COLLAB_DEBOUNCE_MS,
     auditRetentionDays: settings.HOMELAB_AUDIT_RETENTION_DAYS,
-    oidc: {
-      issuer: settings.HOMELAB_OIDC_ISSUER,
-      clientId: settings.HOMELAB_OIDC_CLIENT_ID,
-      clientSecret: settings.HOMELAB_OIDC_CLIENT_SECRET,
-      groupsClaim: settings.HOMELAB_OIDC_GROUPS_CLAIM,
-      adminGroup: settings.HOMELAB_OIDC_ADMIN_GROUP,
-      scopes: settings.HOMELAB_OIDC_SCOPES,
-    },
+    oidc:
+      settings.HOMELAB_OIDC_ISSUER === undefined ||
+      settings.HOMELAB_OIDC_CLIENT_ID === undefined ||
+      settings.HOMELAB_OIDC_CLIENT_SECRET === undefined
+        ? undefined
+        : ({
+            issuer: settings.HOMELAB_OIDC_ISSUER,
+            clientId: settings.HOMELAB_OIDC_CLIENT_ID,
+            clientSecret: settings.HOMELAB_OIDC_CLIENT_SECRET,
+            groupsClaim: settings.HOMELAB_OIDC_GROUPS_CLAIM,
+            scopes: settings.HOMELAB_OIDC_SCOPES,
+          } as const),
+    localAccounts: settings.HOMELAB_LOCAL_ACCOUNTS === 'true',
+    adminGroup: settings.HOMELAB_ADMIN_GROUP ?? settings.HOMELAB_OIDC_ADMIN_GROUP ?? '',
   } as const
 }
 

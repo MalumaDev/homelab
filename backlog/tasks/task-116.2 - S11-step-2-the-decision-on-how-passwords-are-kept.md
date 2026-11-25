@@ -1,10 +1,10 @@
 ---
 id: TASK-116.2
 title: 'S11 step 2: the decision on how passwords are kept'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-25 09:42'
-updated_date: '2026-11-25 11:30'
+updated_date: '2026-11-25 11:58'
 labels: []
 dependencies: []
 parent_task_id: TASK-116

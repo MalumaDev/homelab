@@ -30,7 +30,7 @@ const problemsOf = (
 describe('configuration', () => {
   test('a complete environment gives a typed configuration with defaults', () => {
     const config = loadConfig(complete, noFiles)
-    expect(config.oidc.groupsClaim).toBe('groups')
+    expect(config.oidc?.groupsClaim).toBe('groups')
     expect(config.port).toBe(8080)
     expect(config.publicUrl.href).toBe('https://kb.example.test/')
   })
@@ -40,6 +40,38 @@ describe('configuration', () => {
     const problems = problemsOf(rest)
     expect(problems.join('\n')).toMatch(/HOMELAB_OIDC_ISSUER/)
     expect(problems.join('\n')).toMatch(/HOMELAB_OIDC_CLIENT_SECRET/)
+  })
+
+  test('AC-A-02-2 each way of signing in switched on by configuration, at least one; one administrator group for both', () => {
+    const {
+      HOMELAB_OIDC_ISSUER: _issuer,
+      HOMELAB_OIDC_CLIENT_ID: _client,
+      HOMELAB_OIDC_CLIENT_SECRET: _secret,
+      HOMELAB_OIDC_ADMIN_GROUP: _group,
+      ...neither
+    } = complete
+    expect(problemsOf({ ...neither, HOMELAB_ADMIN_GROUP: 'kb-admins' }).join()).toMatch(
+      /HOMELAB_LOCAL_ACCOUNTS/,
+    )
+    const local = loadConfig(
+      { ...neither, HOMELAB_ADMIN_GROUP: 'kb-admins', HOMELAB_LOCAL_ACCOUNTS: 'true' },
+      noFiles,
+    )
+    expect([local.oidc, local.localAccounts, local.adminGroup]).toEqual([
+      undefined,
+      true,
+      'kb-admins',
+    ])
+    const both = loadConfig({ ...complete, HOMELAB_LOCAL_ACCOUNTS: 'true' }, noFiles)
+    expect([both.oidc?.clientId, both.localAccounts, both.adminGroup]).toEqual([
+      'homelab',
+      true,
+      'kb-admins',
+    ])
+    expect(loadConfig(complete, noFiles).localAccounts).toBe(false)
+    expect(problemsOf({ ...neither, HOMELAB_LOCAL_ACCOUNTS: 'true' }).join()).toMatch(
+      /HOMELAB_ADMIN_GROUP/,
+    )
   })
 
   test('an invalid value is refused with its name, never its content', () => {
@@ -64,7 +96,7 @@ describe('configuration', () => {
       { ...rest, HOMELAB_OIDC_CLIENT_SECRET_FILE: '/run/secrets/oidc' },
       (path) => (path === '/run/secrets/oidc' ? 'from-file\n' : noFiles()),
     )
-    expect(config.oidc.clientSecret).toBe('from-file')
+    expect(config.oidc?.clientSecret).toBe('from-file')
   })
 
   test('AC-D-10-2 the audit kept forever unless a retention of at least 30 days is set', () => {
