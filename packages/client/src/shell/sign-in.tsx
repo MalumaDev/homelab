@@ -63,7 +63,8 @@ export const SetupScreen = () => {
   )
 }
 
-export const PasswordChangeScreen = ({ onSignOut }: { readonly onSignOut: () => void }) => {
+// After a temporary password, with the way out (`onSignOut`); else from the account menu.
+export const PasswordChangeScreen = ({ onSignOut }: { readonly onSignOut?: () => void }) => {
   const queryClient = useQueryClient()
   const change = useMutation({
     mutationFn: api.changePassword,
@@ -74,7 +75,8 @@ export const PasswordChangeScreen = ({ onSignOut }: { readonly onSignOut: () => 
       onChange={(given) => {
         change.mutate(given)
       }}
-      onSignOut={onSignOut}
+      {...(onSignOut === undefined ? {} : { onSignOut })}
+      done={change.isSuccess}
       pending={change.isPending}
       {...(change.isError ? { error: change.error } : {})}
     />

@@ -65,6 +65,8 @@ describe('sign-in', () => {
       name: 'Ada Example',
       email: 'ada@example.test',
       isAdmin: false,
+      // No password of the system's to change (FR-A-22).
+      hasPassword: false,
     })
     const audit = await db.selectFrom('audit').select(['action', 'outcome']).execute()
     expect(audit).toEqual([{ action: 'member.sign-in', outcome: 'done' }])

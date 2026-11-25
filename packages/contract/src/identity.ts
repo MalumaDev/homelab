@@ -20,6 +20,8 @@ export const me = z.object({
   isAdmin: z.boolean(),
   // A temporary password to change before anything else (FR-A-22).
   mustChangePassword: z.boolean(),
+  // A local account's member, who may change their own password (FR-A-22).
+  hasPassword: z.boolean(),
   language,
   theme,
   titles,

@@ -14,6 +14,7 @@ const meta = {
       email: 'ada@example.test',
       isAdmin: false,
       mustChangePassword: false,
+      hasPassword: false,
       language: 'en',
       theme: 'device',
       titles: 'cut',
@@ -35,6 +36,8 @@ export const Open: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: /Ada Example/ }))
     await expect(await screen.findByText('ada@example.test')).toBeVisible()
+    // A member of the provider has no password of the system's to change (FR-A-22).
+    await expect(screen.queryByRole('link', { name: 'Change your password' })).toBeNull()
     // The chosen theme is told apart by its look too, not only by its state (L-015).
     const chosen = getComputedStyle(screen.getByRole('radio', { name: 'Device' })).backgroundColor
     const other = getComputedStyle(screen.getByRole('radio', { name: 'Dark' })).backgroundColor
@@ -140,5 +143,17 @@ export const Layout: Story = {
     await userEvent.click(screen.getByRole('radio', { name: 'Compact' }))
     await expect(args.onDensity).toHaveBeenCalledWith('compact')
     await expect(layout).toBeVisible()
+  },
+}
+
+export const LocalAccount: Story = {
+  name: 'AC-A-22-1 a local account’s member changes their own password; a member of the provider is not offered it',
+  args: { me: { ...meta.args.me, hasPassword: true } },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Ada Example/ }))
+    await expect(await screen.findByRole('link', { name: 'Change your password' })).toHaveAttribute(
+      'href',
+      '/password',
+    )
   },
 }

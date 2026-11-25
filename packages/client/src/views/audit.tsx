@@ -64,6 +64,12 @@ const useActionLabels = (): Readonly<Record<string, string>> => {
   return {
     'member.sign-in': t`Signed in`,
     'member.sign-out': t`Signed out`,
+    'account.create': t`Made a local account`,
+    'account.update': t`Changed a local account`,
+    'account.disable': t`Disabled a local account`,
+    'account.enable': t`Enabled a local account`,
+    'account.reset': t`Set a temporary password`,
+    'account.password': t`Changed their password`,
     'document.create': t`Created a document`,
     'document.version': t`Saved a version`,
     'document.rename': t`Renamed a document`,
