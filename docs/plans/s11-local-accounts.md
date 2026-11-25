@@ -80,3 +80,5 @@ all of it in the agreed design, in Italian and English, by keyboard, at 360 px.
 
 | Step | RED | GREEN |
 |---|---|---|
+| 1 | (documents) | 2026-11-25: CON-006, FR-A-01 to FR-A-03 and FR-A-06 say sign-in goes through the provider, local accounts or both; FR-A-21 to FR-A-24 (accounts, passwords and the temporary one, the first administrator with a code from the log, the pause); AC-A-01-2 changed, AC-A-02-2 and AC-A-21-1 to AC-A-24-1 added; the out-of-scope line removed; vision, scope, glossary, stakeholders and UC-001 aligned; NFR-012 already covers a password's sign-in; `tools/doclint.py trace` regenerated; approved by the owner 2026-11-25 and merged |
+| 2 | (a decision) | 2026-11-25: decision-29 (passwords kept with Argon2id from `node:crypto`, OWASP's first configuration, a PHC string), its sources checked the same day (OWASP's cheat sheet, Node 26's documentation, one hash measured at about 21 ms); accepted by the owner 2026-11-25 |
