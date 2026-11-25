@@ -46,6 +46,11 @@ describe('local accounts', () => {
   test('AC-A-02-2 with both ways on, a local account signs in beside the provider, its groups making it what they make it', async () => {
     const { server, signIn, me, db } = await setUp()
     expect((await server.inject('/auth/login')).statusCode).toBe(302)
+    // The sign-in page offers both: a page asked with no session leads to it, not to the provider.
+    expect((await server.inject('/auth/ways')).json()).toEqual({ provider: true, password: true })
+    expect((await server.inject('/collections')).headers.location).toBe(
+      '/sign-in?returnTo=%2Fcollections',
+    )
     const answer = await signIn('NINA', right)
     expect(answer.statusCode).toBe(204)
     expect((await me(session(answer))).json()).toMatchObject({
@@ -65,6 +70,13 @@ describe('local accounts', () => {
       HOMELAB_OIDC_CLIENT_SECRET: '',
     })
     expect((await server.inject('/auth/login')).statusCode).toBe(404)
+    expect((await server.inject('/auth/ways')).json()).toEqual({ provider: false, password: true })
+    expect((await server.inject('/collections')).headers.location).toBe(
+      '/sign-in?returnTo=%2Fcollections',
+    )
+    // The sign-in and first-start pages open without a session, whatever their query.
+    for (const page of ['/sign-in?returnTo=%2Fcollections', '/setup', '/signed-out'])
+      expect((await server.inject(page)).headers.location).toBeUndefined()
     expect((await signIn('nina', right)).statusCode).toBe(204)
     const ready = await server.inject('/health/ready')
     expect(field(field(ready.json(), 'checks'), 'identityProvider')).toBeUndefined()

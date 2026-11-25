@@ -14,6 +14,7 @@ import {
   titles as titleChoices,
   titlesChoice,
   me,
+  signInWays,
   type Density,
   type Language,
   type Theme,
@@ -182,6 +183,11 @@ export const registerIdentity = (
   // The provider's routes only where sign-in goes through one (FR-A-02).
   const settings = config.oidc
   if (settings !== undefined) registerProvider(app, config, settings, db, now, secure)
+  app.get(
+    '/auth/ways',
+    { schema: { response: { 200: signInWays, default: errorResponse } } },
+    () => ({ provider: settings !== undefined, password: config.localAccounts }),
+  )
 
   app.get(
     '/api/me',

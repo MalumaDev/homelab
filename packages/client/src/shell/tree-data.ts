@@ -60,7 +60,7 @@ export const dropOperation = (allowed: boolean): DropOperation => (allowed ? 'mo
 
 // A share link's page, shown without the shell (FR-A-16).
 export const isPublicPage = (pathname: string): boolean =>
-  pathname.startsWith('/s/') || pathname === '/signed-out'
+  pathname.startsWith('/s/') || ['/signed-out', '/sign-in', '/setup'].includes(pathname)
 
 // What an archived, trashed, restored or deleted document changes on the screens: itself, the tree's
 // lists, the archive and the trash (FR-B-07).

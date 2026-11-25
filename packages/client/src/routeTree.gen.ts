@@ -15,6 +15,8 @@ import { Route as ArchiveRouteImport } from './routes/archive.tsx'
 import { Route as CredentialsRouteImport } from './routes/credentials.tsx'
 import { Route as LinksRouteImport } from './routes/links.tsx'
 import { Route as SearchRouteImport } from './routes/search.tsx'
+import { Route as SetupRouteImport } from './routes/setup.tsx'
+import { Route as SignInRouteImport } from './routes/sign-in.tsx'
 import { Route as SignedOutRouteImport } from './routes/signed-out.tsx'
 import { Route as TrashRouteImport } from './routes/trash.tsx'
 import { Route as AdminAppearanceRouteImport } from './routes/admin.appearance.tsx'
@@ -56,6 +58,16 @@ const LinksRoute = LinksRouteImport.update({
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetupRoute = SetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignedOutRoute = SignedOutRouteImport.update({
@@ -126,6 +138,8 @@ export interface FileRoutesByFullPath {
   '/credentials': typeof CredentialsRoute
   '/links': typeof LinksRoute
   '/search': typeof SearchRoute
+  '/setup': typeof SetupRoute
+  '/sign-in': typeof SignInRoute
   '/signed-out': typeof SignedOutRoute
   '/trash': typeof TrashRoute
   '/admin/appearance': typeof AdminAppearanceRoute
@@ -146,6 +160,8 @@ export interface FileRoutesByTo {
   '/credentials': typeof CredentialsRoute
   '/links': typeof LinksRoute
   '/search': typeof SearchRoute
+  '/setup': typeof SetupRoute
+  '/sign-in': typeof SignInRoute
   '/signed-out': typeof SignedOutRoute
   '/trash': typeof TrashRoute
   '/admin/appearance': typeof AdminAppearanceRoute
@@ -167,6 +183,8 @@ export interface FileRoutesById {
   '/credentials': typeof CredentialsRoute
   '/links': typeof LinksRoute
   '/search': typeof SearchRoute
+  '/setup': typeof SetupRoute
+  '/sign-in': typeof SignInRoute
   '/signed-out': typeof SignedOutRoute
   '/trash': typeof TrashRoute
   '/admin/appearance': typeof AdminAppearanceRoute
@@ -189,6 +207,8 @@ export interface FileRouteTypes {
     | '/credentials'
     | '/links'
     | '/search'
+    | '/setup'
+    | '/sign-in'
     | '/signed-out'
     | '/trash'
     | '/admin/appearance'
@@ -209,6 +229,8 @@ export interface FileRouteTypes {
     | '/credentials'
     | '/links'
     | '/search'
+    | '/setup'
+    | '/sign-in'
     | '/signed-out'
     | '/trash'
     | '/admin/appearance'
@@ -229,6 +251,8 @@ export interface FileRouteTypes {
     | '/credentials'
     | '/links'
     | '/search'
+    | '/setup'
+    | '/sign-in'
     | '/signed-out'
     | '/trash'
     | '/admin/appearance'
@@ -250,6 +274,8 @@ export interface RootRouteChildren {
   CredentialsRoute: typeof CredentialsRoute
   LinksRoute: typeof LinksRoute
   SearchRoute: typeof SearchRoute
+  SetupRoute: typeof SetupRoute
+  SignInRoute: typeof SignInRoute
   SignedOutRoute: typeof SignedOutRoute
   TrashRoute: typeof TrashRoute
   AdminAppearanceRoute: typeof AdminAppearanceRoute
@@ -306,6 +332,20 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/setup': {
+      id: '/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof SetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signed-out': {
@@ -402,6 +442,8 @@ const rootRouteChildren: RootRouteChildren = {
   CredentialsRoute: CredentialsRoute,
   LinksRoute: LinksRoute,
   SearchRoute: SearchRoute,
+  SetupRoute: SetupRoute,
+  SignInRoute: SignInRoute,
   SignedOutRoute: SignedOutRoute,
   TrashRoute: TrashRoute,
   AdminAppearanceRoute: AdminAppearanceRoute,

@@ -280,18 +280,18 @@ export const buildApp = async ({
   })
 
   // A page asked with no session leads to sign-in (AC-A-01-1); the API answers 401 instead. A share link's
-  // page opens without one (FR-A-16), and so does the one shown once signed out (FR-G-19).
+  // page opens without one (FR-A-16), and so do the one shown once signed out (FR-G-19), the sign-in page
+  // and the first-start one (FR-A-02, FR-A-23).
   app.addHook('onRequest', async (request, reply) => {
     const free =
       ['/api/', '/auth/', '/health/', '/assets/', '/emoji/', '/s/'].some((prefix) =>
         request.url.startsWith(prefix),
-      ) || request.url === '/signed-out'
+      ) || ['/signed-out', '/sign-in', '/setup'].includes(request.url.split('?')[0] ?? '')
     if (request.method !== 'GET' || free) return undefined
     if ((await memberOf(db, config, request, now)) !== undefined) return undefined
-    // With no provider, the page that offers the way in (FR-A-02).
-    return reply.redirect(
-      `${config.oidc === undefined ? '/signed-out' : '/auth/login'}?returnTo=${encodeURIComponent(request.url)}`,
-    )
+    // Straight to the provider when it is the only way; else the page that offers the ways in (FR-A-02).
+    const page = config.oidc !== undefined && !config.localAccounts ? '/auth/login' : '/sign-in'
+    return reply.redirect(`${page}?returnTo=${encodeURIComponent(request.url)}`)
   })
 
   app.addHook('onSend', (request, reply, payload, done) => {

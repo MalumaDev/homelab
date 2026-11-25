@@ -3,10 +3,10 @@ id: TASK-116.5
 title: >-
   S11 step 5: the first administrator made at the first start, with a one-time
   code
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-25 09:42'
-updated_date: '2026-11-25 14:31'
+updated_date: '2026-11-25 17:04'
 labels: []
 dependencies: []
 parent_task_id: TASK-116

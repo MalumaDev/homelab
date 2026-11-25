@@ -32,7 +32,15 @@ import type {
 } from '@homelab/contract/credentials'
 import type { ErrorResponse } from '@homelab/contract/errors'
 import type { DocumentShare, ShareLink, ShareList, SharedDocument } from '@homelab/contract/shares'
-import type { Density, Directory, Language, Me, Theme, Titles } from '@homelab/contract/identity'
+import type {
+  Density,
+  Directory,
+  Language,
+  Me,
+  SignInWays,
+  Theme,
+  Titles,
+} from '@homelab/contract/identity'
 import type { Hue, TagList } from '@homelab/contract/tags'
 import type { Icon } from '@homelab/contract/icons'
 import type { SettingsChange, SettingsView } from '@homelab/contract/settings'
@@ -203,6 +211,19 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
   return {
     me: async () => request<Me>('GET', '/api/me'),
     signOut: async () => request<undefined>('POST', '/auth/logout'),
+    // Signing in with a local account, its first administrator, its password (FR-A-21 to FR-A-23).
+    signInWays: async () => request<SignInWays>('GET', '/auth/ways'),
+    passwordSignIn: async (account: { readonly username: string; readonly password: string }) =>
+      request<undefined>('POST', '/auth/password', account),
+    setupNeeded: async () => request<{ needed: boolean }>('GET', '/auth/setup'),
+    setUp: async (first: {
+      readonly code: string
+      readonly username: string
+      readonly name: string
+      readonly password: string
+    }) => request<undefined>('POST', '/auth/setup', first),
+    changePassword: async (change: { readonly current: string; readonly password: string }) =>
+      request<undefined>('PUT', '/api/me/password', change),
     setLanguage: async (language: Language) =>
       request<undefined>('PUT', '/api/me/language', { language }),
     setTheme: async (theme: Theme) => request<undefined>('PUT', '/api/me/theme', { theme }),
