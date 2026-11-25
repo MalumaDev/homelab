@@ -1,0 +1,82 @@
+# S11: local accounts
+
+Status: **Approved by the owner 2026-11-25** with its five proposals, the second as the owner changed it (groups offered from OIDC's). Task: task-116 (subtasks task-116.1 to task-116.8).
+
+A slice added by the owner on 2026-11-25, outside the order of [implementation-plan.md](implementation-plan.md): homelab
+can be used without an OIDC provider. An administrator gives members accounts with a username and a password kept by
+the system itself, so installing homelab is enough to use it. The owner chose this (option B) over an outside OIDC
+provider with passwords, such as Authelia (option A), after comparing both: A needs no code but a second service to
+install and run, users kept in a file, and a sign-in page that is not homelab's; B makes homelab responsible for its
+passwords. Every step that changes how the interface looks updates its stories and republishes the review catalogue
+(`frontend.md`).
+
+How each step is done: [`workflow.md`](../engineering/workflow.md) §2; how code is written:
+[`backend.md`](../engineering/backend.md), [`frontend.md`](../engineering/frontend.md); how tests are
+written: [`testing.md`](../engineering/testing.md).
+
+## What it reverses
+
+The owner's rule of 2026-10-02 that sign-in goes only through the team's OIDC provider: CON-006, LD-002's consequence,
+FR-A-01 ("there is no other way to sign in"), AC-A-01-2 ("there is none"), and the line of
+[`out-of-scope.md`](../requirements/out-of-scope.md) on local passwords. An engineering change (AGENTS.md §8): step 1
+changes them first, with the owner's word of 2026-11-25 as provenance; nothing about OIDC sign-in changes for an
+installation that keeps it.
+
+## What the owner decided (2026-11-25)
+
+| Question | Owner's choice |
+|---|---|
+| Who makes accounts | **An administrator only**, who gives each its groups. No sign-up |
+| OIDC and local accounts | **Each switched on by configuration, either or both**. With both, the sign-in page offers the provider's button and the password form |
+| A forgotten password, with no e-mail | **An administrator sets a temporary password**, which the member must change at their next sign-in |
+| The first administrator, while no account exists | **A page shown at the first start** |
+
+## What the owner decides before the plan
+
+The research for this plan (FR-A-01 to FR-A-06, FR-A-20, NFR-012, NFR-015, CON-006; decision-5 and decision-7;
+`identity.ts`'s sign-in, sessions and members; the Members and groups page of S9b) found five points the choices
+above do not settle. Each has a proposal.
+
+| Question | Proposal | What it changes |
+|---|---|---|
+| The first-start page is open to whoever reaches the server first | **A one-time setup code**, written to the server's log at each start while no account exists, asked by the page before it makes the first administrator, and void once one exists (as Portainer and Jenkins do). Whoever cannot read the server's log cannot take it | A requirement (step 1); the setup endpoint (step 5) |
+| A local account's groups, and who is an administrator | **Groups named by the administrator**, offered from the groups OIDC members have signed in with (the list roles are given from today), so a local account in `team-dev` gets what OIDC's `team-dev` gets; a new name may be typed, as when OIDC is off (owner, 2026-11-25); an OIDC member's groups still come from the provider at each sign-in (FR-A-03); one setting, the administrator group, for both (today `HOMELAB_OIDC_ADMIN_GROUP`, renamed `HOMELAB_ADMIN_GROUP`, the old name still read). A local account is a member like any other: roles, mentions, personal collections, emergency access, all unchanged | FR-A-03, FR-A-06 (step 1); the configuration (step 3) |
+| What a password must be | **NIST SP 800-63B**: at least 12 characters, at most 128, any characters, no rules on their kinds, no forced change but the temporary one; a username of letters, digits, `.`, `_` and `-`, compared without case | A requirement (step 1) |
+| Guessing passwords | **The address's rate** (NFR-012, as the collaboration ticket has) and **a pause per account**: after 10 wrong passwords in a row, that account refuses every attempt for 15 minutes, its administrators told; the answer never says whether the username exists | NFR-012 and a requirement (step 1) |
+| How passwords are kept | **Node's own `crypto`, no new library**: argon2id, OWASP's first choice, is in `node:crypto` since Node 24.7 (scrypt, OWASP's second, there for longer); the decision checks its stability in Node 26 and OWASP's current parameters, and picks one | A new decision (step 2) |
+
+Two more points, each with its rule already: an account an administrator disables, or whose password they reset,
+loses its sessions at once, and its open documents close within seconds (task-114's check, extended to a member
+without a session); an OIDC member and a local account with the same name are two members, never joined.
+
+## Criteria
+
+AC-A-01-1 and AC-A-01-2 as step 1 changes them, AC-A-04-1, AC-A-05-1 for a local account, and the criteria step 1 adds
+for accounts, the temporary password, the first administrator and the pause.
+
+Every new endpoint joins the authorisation matrix (NFR-015) with the roles of S2a.
+
+**Exit:** homelab installed with no OIDC provider: the first administrator made from the first-start page with the
+code from the log, and never without it; they give a member an account with groups; the member signs in with it,
+reaches what their groups give, and is paused after 10 wrong passwords; an administrator resets a forgotten password,
+the member changes it at their next sign-in; a disabled account signs in no more and its open document closes; with
+both switched on, an OIDC member and a local one work side by side; no password is ever read back, logged or audited;
+all of it in the agreed design, in Italian and English, by keyboard, at 360 px.
+
+## Steps
+
+| # | Step | Criteria | Decision | Verification |
+|---|---|---|---|---|
+| 1 | **Requirements changed first**: CON-006, FR-A-01 to FR-A-06, AC-A-01-2, `out-of-scope.md`, NFR-012; new FRs and criteria for local accounts, the temporary password, the first administrator and the pause; the owner approves | — | — | `doclint.py trace`; the owner's word |
+| 2 | **The passwords decision**: how passwords are kept (argon2id or scrypt from `node:crypto`, their parameters, checked at current sources) | — | the passwords decision | The owner's acceptance |
+| 3 | **Sign-in with a password on the server**: the configuration (OIDC, local accounts, either or both; the administrator group), `local_accounts` (migration), `POST /auth/password` making the same session as OIDC, the rate and the pause, changing one's own password | Step 1's sign-in and pause criteria | the passwords decision | Server tests, the matrix |
+| 4 | **Accounts administered on the server**: make one with its groups, change its groups, set a temporary password, disable and enable; each audited without the password; sessions ended | Step 1's account and reset criteria | — | Server tests, the matrix |
+| 5 | **The first administrator on the server**: the one-time code in the log while no account exists, the setup endpoint, void once an account exists | Step 1's first-administrator criteria | — | Server tests |
+| 6 | **The sign-in pages**: the password form beside or instead of the provider's button, the first-start page, the change asked after a temporary password | Their criteria in the interface | — | Stories with axe; the catalogue republished |
+| 7 | **The accounts in the administration**: on the Members and groups page, make an account, its groups, a temporary password, disable | Their criteria in the interface | — | Stories with axe; the catalogue republished |
+| 8 | **End to end and closure**: the exit on every browser and size, with an installation that has no OIDC provider and one with both; S11 closed | The exit's criteria end to end | — | `make verify`; S11 closed (AGENTS.md §12.2) |
+
+## Evidence
+
+| Step | RED | GREEN |
+|---|---|---|
