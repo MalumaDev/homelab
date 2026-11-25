@@ -12,5 +12,5 @@ Roles, not people (AGENTS.md §9). Terms: [domain-model.md](../discovery/domain-
 | Administrator | A member of the admin group | Manage collections, members, groups, git sync and SSH hosts; see the audit | LD-004, LD-015 |
 | AI agent | An MCP client acting with one user's token | Read and edit what that user may, its edits recorded as its own | CON-003, CON-009 |
 | External viewer | Anyone holding a share link | Read one shared document without signing in | LD-012 |
-| Identity provider | The team's OIDC provider, whichever it is | A standard OIDC client; groups delivered as claims | CON-006 |
+| Identity provider | The team's OIDC provider, whichever it is, when the installation uses one | A standard OIDC client; groups delivered as claims | CON-006 |
 | Operator | Whoever installs, upgrades and backs up the deployment | One deployment per team, configured without code changes | ASM-002 |

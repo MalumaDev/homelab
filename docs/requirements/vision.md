@@ -41,8 +41,8 @@ The team's members, its administrators and the AI agents they use: see
    offline edits are merged, overlaps are reported, nothing is silently dropped (LD-007, LD-008).
 4. **Every change has an author.** People and agents are told apart in the history and the audit
    (CON-009).
-5. **Sign-in belongs to the team's identity provider**, whichever standard OIDC provider it is
-   (CON-006).
+5. **Sign-in belongs to the team's identity provider**, whichever standard OIDC provider it is, or,
+   with no provider, to accounts the system keeps (CON-006).
 6. **Sized to grow.** 20 people and 5 at once today, agents included, with no design choice that
    caps growth (CON-008).
 

@@ -14,7 +14,7 @@ answer that adds to or changes the legacy behaviour. *Origin* is the evidence.
 
 | ID | Capability | Provenance | Origin |
 |---|---|---|---|
-| A1 | Sign-in and sign-out through the team's OIDC provider, any standard one; the session carries the user's identity and groups. | Owner | CON-006, LD-002, LD-003 |
+| A1 | Sign-in and sign-out through the team's OIDC provider, any standard one, or with local accounts an administrator makes, either or both as configured; the session carries the user's identity and groups. | Owner | CON-006, LD-002, LD-003; local accounts, owner, 2026-11-25 (task-116) |
 | A2 | Administrators are the members of one configured group. | Legacy | LD-004 |
 | A3 | Read and edit permissions per collection and document, by group and by user, inherited and only ever narrowed; reading includes commenting. | Owner | CON-005, CON-010, LD-005 |
 | A4 | A signed-in user without access can ask for it. | Legacy | `legacy:server/routes/api.ts:613` |

@@ -10,9 +10,10 @@ together. Roles: [stakeholders.md](stakeholders.md).
 Actor: member.
 
 1. The member opens a page of the system without a session.
-2. The system sends them to the team's OIDC provider (FR-A-01, FR-A-02).
-3. They sign in there; the system takes their identity and groups (FR-A-03) and returns them to
-   the page they opened (FR-A-04).
+2. The system sends them to the team's OIDC provider, or asks for their local account's username
+   and password, or offers both, as configured (FR-A-01, FR-A-02).
+3. They sign in; the system takes their identity and groups (FR-A-03) and returns them to the page
+   they opened (FR-A-04).
 4. Later they sign out (FR-A-05), or the session ends after its configured time (FR-A-04).
 
 ## UC-002 Give a group read-only access to a document

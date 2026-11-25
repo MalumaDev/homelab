@@ -10,11 +10,16 @@ has a test whose name starts with its ID (AGENTS.md §12.1).
 **AC-A-01-1 (FR-A-01)** Given no session, when a member opens any page, then they are sent to the
 OIDC provider with an authorisation code request that carries a PKCE challenge, a state and a nonce.
 
-**AC-A-01-2 (FR-A-01)** Given the system, when anyone looks for another way to sign in (a password
-form, a built-in account), then there is none.
+**AC-A-01-2 (FR-A-01)** Given only the OIDC provider switched on, when anyone looks for another way to
+sign in (a password form, a local account), then there is none; given only local accounts switched on,
+then the sign-in page offers no provider.
 
 **AC-A-02-1 (FR-A-02)** Given two different standards-compliant OIDC providers, when the system is
 configured for each in turn, then members sign in through either with no code change.
+
+**AC-A-02-2 (FR-A-02)** Given both ways switched on, when a member opens the sign-in page, then it offers
+the provider and the password form, and a member of the provider and a local account each sign in and
+work side by side; given neither switched on, then the system does not start.
 
 **AC-A-03-1 (FR-A-03)** Given a provider that sends no display name and no username, when a member
 signs in, then their e-mail is shown as their name; with no e-mail either, their subject.
@@ -150,6 +155,32 @@ reason.
 **AC-A-20-3 (FR-A-20)** Given an administrator with a document of the collection open through emergency
 access, when the access is ended, or its time runs out, then within seconds the document's connection is
 closed and nothing more of it reaches them.
+
+**AC-A-21-1 (FR-A-21)** Given an administrator, when they make an account with a group offered from
+those OIDC members signed in with, then its member signs in and reaches what that group gives; given
+a member who is not an administrator, then making an account is refused, and nowhere can anyone make
+one for themselves.
+
+**AC-A-21-2 (FR-A-21)** Given a local account signed in with a document open, when an administrator
+disables it, then its next request has no session, its open document closes within seconds, it cannot
+sign in, and the audit holds the action without any password; once enabled, it signs in again.
+
+**AC-A-22-1 (FR-A-22)** Given a password of 11 characters, or of 129, then it is refused; of 12, with
+letters only, then it is accepted. Given a member changing their own password, then a wrong current one
+is refused; with the right one, the new password signs in and the old one no more.
+
+**AC-A-22-2 (FR-A-22)** Given a forgotten password, when an administrator sets a temporary one, then the
+account's sessions end; at its next sign-in the member is asked for a new password before anything
+else, and no answer, log line or audit entry ever holds either password.
+
+**AC-A-23-1 (FR-A-23)** Given a new installation with local accounts and no administrator, when someone
+makes the first account without the code from the log, or with a wrong one, then it is refused; with
+the code, then the account is made in the administrator group; afterwards the page and the code are
+refused.
+
+**AC-A-24-1 (FR-A-24)** Given a local account, when 10 wrong passwords are given in a row, then for
+15 minutes the right one is refused too, and the administrators are notified; after them, the right one
+signs in. A username that does not exist gets the same answer as a wrong password.
 
 ## B. Organising content
 

@@ -6,7 +6,7 @@ Tests name the criterion they verify: its ID starts the test's name (AGENTS.md �
 
 | Capability | Prov. | Origin | FRs | NFRs | Use cases | Acceptance criteria |
 |---|---|---|---|---|---|---|
-| **A1** Sign-in and sign-out through the team's OIDC provider, any standard on… | Owner | CON-006, LD-002, LD-003 | FR-A-01, FR-A-02, FR-A-03, FR-A-04, FR-A-05 | NFR-010, NFR-011, NFR-012 | UC-001 | AC-A-01-1, AC-A-01-2, AC-A-02-1, AC-A-03-1, AC-A-03-2, AC-A-04-1, AC-A-04-2, AC-A-05-1, AC-NFR-010-1, AC-NFR-011-1, AC-NFR-012-1 |
+| **A1** Sign-in and sign-out through the team's OIDC provider, any standard on… | Owner | CON-006, LD-002, LD-003; local accounts, owner, 2026-11-25 (task-116) | FR-A-01, FR-A-02, FR-A-03, FR-A-04, FR-A-05, FR-A-21, FR-A-22, FR-A-23, FR-A-24 | NFR-010, NFR-011, NFR-012 | UC-001 | AC-A-01-1, AC-A-01-2, AC-A-02-1, AC-A-02-2, AC-A-03-1, AC-A-03-2, AC-A-04-1, AC-A-04-2, AC-A-05-1, AC-A-21-1, AC-A-21-2, AC-A-22-1, AC-A-22-2, AC-A-23-1, AC-A-24-1, AC-NFR-010-1, AC-NFR-011-1, AC-NFR-012-1 |
 | **A2** Administrators are the members of one configured group. | Legacy | LD-004 | FR-A-06 | — | UC-003 | AC-A-06-1, AC-A-06-2, AC-A-06-3 |
 | **A3** Read and edit permissions per collection and document, by group and by… | Owner | CON-005, CON-010, LD-005 | FR-A-07, FR-A-08, FR-A-09, FR-A-10, FR-A-11, FR-A-12, FR-A-13 | NFR-015 | UC-002, UC-003, UC-005 | AC-A-07-1, AC-A-07-2, AC-A-07-3, AC-A-08-1, AC-A-09-1, AC-A-09-2, AC-A-10-1, AC-A-11-1, AC-A-11-2, AC-A-14-3, AC-A-12-1, AC-A-13-1, AC-NFR-015-1 |
 | **A4** A signed-in user without access can ask for it. | Legacy | `legacy:server/routes/api.ts:613` | FR-A-14 | — | UC-003 | AC-A-14-1, AC-A-14-2, AC-A-14-3, AC-A-14-4, AC-A-14-5 |
