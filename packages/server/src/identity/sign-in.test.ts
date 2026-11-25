@@ -40,6 +40,7 @@ describe('sign-in', () => {
     })
     expect(attempt.statusCode).toBe(404)
     expect(attempt.cookies).toEqual([])
+    expect((await server.inject('/auth/ways')).json()).toEqual({ provider: true, password: false })
     // Local accounts are off unless switched on (FR-A-02).
     const password = await server.inject({
       method: 'POST',

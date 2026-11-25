@@ -55,6 +55,10 @@ export const passwordSignIn = z.object({
 // A member's own password changed, by giving the current one (FR-A-22).
 export const passwordChange = z.object({ current: z.string().max(512), password: newPassword })
 
+// The ways of signing in switched on, for the sign-in page to offer (FR-A-01, FR-A-02).
+export const signInWays = z.object({ provider: z.boolean(), password: z.boolean() })
+export type SignInWays = z.infer<typeof signInWays>
+
 // Whether the first administrator is still to be made, and how (FR-A-23).
 export const setupNeeded = z.object({ needed: z.boolean() })
 export const firstAdministrator = z.object({

@@ -16,6 +16,7 @@ import { settingsKey, useEmojiOn } from '../shell/icon-choice.ts'
 import { MenuButton, NavDrawer } from '../shell/nav-drawer.tsx'
 import { useNarrow } from '../shell/narrow.ts'
 import { Sidebar } from '../shell/sidebar.tsx'
+import { PasswordChangeScreen } from '../shell/sign-in.tsx'
 import { currentItem, isPublicPage } from '../shell/tree-data.ts'
 import { applyDensity, applyTheme, applyTitles } from '../shell/theme.ts'
 import { useAppearance } from '../shell/appearance.ts'
@@ -83,17 +84,31 @@ const Shell = ({ appearance }: { readonly appearance: Appearance | undefined }) 
       .setDensity(chosen)
       .then(async () => queryClient.invalidateQueries({ queryKey: ['me'] }))
   }
-  const emoji = useEmojiOn(me.data !== undefined)
+  // A temporary password is changed before anything else (FR-A-22): nothing else is asked meanwhile.
+  const changing = me.data?.mustChangePassword === true
+  const stale = useStaleRelease()
+  const emoji = useEmojiOn(me.data !== undefined && !changing)
   const settings = useQuery({
     queryKey: settingsKey,
     queryFn: api.settings,
-    enabled: me.data !== undefined,
+    enabled: me.data !== undefined && !changing,
   })
   const chooseEmoji = (on: boolean) => {
     void api
       .setSettings({ emoji: on })
       .then(async () => queryClient.invalidateQueries({ queryKey: settingsKey }))
   }
+  if (changing)
+    return (
+      <I18nProvider locale={i18n.locale}>
+        <main className="min-h-screen bg-bg">
+          <header className="flex min-h-[52px] items-center border-b border-line px-4 py-2">
+            {appearance === undefined ? null : <Brand {...appearance} />}
+          </header>
+          <PasswordChangeScreen onSignOut={signOut} />
+        </main>
+      </I18nProvider>
+    )
   // React Aria's links navigate through the router, without reloading the page; its own words (such as
   // a tree's "Expand") follow the member's language, not the browser's.
   return (
@@ -147,7 +162,7 @@ const Shell = ({ appearance }: { readonly appearance: Appearance | undefined }) 
         </header>
         {me.data?.isAdmin === true ? <EmergencyBanner isAdmin /> : null}
         <ReloadPrompt
-          stale={useStaleRelease()}
+          stale={stale}
           onReload={() => {
             window.location.reload()
           }}

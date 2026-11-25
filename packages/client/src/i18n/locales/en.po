@@ -365,6 +365,10 @@ msgstr "An administrator archived them: you read them, no one changes them, and 
 msgid "An administrator archived this collection: everyone reads it, no one changes it, and its links do not open, until an administrator restores it."
 msgstr "An administrator archived this collection: everyone reads it, no one changes it, and its links do not open, until an administrator restores it."
 
+#: src/views/sign-in.tsx
+msgid "An administrator exists already."
+msgstr "An administrator exists already."
+
 #: src/views/documents.tsx
 msgid "An empty document"
 msgstr "An empty document"
@@ -665,6 +669,10 @@ msgstr "Choose a member"
 msgid "Choose an image"
 msgstr "Choose an image"
 
+#: src/views/sign-in.tsx
+msgid "Choose your own password"
+msgstr "Choose your own password"
+
 #: src/views/audit.tsx
 msgid "Clear filters"
 msgstr "Clear filters"
@@ -699,6 +707,10 @@ msgstr "Code"
 #: src/views/editor/editor.tsx
 msgid "Code block"
 msgstr "Code block"
+
+#: src/views/sign-in.tsx
+msgid "Code from the log"
+msgstr "Code from the log"
 
 #: src/views/admin-git.tsx
 #: src/views/search.tsx
@@ -1173,6 +1185,10 @@ msgstr "Fingerprint (SHA-256)"
 msgid "Fingerprints offered by {0}:{1}"
 msgstr "Fingerprints offered by {0}:{1}"
 
+#: src/views/sign-in.tsx
+msgid "First start: make the first administrator"
+msgstr "First start: make the first administrator"
+
 #: src/views/admin-appearance.tsx
 msgid "Focus"
 msgstr "Focus"
@@ -1582,6 +1598,10 @@ msgstr "Logo"
 msgid "Make it shared"
 msgstr "Make it shared"
 
+#: src/views/sign-in.tsx
+msgid "Make the administrator"
+msgstr "Make the administrator"
+
 #: src/views/sharing-requests.tsx
 msgid "Make this collection shared now? It cannot be undone."
 msgstr "Make this collection shared now? It cannot be undone."
@@ -1674,6 +1694,7 @@ msgstr "Moving a document between a git collection and a database collection is 
 #: src/views/admin-personal.tsx
 #: src/views/credentials.tsx
 #: src/views/new-collection.tsx
+#: src/views/sign-in.tsx
 msgid "Name"
 msgstr "Name"
 
@@ -1724,6 +1745,10 @@ msgstr "New document inside"
 #: src/views/admin-personal.tsx
 msgid "New owner"
 msgstr "New owner"
+
+#: src/views/sign-in.tsx
+msgid "New password, 12 characters or more"
+msgstr "New password, 12 characters or more"
 
 #: src/views/templates.tsx
 msgid "New template"
@@ -1957,6 +1982,14 @@ msgstr "Outline"
 #: src/views/person-card.tsx
 msgid "Owner"
 msgstr "Owner"
+
+#: src/views/sign-in.tsx
+msgid "Password"
+msgstr "Password"
+
+#: src/views/sign-in.tsx
+msgid "Password, 12 characters or more"
+msgstr "Password, 12 characters or more"
 
 #: src/shell/access.tsx
 #: src/views/editor/editor.tsx
@@ -2355,6 +2388,10 @@ msgstr "Save the colours"
 msgid "Save the name"
 msgstr "Save the name"
 
+#: src/views/sign-in.tsx
+msgid "Save the password"
+msgstr "Save the password"
+
 #: src/views/editor/docbar.tsx
 msgid "Saved"
 msgstr "Saved"
@@ -2476,11 +2513,20 @@ msgstr "Show the passage: {0}"
 msgid "Shown in the top bar, the browser tab, public pages and the page shown once signed out."
 msgstr "Shown in the top bar, the browser tab, public pages and the page shown once signed out."
 
-#: src/views/signed-out.tsx
+#: src/views/sign-in.tsx
+msgid "Sign in"
+msgstr "Sign in"
+
+#: src/views/sign-in.tsx
 msgid "Sign in again"
 msgstr "Sign in again"
 
+#: src/views/sign-in.tsx
+msgid "Sign in with the team’s provider"
+msgstr "Sign in with the team’s provider"
+
 #: src/shell/account-menu.tsx
+#: src/views/sign-in.tsx
 msgid "Sign out"
 msgstr "Sign out"
 
@@ -2587,6 +2633,10 @@ msgstr "Teal"
 msgid "Templates"
 msgstr "Templates"
 
+#: src/views/sign-in.tsx
+msgid "Temporary password"
+msgstr "Temporary password"
+
 #: src/views/editor/editor.tsx
 msgid "Text"
 msgstr "Text"
@@ -2611,6 +2661,10 @@ msgstr "The comments could not be changed. Try again."
 msgid "The documents under it go with it, and it takes the permissions of where it goes."
 msgstr "The documents under it go with it, and it takes the permissions of where it goes."
 
+#: src/views/sign-in.tsx
+msgid "The first administrator"
+msgstr "The first administrator"
+
 #: src/views/archive.tsx
 msgid "the folder it is in matches no document"
 msgstr "the folder it is in matches no document"
@@ -2631,9 +2685,17 @@ msgstr "The public links you may see. Revoking one stops it at once."
 msgid "The repository could not be reached; an administrator sees why."
 msgstr "The repository could not be reached; an administrator sees why."
 
+#: src/views/sign-in.tsx
+msgid "The server wrote a one-time code to its log at start. Give it here to make the first administrator’s account."
+msgstr "The server wrote a one-time code to its log at start. Give it here to make the first administrator’s account."
+
 #: src/views/sharing.tsx
 msgid "The share was revoked, or the document was deleted."
 msgstr "The share was revoked, or the document was deleted."
+
+#: src/views/sign-in.tsx
+msgid "The temporary password is wrong."
+msgstr "The temporary password is wrong."
 
 #: src/views/lifecycle.tsx
 msgid "The trash is empty."
@@ -2642,6 +2704,10 @@ msgstr "The trash is empty."
 #: src/shell/document-editor.tsx
 msgid "The two versions were changed since: what is in the text stands."
 msgstr "The two versions were changed since: what is in the text stands."
+
+#: src/views/sign-in.tsx
+msgid "The username or the password is wrong, or the account is paused or disabled."
+msgstr "The username or the password is wrong, or the account is paused or disabled."
 
 #: src/views/history.tsx
 msgid "The version could not be restored. Try again."
@@ -2703,6 +2769,10 @@ msgstr "This document is in the trash with a document above it: restoring that o
 #: src/views/lifecycle.tsx
 msgid "This document is in the trash: it is hidden everywhere until it is restored."
 msgstr "This document is in the trash: it is hidden everywhere until it is restored."
+
+#: src/views/sign-in.tsx
+msgid "This is not the code from the server’s log."
+msgstr "This is not the code from the server’s log."
 
 #: src/views/sharing.tsx
 msgid "This link no longer works"
@@ -2810,6 +2880,10 @@ msgstr "Used by"
 msgid "User name (optional)"
 msgstr "User name (optional)"
 
+#: src/views/sign-in.tsx
+msgid "Username"
+msgstr "Username"
+
 #. placeholder {0}: restored.from
 #. placeholder {1}: restored.as
 #: src/views/history.tsx
@@ -2901,7 +2975,7 @@ msgstr "Writer"
 msgid "Yellow"
 msgstr "Yellow"
 
-#: src/views/signed-out.tsx
+#: src/views/sign-in.tsx
 msgid "You are signed out"
 msgstr "You are signed out"
 
@@ -2949,6 +3023,10 @@ msgstr "You will read it, and change nothing, for {minutes, plural, one {# minut
 #: src/views/credentials.tsx
 msgid "Your git credentials"
 msgstr "Your git credentials"
+
+#: src/views/sign-in.tsx
+msgid "Your password is a temporary one, given by an administrator. Choose your own before going on."
+msgstr "Your password is a temporary one, given by an administrator. Choose your own before going on."
 
 #: src/shell/account-menu.tsx
 #: src/views/sharing.tsx
