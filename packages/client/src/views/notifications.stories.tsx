@@ -244,3 +244,30 @@ export const GivenOrArchived: Story = {
     await expect(items[2]).toHaveTextContent('Ada left the team')
   },
 }
+
+export const AccountPaused: Story = {
+  name: 'AC-A-24-1 the administrators told a local account is paused, led to the members',
+  args: {
+    list: {
+      notifications: [
+        {
+          ...made('p1', 'account-paused', false, 1),
+          about: { kind: 'member', id: 'm-nina', title: 'Nina Example' },
+          actor: null,
+        },
+      ],
+      unread: 1,
+    },
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Notifications, 1 unread' }))
+    const panel = within(await screen.findByRole('dialog', { name: 'Notifications' }))
+    await expect(panel.getByRole('listitem')).toHaveTextContent(
+      'The account of Nina Example is paused after 10 wrong passwords',
+    )
+    await expect(panel.getByRole('link', { name: 'Nina Example' })).toHaveAttribute(
+      'href',
+      '/admin/members',
+    )
+  },
+}

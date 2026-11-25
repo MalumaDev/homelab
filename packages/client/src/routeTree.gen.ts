@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about.tsx'
 import { Route as ArchiveRouteImport } from './routes/archive.tsx'
 import { Route as CredentialsRouteImport } from './routes/credentials.tsx'
 import { Route as LinksRouteImport } from './routes/links.tsx'
+import { Route as PasswordRouteImport } from './routes/password.tsx'
 import { Route as SearchRouteImport } from './routes/search.tsx'
 import { Route as SetupRouteImport } from './routes/setup.tsx'
 import { Route as SignInRouteImport } from './routes/sign-in.tsx'
@@ -53,6 +54,11 @@ const CredentialsRoute = CredentialsRouteImport.update({
 const LinksRoute = LinksRouteImport.update({
   id: '/links',
   path: '/links',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PasswordRoute = PasswordRouteImport.update({
+  id: '/password',
+  path: '/password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SearchRoute = SearchRouteImport.update({
@@ -137,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/archive': typeof ArchiveRoute
   '/credentials': typeof CredentialsRoute
   '/links': typeof LinksRoute
+  '/password': typeof PasswordRoute
   '/search': typeof SearchRoute
   '/setup': typeof SetupRoute
   '/sign-in': typeof SignInRoute
@@ -159,6 +166,7 @@ export interface FileRoutesByTo {
   '/archive': typeof ArchiveRoute
   '/credentials': typeof CredentialsRoute
   '/links': typeof LinksRoute
+  '/password': typeof PasswordRoute
   '/search': typeof SearchRoute
   '/setup': typeof SetupRoute
   '/sign-in': typeof SignInRoute
@@ -182,6 +190,7 @@ export interface FileRoutesById {
   '/archive': typeof ArchiveRoute
   '/credentials': typeof CredentialsRoute
   '/links': typeof LinksRoute
+  '/password': typeof PasswordRoute
   '/search': typeof SearchRoute
   '/setup': typeof SetupRoute
   '/sign-in': typeof SignInRoute
@@ -206,6 +215,7 @@ export interface FileRouteTypes {
     | '/archive'
     | '/credentials'
     | '/links'
+    | '/password'
     | '/search'
     | '/setup'
     | '/sign-in'
@@ -228,6 +238,7 @@ export interface FileRouteTypes {
     | '/archive'
     | '/credentials'
     | '/links'
+    | '/password'
     | '/search'
     | '/setup'
     | '/sign-in'
@@ -250,6 +261,7 @@ export interface FileRouteTypes {
     | '/archive'
     | '/credentials'
     | '/links'
+    | '/password'
     | '/search'
     | '/setup'
     | '/sign-in'
@@ -273,6 +285,7 @@ export interface RootRouteChildren {
   ArchiveRoute: typeof ArchiveRoute
   CredentialsRoute: typeof CredentialsRoute
   LinksRoute: typeof LinksRoute
+  PasswordRoute: typeof PasswordRoute
   SearchRoute: typeof SearchRoute
   SetupRoute: typeof SetupRoute
   SignInRoute: typeof SignInRoute
@@ -325,6 +338,13 @@ declare module '@tanstack/react-router' {
       path: '/links'
       fullPath: '/links'
       preLoaderRoute: typeof LinksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/password': {
+      id: '/password'
+      path: '/password'
+      fullPath: '/password'
+      preLoaderRoute: typeof PasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/search': {
@@ -441,6 +461,7 @@ const rootRouteChildren: RootRouteChildren = {
   ArchiveRoute: ArchiveRoute,
   CredentialsRoute: CredentialsRoute,
   LinksRoute: LinksRoute,
+  PasswordRoute: PasswordRoute,
   SearchRoute: SearchRoute,
   SetupRoute: SetupRoute,
   SignInRoute: SignInRoute,

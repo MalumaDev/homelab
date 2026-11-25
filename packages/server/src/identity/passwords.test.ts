@@ -83,7 +83,7 @@ describe('local accounts', () => {
   })
 
   test('AC-A-22-1 a password of 12 to 128 characters; a member changes their own by giving the current one; none ever kept in clear', async () => {
-    const { server, signIn, db, logs } = await setUp()
+    const { server, signIn, me, db, logs } = await setUp()
     const token = session(await signIn('nina', right))
     const change = async (current: string, password: string) =>
       server.inject({
@@ -92,6 +92,8 @@ describe('local accounts', () => {
         cookies: { homelab_session: token },
         body: { current, password },
       })
+    // A local account's member is offered the change (FR-A-22).
+    expect(field((await me(token)).json(), 'hasPassword')).toBe(true)
     expect((await change(right, 'x'.repeat(11))).statusCode).toBe(400)
     expect((await change(right, 'x'.repeat(129))).statusCode).toBe(400)
     expect((await change('not the password', 'twelve chars')).statusCode).toBe(403)

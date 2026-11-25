@@ -351,6 +351,21 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<SharingAnswer>('POST', `/api/collections/${id(collectionId)}/sharing-request`),
     sharingRequests: async () => request<SharingRequestList>('GET', '/api/admin/sharing-requests'),
     adminMembers: async () => request<AdminMembers>('GET', '/api/admin/members'),
+    // Local accounts administered (FR-A-21, FR-A-22).
+    makeAccount: async (account: {
+      readonly username: string
+      readonly name: string
+      readonly groups: readonly string[]
+      readonly password: string
+    }) => request<Created>('POST', '/api/admin/accounts', account),
+    changeAccount: async (
+      memberId: string,
+      change: { readonly name: string; readonly groups: readonly string[] },
+    ) => request<undefined>('PUT', `/api/admin/accounts/${id(memberId)}`, change),
+    disableAccount: async (memberId: string, disabled: boolean) =>
+      request<undefined>('PUT', `/api/admin/accounts/${id(memberId)}/disabled`, { disabled }),
+    temporaryPassword: async (memberId: string, password: string) =>
+      request<undefined>('POST', `/api/admin/accounts/${id(memberId)}/password`, { password }),
     adminCollections: async () => request<AdminCollections>('GET', '/api/admin/collections'),
     approveSharing: async (requestId: string) =>
       request<undefined>('POST', `/api/admin/sharing-requests/${id(requestId)}/approve`),

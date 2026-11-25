@@ -33,6 +33,7 @@ import {
   Inbox,
   Info,
   KeyRound,
+  LockKeyhole,
   Lock,
   Palette,
   ScrollText,
@@ -226,6 +227,16 @@ export const AccountMenu = ({
                   <KeyRound size={16} aria-hidden />
                   <Trans>Your git credentials</Trans>
                 </Link>
+                {me.hasPassword ? (
+                  <Link
+                    onPress={close}
+                    href="/password"
+                    className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <LockKeyhole size={16} aria-hidden />
+                    <Trans>Change your password</Trans>
+                  </Link>
+                ) : null}
                 {me.isAdmin ? (
                   <Link
                     onPress={close}

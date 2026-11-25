@@ -274,6 +274,10 @@ msgstr "Accesso per {name}"
 msgid "Access for people added"
 msgstr "Accesso per chi aggiungi"
 
+#: src/views/admin-members.tsx
+msgid "Account"
+msgstr "Account"
+
 #. placeholder {0}: me.name
 #: src/shell/account-menu.tsx
 msgid "Account: {0}"
@@ -599,6 +603,11 @@ msgstr "Festeggia"
 msgid "Centre"
 msgstr "Al centro"
 
+#: src/shell/account-menu.tsx
+#: src/views/sign-in.tsx
+msgid "Change your password"
+msgstr "Cambia la tua password"
+
 #: src/views/search.tsx
 msgid "changed {changed}"
 msgstr "modificato {changed}"
@@ -620,6 +629,10 @@ msgid "Changed a document's tags"
 msgstr "Ha cambiato i tag di un documento"
 
 #: src/views/audit.tsx
+msgid "Changed a local account"
+msgstr "Ha modificato un account locale"
+
+#: src/views/audit.tsx
 msgid "Changed a tag's colour"
 msgstr "Ha cambiato il colore di un tag"
 
@@ -634,6 +647,10 @@ msgstr "Modificato fuori"
 #: src/views/audit.tsx
 msgid "Changed the settings"
 msgstr "Ha cambiato le impostazioni"
+
+#: src/views/audit.tsx
+msgid "Changed their password"
+msgstr "Ha cambiato la propria password"
 
 #: src/views/editor/docbar.tsx
 #: src/views/git-binding.tsx
@@ -865,6 +882,10 @@ msgstr "Credenziale"
 msgid "Current ({number})"
 msgstr "Attuale ({number})"
 
+#: src/views/sign-in.tsx
+msgid "Current password"
+msgstr "Password attuale"
+
 #: src/shell/account-menu.tsx
 msgid "Dark"
 msgstr "Scuro"
@@ -984,6 +1005,23 @@ msgstr "Dettagli: {name}"
 msgid "Device"
 msgstr "Dispositivo"
 
+#: src/views/admin-members.tsx
+msgid "Disable"
+msgstr "Disattiva"
+
+#. placeholder {0}: member.name
+#: src/views/admin-members.tsx
+msgid "Disable {0}"
+msgstr "Disattiva {0}"
+
+#: src/views/admin-members.tsx
+msgid "Disabled"
+msgstr "Disattivato"
+
+#: src/views/audit.tsx
+msgid "Disabled a local account"
+msgstr "Ha disattivato un account locale"
+
 #: src/views/editor/editor.tsx
 msgid "Divider"
 msgstr "Separatore"
@@ -1039,6 +1077,16 @@ msgstr "Trascina {0}"
 msgid "E-mail"
 msgstr "E-mail"
 
+#: src/views/admin-members.tsx
+msgid "Edit"
+msgstr "Modifica"
+
+#. placeholder {0}: member.name
+#. placeholder {0}: opened.member.name
+#: src/views/admin-members.tsx
+msgid "Edit {0}"
+msgstr "Modifica {0}"
+
 #: src/views/collection-description.tsx
 msgid "Edit description"
 msgstr "Modifica la descrizione"
@@ -1087,6 +1135,19 @@ msgstr "Icone emoji per tutti"
 #: src/views/about.tsx
 msgid "Emoji names: <0>emojibase-data</0> (MIT), from the <1>Unicode CLDR</1> data (Unicode License v3)."
 msgstr "Nomi delle emoji: <0>emojibase-data</0> (MIT), dai dati <1>Unicode CLDR</1> (Unicode License v3)."
+
+#: src/views/admin-members.tsx
+msgid "Enable"
+msgstr "Riattiva"
+
+#. placeholder {0}: member.name
+#: src/views/admin-members.tsx
+msgid "Enable {0}"
+msgstr "Riattiva {0}"
+
+#: src/views/audit.tsx
+msgid "Enabled a local account"
+msgstr "Ha riattivato un account locale"
 
 #: src/views/admin-personal.tsx
 msgid "End now"
@@ -1303,6 +1364,7 @@ msgstr "Testo verde"
 msgid "group"
 msgstr "gruppo"
 
+#: src/views/account-form.tsx
 #: src/views/admin-members.tsx
 #: src/views/person-card.tsx
 msgid "Groups"
@@ -1381,6 +1443,10 @@ msgstr "Icone"
 #: src/views/about.tsx
 msgid "Icons: <0>Lucide</0> (ISC)."
 msgstr "Icone: <0>Lucide</0> (ISC)."
+
+#: src/views/admin-members.tsx
+msgid "Identity provider"
+msgstr "Provider di identità"
 
 #: src/ui/feedback.tsx
 msgid "If it happens again, give this code to an administrator: {requestId}"
@@ -1552,6 +1618,10 @@ msgstr "A sinistra"
 msgid "Left a collection"
 msgstr "Ha lasciato una collezione"
 
+#: src/views/account-form.tsx
+msgid "Letters, digits, dots, dashes and underscores."
+msgstr "Lettere, cifre, punti, trattini e trattini bassi."
+
 #: src/shell/account-menu.tsx
 msgid "Light"
 msgstr "Chiaro"
@@ -1594,9 +1664,17 @@ msgstr "Caricamento…"
 msgid "Logo"
 msgstr "Logo"
 
+#: src/views/audit.tsx
+msgid "Made a local account"
+msgstr "Ha creato un account locale"
+
 #: src/views/sharing-requests.tsx
 msgid "Make it shared"
 msgstr "Rendila condivisa"
+
+#: src/views/account-form.tsx
+msgid "Make the account"
+msgstr "Crea l’account"
 
 #: src/views/sign-in.tsx
 msgid "Make the administrator"
@@ -1635,6 +1713,10 @@ msgstr "Membri e ruoli"
 #: src/views/admin-collections.tsx
 msgid "Members and roles of {0}"
 msgstr "Membri e ruoli di {0}"
+
+#: src/views/admin-members.tsx
+msgid "Members of the identity provider are managed there, and this list shows what it reported at their last sign-in. Local accounts are managed here."
+msgstr "I membri del provider di identità si gestiscono lì, e questo elenco mostra ciò che ha riportato al loro ultimo accesso. Gli account locali si gestiscono qui."
 
 #: src/views/admin-personal.tsx
 msgid "Members with access"
@@ -1690,6 +1772,7 @@ msgstr "Ha spostato un documento nel cestino"
 msgid "Moving a document between a git collection and a database collection is not possible yet."
 msgstr "Per ora non si può spostare un documento tra una collezione git e una collezione nel database."
 
+#: src/views/account-form.tsx
 #: src/views/admin-collections.tsx
 #: src/views/admin-personal.tsx
 #: src/views/credentials.tsx
@@ -1723,6 +1806,10 @@ msgstr "Richiede attenzione:"
 #: src/views/git-binding.tsx
 msgid "Never"
 msgstr "Mai"
+
+#: src/views/admin-members.tsx
+msgid "New account"
+msgstr "Nuovo account"
 
 #: src/shell/new-collection-dialog.tsx
 msgid "New collection"
@@ -1964,6 +2051,10 @@ msgstr "Arancione"
 msgid "Orange text"
 msgstr "Testo arancione"
 
+#: src/views/account-form.tsx
+msgid "Other groups, separated by commas"
+msgstr "Altri gruppi, separati da virgole"
+
 #: src/views/audit.tsx
 msgid "Outcome"
 msgstr "Esito"
@@ -1988,8 +2079,16 @@ msgid "Password"
 msgstr "Password"
 
 #: src/views/sign-in.tsx
+msgid "Password changed."
+msgstr "Password cambiata."
+
+#: src/views/sign-in.tsx
 msgid "Password, 12 characters or more"
 msgstr "Password, almeno 12 caratteri"
+
+#: src/views/admin-members.tsx
+msgid "Paused"
+msgstr "In pausa"
 
 #: src/shell/access.tsx
 #: src/views/editor/editor.tsx
@@ -2371,6 +2470,7 @@ msgid "Role in this collection"
 msgstr "Ruolo in questa collezione"
 
 #: src/views/access/access-dialogs.tsx
+#: src/views/account-form.tsx
 #: src/views/binding-form.tsx
 #: src/views/credentials.tsx
 msgid "Save"
@@ -2451,6 +2551,14 @@ msgstr "Segreto"
 #: src/views/editor/float-bar.tsx
 msgid "Selection"
 msgstr "Selezione"
+
+#: src/views/audit.tsx
+msgid "Set a temporary password"
+msgstr "Ha dato una password temporanea"
+
+#: src/views/account-form.tsx
+msgid "Set the temporary password"
+msgstr "Imposta la password temporanea"
 
 #: src/views/credentials.tsx
 msgid "Share"
@@ -2633,9 +2741,20 @@ msgstr "Verde acqua"
 msgid "Templates"
 msgstr "Modelli"
 
+#: src/views/admin-members.tsx
 #: src/views/sign-in.tsx
 msgid "Temporary password"
 msgstr "Password temporanea"
+
+#. placeholder {0}: member.name
+#. placeholder {0}: opened.member.name
+#: src/views/admin-members.tsx
+msgid "Temporary password for {0}"
+msgstr "Password temporanea per {0}"
+
+#: src/views/account-form.tsx
+msgid "Temporary password, 12 characters or more"
+msgstr "Password temporanea, almeno 12 caratteri"
 
 #: src/views/editor/editor.tsx
 msgid "Text"
@@ -2649,6 +2768,14 @@ msgstr "testo sul colore"
 msgid "The accent colour: links, primary actions, selection and the focus ring use it. A colour that fails WCAG 2.2 AA on a surface is refused."
 msgstr "Il colore d’accento: lo usano i link, le azioni principali, la selezione e l’anello del focus. Un colore che non rispetta WCAG 2.2 AA su una superficie è rifiutato."
 
+#: src/views/account-form.tsx
+msgid "The account is signed out everywhere, and asked to choose its own password at the next sign-in. Give the temporary one to its member yourself."
+msgstr "L’account viene disconnesso ovunque e al prossimo accesso dovrà scegliere una password propria. Comunica tu la password temporanea al suo membro."
+
+#: src/views/notifications.tsx
+msgid "The account of {link} is paused after 10 wrong passwords"
+msgstr "L’account di {link} è in pausa dopo 10 password sbagliate"
+
 #: src/views/archive.tsx
 msgid "The archive was refused and nothing was imported: {reason}."
 msgstr "L’archivio è stato rifiutato e non è stato importato nulla: {reason}."
@@ -2656,6 +2783,10 @@ msgstr "L’archivio è stato rifiutato e non è stato importato nulla: {reason}
 #: src/shell/document-editor.tsx
 msgid "The comments could not be changed. Try again."
 msgstr "Non è stato possibile cambiare i commenti. Riprova."
+
+#: src/views/sign-in.tsx
+msgid "The current password is wrong."
+msgstr "La password attuale è sbagliata."
 
 #: src/views/move-confirm.tsx
 msgid "The documents under it go with it, and it takes the permissions of where it goes."
@@ -2778,6 +2909,10 @@ msgstr "Questo non è il codice del log del server."
 msgid "This link no longer works"
 msgstr "Questo link non funziona più"
 
+#: src/views/account-form.tsx
+msgid "This username is taken."
+msgstr "Questo nome utente è già usato."
+
 #: src/views/access/access-dialogs.tsx
 msgid "This would give someone more than the level above gives them."
 msgstr "Così qualcuno avrebbe più di quanto gli dà il livello sopra."
@@ -2880,6 +3015,7 @@ msgstr "Usata da"
 msgid "User name (optional)"
 msgstr "Nome utente (facoltativo)"
 
+#: src/views/account-form.tsx
 #: src/views/sign-in.tsx
 msgid "Username"
 msgstr "Nome utente"

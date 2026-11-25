@@ -240,23 +240,31 @@ export const FirstAdministrator = ({
 
 export interface PasswordChangeProps {
   readonly onChange: (change: { readonly current: string; readonly password: string }) => void
-  readonly onSignOut: () => void
+  // Asked after a temporary password, with the way out; else the member's own choice.
+  readonly onSignOut?: () => void
+  // Changed a moment ago.
+  readonly done?: boolean
   readonly pending?: boolean
   readonly error?: unknown
 }
 
-// Asked after a temporary password, before anything else (FR-A-22).
+// A member's own password changed by giving the current one: asked after a temporary password, before anything
+// else, or chosen from the account menu (FR-A-22).
 export const PasswordChange = ({
   onChange,
   onSignOut,
+  done = false,
   pending = false,
   error,
 }: PasswordChangeProps) => {
   const { t } = useLingui()
+  const temporary = onSignOut !== undefined
   return (
     <Page
       icon={<KeyRound size={32} aria-hidden className="text-muted" />}
-      heading={<Trans>Choose your own password</Trans>}
+      heading={
+        temporary ? <Trans>Choose your own password</Trans> : <Trans>Change your password</Trans>
+      }
     >
       <Form
         className="grid w-full gap-3"
@@ -266,15 +274,17 @@ export const PasswordChange = ({
           onChange({ current: text(form.get('current')), password: text(form.get('password')) })
         }}
       >
-        <p className="text-[14px] text-muted">
-          <Trans>
-            Your password is a temporary one, given by an administrator. Choose your own before
-            going on.
-          </Trans>
-        </p>
+        {temporary ? (
+          <p className="text-[14px] text-muted">
+            <Trans>
+              Your password is a temporary one, given by an administrator. Choose your own before
+              going on.
+            </Trans>
+          </p>
+        ) : null}
         <Field
           name="current"
-          label={t`Temporary password`}
+          label={temporary ? t`Temporary password` : t`Current password`}
           type="password"
           autoComplete={autofill.current}
         />
@@ -285,13 +295,29 @@ export const PasswordChange = ({
           autoComplete={autofill.fresh}
           isNew
         />
-        <Refusal error={error} said={{ 403: <Trans>The temporary password is wrong.</Trans> }} />
+        <Refusal
+          error={error}
+          said={{
+            403: temporary ? (
+              <Trans>The temporary password is wrong.</Trans>
+            ) : (
+              <Trans>The current password is wrong.</Trans>
+            ),
+          }}
+        />
+        {done ? (
+          <output className="text-[14px]">
+            <Trans>Password changed.</Trans>
+          </output>
+        ) : null}
         <Button type="submit" isDisabled={pending} className={primary}>
           <Trans>Save the password</Trans>
         </Button>
-        <Button onPress={onSignOut} className={secondary}>
-          <Trans>Sign out</Trans>
-        </Button>
+        {temporary ? (
+          <Button onPress={onSignOut} className={secondary}>
+            <Trans>Sign out</Trans>
+          </Button>
+        ) : null}
       </Form>
     </Page>
   )

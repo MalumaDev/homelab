@@ -56,6 +56,8 @@ export interface Member {
   readonly emergency?: readonly string[]
   // A local account's temporary password, to change before anything else (FR-A-22).
   readonly mustChangePassword: boolean
+  // A local account's member, with a password of the system's (FR-A-22).
+  readonly hasPassword: boolean
   readonly language: Language
   readonly theme: Theme
   readonly titles: Titles
@@ -117,6 +119,7 @@ export const memberOf = async (
     isAdmin,
     emergency: isAdmin ? await emergencyOf(db, row.id, now) : [],
     mustChangePassword: row.must_change === 1,
+    hasPassword: row.must_change !== null,
     groups: Array.isArray(groups)
       ? groups.filter((group): group is string => typeof group === 'string')
       : [],
