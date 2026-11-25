@@ -182,3 +182,16 @@ export const UsernameTaken: Story = {
     await expect(await made.findByRole('alert')).toHaveTextContent('This username is taken.')
   },
 }
+
+export const OwnAccount: Story = {
+  name: 'AC-A-21-3 an administrator is offered no way to disable their own account',
+  args: {
+    ...Accounts.args,
+    selfId: 'm-nina',
+  },
+  play: async ({ canvasElement }) => {
+    const row = within(within(canvasElement).getByRole('row', { name: /Nina Example/ }))
+    await expect(row.getByRole('button', { name: 'Edit Nina Example' })).toBeVisible()
+    await expect(row.queryByRole('button', { name: 'Disable Nina Example' })).toBeNull()
+  },
+}

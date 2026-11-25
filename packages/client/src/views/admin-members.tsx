@@ -29,6 +29,8 @@ export interface AdminMembersProps {
   readonly now: Date
   // Where local accounts are on (FR-A-02).
   readonly accounts?: AccountActions
+  // The administrator looking, whose own account is never disabled here (AC-A-21-3).
+  readonly selfId?: string
 }
 
 type Opened =
@@ -39,10 +41,12 @@ const AccountCell = ({
   member,
   accounts,
   onOpen,
+  own,
 }: {
   readonly member: AdminMember
   readonly accounts: AccountActions
   readonly onOpen: (opened: Opened) => void
+  readonly own: boolean
 }) => {
   const { t } = useLingui()
   const account = member.account
@@ -83,20 +87,22 @@ const AccountCell = ({
       >
         <Trans>Temporary password</Trans>
       </Button>
-      <Button
-        aria-label={account.disabled ? t`Enable ${member.name}` : t`Disable ${member.name}`}
-        onPress={() => {
-          void accounts.onDisabled(member.id, !account.disabled)
-        }}
-        className={quiet}
-      >
-        {account.disabled ? <Trans>Enable</Trans> : <Trans>Disable</Trans>}
-      </Button>
+      {own ? null : (
+        <Button
+          aria-label={account.disabled ? t`Enable ${member.name}` : t`Disable ${member.name}`}
+          onPress={() => {
+            void accounts.onDisabled(member.id, !account.disabled)
+          }}
+          className={quiet}
+        >
+          {account.disabled ? <Trans>Enable</Trans> : <Trans>Disable</Trans>}
+        </Button>
+      )}
     </span>
   )
 }
 
-export const AdminMembers = ({ listed, now, accounts }: AdminMembersProps) => {
+export const AdminMembers = ({ listed, now, accounts, selfId }: AdminMembersProps) => {
   const { t, i18n } = useLingui()
   const [query, setQuery] = useState('')
   const [opened, setOpened] = useState<Opened | null>(null)
@@ -208,7 +214,12 @@ export const AdminMembers = ({ listed, now, accounts }: AdminMembersProps) => {
                 </td>
                 {accounts === undefined ? null : (
                   <td className={tableCell}>
-                    <AccountCell member={each} accounts={accounts} onOpen={setOpened} />
+                    <AccountCell
+                      member={each}
+                      accounts={accounts}
+                      onOpen={setOpened}
+                      own={each.id === selfId}
+                    />
                   </td>
                 )}
               </tr>

@@ -1,10 +1,10 @@
 ---
 id: TASK-116.7
 title: 'S11 step 7: local accounts in the administration'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-25 09:42'
-updated_date: '2026-11-25 18:12'
+updated_date: '2026-11-25 19:01'
 labels: []
 dependencies: []
 parent_task_id: TASK-116

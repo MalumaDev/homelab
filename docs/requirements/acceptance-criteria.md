@@ -165,6 +165,9 @@ one for themselves.
 disables it, then its next request has no session, its open document closes within seconds, it cannot
 sign in, and the audit holds the action without any password; once enabled, it signs in again.
 
+**AC-A-21-3 (FR-A-21)** Given an administrator with a local account, when they disable their own account,
+then it is refused and the account stays enabled; the Members and groups page offers them no such action.
+
 **AC-A-22-1 (FR-A-22)** Given a password of 11 characters, or of 129, then it is refused; of 12, with
 letters only, then it is accepted. Given a member changing their own password, then a wrong current one
 is refused; with the right one, the new password signs in and the old one no more.
