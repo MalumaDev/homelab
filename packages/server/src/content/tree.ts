@@ -15,7 +15,7 @@ import { z } from 'zod'
 import { collectionOf, documentAt, readableChildren } from '../access/places.ts'
 import { collectionRights, type Rights } from '../access/rights.ts'
 import { httpError, type App } from '../app.ts'
-import { withAudit } from '../audit/audit.ts'
+import { actorOf, withAudit } from '../audit/audit.ts'
 import { holdsBinding, partAt, partOf } from '../git/parts.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
@@ -78,7 +78,7 @@ export const createDocument = async (
       if (copy !== undefined) await copyInto(trx, id, copy, at)
     },
     () => ({
-      actor: { member: member.id },
+      actor: actorOf(member),
       action: 'document.create',
       target: { kind: 'document', id },
       outcome: 'done',

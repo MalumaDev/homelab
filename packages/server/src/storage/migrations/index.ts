@@ -44,6 +44,7 @@ import { emergencyAccess } from './0041-emergency-access.ts'
 import { collectionChanges } from './0042-collection-changes.ts'
 import { localAccounts } from './0043-local-accounts.ts'
 import { notificationsAboutMembers } from './0044-notifications-about-members.ts'
+import { mcpTokens } from './0045-mcp-tokens.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -90,4 +91,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0042-collection-changes': collectionChanges,
   '0043-local-accounts': localAccounts,
   '0044-notifications-about-members': notificationsAboutMembers,
+  '0045-mcp-tokens': mcpTokens,
 }

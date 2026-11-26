@@ -65,7 +65,10 @@ export const registerContent = (
 
   app.get(
     '/api/collections',
-    { schema: { response: { 200: collections, default: errorResponse } } },
+    {
+      schema: { response: { 200: collections, default: errorResponse } },
+      config: { agents: true },
+    },
     async (request, _reply) => {
       const member = await authenticate(request)
       const rows = await readableCollections(db, member)
@@ -302,6 +305,7 @@ export const registerContent = (
   app.post(
     '/api/collections/:id/documents',
     {
+      config: { agents: true },
       schema: {
         params: byId,
         body: newDocument,

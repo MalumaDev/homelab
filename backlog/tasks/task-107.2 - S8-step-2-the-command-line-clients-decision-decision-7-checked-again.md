@@ -1,10 +1,10 @@
 ---
 id: TASK-107.2
 title: 'S8 step 2: the command-line client''s decision, decision-7 checked again'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-26 10:15'
-updated_date: '2026-11-26 11:39'
+updated_date: '2026-11-26 13:10'
 labels: []
 dependencies: []
 parent_task_id: TASK-107

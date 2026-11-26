@@ -11,6 +11,15 @@ export interface AuditEntry {
   readonly outcome: 'done' | 'refused' | 'failed'
 }
 
+// Who acts: a member, or the agent of their token with them (FR-G-09).
+export const actorOf = (member: {
+  readonly id: string
+  readonly agent?: { readonly name: string }
+}): AuditEntry['actor'] =>
+  member.agent === undefined
+    ? { member: member.id }
+    : { member: member.id, agent: member.agent.name }
+
 // The entries older than the retention removed, the only removal the audit's triggers let through (FR-D-10,
 // AC-D-10-2): the gate opened to the cutoff, the entries before it deleted and the gate closed, in one
 // transaction. With no retention set, nothing is removed. How many went.
