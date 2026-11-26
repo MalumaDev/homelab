@@ -64,6 +64,7 @@ import { registerTree } from './content/tree.ts'
 import { authenticator, memberOf, registerIdentity } from './identity/identity.ts'
 import { registerTokens } from './identity/tokens.ts'
 import { registerAgents } from './agents/agents.ts'
+import { registerMcp } from './agents/mcp.ts'
 
 interface AppOptions {
   readonly config: Config
@@ -452,6 +453,7 @@ export const buildApp = async ({
     commentsChanged,
     now,
   )
+  registerMcp(app, authenticator(db, config, now), release)
   registerExportHtml(app, db, authenticator(db, config, now), config, now, live)
   const accessChanged = registerAccessRequests(
     app,
@@ -489,5 +491,8 @@ declare module 'fastify' {
   interface FastifyContextConfig {
     // A route agents may call with a personal token; every other refuses one (decision-7, FR-G-10).
     agents?: boolean
+    // The MCP server's endpoint: every call a POST, a read-only token's included; each tool's own request to the
+    // routes above is what is checked and counted (decision-7).
+    mcp?: boolean
   }
 }
