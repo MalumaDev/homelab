@@ -64,6 +64,7 @@ import { registerTree } from './content/tree.ts'
 import { authenticator, memberOf, registerIdentity } from './identity/identity.ts'
 import { registerTokens } from './identity/tokens.ts'
 import { registerAgents } from './agents/agents.ts'
+import { registerCli } from './agents/cli.ts'
 import { registerMcp } from './agents/mcp.ts'
 
 interface AppOptions {
@@ -284,10 +285,10 @@ export const buildApp = async ({
 
   // A page asked with no session leads to sign-in (AC-A-01-1); the API answers 401 instead. A share link's
   // page opens without one (FR-A-16), and so do the one shown once signed out (FR-G-19), the sign-in page
-  // and the first-start one (FR-A-02, FR-A-23).
+  // and the first-start one (FR-A-02, FR-A-23); the command-line client and its skill file too (FR-G-20).
   app.addHook('onRequest', async (request, reply) => {
     const free =
-      ['/api/', '/auth/', '/health/', '/assets/', '/emoji/', '/s/'].some((prefix) =>
+      ['/api/', '/auth/', '/health/', '/assets/', '/emoji/', '/s/', '/agents/'].some((prefix) =>
         request.url.startsWith(prefix),
       ) || ['/signed-out', '/sign-in', '/setup'].includes(request.url.split('?')[0] ?? '')
     if (request.method !== 'GET' || free) return undefined
@@ -454,6 +455,7 @@ export const buildApp = async ({
     now,
   )
   registerMcp(app, authenticator(db, config, now), release)
+  registerCli(app, config.agentsDir, config.publicUrl.origin, release)
   registerExportHtml(app, db, authenticator(db, config, now), config, now, live)
   const accessChanged = registerAccessRequests(
     app,

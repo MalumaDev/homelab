@@ -8,12 +8,13 @@ RUN npm install --global pnpm@12.8.0
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY packages/server/package.json packages/server/
 COPY packages/client/package.json packages/client/
+COPY packages/cli/package.json packages/cli/
 COPY packages/contract/package.json packages/contract/
 COPY packages/editor-schema/package.json packages/editor-schema/
 RUN pnpm install --frozen-lockfile
 COPY tsconfig.base.json ./
 COPY packages packages
-RUN pnpm --filter @homelab/client run build
+RUN pnpm --filter @homelab/client run build && pnpm --filter @homelab/cli run build
 
 # The development identity provider, for the tests of the image only; never the release.
 FROM build AS test-identity-provider
@@ -61,9 +62,11 @@ COPY --from=release-files /src/node_modules node_modules
 COPY --from=release-files /src/packages/server packages/server
 COPY --from=release-files /src/packages/contract packages/contract
 COPY --from=build /src/packages/client/dist client
+COPY --from=build /src/packages/cli/dist/homelab.mjs agents/
 ENV NODE_ENV=production \
   HOMELAB_DATA_DIR=/data \
   HOMELAB_CLIENT_DIR=/app/client \
+  HOMELAB_AGENTS_DIR=/app/agents \
   HOMELAB_PORT=8080
 USER node
 VOLUME /data

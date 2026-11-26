@@ -21,9 +21,10 @@ decision-15. This guide says how code uses them, and links to them instead of re
 
 ## 2. Repository layout and a module's parts
 
-The repository is a **pnpm workspace** (owner, 2026-10-05) with four packages under `packages/`: `server`, `client`,
-`contract` (the Zod contracts, decision-15) and `editor-schema` (`components.md`, rule 5). `client`
-and `server` depend on `contract` and `editor-schema`, never on each other.
+The repository is a **pnpm workspace** (owner, 2026-10-05) with five packages under `packages/`: `server`, `client`,
+`contract` (the Zod contracts, decision-15), `editor-schema` (`components.md`, rule 5) and `cli` (the command-line
+client for agents, one bundled file the server serves, decision-30). `client`
+and `server` depend on `contract` and `editor-schema`, never on each other; `cli` depends on `contract` alone.
 
 
 Each server module keeps the same parts, so a reader knows where to look:
