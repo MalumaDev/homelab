@@ -18,6 +18,7 @@ written: [`testing.md`](../engineering/testing.md).
 |---|---|---|
 | 2026-11-06 | How agents reach homelab | **Agents that spend few tokens**: a frugal MCP server and a command-line client with a skill; not an agent's code run on the server (code mode), for the sandbox it needs (task-107) |
 | 2026-11-26 | Is there a better way, after a new search | **The two kept, on one shared core, and the OpenAPI document published** (option A + B): the agent's operations are endpoints of the HTTP API; the MCP server and the command-line client are thin adapters over them |
+| 2026-11-26 | Agents' mentions, and keeping others out of a document | **Mentions allowed per token**, off by default (FR-G-22); **a lock on a document** by an editor, up to 2 hours, everyone else kept out by default or, as they choose, only agents or everyone but their own agents; collection administrators may end it (FR-C-16), step 7b |
 | 2026-11-26 | Which agents first, after a deeper search | **Coding agents with a shell, such as Claude Code, for now**: they take the MCP server with the personal token as a header, and the command line. Chat applications (claude.ai, ChatGPT) and a desktop app later, on the same core (below) |
 
 The search of 2026-11-26 (sources in task-107's notes) found: a purpose-built command-line client beats an agent
@@ -68,7 +69,7 @@ decision-7 (the MCP SDK v2, Streamable HTTP, bearer tokens) was accepted 2026-10
 ## Criteria
 
 AC-G-07-1 to AC-G-07-3, AC-G-08-1, AC-G-09-1, AC-G-10-1, AC-G-10-2, AC-G-14-1, AC-G-14-2, AC-G-15-1, AC-G-02-2, NFR-012
-for the MCP server and the command line, and the criteria step 1 adds for sections, passages, the command line, the
+for the MCP server and the command line, AC-C-16-1 and AC-C-16-2 for locks, and the criteria step 1 adds for sections, passages, the command line, the
 OpenAPI document and the token budget.
 
 Every new endpoint joins the authorisation matrix (NFR-015) with the roles of S2a, and with each token scope.
@@ -91,6 +92,7 @@ holds; the token pages in the agreed design, in Italian and English, by keyboard
 | 5 | **The MCP server** at `/mcp`, a thin adapter over step 4: the tools the token allows, each described briefly; the rate (NFR-012) | AC-G-08-1, AC-G-14-1, AC-G-14-2, NFR-012 | decision-7 | Server tests with the SDK's client |
 | 6 | **The command-line client and its skill**, a thin adapter over step 4, served by the server | Step 1's command-line criteria | the command-line client's | Tests of the client against a test server |
 | 7 | **Tokens in the interface**: make, list, revoke from the account menu, the token shown once; the agent shown in history, audit, presence and its card (FR-E-15) | AC-G-10-1 in the interface | — | Stories with axe; the catalogue republished |
+| 7b | **Locks on documents**: lock, extend, end; the editor and the agent's operations refused while locked; the document shows who and until when; an administrator ends one, audited | AC-C-16-1, AC-C-16-2 | — | Server tests, the matrix; stories with axe; the catalogue republished |
 | 8 | **Git and the budget**: an agent's version committed in a bound collection (AC-G-02-2); the binding's MCP configuration and instructions file (FR-G-15); the token budget measured and its test | AC-G-02-2, AC-G-15-1, the budget's criterion | — | Server tests; the budget's test |
 | 9 | **End to end and closure**: the exit on every browser and size, an agent over MCP and one over the command line; S8 closed | The exit's criteria end to end | — | `make verify`; S8 closed (AGENTS.md §12.2) |
 
