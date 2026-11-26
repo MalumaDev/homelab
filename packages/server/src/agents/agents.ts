@@ -293,6 +293,21 @@ const sectionReplaced = (
   }
 }
 
+// The document with markdown added at its end; a document with nothing in it yet, as a new one, filled.
+const appended = (
+  member: Member,
+  content: JSONContent,
+  profile: Profile,
+  written: string,
+): JSONContent => {
+  const blocks = content.content ?? []
+  const kept = markdownOf(blocks, profile) === '' ? [] : blocks
+  return {
+    ...content,
+    content: [...kept, ...blocksOf(allowedMentions(member, written, ''), profile)],
+  }
+}
+
 // The document a member, maybe through an agent, changes or comments on: one they may read, not in the trash;
 // to change it, one they may edit (FR-G-14).
 const writable = async (db: Kysely<DB>, member: Member, id: string, changing: boolean) => {
@@ -319,7 +334,9 @@ export const changeDocument = async (
     (content, profile) =>
       'old' in asked
         ? passageReplaced(member, content, profile, asked.old, asked.new)
-        : sectionReplaced(member, content, profile, asked.section, asked.markdown),
+        : 'section' in asked
+          ? sectionReplaced(member, content, profile, asked.section, asked.markdown)
+          : appended(member, content, profile, asked.append),
     member.agent === undefined ? member.id : { member: member.id, agent: member.agent.name },
   )
   return readDocument(db, live, member, id, { outline: 'true' })

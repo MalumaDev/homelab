@@ -1,10 +1,10 @@
 ---
 id: TASK-107.11
 title: 'S8 step 4b: the agent writes, in the API'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-26 13:49'
-updated_date: '2026-11-26 15:42'
+updated_date: '2026-11-26 15:56'
 labels: []
 dependencies: []
 parent_task_id: TASK-107

@@ -181,6 +181,20 @@ const returnAddress = (asked: string | undefined, publicUrl: URL): string => {
 
 const changing = new Set(['GET /api/me', 'PUT /api/me/password'])
 
+// Each token's requests in the current minute, its reads and its changes apart (NFR-012): the seconds to wait once
+// over the limit, else nothing.
+// ponytail: counted in this process's memory; in the database when NFR-004 needs a second process.
+const windows = new Map<string, { readonly until: number; count: number }>()
+const counted = (key: string, limit: number, at: number): number | undefined => {
+  const window = windows.get(key)
+  if (window === undefined || window.until <= at) {
+    windows.set(key, { until: at + 60_000, count: 1 })
+    return undefined
+  }
+  window.count += 1
+  return window.count > limit ? Math.ceil((window.until - at) / 1000) : undefined
+}
+
 // The agent of a request with a personal token (`Authorization: Bearer`), with the member it acts for and the
 // groups that member last signed in with; its use recorded (FR-G-08 to FR-G-10). Refused when unknown, revoked or
 // past its date; where agents are not let in (a route's `agents`, decision-7), and when it only reads, anything
@@ -216,7 +230,9 @@ const agentOf = async (
     .where('id', '=', row.token_id)
     .execute()
   const writes = row.access === 'write'
-  if (!writes && !['GET', 'HEAD'].includes(request.method))
+  const mcp = request.routeOptions.config.mcp === true
+  const reads = ['GET', 'HEAD'].includes(request.method)
+  if (!writes && !reads && !mcp)
     throw httpError(
       403,
       'the token only reads; its member makes one that writes',
@@ -227,6 +243,17 @@ const agentOf = async (
     throw httpError(403, 'the temporary password must be changed first', 'password-change-required')
   if (request.routeOptions.config.agents !== true)
     throw httpError(403, 'agents are not let in here', 'not-for-agents')
+  const wait = mcp
+    ? undefined
+    : counted(
+        `${reads ? 'read' : 'change'}:${row.token_id}`,
+        reads ? config.agentReadRate : config.agentChangeRate,
+        now().getTime(),
+      )
+  if (wait !== undefined)
+    throw httpError(429, 'too many requests for this token', 'rate-limited', [
+      { path: '', code: 'wait', measured: wait },
+    ])
   return {
     ...member,
     agent: { id: row.token_id, name: row.token_name, writes, mentions: row.mentions === 1 },

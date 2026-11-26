@@ -2,6 +2,7 @@
 // search answering passages a page at a time; a document's comments. Short answers, for agents that pay per token
 // (NFR-051); the MCP server and the command-line client say the same (S8).
 import { z } from 'zod'
+import type { ErrorResponse } from './errors.ts'
 
 export const agentRead = z.object({
   outline: z.enum(['true', 'false']).optional(),
@@ -74,11 +75,12 @@ export const agentComments = z.object({
     .readonly(),
 })
 
-// A change: one passage, quoted as the markdown reads it and found exactly once, replaced by another; or one
-// section, by its identifier, replaced by markdown (FR-G-07).
+// A change: one passage, quoted as the markdown reads it and found exactly once, replaced by another; one section,
+// by its identifier, replaced by markdown; or markdown added at the end, as into a new document (FR-G-07).
 export const agentChange = z.union([
   z.object({ old: z.string().min(1).max(100_000), new: z.string().max(100_000) }),
   z.object({ section: z.string().max(200), markdown: z.string().max(100_000) }),
+  z.object({ append: z.string().min(1).max(100_000) }),
 ])
 
 // A comment on the document as a whole, or a reply in one of its threads.
@@ -88,5 +90,35 @@ export const agentComment = z.object({
 })
 
 export const agentCommented = z.object({ thread: z.string() })
+
+// The words a refusal is told to an agent in, the same through the MCP server and the command line (FR-G-14,
+// FR-G-20): what is missing and what to do; the section asked for, when one was.
+export const refusalWords = (
+  error: Readonly<Omit<ErrorResponse, 'violations'>> & {
+    readonly violations: readonly Readonly<ErrorResponse['violations'][number]>[]
+  },
+  section?: string,
+): string => {
+  const measured = (code: string) =>
+    String(error.violations.find((each) => each.code === code)?.measured ?? 0)
+  const words: Readonly<Record<string, string>> = {
+    'token-expired': 'The token expired: its member makes a new one.',
+    'token-reads-only': 'This token only reads: its member makes one that also writes.',
+    'password-change-required': 'Its member must first change their temporary password.',
+    'not-for-agents': 'Agents are not let in here.',
+    'no-edit-right':
+      'Its member may only read this document: changing it needs the edit permission. A comment is allowed.',
+    trashed: 'The document is in the trash: it is neither changed nor commented on.',
+    'passage-not-once': `The passage was found ${measured('found')} times: quote it as the markdown reads it, enough of it to be found exactly once.`,
+    'no-such-section': `No section "${section ?? ''}" now: its heading changed or was removed. The outline as it is now:`,
+    'rate-limited': `Too many requests for this token: wait ${measured('wait')} seconds.`,
+    'name-taken': 'Another token of this member has that name.',
+    unauthorized: 'The token is unknown or revoked: its member makes a new one.',
+    not_found: 'No such document or thread, or its member may not read it.',
+    forbidden: 'Its member may not do this.',
+    bad_request: `The request is not valid: ${error.violations.map((each) => `${each.path} ${each.code}`).join(', ')}.`,
+  }
+  return words[error.code] ?? `Refused (${String(error.status)} ${error.code}).`
+}
 
 export type OutlineEntry = z.infer<typeof outlineEntry>
