@@ -1,6 +1,6 @@
 # S8: agents
 
-Status: **Written 2026-11-26, awaiting the owner's approval** of its five proposals. Task: task-107 (the parent task
+Status: **Written 2026-11-26, awaiting the owner's approval** of its six proposals. Task: task-107 (the parent task
 until the plan is approved; its subtasks are made then).
 
 An AI agent works in homelab for a member: it lists collections, searches, reads documents and their comments, and,
@@ -18,12 +18,30 @@ written: [`testing.md`](../engineering/testing.md).
 |---|---|---|
 | 2026-11-06 | How agents reach homelab | **Agents that spend few tokens**: a frugal MCP server and a command-line client with a skill; not an agent's code run on the server (code mode), for the sandbox it needs (task-107) |
 | 2026-11-26 | Is there a better way, after a new search | **The two kept, on one shared core, and the OpenAPI document published** (option A + B): the agent's operations are endpoints of the HTTP API; the MCP server and the command-line client are thin adapters over them |
+| 2026-11-26 | Which agents first, after a deeper search | **Coding agents with a shell, such as Claude Code, for now**: they take the MCP server with the personal token as a header, and the command line. Chat applications (claude.ai, ChatGPT) and a desktop app later, on the same core (below) |
 
 The search of 2026-11-26 (sources in task-107's notes) found: a purpose-built command-line client beats an agent
 calling the API with `curl` (94% against 84% of tasks done with Claude Code, 1.3 to 1.8 times fewer tokens) and keeps
 the token out of the agent's context; MCP stays the only way for agents in chat applications, which have no shell;
 MCP's revision 2026-07-28 is stateless, so the MCP server is one more HTTP route; UTCP, A2A, gateways and WebMCP do not
 replace either (WebMCP, tools declared by a web page, is a Chrome origin trial, to look at again once it ships).
+
+The deeper search of 2026-11-26 (task-107's notes) confirmed the shape (Outline, Notion, Slack and Atlassian offer a
+remote MCP server, a token for headless use, and a command line or skill beside it) and found what the scope above
+leaves for later, each a task of its own when S8 closes:
+
+- **Chat applications need OAuth**: ChatGPT takes nothing else, claude.ai's request headers are a beta for few
+  organisations, and both reach the server from their cloud, so an installation not on the public internet stays out.
+  homelab as its own OAuth 2.1 authorisation server (authorisation code with PKCE, client identity by CIMD), signing in
+  as today and issuing the same kind of token, needs a decision and its requirements.
+- **Claude Desktop without OAuth**: the command-line file also run as a local MCP server (stdio) and packed as an
+  `.mcpb` bundle.
+- **A desktop app**: agents call its operations, never drive its screens; it offers the same core as a local MCP
+  server. Driving the screens (computer use) stays a fallback, which the accessible interface keeps workable.
+
+So that none of this redoes S8, the core is a module of plain functions (an actor, its inputs, the store) with Zod
+schemas, which the HTTP routes, the MCP server and later the desktop app all call; the MCP tools' schemas come from the
+same Zod schemas as the OpenAPI document.
 
 ## What the owner decides before the plan
 
@@ -34,10 +52,12 @@ replace either (WebMCP, tools declared by a web page, is a Chrome origin trial, 
 | How the command-line client reaches the agent's machine | **Served by homelab itself**: one JavaScript file with no dependencies, for Node 22 or later, downloaded from the server (`/agents/homelab.mjs`), always of the server's release (as the client is, NFR-044); its skill file beside it (`/agents/SKILL.md`), naming the server's address. Nothing published to npm | A decision (step 2), FR (step 1) |
 | Where the token lives for the command-line client | **An environment variable** (`HOMELAB_TOKEN`), never an argument, never written to a file by the client, never printed: the agent's context never holds it | FR (step 1) |
 | The OpenAPI document | **Served to whoever has a session or a token** (`GET /api/openapi.json`), never anonymously: an agent with neither the command line nor MCP can still learn the API | FR (step 1); one route (step 4) |
+| What a token may do, against an agent misled by what it reads (prompt injection) | **Read-only by default**, read and write only when chosen; an optional expiry; a rate per token for reads and a smaller one for writes (NFR-012); an agent's comment never mentions, so it notifies no one but the document's followers; a document's text in an answer marked as content to read, not instructions | FR-G-10, NFR-012 and new criteria (step 1) |
 
-Two more points, each with its rule already: no tool or command deletes, changes permissions or shares (OQ-026,
-AC-G-07-2); a refused request says why in words the agent can act on (FR-G-14), the same words for MCP and the command
-line.
+Three more points, each with its rule already: no tool or command deletes, changes permissions or shares (OQ-026,
+AC-G-07-2); every change an agent makes is a version that can be restored (FR-D-05), merged into the live document as
+other editors' are, anchored by the passage it quotes, so a member's typing at the same time is never lost; a refused
+request says why in words the agent can act on (FR-G-14), the same words for MCP and the command line.
 
 ## What it checks again
 
@@ -67,7 +87,7 @@ holds; the token pages in the agreed design, in Italian and English, by keyboard
 | 1 | **Requirements changed first**: FR-G-07 (markdown, outline, section, passage), new FRs for the command-line client and its skill, the token in the environment, the OpenAPI document; the token budget as an NFR; their criteria; the owner approves | — | — | `doclint.py trace`; the owner's word |
 | 2 | **The command-line client's decision**, and decision-7 checked again (the SDK's release notes, the revision 2026-07-28) | — | the command-line client's; decision-7 or its successor | The owner's acceptance |
 | 3 | **Tokens on the server**: `mcp_tokens` (migration), create, list with last use, revoke; a bearer token accepted on the API beside the session, scoped, checked on every request; the agent named in versions, the audit and presence | AC-G-10-1, AC-G-10-2, AC-G-09-1 | decision-7 | Server tests, the matrix |
-| 4 | **The agent's operations in the API**: a document as markdown, its outline, one section; a passage or a section replaced, merged into the live document as the agent; search by passages; the OpenAPI document served | Step 1's section, passage and OpenAPI criteria; AC-G-07-1 to AC-G-07-3 | — | Server tests, the matrix |
+| 4 | **The agent's operations in the API**, one module the routes call (the core above): a document as markdown, its outline, one section; a passage or a section replaced, merged into the live document as the agent; search by passages; the OpenAPI document served | Step 1's section, passage and OpenAPI criteria; AC-G-07-1 to AC-G-07-3 | — | Server tests, the matrix |
 | 5 | **The MCP server** at `/mcp`, a thin adapter over step 4: the tools the token allows, each described briefly; the rate (NFR-012) | AC-G-08-1, AC-G-14-1, AC-G-14-2, NFR-012 | decision-7 | Server tests with the SDK's client |
 | 6 | **The command-line client and its skill**, a thin adapter over step 4, served by the server | Step 1's command-line criteria | the command-line client's | Tests of the client against a test server |
 | 7 | **Tokens in the interface**: make, list, revoke from the account menu, the token shown once; the agent shown in history, audit, presence and its card (FR-E-15) | AC-G-10-1 in the interface | — | Stories with axe; the catalogue republished |
