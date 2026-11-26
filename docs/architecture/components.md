@@ -80,7 +80,7 @@ flowchart LR
 | `search` | FR-F-01 to FR-F-05 | The FTS5 index, stemming (Snowball's own JavaScript, decision-27), ranking, snippets, the indexer that takes the documents its triggers mark |
 | `navigation` (client only) | FR-F-06 to FR-F-10 | Tree, breadcrumbs, outline, palette, find and replace, layout |
 | `git-sync` | FR-G-01 to FR-G-06, FR-G-15 | Bindings, push and pull, credentials, SSH host approval, MCP configuration in repositories |
-| `agents` | FR-G-07 to FR-G-10, FR-G-14 | MCP tokens and scopes, the tool set, agent writes through Hocuspocus direct connections |
+| `agents` | FR-G-07 to FR-G-10, FR-G-14, FR-G-21 | The agent's operations as plain functions of a member and what they ask (`agents/agents.ts`): a document as markdown, its outline and sections, search by passages, comments; the routes `/api/agent/…` and the OpenAPI document over them; the MCP tools and the command-line client over the same functions (S8 steps 5 and 6); agent writes through Hocuspocus direct connections (step 4b). Tokens are `identity`'s (`identity/tokens.ts`) |
 | `admin` | FR-G-11, FR-G-12 | Members and groups views, collection settings |
 | `i18n` (client) | FR-G-13 | Lingui catalogues, language choice |
 | `shell` (client) | FR-F-12, FR-A-05 | The frame around every screen: the top bar, the member's menu (language, theme, signing out), the theme on the page |

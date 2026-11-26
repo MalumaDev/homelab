@@ -8,6 +8,7 @@ import {
   searchQuery,
   searchResults,
   type PassagePiece,
+  type SearchQuery,
   type SearchResult,
 } from '@homelab/contract/search'
 import type { FastifyRequest } from 'fastify'
@@ -95,6 +96,111 @@ export const passageOf = (text: string, terms: readonly Stems[]): PassagePiece[]
   return piecesOf(text, shownWords, found, shownWords[0]?.start ?? 0, shownWords.at(-1)?.end ?? 0)
 }
 
+// The documents a member may read that match the words and filters, the most relevant first, as many as wanted
+// (the search page's fifty, an agent's page: FR-G-07).
+export const findDocuments = async (
+  db: Kysely<DB>,
+  member: Member,
+  asked: SearchQuery,
+  wanted: number,
+): Promise<SearchResult[]> => {
+  const { words = '', title = '', collection, tag, mine } = asked
+  const terms = stemsOf(words)
+  const part = folded(title.trim())
+  if (
+    terms.length === 0 &&
+    part === '' &&
+    collection === undefined &&
+    tag === undefined &&
+    mine !== 'true'
+  )
+    return []
+  const collections = (await readableCollections(db, member)).map((each) => each.id)
+  let query = db
+    .selectFrom('documents')
+    .innerJoin('collections', 'collections.id', 'documents.collection_id')
+    .select([
+      'documents.id',
+      'documents.title',
+      'documents.updated_at',
+      'collections.id as collection_id',
+      'collections.name as collection_name',
+    ])
+    .where('documents.collection_id', 'in', collections.length === 0 ? [''] : collections)
+    .where('documents.template', '=', 0)
+  if (collection !== undefined) query = query.where('documents.collection_id', '=', collection)
+  if (mine === 'true') query = query.where('documents.created_by', '=', member.id)
+  if (tag !== undefined)
+    query = query.where('documents.id', 'in', (inner) =>
+      inner
+        .selectFrom('document_tags')
+        .select('document_id')
+        .where('tag', '=', tag.trim().toLowerCase()),
+    )
+  const matched =
+    terms.length === 0
+      ? await query.orderBy('documents.updated_at', 'desc').execute()
+      : await query
+          .innerJoin('search_index', 'search_index.document_id', 'documents.id')
+          .where(sql<boolean>`search_index match ${matching(terms)}`)
+          .orderBy(sql`bm25(search_index, 0, 0, 10, 10, 1, 1, 5, 5)`)
+          .execute()
+  // Part of a title (the palette, FR-F-08): those starting with it first, the order otherwise kept.
+  // ponytail: every title of the collections opened is compared here; a folded title column in SQL
+  // if NFR-002's measurement finds it slow.
+  const starts = (row: Readonly<{ title: string }>) => folded(row.title).startsWith(part)
+  const rows =
+    part === ''
+      ? matched
+      : matched
+          .filter((row) => folded(row.title).includes(part))
+          .toSorted((a, b) => Number(!starts(a)) - Number(!starts(b)))
+  // The access rule asked of the matches in their order, a chunk at a time, until enough are shown.
+  const found: { row: (typeof rows)[number]; archived: boolean }[] = []
+  for (let at = 0; at < rows.length && found.length < wanted; at += chunk) {
+    const some = rows.slice(at, at + chunk)
+    const places = await placesOf(
+      db,
+      some.map((row) => row.id),
+    )
+    for (const row of some) {
+      const place = places.get(row.id)
+      if (place !== undefined && place.status !== 'trashed' && rightsAt(member, place).read)
+        found.push({ row, archived: place.status === 'archived' })
+    }
+  }
+  found.splice(wanted)
+  // The text, as indexed, only of those shown: a common word can match thousands.
+  const texts = new Map(
+    found.length === 0
+      ? []
+      : (
+          await db
+            .selectFrom('search_keys')
+            .innerJoin('search_index', (join) =>
+              join.on(sql`search_index.rowid`, '=', sql.ref('search_keys.key')),
+            )
+            .select(['search_keys.document_id', 'search_index.text'])
+            .where(
+              'search_keys.document_id',
+              'in',
+              found.map(({ row }) => row.id),
+            )
+            .execute()
+        ).map((row) => [row.document_id, row.text ?? '']),
+  )
+  const results: SearchResult[] = found.map(({ row, archived }) => ({
+    id: row.id,
+    title: row.title,
+    titleMarked: markedOf(row.title, terms),
+    collection: { id: row.collection_id, name: row.collection_name },
+    updatedAt: row.updated_at,
+    archived,
+    passage: passageOf(texts.get(row.id) ?? '', terms),
+  }))
+  return results
+}
+
 export const registerSearch = (
   app: App,
   db: Kysely<DB>,
@@ -109,102 +215,7 @@ export const registerSearch = (
       },
     },
     async (request, _reply) => {
-      const member = await authenticate(request)
-      const { words = '', title = '', collection, tag, mine } = request.query
-      const terms = stemsOf(words)
-      const part = folded(title.trim())
-      if (
-        terms.length === 0 &&
-        part === '' &&
-        collection === undefined &&
-        tag === undefined &&
-        mine !== 'true'
-      )
-        return { results: [] }
-      const collections = (await readableCollections(db, member)).map((each) => each.id)
-      let query = db
-        .selectFrom('documents')
-        .innerJoin('collections', 'collections.id', 'documents.collection_id')
-        .select([
-          'documents.id',
-          'documents.title',
-          'documents.updated_at',
-          'collections.id as collection_id',
-          'collections.name as collection_name',
-        ])
-        .where('documents.collection_id', 'in', collections.length === 0 ? [''] : collections)
-        .where('documents.template', '=', 0)
-      if (collection !== undefined) query = query.where('documents.collection_id', '=', collection)
-      if (mine === 'true') query = query.where('documents.created_by', '=', member.id)
-      if (tag !== undefined)
-        query = query.where('documents.id', 'in', (inner) =>
-          inner
-            .selectFrom('document_tags')
-            .select('document_id')
-            .where('tag', '=', tag.trim().toLowerCase()),
-        )
-      const matched =
-        terms.length === 0
-          ? await query.orderBy('documents.updated_at', 'desc').execute()
-          : await query
-              .innerJoin('search_index', 'search_index.document_id', 'documents.id')
-              .where(sql<boolean>`search_index match ${matching(terms)}`)
-              .orderBy(sql`bm25(search_index, 0, 0, 10, 10, 1, 1, 5, 5)`)
-              .execute()
-      // Part of a title (the palette, FR-F-08): those starting with it first, the order otherwise kept.
-      // ponytail: every title of the collections opened is compared here; a folded title column in SQL
-      // if NFR-002's measurement finds it slow.
-      const starts = (row: Readonly<{ title: string }>) => folded(row.title).startsWith(part)
-      const rows =
-        part === ''
-          ? matched
-          : matched
-              .filter((row) => folded(row.title).includes(part))
-              .toSorted((a, b) => Number(!starts(a)) - Number(!starts(b)))
-      // The access rule asked of the matches in their order, a chunk at a time, until enough are shown.
-      const found: { row: (typeof rows)[number]; archived: boolean }[] = []
-      for (let at = 0; at < rows.length && found.length < shown; at += chunk) {
-        const some = rows.slice(at, at + chunk)
-        const places = await placesOf(
-          db,
-          some.map((row) => row.id),
-        )
-        for (const row of some) {
-          const place = places.get(row.id)
-          if (place !== undefined && place.status !== 'trashed' && rightsAt(member, place).read)
-            found.push({ row, archived: place.status === 'archived' })
-        }
-      }
-      found.splice(shown)
-      // The text, as indexed, only of those shown: a common word can match thousands.
-      const texts = new Map(
-        found.length === 0
-          ? []
-          : (
-              await db
-                .selectFrom('search_keys')
-                .innerJoin('search_index', (join) =>
-                  join.on(sql`search_index.rowid`, '=', sql.ref('search_keys.key')),
-                )
-                .select(['search_keys.document_id', 'search_index.text'])
-                .where(
-                  'search_keys.document_id',
-                  'in',
-                  found.map(({ row }) => row.id),
-                )
-                .execute()
-            ).map((row) => [row.document_id, row.text ?? '']),
-      )
-      const results: SearchResult[] = found.map(({ row, archived }) => ({
-        id: row.id,
-        title: row.title,
-        titleMarked: markedOf(row.title, terms),
-        collection: { id: row.collection_id, name: row.collection_name },
-        updatedAt: row.updated_at,
-        archived,
-        passage: passageOf(texts.get(row.id) ?? '', terms),
-      }))
-      return { results }
+      return { results: await findDocuments(db, await authenticate(request), request.query, shown) }
     },
   )
 }
