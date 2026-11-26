@@ -19,6 +19,30 @@ RUN pnpm --filter @homelab/client run build
 FROM build AS test-identity-provider
 CMD ["node", "packages/server/dev/identity-provider.ts"]
 
+# The server's tests on Linux, where it runs: what Windows skips runs here (task-118); never the release.
+FROM build AS linux-tests
+RUN apt-get update \
+  && apt-get install --yes --no-install-recommends git openssh-client ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+COPY vitest.config.ts ./
+RUN chown -R node:node /src
+USER node
+ENTRYPOINT ["pnpm", "exec", "vitest", "run", "--project", "node"]
+CMD ["packages/server"]
+
+# The end-to-end tests on Linux WebKit, with the server's Node: Playwright's own image carries an older Node
+# (task-118); never the release.
+FROM linux-tests AS linux-e2e
+USER root
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+RUN pnpm exec playwright install --with-deps webkit && rm -rf /var/lib/apt/lists/*
+COPY playwright.config.ts ./
+COPY e2e e2e
+RUN chown -R node:node /src/e2e
+USER node
+ENTRYPOINT ["pnpm", "exec", "playwright", "test"]
+CMD ["--project", "webkit-desktop", "--project", "webkit-360px"]
+
 # Production dependencies of the server alone; tests and development tools stay behind.
 FROM build AS release-files
 RUN rm -rf node_modules packages/*/node_modules \

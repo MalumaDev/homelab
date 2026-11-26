@@ -1,9 +1,10 @@
 ---
 id: TASK-118
 title: The tests skipped on Windows run in a Linux container
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-25 13:05'
+updated_date: '2026-11-25 22:30'
 labels: []
 dependencies: []
 ordinal: 262000
@@ -17,6 +18,12 @@ The gate runs on the developer's Windows workstation and skips five tests every 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AC-NFR-014-2 runs and passes in a Linux container through a make target
-- [ ] #2 The two WebKit drag tests measured in Playwright's Linux image, their fixme lifted there only if they pass
+- [x] #1 AC-NFR-014-2 runs and passes in a Linux container through a make target
+- [x] #2 The two WebKit drag tests measured in Playwright's Linux image, their fixme lifted there only if they pass
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-11-25: make linux-tests builds the Dockerfile's linux-tests stage (the build stage, node:26 trixie slim, with git and an SSH client, as the node user) and runs the server's tests: 420 passed, 1 skipped (ssh-docker, no Docker inside), AC-NFR-014-2 passing. Limited to packages/server: tools/checks tests read files the image does not hold. Once, under the whole run, AC-B-17-3 'given away' missed its 3 s (rights-change.test.ts); 3 runs of it alone passed. The WebKit drag tests run in the linux-e2e stage (Node 26 with 'playwright install --with-deps webkit'), not Playwright's own image, which carries an older Node than the server's. Three runs with their fixme removed: AC-B-23-1 failed 6 of 6 (both sizes), AC-B-22-2 passed 5 of 6; both fixme kept, task-71 open.
+<!-- SECTION:NOTES:END -->

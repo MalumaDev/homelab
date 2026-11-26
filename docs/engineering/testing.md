@@ -99,6 +99,7 @@ check that scans files fails when it scans none (decision-13).
 | `make verify-fast` | Documentation checks, type check, lint, format, unit, integration and component tests, each Vitest project alone, the server's first (L-019) |
 | `make verify` | All of the above, the frozen-lockfile install and `pnpm audit` (decision-9), the client build, and the end-to-end tests with their accessibility checks (`make e2e`) |
 | `make e2e-image` | The end-to-end tests against the container image behind Caddy; needs Docker; when the image changes and before each release |
+| `make linux-tests` | The server's tests on Linux with the image's Node, AC-NFR-014-2 included, which Windows skips; needs Docker; when the server's files or the image change, and before each release (task-118). The Dockerfile's `linux-e2e` stage runs the end-to-end tests on Linux WebKit, measured 2026-11-25 for task-71: AC-B-23-1 failed 6 of 6 and AC-B-22-2 5 of 6 passed, so their WebKit fixme stays |
 | Release suite | The release kind of §2, before each release (release checklist) |
 
 Every end-to-end spec takes its `test` from `e2e/policy.ts`, which fails a test on any content security
