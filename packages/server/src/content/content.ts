@@ -285,7 +285,10 @@ export const registerContent = (
 
   app.get(
     '/api/collections/:id/documents',
-    { schema: { params: byId, response: { 200: documents, default: errorResponse } } },
+    {
+      config: { agents: true },
+      schema: { params: byId, response: { 200: documents, default: errorResponse } },
+    },
     async (request, _reply) => {
       const member = await authenticate(request)
       const rights = await readable(member, request.params.id)

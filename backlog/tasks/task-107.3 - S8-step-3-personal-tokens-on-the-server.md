@@ -1,10 +1,10 @@
 ---
 id: TASK-107.3
 title: 'S8 step 3: personal tokens on the server'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-26 10:15'
-updated_date: '2026-11-26 13:18'
+updated_date: '2026-11-26 13:32'
 labels: []
 dependencies: []
 parent_task_id: TASK-107

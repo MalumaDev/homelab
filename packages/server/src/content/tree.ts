@@ -130,7 +130,10 @@ export const registerTree = (
 
   app.get(
     '/api/documents/:id/documents',
-    { schema: { params: byId, response: { 200: documents, default: errorResponse } } },
+    {
+      config: { agents: true },
+      schema: { params: byId, response: { 200: documents, default: errorResponse } },
+    },
     async (request, _reply) => {
       const member = await authenticate(request)
       const { located, rights } = await at(member, request.params.id, false)
@@ -156,6 +159,7 @@ export const registerTree = (
   app.post(
     '/api/documents/:id/documents',
     {
+      config: { agents: true },
       schema: {
         params: byId,
         body: newDocument,

@@ -63,6 +63,7 @@ import websocket from '@fastify/websocket'
 import { registerTree } from './content/tree.ts'
 import { authenticator, memberOf, registerIdentity } from './identity/identity.ts'
 import { registerTokens } from './identity/tokens.ts'
+import { registerAgents } from './agents/agents.ts'
 
 interface AppOptions {
   readonly config: Config
@@ -447,6 +448,7 @@ export const buildApp = async ({
   registerAttachments(app, db, authenticator(db, config, now), config, now)
   registerSearchIndex(app, db)
   registerSearch(app, db, authenticator(db, config, now))
+  registerAgents(app, db, authenticator(db, config, now), live)
   registerExportHtml(app, db, authenticator(db, config, now), config, now, live)
   const accessChanged = registerAccessRequests(
     app,
