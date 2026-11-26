@@ -19,6 +19,7 @@ import { Route as SearchRouteImport } from './routes/search.tsx'
 import { Route as SetupRouteImport } from './routes/setup.tsx'
 import { Route as SignInRouteImport } from './routes/sign-in.tsx'
 import { Route as SignedOutRouteImport } from './routes/signed-out.tsx'
+import { Route as TokensRouteImport } from './routes/tokens.tsx'
 import { Route as TrashRouteImport } from './routes/trash.tsx'
 import { Route as AdminAppearanceRouteImport } from './routes/admin.appearance.tsx'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit.tsx'
@@ -79,6 +80,11 @@ const SignInRoute = SignInRouteImport.update({
 const SignedOutRoute = SignedOutRouteImport.update({
   id: '/signed-out',
   path: '/signed-out',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TokensRoute = TokensRouteImport.update({
+  id: '/tokens',
+  path: '/tokens',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TrashRoute = TrashRouteImport.update({
@@ -148,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/sign-in': typeof SignInRoute
   '/signed-out': typeof SignedOutRoute
+  '/tokens': typeof TokensRoute
   '/trash': typeof TrashRoute
   '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -171,6 +178,7 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/sign-in': typeof SignInRoute
   '/signed-out': typeof SignedOutRoute
+  '/tokens': typeof TokensRoute
   '/trash': typeof TrashRoute
   '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -195,6 +203,7 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/sign-in': typeof SignInRoute
   '/signed-out': typeof SignedOutRoute
+  '/tokens': typeof TokensRoute
   '/trash': typeof TrashRoute
   '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -220,6 +229,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/sign-in'
     | '/signed-out'
+    | '/tokens'
     | '/trash'
     | '/admin/appearance'
     | '/admin/audit'
@@ -243,6 +253,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/sign-in'
     | '/signed-out'
+    | '/tokens'
     | '/trash'
     | '/admin/appearance'
     | '/admin/audit'
@@ -266,6 +277,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/sign-in'
     | '/signed-out'
+    | '/tokens'
     | '/trash'
     | '/admin/appearance'
     | '/admin/audit'
@@ -290,6 +302,7 @@ export interface RootRouteChildren {
   SetupRoute: typeof SetupRoute
   SignInRoute: typeof SignInRoute
   SignedOutRoute: typeof SignedOutRoute
+  TokensRoute: typeof TokensRoute
   TrashRoute: typeof TrashRoute
   AdminAppearanceRoute: typeof AdminAppearanceRoute
   AdminAuditRoute: typeof AdminAuditRoute
@@ -373,6 +386,13 @@ declare module '@tanstack/react-router' {
       path: '/signed-out'
       fullPath: '/signed-out'
       preLoaderRoute: typeof SignedOutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tokens': {
+      id: '/tokens'
+      path: '/tokens'
+      fullPath: '/tokens'
+      preLoaderRoute: typeof TokensRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/trash': {
@@ -466,6 +486,7 @@ const rootRouteChildren: RootRouteChildren = {
   SetupRoute: SetupRoute,
   SignInRoute: SignInRoute,
   SignedOutRoute: SignedOutRoute,
+  TokensRoute: TokensRoute,
   TrashRoute: TrashRoute,
   AdminAppearanceRoute: AdminAppearanceRoute,
   AdminAuditRoute: AdminAuditRoute,

@@ -32,6 +32,7 @@ import {
   Globe,
   Inbox,
   Info,
+  Bot,
   KeyRound,
   LockKeyhole,
   Lock,
@@ -226,6 +227,14 @@ export const AccountMenu = ({
                 >
                   <KeyRound size={16} aria-hidden />
                   <Trans>Your git credentials</Trans>
+                </Link>
+                <Link
+                  onPress={close}
+                  href="/tokens"
+                  className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <Bot size={16} aria-hidden />
+                  <Trans>Your agent tokens</Trans>
                 </Link>
                 {me.hasPassword ? (
                   <Link

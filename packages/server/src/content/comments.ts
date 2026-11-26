@@ -56,6 +56,7 @@ const threadsOf = async (db: Kysely<DB>, documentId: string): Promise<Thread[]> 
       'comments.id',
       'comments.thread_id',
       'comments.author_member',
+      'comments.author_agent',
       'members.display_name',
       'comments.text',
       'comments.created_at',
@@ -94,6 +95,7 @@ const threadsOf = async (db: Kysely<DB>, documentId: string): Promise<Thread[]> 
       .map((each) => ({
         id: each.id,
         author: { id: each.author_member, name: each.display_name },
+        agent: each.author_agent,
         text: each.text,
         createdAt: each.created_at,
         reactions: reactionKind.options.flatMap((kind) => {

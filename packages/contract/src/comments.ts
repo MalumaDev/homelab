@@ -29,6 +29,8 @@ export const comment = z
   .object({
     id: z.string(),
     author: person,
+    // The agent that wrote it for its author, by its token's name (FR-G-09); none for the member themselves.
+    agent: z.string().nullable(),
     // Nothing once deleted: the comment is shown as deleted, its replies kept (FR-E-03).
     text: z.string().nullable(),
     createdAt: z.string(),

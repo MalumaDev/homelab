@@ -62,7 +62,13 @@ export interface CredentialsProps {
 }
 
 // One choice of a radio group, as the agreed prototype draws it.
-const Choice = ({ value, children }: { readonly value: string; readonly children: ReactNode }) => (
+export const Choice = ({
+  value,
+  children,
+}: {
+  readonly value: string
+  readonly children: ReactNode
+}) => (
   <RadioField value={value} className="flex">
     <RadioButton className="group inline-flex cursor-pointer items-center gap-2 py-1">
       <span

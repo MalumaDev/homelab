@@ -53,6 +53,7 @@ const setUp = async () => {
 }
 
 describe('the command-line client', () => {
+  // Each run is a Node process of its own: ten of them, slower than five seconds under the full gate.
   test('AC-G-20-1 an outline, a section, a search and a passage replaced, as through the MCP server; refusals in the same words; without the variable, refused naming it; the token nowhere', async () => {
     const { db, folder, tokenFor, run, team: collection, open } = await setUp()
     const token = await tokenFor('sub-writer', 'write')
@@ -102,7 +103,7 @@ describe('the command-line client', () => {
     for (const each of [made, outline, section, replaced, searched, refused, gone])
       expect(each.out + each.err).not.toContain(token)
     expect(readdirSync(folder)).toEqual(['homelab.mjs'])
-  })
+  }, 30_000)
 
   test('AC-G-20-2 a client of an earlier release refuses to go on, saying to download it again from the system', async () => {
     const { file, served, tokenFor, run, address } = await setUp()

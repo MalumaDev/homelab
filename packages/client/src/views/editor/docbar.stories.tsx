@@ -88,7 +88,8 @@ export const OthersCards: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Details: Grace Example' }))
     await expect(showPerson).toHaveBeenLastCalledWith('m-grace', expect.anything())
-    await expect(canvas.getByRole('button', { name: 'Details: Release bot' })).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Details: Release bot' }))
+    await expect(showPerson).toHaveBeenLastCalledWith('m-bot', expect.anything(), 'Release bot')
   },
 }
 

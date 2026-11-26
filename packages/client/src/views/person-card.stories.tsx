@@ -42,6 +42,18 @@ export const NoRole: Story = {
   },
 }
 
+export const AgentCard: Story = {
+  name: 'AC-E-15-1 an agent’s card names the member it acts for and that its token writes',
+  args: { agent: 'Release bot' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('heading', { name: 'Release bot' })).toBeVisible()
+    await expect(canvas.getByText('Acts for')).toBeVisible()
+    await expect(canvas.getByText('Grace Example')).toBeVisible()
+    await expect(canvas.getByText('Reads and writes')).toBeVisible()
+    await expect(canvas.queryByText('grace@example.test')).toBeNull()
+  },
+}
+
 export const Loading: Story = {
   args: { card: undefined },
   play: async ({ canvas }) => {
