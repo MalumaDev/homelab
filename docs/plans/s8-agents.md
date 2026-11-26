@@ -1,7 +1,7 @@
 # S8: agents
 
-Status: **Written 2026-11-26, awaiting the owner's approval** of its six proposals. Task: task-107 (the parent task
-until the plan is approved; its subtasks are made then).
+Status: **Approved by the owner 2026-11-26** with its six proposals. Task: task-107 (subtasks task-107.1 to
+task-107.9). The desktop app, after S8, is task-119.
 
 An AI agent works in homelab for a member: it lists collections, searches, reads documents and their comments, and,
 with a read-and-write token, creates documents, changes them and comments, always within its member's permissions and
