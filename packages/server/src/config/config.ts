@@ -44,6 +44,10 @@ const schema = z
     HOMELAB_CLIENT_DIR: required.default(
       fileURLToPath(new URL('../../../client/dist', import.meta.url)),
     ),
+    // The command-line client's build, served with the server's release and address (decision-30).
+    HOMELAB_AGENTS_DIR: required.default(
+      fileURLToPath(new URL('../../../cli/dist', import.meta.url)),
+    ),
     HOMELAB_HOST: required.default('0.0.0.0'),
     HOMELAB_PORT: z.coerce.number().int().min(1).max(65535).default(8080),
     HOMELAB_LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug']).default('info'),
@@ -153,6 +157,7 @@ export const loadConfig = (env: Env, readFile: ReadFile) => {
     publicUrl: settings.HOMELAB_PUBLIC_URL,
     dataDir: settings.HOMELAB_DATA_DIR,
     clientDir: settings.HOMELAB_CLIENT_DIR,
+    agentsDir: settings.HOMELAB_AGENTS_DIR,
     host: settings.HOMELAB_HOST,
     port: settings.HOMELAB_PORT,
     logLevel: settings.HOMELAB_LOG_LEVEL,

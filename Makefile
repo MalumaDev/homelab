@@ -36,8 +36,9 @@ code: ## Node pins, type check, lint, format, tests; each fails when it finds no
 	# under the load (S3a step 7, evidence 7c; again with the two browser projects together, step 8).
 	pnpm run test
 
-build: ## The client builds, every translation present (NFR-021)
+build: ## The client and the command-line client build, every translation present (NFR-021)
 	pnpm --filter @homelab/client run build
+	pnpm --filter @homelab/cli run build
 
 e2e: build ## End-to-end on Chromium, Firefox and WebKit, desktop and 360 px, with axe (decision-12)
 	pnpm exec playwright test

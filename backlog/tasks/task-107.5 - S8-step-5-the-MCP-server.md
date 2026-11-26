@@ -1,10 +1,10 @@
 ---
 id: TASK-107.5
 title: 'S8 step 5: the MCP server'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-26 10:15'
-updated_date: '2026-11-26 16:04'
+updated_date: '2026-11-26 16:19'
 labels: []
 dependencies: []
 parent_task_id: TASK-107
