@@ -22,6 +22,8 @@ export interface Who {
   readonly isAdmin: boolean
   // The personal collections an administrator reads through emergency access, while it lasts (FR-A-20).
   readonly emergency?: readonly string[]
+  // The agent acting for them, kept out by a lock that keeps out agents (FR-C-16).
+  readonly agent?: { readonly id: string }
 }
 
 export interface Place {

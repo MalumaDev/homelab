@@ -153,6 +153,11 @@ export const DocumentEditorContainer = ({
     queryFn: async () => api.overlaps(documentId),
     enabled: git,
   })
+  // Told it may no longer be edited: the document read again, to say why, a lock maybe (FR-C-16).
+  useEffect(() => {
+    if (collab.status === 'no-longer-editable')
+      void queryClient.invalidateQueries({ queryKey: ['document', documentId] })
+  }, [collab.status, documentId, queryClient])
   // Told a change from outside was merged in: its overlaps read again.
   useEffect(() => {
     if (collab.outsideChanges > 0)

@@ -105,6 +105,7 @@ describe('the documents of a collection', () => {
           cover: null,
           template: false,
           git: false,
+          lock: null,
         }}
       />,
     )
@@ -135,6 +136,7 @@ describe('the documents of a collection', () => {
           cover: null,
           template: false,
           git: false,
+          lock: null,
         }}
       />,
     )
@@ -168,6 +170,7 @@ describe('the documents of a collection', () => {
           cover: 'a-cover',
           template: false,
           git: false,
+          lock: null,
         }}
         onRemoveCover={() => {
           removed = true

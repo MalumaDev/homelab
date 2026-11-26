@@ -112,6 +112,13 @@ export interface DocumentLinks {
   to_id: string;
 }
 
+export interface DocumentLocks {
+  document_id: string | null;
+  keep_out: string;
+  member_id: string;
+  until: string;
+}
+
 export interface Documents {
   body: Generated<string>;
   collection_id: string;
@@ -438,6 +445,7 @@ export interface DB {
   comment_threads: CommentThreads;
   comments: Comments;
   document_links: DocumentLinks;
+  document_locks: DocumentLocks;
   document_tags: DocumentTags;
   documents: Documents;
   emergency_access: EmergencyAccess;

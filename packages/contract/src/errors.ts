@@ -8,6 +8,8 @@ export const violation = z.object({
   limit: z.number().optional(),
   // The value measured against that bound, for an accent colour's contrast (FR-G-16).
   measured: z.number().optional(),
+  // The value found, for a lock who holds it and until when (FR-C-16).
+  value: z.string().optional(),
 })
 
 export const errorResponse = z.object({

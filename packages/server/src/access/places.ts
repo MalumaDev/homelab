@@ -414,12 +414,57 @@ export const readableChildren = async (
   return visible.map((child) => ({ ...child, hasChildren: withChildren.has(child.id) }))
 }
 
-// A document the member may read, where it is and what they may do there; undefined otherwise, which
-// every route answers as 404 (FR-A-11).
+// A document's lock while it holds (FR-C-16): a lock past its time is removed by `endExpiredLocks`, within seconds.
+export interface Lock {
+  readonly memberId: string
+  readonly name: string
+  readonly keepOut: 'everyone' | 'agents' | 'others'
+  readonly until: string
+}
+
+export const lockOf = async (db: Kysely<DB>, documentId: string): Promise<Lock | undefined> => {
+  const row = await db
+    .selectFrom('document_locks')
+    .innerJoin('members', 'members.id', 'document_locks.member_id')
+    .select([
+      'document_locks.member_id',
+      'members.display_name',
+      'document_locks.keep_out',
+      'document_locks.until',
+    ])
+    .where('document_locks.document_id', '=', documentId)
+    .executeTakeFirst()
+  return row === undefined
+    ? undefined
+    : {
+        memberId: row.member_id,
+        name: row.display_name,
+        keepOut: row.keep_out === 'agents' || row.keep_out === 'others' ? row.keep_out : 'everyone',
+        until: row.until,
+      }
+}
+
+// Whether a lock keeps this member, or this agent of theirs, to reading (FR-C-16): everyone but its editor, every
+// agent, or everyone but its editor and their agents.
+export const lockedOut = (lock: Lock | undefined, who: Who): boolean => {
+  if (lock === undefined) return false
+  const editor = who.id === lock.memberId
+  if (lock.keepOut === 'agents') return who.agent !== undefined
+  if (lock.keepOut === 'others') return !editor
+  return !editor || who.agent !== undefined
+}
+
+// The locks past their time removed (FR-C-16).
+export const endExpiredLocks = async (db: Kysely<DB>, now: () => Date): Promise<void> => {
+  await db.deleteFrom('document_locks').where('until', '<=', now().toISOString()).execute()
+}
+
+// A document the member may read, where it is, what they may do there, a lock keeping them to reading, and its
+// lock; undefined otherwise, which every route answers as 404 (FR-A-11).
 export const documentAt = async (db: Kysely<DB>, who: Who, documentId: string) => {
   const located = await placeOf(db, documentId)
   const rights = located === undefined ? undefined : rightsAt(who, located)
-  return located === undefined || rights === undefined || !rights.read
-    ? undefined
-    : { located, rights }
+  if (located === undefined || rights === undefined || !rights.read) return undefined
+  const lock = await lockOf(db, documentId)
+  return { located, rights: lockedOut(lock, who) ? { ...rights, edit: false } : rights, lock }
 }

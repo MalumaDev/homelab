@@ -43,6 +43,7 @@ import { removeExpired } from './audit/audit.ts'
 import { registerExportImport } from './content/export-import.ts'
 import { registerHistory } from './content/history.ts'
 import { registerComments } from './content/comments.ts'
+import { registerLocks } from './content/locks.ts'
 import { registerNotifications, type Channel } from './content/notifications.ts'
 import { registerPeople } from './content/people.ts'
 import { registerHome } from './content/home.ts'
@@ -124,6 +125,7 @@ export interface Violation {
   readonly code: string
   readonly limit?: number
   readonly measured?: number
+  readonly value?: string
 }
 
 // The bound a too long or too short value broke, as Zod reports it.
@@ -441,6 +443,7 @@ export const buildApp = async ({
     tell(documentId, { type: 'comments' })
   }
   registerComments(app, db, authenticator(db, config, now), now, commentsChanged, notifier)
+  registerLocks(app, db, authenticator(db, config, now), now, notifier)
   registerAttachments(app, db, authenticator(db, config, now), config, now)
   registerSearchIndex(app, db)
   registerSearch(app, db, authenticator(db, config, now))

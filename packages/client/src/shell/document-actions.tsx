@@ -1,7 +1,7 @@
 // What an editor does to a document besides its permissions: its public link, archiving it and moving it
 // to the trash; and, for everyone, the notice of an archived or trashed document with what may be done
 // (FR-A-15 to FR-A-17, FR-B-07 to FR-B-09). Containers (frontend.md §2).
-import type { DocumentStatus, DocumentView } from '@homelab/contract/content'
+import type { DocumentStatus, DocumentView, NewLock } from '@homelab/contract/content'
 import type { Hue } from '@homelab/contract/tags'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -13,6 +13,7 @@ import {
   Download,
   Ellipsis,
   Globe,
+  Lock,
   Pin,
   PinOff,
   Printer,
@@ -25,6 +26,8 @@ import { action, iconButton } from '../ui/styles.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { AccessDialog } from '../views/access/access-dialogs.tsx'
 import { StatusNotice } from '../views/lifecycle.tsx'
+import { LockDialog, LockNotice } from '../views/lock.tsx'
+import { lockKey } from '../views/lock-data.ts'
 import { PublicLinkPanel } from '../views/sharing.tsx'
 import { DocumentTags } from '../views/tags.tsx'
 import { pinKey } from '../views/home-data.ts'
@@ -101,6 +104,11 @@ export const DocumentActions = ({ document }: { readonly document: DocumentView 
   const { t } = useLingui()
   const queryClient = useQueryClient()
   const [linkOpen, setLinkOpen] = useState(false)
+  const [locking, setLocking] = useState(false)
+  const lock = useMutation({
+    mutationFn: async (asked: NewLock) => api.lock(document.id, asked),
+    onSuccess: async () => queryClient.invalidateQueries({ queryKey: lockKey(document.id) }),
+  })
   const followKey = subscriptionKey(document.id)
   const followed = useQuery({
     queryKey: followKey,
@@ -155,6 +163,7 @@ export const DocumentActions = ({ document }: { readonly document: DocumentView 
             className="outline-none"
             onAction={(key) => {
               if (key === 'pin') pin.mutate(!isPinned)
+              else if (key === 'lock') setLocking(true)
               else if (key === 'follow') follow.mutate(!following)
               else change.mutate(key === 'trash' ? statuses.trashed : statuses.archived)
             }}
@@ -173,6 +182,15 @@ export const DocumentActions = ({ document }: { readonly document: DocumentView 
               {following ? <BellOff size={16} aria-hidden /> : <Bell size={16} aria-hidden />}
               {following ? <Trans>Stop following</Trans> : <Trans>Follow changes</Trans>}
             </MenuItem>
+            {editing && (document.lock === null || document.lock.mine) ? (
+              <MenuItem
+                id="lock"
+                className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[14px] outline-none data-[focused]:bg-sunken"
+              >
+                <Lock size={16} aria-hidden />
+                {document.lock === null ? <Trans>Lock…</Trans> : <Trans>Extend the lock…</Trans>}
+              </MenuItem>
+            ) : null}
             {editing ? (
               <MenuItem
                 id="archive"
@@ -194,6 +212,17 @@ export const DocumentActions = ({ document }: { readonly document: DocumentView 
           </Menu>
         </Popover>
       </MenuTrigger>
+      <LockDialog
+        isOpen={locking}
+        extending={document.lock !== null}
+        onClose={() => {
+          setLocking(false)
+        }}
+        onLock={(asked) => {
+          lock.mutate(asked)
+        }}
+      />
+      {lock.isError ? <ErrorNotice error={lock.error} /> : null}
       <PublicLinkDialog
         document={document}
         isOpen={editing && linkOpen}
@@ -201,6 +230,27 @@ export const DocumentActions = ({ document }: { readonly document: DocumentView 
           setLinkOpen(false)
         }}
       />
+    </>
+  )
+}
+
+// A document's lock, said above it, ended by its editor or a collection administrator (FR-C-16).
+export const DocumentLockNotice = ({ document }: { readonly document: DocumentView }) => {
+  const queryClient = useQueryClient()
+  const end = useMutation({
+    mutationFn: async () => api.unlock(document.id),
+    onSuccess: async () => queryClient.invalidateQueries({ queryKey: lockKey(document.id) }),
+  })
+  if (document.lock === null) return null
+  return (
+    <>
+      <LockNotice
+        lock={document.lock}
+        onEnd={() => {
+          end.mutate()
+        }}
+      />
+      {end.isError ? <ErrorNotice error={end.error} /> : null}
     </>
   )
 }

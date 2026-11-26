@@ -36,6 +36,7 @@ import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
 import type { Viewed } from './home.ts'
 import { iconOf } from './icons.ts'
+import { lockView } from './locks.ts'
 import { tagsOf } from './tags.ts'
 import type { GitStore } from '../git/git-store.ts'
 import { inGit } from '../git/parts.ts'
@@ -402,6 +403,8 @@ export const registerContent = (
         cover: row.cover,
         template: row.template === 1,
         git: await inGit(db, row.id),
+        lock:
+          found.lock === undefined ? null : lockView(found.lock, member, found.rights.administer),
       }
     },
   )
