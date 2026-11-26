@@ -100,3 +100,4 @@ holds; the token pages in the agreed design, in Italian and English, by keyboard
 
 | Step | RED | GREEN |
 |---|---|---|
+| 1 | — (requirements only) | 2026-11-26: FR-G-07 (outline, section, passage, pages, the 100,000-character limit), FR-G-08, FR-G-10 (read by default, expiry), FR-G-20 to FR-G-22, FR-C-16 (locks), NFR-012 per token, NFR-051, their criteria and UC-022; reviewed before approval (only what a change replaces alters, a section no longer found, mentions in documents too); approved by the owner 2026-11-26; `doclint.py trace` and `check` pass |

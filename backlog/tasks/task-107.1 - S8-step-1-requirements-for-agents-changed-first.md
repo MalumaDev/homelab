@@ -4,7 +4,7 @@ title: 'S8 step 1: requirements for agents changed first'
 status: In Progress
 assignee: []
 created_date: '2026-11-26 10:15'
-updated_date: '2026-11-26 10:34'
+updated_date: '2026-11-26 11:03'
 labels: []
 dependencies: []
 parent_task_id: TASK-107
@@ -19,5 +19,11 @@ Plan: docs/plans/s8-agents.md, step 1. FR-G-07 (markdown, outline, section, pass
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The owner approves the changed requirements; doclint trace passes
+- [x] #1 The owner approves the changed requirements; doclint trace passes
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Approved by the owner 2026-11-26, after review and the owner's two additions (locks, FR-C-16; agents' mentions per token).
+<!-- SECTION:NOTES:END -->
