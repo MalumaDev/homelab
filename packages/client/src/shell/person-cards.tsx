@@ -16,11 +16,13 @@ export const PersonCards = ({
 }) => {
   const { t } = useLingui()
   const [shown, setShown] = useState<string>()
+  const [agent, setAgent] = useState<string>()
   const anchor = useRef<Element | null>(null)
   const show = useMemo<ShowPerson>(
-    () => (memberId, at) => {
+    () => (memberId, at, by) => {
       anchor.current = at
       setShown(memberId)
+      setAgent(by)
     },
     [],
   )
@@ -45,10 +47,10 @@ export const PersonCards = ({
         className="w-[min(22rem,calc(100vw-32px))] rounded-panel border border-line bg-raised text-ink shadow-raise"
       >
         <Dialog
-          aria-label={card.data === undefined ? t`Details` : t`Details: ${card.data.name}`}
+          aria-label={card.data === undefined ? t`Details` : t`Details: ${agent ?? card.data.name}`}
           className="outline-none"
         >
-          <PersonCardView card={card.data} onClose={close} />
+          <PersonCardView card={card.data} agent={agent} onClose={close} />
         </Dialog>
       </Popover>
     </PeopleProvider>

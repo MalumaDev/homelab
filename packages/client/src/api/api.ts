@@ -31,6 +31,7 @@ import type {
   NewCredential,
 } from '@homelab/contract/credentials'
 import type { ErrorResponse } from '@homelab/contract/errors'
+import type { NewToken, TokenList, TokenSummary } from '@homelab/contract/tokens'
 import type { DocumentShare, ShareLink, ShareList, SharedDocument } from '@homelab/contract/shares'
 import type {
   Density,
@@ -398,6 +399,12 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
       request<undefined>('PUT', `/api/credentials/${id(credentialId)}/sharing`, sharing),
     deleteCredential: async (credentialId: string) =>
       request<undefined>('DELETE', `/api/credentials/${id(credentialId)}`),
+    // The member's tokens for agents (FR-G-10): the token itself only in the answer that made it.
+    tokens: async () => request<TokenList>('GET', '/api/tokens'),
+    makeToken: async (token: NewToken) =>
+      request<TokenSummary & { token: string }>('POST', '/api/tokens', token),
+    revokeToken: async (tokenId: string) =>
+      request<undefined>('DELETE', `/api/tokens/${id(tokenId)}`),
     // A bound part's git mark (FR-G-17), and a check for updates now (FR-G-03): a collection's, or a subtree's by its
     // bound document.
     binding: async (target: BindingTarget) => request<Binding>('GET', bindingPath(target)),

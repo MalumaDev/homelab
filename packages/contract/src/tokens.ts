@@ -30,3 +30,5 @@ export const tokenList = z.object({ tokens: z.array(tokenSummary).readonly() })
 export const madeToken = tokenSummary.extend({ token: z.string() })
 
 export type TokenSummary = z.infer<typeof tokenSummary>
+export type TokenList = z.infer<typeof tokenList>
+export type NewToken = z.input<typeof newToken>

@@ -6,7 +6,7 @@
 // screen, a bottom sheet on a narrow one. A view.
 import type { Comment, ReactionKind, Thread } from '@homelab/contract/comments'
 import { Trans, useLingui } from '@lingui/react/macro'
-import { CircleCheck, FileText, RotateCcw, Trash2, Unlink, X } from 'lucide-react'
+import { Bot, CircleCheck, FileText, RotateCcw, Trash2, Unlink, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button, Form, TextArea, TextField, ToggleButton } from 'react-aria-components'
 import {
@@ -215,7 +215,8 @@ const CommentBox = ({
     celebrate: t`Celebrate`,
     question: t`Question`,
   }
-  const author = comment.author.name
+  const { agent } = comment
+  const author = agent ?? comment.author.name
   const mayDelete = comment.text !== null && (comment.author.id === me.id || me.isAdmin)
   return (
     <div className="grid gap-1 border-line not-first:border-t not-first:pt-2">
@@ -224,9 +225,19 @@ const CommentBox = ({
           aria-hidden
           className="grid size-[22px] shrink-0 place-items-center rounded-full border border-control bg-sunken text-[10px] font-semibold"
         >
-          {initials(author)}
+          {agent === null ? initials(author) : <Bot size={12} />}
         </span>
-        <PersonName memberId={comment.author.id} name={author} className="font-semibold" />
+        <PersonName
+          memberId={comment.author.id}
+          name={author}
+          agent={agent ?? undefined}
+          className="font-semibold"
+        />
+        {agent === null ? null : (
+          <span className="text-muted">
+            <Trans>for {comment.author.name}</Trans>
+          </span>
+        )}
         <time dateTime={comment.createdAt} className="ms-auto text-[12px] text-muted">
           {commentTime(comment.createdAt, i18n.locale)}
         </time>

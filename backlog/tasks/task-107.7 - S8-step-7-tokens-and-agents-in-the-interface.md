@@ -1,9 +1,10 @@
 ---
 id: TASK-107.7
 title: 'S8 step 7: tokens and agents in the interface'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-26 10:15'
+updated_date: '2026-11-26 19:26'
 labels: []
 dependencies: []
 parent_task_id: TASK-107
@@ -18,5 +19,5 @@ Plan: docs/plans/s8-agents.md, step 7. Tokens made, listed, revoked; the agent s
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AC-G-10-1 in the interface; the catalogue republished
+- [x] #1 AC-G-10-1 in the interface; the catalogue republished
 <!-- AC:END -->

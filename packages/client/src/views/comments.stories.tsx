@@ -6,6 +6,7 @@ import type { ReactionKind, Thread } from '@homelab/contract/comments'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, screen, userEvent, within } from 'storybook/test'
 import { CommentsRail } from './comments.tsx'
+import { PeopleProvider, type ShowPerson } from './person-card.tsx'
 
 const ada = { id: 'm-ada', name: 'Ada Example' }
 const grace = { id: 'm-grace', name: 'Grace Example' }
@@ -14,11 +15,19 @@ const at = '2026-10-15T09:00:00.000Z'
 const question = {
   id: 'c1',
   author: grace,
+  agent: null,
   text: 'Which version number do we use?',
   createdAt: at,
   reactions: [{ kind: 'like', by: [ada, grace] }],
 } as const
-const answer = { id: 'c2', author: ada, text: 'The next minor one.', createdAt: at, reactions: [] }
+const answer = {
+  id: 'c2',
+  author: ada,
+  agent: null,
+  text: 'The next minor one.',
+  createdAt: at,
+  reactions: [],
+}
 const onPassage: Thread = {
   id: 't1',
   passage: { start: 'AAA=', end: 'AAA=', quote: 'Tag the release' },
@@ -30,14 +39,45 @@ const onDocument: Thread = {
   passage: null,
   resolved: null,
   comments: [
-    { id: 'c3', author: ada, text: 'This list is up to date.', createdAt: at, reactions: [] },
+    {
+      id: 'c3',
+      author: ada,
+      agent: null,
+      text: 'This list is up to date.',
+      createdAt: at,
+      reactions: [],
+    },
+  ],
+}
+const byAgent: Thread = {
+  id: 't4',
+  passage: null,
+  resolved: null,
+  comments: [
+    {
+      id: 'c5',
+      author: grace,
+      agent: 'Review agent',
+      text: 'Two links are broken.',
+      createdAt: at,
+      reactions: [],
+    },
   ],
 }
 const resolved: Thread = {
   id: 't3',
   passage: null,
   resolved: { by: grace, at },
-  comments: [{ id: 'c4', author: grace, text: 'Add the rollback.', createdAt: at, reactions: [] }],
+  comments: [
+    {
+      id: 'c4',
+      author: grace,
+      agent: null,
+      text: 'Add the rollback.',
+      createdAt: at,
+      reactions: [],
+    },
+  ],
 }
 
 const meta = {
@@ -135,6 +175,7 @@ export const MentionShown: Story = {
           {
             ...onDocument.comments[0],
             id: 'c9',
+            agent: null,
             author: grace,
             text: 'Ask [@Platform team](mention:group%3APlatform%20team) 🚀',
             createdAt: at,
@@ -148,6 +189,23 @@ export const MentionShown: Story = {
     await expect(canvas.getByText('@Platform team')).toBeVisible()
     await expect(canvas.queryByText(/mention:/)).toBeNull()
     await expect(canvas.getByRole('img', { name: '🚀' })).toBeVisible()
+  },
+}
+
+const showAgent = fn<ShowPerson>()
+
+export const ByAnAgent: Story = {
+  name: 'AC-G-09-1 a comment by an agent names it and the member it acts for, and opens its card',
+  args: { threads: [byAgent] },
+  render: (args) => (
+    <PeopleProvider value={showAgent}>
+      <CommentsRail {...args} />
+    </PeopleProvider>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('for Grace Example')).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Review agent' }))
+    await expect(showAgent).toHaveBeenLastCalledWith('m-grace', expect.anything(), 'Review agent')
   },
 }
 

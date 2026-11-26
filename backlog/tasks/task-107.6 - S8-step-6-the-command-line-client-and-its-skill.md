@@ -1,10 +1,10 @@
 ---
 id: TASK-107.6
 title: 'S8 step 6: the command-line client and its skill'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-26 10:15'
-updated_date: '2026-11-26 16:25'
+updated_date: '2026-11-26 19:17'
 labels: []
 dependencies: []
 parent_task_id: TASK-107

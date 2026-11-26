@@ -292,12 +292,17 @@ msgstr "Action"
 #: src/views/admin-git.tsx
 #: src/views/credentials.tsx
 #: src/views/palette.tsx
+#: src/views/tokens.tsx
 msgid "Actions"
 msgstr "Actions"
 
 #: src/shell/sidebar-tree.tsx
 msgid "Actions for {title}"
 msgstr "Actions for {title}"
+
+#: src/views/person-card.tsx
+msgid "Acts for"
+msgstr "Acts for"
 
 #: src/views/credentials.tsx
 msgid "Add a credential"
@@ -372,6 +377,14 @@ msgstr "An administrator archived this collection: everyone reads it, no one cha
 #: src/views/sign-in.tsx
 msgid "An administrator exists already."
 msgstr "An administrator exists already."
+
+#: src/views/tokens.tsx
+msgid "An agent using it stops working at once; your other tokens go on working."
+msgstr "An agent using it stops working at once; your other tokens go on working."
+
+#: src/views/tokens.tsx
+msgid "An agent with one of your tokens reads, and if you allow it writes, only what you may. What it changes is shown as the agent, acting for you."
+msgstr "An agent with one of your tokens reads, and if you allow it writes, only what you may. What it changes is shown as the agent, acting for you."
 
 #: src/views/documents.tsx
 msgid "An empty document"
@@ -592,6 +605,7 @@ msgstr "Can use"
 #: src/views/sharing-requests.tsx
 #: src/views/sharing.tsx
 #: src/views/templates.tsx
+#: src/views/tokens.tsx
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -768,6 +782,10 @@ msgstr "Comfortable"
 msgid "Command palette"
 msgstr "Command palette"
 
+#: src/views/tokens.tsx
+msgid "Command-line client and its skill, with the token in HOMELAB_TOKEN"
+msgstr "Command-line client and its skill, with the token in HOMELAB_TOKEN"
+
 #: src/views/comments.tsx
 #: src/views/editor/float-bar.tsx
 msgid "Comment"
@@ -822,6 +840,10 @@ msgstr "Connected: the documents and the repository are in step."
 #: src/views/sharing.tsx
 msgid "Copy"
 msgstr "Copy"
+
+#: src/views/tokens.tsx
+msgid "Copy it now: it is not shown again, here or anywhere."
+msgstr "Copy it now: it is not shown again, here or anywhere."
 
 #: src/views/new-collection.tsx
 msgid "Create collection"
@@ -992,7 +1014,7 @@ msgstr "Description"
 msgid "Details"
 msgstr "Details"
 
-#. placeholder {0}: card.data.name
+#. placeholder {0}: agent ?? card.data.name
 #: src/shell/person-cards.tsx
 msgid "Details: {0}"
 msgstr "Details: {0}"
@@ -1064,6 +1086,7 @@ msgstr "Documents you open appear here."
 #: src/views/audit.tsx
 #: src/views/binding-form.tsx
 #: src/views/tags.tsx
+#: src/views/tokens.tsx
 msgid "Done"
 msgstr "Done"
 
@@ -1270,6 +1293,11 @@ msgstr "Follow changes"
 #: src/views/editor/editor.tsx
 msgid "Footnote"
 msgstr "Footnote"
+
+#. placeholder {0}: comment.author.name
+#: src/views/comments.tsx
+msgid "for {0}"
+msgstr "for {0}"
 
 #: src/views/editor/float-bar.tsx
 msgid "Formatting"
@@ -1533,6 +1561,10 @@ msgstr "Italian"
 msgid "Italic"
 msgstr "Italic"
 
+#: src/views/tokens.tsx
+msgid "Its agent"
+msgstr "Its agent"
+
 #: src/views/archive.tsx
 msgid "its files overlap each other"
 msgstr "its files overlap each other"
@@ -1544,6 +1576,10 @@ msgstr "its front matter could not be read"
 #: src/views/access-screen.tsx
 msgid "Its title and content are hidden. Ask for access: whoever may give it is notified, and you are told when it is granted."
 msgstr "Its title and content are hidden. Ask for access: whoever may give it is notified, and you are told when it is granted."
+
+#: src/views/person-card.tsx
+msgid "Its token"
+msgstr "Its token"
 
 #: src/views/editor/float-bar.tsx
 msgid "Justify"
@@ -1593,6 +1629,10 @@ msgstr "Last sign-in"
 #: src/views/admin-git.tsx
 msgid "Last sync"
 msgstr "Last sync"
+
+#: src/views/tokens.tsx
+msgid "Last used"
+msgstr "Last used"
 
 #: src/shell/account-menu.tsx
 msgid "Layout"
@@ -1668,6 +1708,10 @@ msgstr "Logo"
 msgid "Made a local account"
 msgstr "Made a local account"
 
+#: src/views/tokens.tsx
+msgid "Make a token"
+msgstr "Make a token"
+
 #: src/views/sharing-requests.tsx
 msgid "Make it shared"
 msgstr "Make it shared"
@@ -1680,6 +1724,10 @@ msgstr "Make the account"
 msgid "Make the administrator"
 msgstr "Make the administrator"
 
+#: src/views/tokens.tsx
+msgid "Make the token"
+msgstr "Make the token"
+
 #: src/views/sharing-requests.tsx
 msgid "Make this collection shared now? It cannot be undone."
 msgstr "Make this collection shared now? It cannot be undone."
@@ -1687,6 +1735,18 @@ msgstr "Make this collection shared now? It cannot be undone."
 #: src/views/notifications.tsx
 msgid "Mark all as read"
 msgstr "Mark all as read"
+
+#: src/views/tokens.tsx
+msgid "may mention members"
+msgstr "may mention members"
+
+#: src/views/tokens.tsx
+msgid "May mention members, who are then told"
+msgstr "May mention members, who are then told"
+
+#: src/views/tokens.tsx
+msgid "MCP server, with the token as its bearer"
+msgstr "MCP server, with the token as its bearer"
 
 #: src/views/admin-members.tsx
 msgid "Member"
@@ -1778,6 +1838,7 @@ msgstr "Moving a document between a git collection and a database collection is 
 #: src/views/credentials.tsx
 #: src/views/new-collection.tsx
 #: src/views/sign-in.tsx
+#: src/views/tokens.tsx
 msgid "Name"
 msgstr "Name"
 
@@ -1804,6 +1865,7 @@ msgstr "Needs attention:"
 
 #: src/views/admin-git.tsx
 #: src/views/git-binding.tsx
+#: src/views/tokens.tsx
 msgid "Never"
 msgstr "Never"
 
@@ -2018,6 +2080,10 @@ msgstr "Only editors restore a version."
 #: src/views/audit.tsx
 msgid "Only entries about {0}"
 msgstr "Only entries about {0}"
+
+#: src/views/tokens.tsx
+msgid "Only reads"
+msgstr "Only reads"
 
 #: src/views/access/access-dialogs.tsx
 msgid "Only these people and groups"
@@ -2234,6 +2300,11 @@ msgstr "Reader"
 msgid "Readers read and comment; writers also create, edit, move and narrow documents; collection administrators also give these roles. Without a collection administrator, the system’s administrators are."
 msgstr "Readers read and comment; writers also create, edit, move and narrow documents; collection administrators also give these roles. Without a collection administrator, the system’s administrators are."
 
+#: src/views/person-card.tsx
+#: src/views/tokens.tsx
+msgid "Reads and writes"
+msgstr "Reads and writes"
+
 #: src/views/admin-personal.tsx
 msgid "Reason, told to {owner}"
 msgstr "Reason, told to {owner}"
@@ -2257,6 +2328,14 @@ msgstr "Red text"
 #: src/views/audit.tsx
 msgid "Refused"
 msgstr "Refused"
+
+#: src/views/tokens.tsx
+msgid "Refused after"
+msgstr "Refused after"
+
+#: src/views/tokens.tsx
+msgid "Refused after (optional)"
+msgstr "Refused after (optional)"
 
 #: src/views/admin-git.tsx
 msgid "Reject"
@@ -2441,8 +2520,19 @@ msgstr "Restricted document"
 
 #: src/views/admin-personal.tsx
 #: src/views/sharing.tsx
+#: src/views/tokens.tsx
 msgid "Revoke"
 msgstr "Revoke"
+
+#. placeholder {0}: revoking.name
+#: src/views/tokens.tsx
+msgid "Revoke “{0}”?"
+msgstr "Revoke “{0}”?"
+
+#. placeholder {0}: token.name
+#: src/views/tokens.tsx
+msgid "Revoke {0}"
+msgstr "Revoke {0}"
 
 #: src/views/sharing.tsx
 msgid "Revoke link"
@@ -2828,6 +2918,11 @@ msgstr "The share was revoked, or the document was deleted."
 msgid "The temporary password is wrong."
 msgstr "The temporary password is wrong."
 
+#. placeholder {0}: made.name
+#: src/views/tokens.tsx
+msgid "The token “{0}”"
+msgstr "The token “{0}”"
+
 #: src/views/lifecycle.tsx
 msgid "The trash is empty."
 msgstr "The trash is empty."
@@ -2953,6 +3048,11 @@ msgstr "to open"
 #: src/views/credentials.tsx
 msgid "Token"
 msgstr "Token"
+
+#. placeholder {0}: made.name
+#: src/views/tokens.tsx
+msgid "Token “{0}” made"
+msgstr "Token “{0}” made"
 
 #: src/views/credentials.tsx
 msgid "Tokens and SSH keys you added. Only you can use one until you share it; no one sees its value again, you included."
@@ -3131,6 +3231,10 @@ msgstr "You have no credential yet, and none is shared with you."
 msgid "You have no credential you can use. Add one first, from Your git credentials in the account menu."
 msgstr "You have no credential you can use. Add one first, from Your git credentials in the account menu."
 
+#: src/views/tokens.tsx
+msgid "You have no token yet."
+msgstr "You have no token yet."
+
 #: src/views/sharing.tsx
 msgid "You have not created any public link."
 msgstr "You have not created any public link."
@@ -3154,6 +3258,11 @@ msgstr "You will no longer see it. Its owner can invite you again."
 #: src/views/admin-personal.tsx
 msgid "You will read it, and change nothing, for {minutes, plural, one {# minute} other {# minutes}}. Its owner is told, with the reason; every document you open is audited."
 msgstr "You will read it, and change nothing, for {minutes, plural, one {# minute} other {# minutes}}. Its owner is told, with the reason; every document you open is audited."
+
+#: src/shell/account-menu.tsx
+#: src/views/tokens.tsx
+msgid "Your agent tokens"
+msgstr "Your agent tokens"
 
 #: src/shell/account-menu.tsx
 #: src/views/credentials.tsx

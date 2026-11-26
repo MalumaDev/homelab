@@ -108,6 +108,7 @@ export const DocBar = ({ status, others, check, comments, outline, find, linked 
                 key={other.id}
                 memberId={other.memberId}
                 name={other.name}
+                agent={other.agent ? other.name : undefined}
                 className="grid size-6 place-items-center rounded-full border-2 border-bg bg-selection text-[10px] font-semibold text-ink"
               >
                 <span aria-hidden>{other.agent ? <Bot size={12} /> : initials(other.name)}</span>

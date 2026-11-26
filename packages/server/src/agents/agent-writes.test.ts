@@ -224,6 +224,15 @@ describe('the agent writes', () => {
     expect(JSON.stringify(read.json())).toContain('Look, @Reader.')
     expect(await notificationsOf('mention')).toHaveLength(0)
     expect(await notificationsOf('comment')).toHaveLength(1)
+    // The comments rail names the agent beside its member (FR-G-09).
+    expect(
+      (await call(as('sub-reader'), 'GET', `/api/documents/${open}/comments`)).json(),
+    ).toMatchObject({
+      threads: [
+        { comments: [{ text: 'Hello.', agent: null }] },
+        { comments: [{ text: 'Look, @Reader.', agent: 'Review agent' }] },
+      ],
+    })
     const mine = await made('Mine', doc(paragraph('Ask someone.')))
     await plain('PUT', `/api/agent/documents/${mine}`, { old: 'someone', new: mention })
     expect(
