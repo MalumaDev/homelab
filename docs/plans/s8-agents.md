@@ -1,0 +1,80 @@
+# S8: agents
+
+Status: **Written 2026-11-26, awaiting the owner's approval** of its five proposals. Task: task-107 (the parent task
+until the plan is approved; its subtasks are made then).
+
+An AI agent works in homelab for a member: it lists collections, searches, reads documents and their comments, and,
+with a read-and-write token, creates documents, changes them and comments, always within its member's permissions and
+recorded as the agent with its member (FR-G-07 to FR-G-10, FR-G-14, FR-G-15, AC-G-02-2, NFR-012). Every step that
+changes how the interface looks updates its stories and republishes the review catalogue (`frontend.md`).
+
+How each step is done: [`workflow.md`](../engineering/workflow.md) §2; how code is written:
+[`backend.md`](../engineering/backend.md), [`frontend.md`](../engineering/frontend.md); how tests are
+written: [`testing.md`](../engineering/testing.md).
+
+## What the owner decided
+
+| When | Question | Owner's choice |
+|---|---|---|
+| 2026-11-06 | How agents reach homelab | **Agents that spend few tokens**: a frugal MCP server and a command-line client with a skill; not an agent's code run on the server (code mode), for the sandbox it needs (task-107) |
+| 2026-11-26 | Is there a better way, after a new search | **The two kept, on one shared core, and the OpenAPI document published** (option A + B): the agent's operations are endpoints of the HTTP API; the MCP server and the command-line client are thin adapters over them |
+
+The search of 2026-11-26 (sources in task-107's notes) found: a purpose-built command-line client beats an agent
+calling the API with `curl` (94% against 84% of tasks done with Claude Code, 1.3 to 1.8 times fewer tokens) and keeps
+the token out of the agent's context; MCP stays the only way for agents in chat applications, which have no shell;
+MCP's revision 2026-07-28 is stateless, so the MCP server is one more HTTP route; UTCP, A2A, gateways and WebMCP do not
+replace either (WebMCP, tools declared by a web page, is a Chrome origin trial, to look at again once it ships).
+
+## What the owner decides before the plan
+
+| Question | Proposal | What it changes |
+|---|---|---|
+| What an agent reads and writes, so that it spends few tokens | **Markdown, an outline, one section, one passage**: a document read as markdown, or as its outline (headings with their section identifiers) and then one section; a change as a passage replaced by another (the old text quoted, refused when it is not found exactly once), or a section replaced, merged into the live document as the agent; search answering passages, ten by default and at most fifty, a page at a time. The same operations for MCP and the command line | FR-G-07 and new criteria (step 1); the endpoints (step 4) |
+| How many tokens, measured how | **A budget, an NFR**: the MCP tool list under 1,500 tokens for a read-and-write token; reading one section of a long document under a tenth of reading it whole; measured in characters divided by four, the approximation every model vendor gives, on fixed synthetic documents, checked by a test so that it never grows unseen | A new NFR (step 1); its test (step 8) |
+| How the command-line client reaches the agent's machine | **Served by homelab itself**: one JavaScript file with no dependencies, for Node 22 or later, downloaded from the server (`/agents/homelab.mjs`), always of the server's release (as the client is, NFR-044); its skill file beside it (`/agents/SKILL.md`), naming the server's address. Nothing published to npm | A decision (step 2), FR (step 1) |
+| Where the token lives for the command-line client | **An environment variable** (`HOMELAB_TOKEN`), never an argument, never written to a file by the client, never printed: the agent's context never holds it | FR (step 1) |
+| The OpenAPI document | **Served to whoever has a session or a token** (`GET /api/openapi.json`), never anonymously: an agent with neither the command line nor MCP can still learn the API | FR (step 1); one route (step 4) |
+
+Two more points, each with its rule already: no tool or command deletes, changes permissions or shares (OQ-026,
+AC-G-07-2); a refused request says why in words the agent can act on (FR-G-14), the same words for MCP and the command
+line.
+
+## What it checks again
+
+decision-7 (the MCP SDK v2, Streamable HTTP, bearer tokens) was accepted 2026-10-03; the SDK went from 2.0.0 to 2.3.1 by
+2026-10-05 and moves fast (`implementation-plan.md`'s risks). Step 2 reads its release notes and the revision
+2026-07-28, and corrects decision-7 by a new decision if either changed what it says.
+
+## Criteria
+
+AC-G-07-1 to AC-G-07-3, AC-G-08-1, AC-G-09-1, AC-G-10-1, AC-G-10-2, AC-G-14-1, AC-G-14-2, AC-G-15-1, AC-G-02-2, NFR-012
+for the MCP server and the command line, and the criteria step 1 adds for sections, passages, the command line, the
+OpenAPI document and the token budget.
+
+Every new endpoint joins the authorisation matrix (NFR-015) with the roles of S2a, and with each token scope.
+
+**Exit:** a member makes a read-only token and a read-and-write one, each shown once; an agent with the first, over MCP
+from another machine, is offered only the reading tools, searches, reads a long document's outline and one section, and
+is refused a change in words it can act on; an agent with the second, over the command line with its skill, replaces a
+passage in a document a member has open, who sees the change arrive as the agent's; the history and the audit show the
+agent with its member, in a bound git collection the commit too; a revoked token is refused at once; the token budget
+holds; the token pages in the agreed design, in Italian and English, by keyboard, at 360 px.
+
+## Steps
+
+| # | Step | Criteria | Decision | Verification |
+|---|---|---|---|---|
+| 1 | **Requirements changed first**: FR-G-07 (markdown, outline, section, passage), new FRs for the command-line client and its skill, the token in the environment, the OpenAPI document; the token budget as an NFR; their criteria; the owner approves | — | — | `doclint.py trace`; the owner's word |
+| 2 | **The command-line client's decision**, and decision-7 checked again (the SDK's release notes, the revision 2026-07-28) | — | the command-line client's; decision-7 or its successor | The owner's acceptance |
+| 3 | **Tokens on the server**: `mcp_tokens` (migration), create, list with last use, revoke; a bearer token accepted on the API beside the session, scoped, checked on every request; the agent named in versions, the audit and presence | AC-G-10-1, AC-G-10-2, AC-G-09-1 | decision-7 | Server tests, the matrix |
+| 4 | **The agent's operations in the API**: a document as markdown, its outline, one section; a passage or a section replaced, merged into the live document as the agent; search by passages; the OpenAPI document served | Step 1's section, passage and OpenAPI criteria; AC-G-07-1 to AC-G-07-3 | — | Server tests, the matrix |
+| 5 | **The MCP server** at `/mcp`, a thin adapter over step 4: the tools the token allows, each described briefly; the rate (NFR-012) | AC-G-08-1, AC-G-14-1, AC-G-14-2, NFR-012 | decision-7 | Server tests with the SDK's client |
+| 6 | **The command-line client and its skill**, a thin adapter over step 4, served by the server | Step 1's command-line criteria | the command-line client's | Tests of the client against a test server |
+| 7 | **Tokens in the interface**: make, list, revoke from the account menu, the token shown once; the agent shown in history, audit, presence and its card (FR-E-15) | AC-G-10-1 in the interface | — | Stories with axe; the catalogue republished |
+| 8 | **Git and the budget**: an agent's version committed in a bound collection (AC-G-02-2); the binding's MCP configuration and instructions file (FR-G-15); the token budget measured and its test | AC-G-02-2, AC-G-15-1, the budget's criterion | — | Server tests; the budget's test |
+| 9 | **End to end and closure**: the exit on every browser and size, an agent over MCP and one over the command line; S8 closed | The exit's criteria end to end | — | `make verify`; S8 closed (AGENTS.md §12.2) |
+
+## Evidence
+
+| Step | RED | GREEN |
+|---|---|---|

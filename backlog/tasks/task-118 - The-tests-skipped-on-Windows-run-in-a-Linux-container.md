@@ -1,10 +1,10 @@
 ---
 id: TASK-118
 title: The tests skipped on Windows run in a Linux container
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-25 13:05'
-updated_date: '2026-11-25 22:30'
+updated_date: '2026-11-26 08:16'
 labels: []
 dependencies: []
 ordinal: 262000
