@@ -20,6 +20,7 @@ const summary = (row: {
   readonly id: string
   readonly name: string
   readonly access: string
+  readonly mentions: number
   readonly created_at: string
   readonly expires_at: string | null
   readonly last_used_at: string | null
@@ -27,6 +28,7 @@ const summary = (row: {
   id: row.id,
   name: row.name,
   access: row.access === 'write' ? ('write' as const) : ('read' as const),
+  mentions: row.mentions === 1,
   createdAt: row.created_at,
   expiresAt: row.expires_at,
   lastUsedAt: row.last_used_at,
@@ -60,7 +62,7 @@ export const registerTokens = (
     { schema: { body: newToken, response: { 201: madeToken, default: errorResponse } } },
     async (request, reply) => {
       const member = await authenticate(request)
-      const { name, access, expiresAt } = request.body
+      const { name, access, mentions, expiresAt } = request.body
       const at = now().toISOString()
       const expires = expiresAt === undefined ? null : new Date(expiresAt).toISOString()
       if (expires !== null && expires <= at)
@@ -82,6 +84,7 @@ export const registerTokens = (
         name,
         token_hash: createHash('sha256').update(token).digest('hex'),
         access,
+        mentions: mentions ? 1 : 0,
         created_at: at,
         expires_at: expires,
         last_used_at: null,

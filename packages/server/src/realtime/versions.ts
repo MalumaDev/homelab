@@ -11,13 +11,19 @@ import { referTo } from '../content/attachments.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { DB } from '../storage/database-types.ts'
 
+// Who changed a document: a member, or a member through an agent, named by its token (FR-G-09).
+export type Author = string | { readonly member: string; readonly agent: string }
+
+export const memberOf = (author: Author): string =>
+  typeof author === 'string' ? author : author.member
+
 // A version written, within a transaction: its content, the attachments it refers to and its authors; the
 // version a restore came from, if so (FR-D-05).
 export const insertVersion = async (
   trx: Transaction<DB>,
   documentId: string,
   content: JSONContent,
-  authors: readonly string[],
+  authors: readonly Author[],
   at: string,
   outside?: string,
   restoredFrom?: string,
@@ -39,11 +45,11 @@ export const insertVersion = async (
     await trx
       .insertInto('version_authors')
       .values(
-        authors.map((member, position) => ({
+        authors.map((author, position) => ({
           version_id: id,
           position,
-          member_id: member,
-          agent: null,
+          member_id: memberOf(author),
+          agent: typeof author === 'string' ? null : author.agent,
         })),
       )
       .execute()
@@ -55,7 +61,7 @@ export const recordVersion = async (
   db: Kysely<DB>,
   documentId: string,
   content: JSONContent,
-  authors: readonly string[],
+  authors: readonly Author[],
   at: string,
   outside?: string,
   by?: string,
@@ -72,7 +78,7 @@ export const recordVersion = async (
     db,
     async (trx) => insertVersion(trx, documentId, content, authors, at, outside),
     () => ({
-      actor: { member: authors[0] ?? by ?? '' },
+      actor: typeof authors[0] === 'object' ? authors[0] : { member: authors[0] ?? by ?? '' },
       action: 'document.version',
       target: { kind: 'document', id: documentId },
       outcome: 'done' as const,

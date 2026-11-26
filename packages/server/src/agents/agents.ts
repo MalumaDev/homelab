@@ -1,8 +1,13 @@
-// The agent's operations (components.md `agents`; S8 step 4, FR-G-07, FR-G-14, FR-G-21): plain functions of a
-// member, maybe acting through an agent, and what they ask, which the HTTP routes below, the MCP server and the
-// command-line client all use, so that they answer and refuse alike. A document is read as markdown, whole or as
-// its outline and then one section; search answers passages a page at a time.
+// The agent's operations (components.md `agents`; S8 step 4, FR-G-07, FR-G-09, FR-G-14, FR-G-21, FR-G-22): plain
+// functions of a member, maybe acting through an agent, and what they ask, which the HTTP routes below, the MCP
+// server and the command-line client all use, so that they answer and refuse alike. A document is read as markdown,
+// whole or as its outline and then one section; search answers passages a page at a time. A change replaces one
+// passage or one section, merged into the live document as the agent; a comment starts a thread or replies in one.
+// What an agent writes mentions no one unless its token allows it.
 import {
+  agentChange,
+  agentComment,
+  agentCommented,
   agentComments,
   agentDocument,
   agentRead,
@@ -11,18 +16,20 @@ import {
   type OutlineEntry,
 } from '@homelab/contract/agents'
 import { errorResponse } from '@homelab/contract/errors'
-import { toMarkdown } from '@homelab/editor-schema/markdown'
-import { fullProfile, gitProfile } from '@homelab/editor-schema/profiles'
+import { fromMarkdown, toMarkdown } from '@homelab/editor-schema/markdown'
+import { fullProfile, gitProfile, type Profile } from '@homelab/editor-schema/profiles'
 import type { JSONContent } from '@tiptap/core'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
 import { z } from 'zod'
 import { documentAt } from '../access/places.ts'
 import { httpError, type App } from '../app.ts'
+import { writeComment, type CommentsChanged } from '../content/comments.ts'
 import { contentOf } from '../content/document-content.ts'
+import type { Notifier } from '../content/notifications.ts'
 import { inGit } from '../git/parts.ts'
 import type { Member } from '../identity/identity.ts'
-import type { LiveContent } from '../realtime/realtime.ts'
+import type { AgentChange, LiveContent } from '../realtime/realtime.ts'
 import { findDocuments } from '../search/search.ts'
 import type { DB } from '../storage/database-types.ts'
 
@@ -61,17 +68,28 @@ export const outlineOf = (content: JSONContent): Heading[] => {
   })
 }
 
-// A section's blocks: its heading and all after it, up to the next heading of its level or above.
+// Where a section's blocks are among the document's: its heading and all after it, up to the next heading of its
+// level or above.
+const sectionAt = (
+  content: JSONContent,
+  outline: readonly Heading[],
+  id: string,
+): { readonly start: number; readonly end: number } | undefined => {
+  const index = outline.findIndex((each) => each.id === id)
+  const heading = outline[index]
+  if (heading === undefined) return undefined
+  const end = outline.slice(index + 1).find((each) => each.level <= heading.level)?.at
+  return { start: heading.at, end: end ?? (content.content ?? []).length }
+}
+
+// A section's blocks.
 export const sectionOf = (
   content: JSONContent,
   outline: readonly Heading[],
   id: string,
 ): JSONContent[] | undefined => {
-  const index = outline.findIndex((each) => each.id === id)
-  const heading = outline[index]
-  if (heading === undefined) return undefined
-  const end = outline.slice(index + 1).find((each) => each.level <= heading.level)?.at
-  return (content.content ?? []).slice(heading.at, end)
+  const at = sectionAt(content, outline, id)
+  return at === undefined ? undefined : (content.content ?? []).slice(at.start, at.end)
 }
 
 const entries = (outline: readonly Heading[]): OutlineEntry[] =>
@@ -169,7 +187,12 @@ export const commentsOf = async (
   const comments = await db
     .selectFrom('comments')
     .innerJoin('members', 'members.id', 'comments.author_member')
-    .select(['comments.thread_id', 'members.display_name', 'comments.text'])
+    .select([
+      'comments.thread_id',
+      'members.display_name',
+      'comments.author_agent',
+      'comments.text',
+    ])
     .where('comments.thread_id', 'in', [...threads.map((each) => each.id), ''])
     .orderBy('comments.created_at')
     .orderBy('comments.id')
@@ -181,9 +204,159 @@ export const commentsOf = async (
       resolved: thread.resolved_at !== null,
       comments: comments
         .filter((each) => each.thread_id === thread.id)
-        .map((each) => ({ author: each.display_name, text: each.text })),
+        .map((each) => ({ author: each.display_name, agent: each.author_agent, text: each.text })),
     })),
   }
+}
+
+const markdownOf = (blocks: readonly JSONContent[], profile: Profile): string =>
+  toMarkdown({ type: 'doc', content: [...blocks] }, profile).trim()
+
+const blocksOf = (markdown: string, profile: Profile): JSONContent[] =>
+  fromMarkdown(markdown, profile).content ?? []
+
+// A mention, as markdown writes it in either profile (FR-C-01).
+const mentionLink = /\[@([^\]\n]+)\]\((?:mention|mailto):[^)\s]+\)/g
+
+// What an agent writes, its mentions as plain words unless its token allows them (FR-G-22); a mention already in
+// what it replaces is kept.
+const allowedMentions = (member: Member, written: string, replaced: string): string =>
+  (member.agent?.mentions ?? true)
+    ? written
+    : written.replaceAll(mentionLink, (link, label: string) =>
+        replaced.includes(link) ? link : `@${label}`,
+      )
+
+// Where a passage is in some text, overlapping included.
+const placesOf = (text: string, passage: string): number[] => {
+  const found: number[] = []
+  for (let at = text.indexOf(passage); at !== -1; at = text.indexOf(passage, at + 1)) found.push(at)
+  return found
+}
+
+// The document with one passage of its markdown replaced: only the blocks the passage spans are read back from
+// markdown, every other block kept as it is (FR-G-07). Refused when the passage is not there exactly once, saying
+// how many times it is.
+const passageReplaced = (
+  member: Member,
+  content: JSONContent,
+  profile: Profile,
+  old: string,
+  written: string,
+): JSONContent => {
+  const blocks = content.content ?? []
+  const parts = blocks.map((block) => markdownOf([block], profile))
+  const starts = parts.map((_, at) =>
+    parts.slice(0, at).reduce((length, part) => length + part.length + 2, 0),
+  )
+  const found = placesOf(parts.join('\n\n'), old)
+  const [start] = found
+  if (found.length !== 1 || start === undefined)
+    throw httpError(409, 'the passage is not found exactly once', 'passage-not-once', [
+      { path: 'old', code: 'found', measured: found.length },
+    ])
+  const end = start + old.length
+  const first = starts.findLastIndex((at) => at <= start)
+  const last = starts.findLastIndex((at) => at < end)
+  const spanned = parts.slice(first, last + 1).join('\n\n')
+  const from = start - (starts[first] ?? 0)
+  const replaced =
+    spanned.slice(0, from) +
+    allowedMentions(member, written, old) +
+    spanned.slice(from + old.length)
+  return {
+    ...content,
+    content: [...blocks.slice(0, first), ...blocksOf(replaced, profile), ...blocks.slice(last + 1)],
+  }
+}
+
+// The document with one section replaced by markdown; refused when the section is no longer there.
+const sectionReplaced = (
+  member: Member,
+  content: JSONContent,
+  profile: Profile,
+  id: string,
+  written: string,
+): JSONContent => {
+  const at = sectionAt(content, outlineOf(content), id)
+  if (at === undefined)
+    throw httpError(409, `no section "${id}" now: read the outline again`, 'no-such-section')
+  const blocks = content.content ?? []
+  const replaced = markdownOf(blocks.slice(at.start, at.end), profile)
+  return {
+    ...content,
+    content: [
+      ...blocks.slice(0, at.start),
+      ...blocksOf(allowedMentions(member, written, replaced), profile),
+      ...blocks.slice(at.end),
+    ],
+  }
+}
+
+// The document a member, maybe through an agent, changes or comments on: one they may read, not in the trash;
+// to change it, one they may edit (FR-G-14).
+const writable = async (db: Kysely<DB>, member: Member, id: string, changing: boolean) => {
+  const found = await documentAt(db, member, id)
+  if (found === undefined) throw httpError(404, 'no such document')
+  if (found.located.status === 'trashed')
+    throw httpError(403, 'a document in the trash is not changed', 'trashed')
+  if (changing && !found.rights.edit)
+    throw httpError(403, 'its member may only read this document, not edit it', 'no-edit-right')
+}
+
+// A passage or a section replaced, merged into the live document as the agent; the document's outline after it.
+export const changeDocument = async (
+  db: Kysely<DB>,
+  live: LiveContent,
+  change: AgentChange,
+  member: Member,
+  id: string,
+  asked: z.infer<typeof agentChange>,
+): Promise<z.infer<typeof agentDocument>> => {
+  await writable(db, member, id, true)
+  await change(
+    id,
+    (content, profile) =>
+      'old' in asked
+        ? passageReplaced(member, content, profile, asked.old, asked.new)
+        : sectionReplaced(member, content, profile, asked.section, asked.markdown),
+    member.agent === undefined ? member.id : { member: member.id, agent: member.agent.name },
+  )
+  return readDocument(db, live, member, id, { outline: 'true' })
+}
+
+// A comment on a document as a whole, or a reply in one of its threads; those it concerns told as of any other.
+export const commentOn = async (
+  db: Kysely<DB>,
+  notifier: Pick<Notifier, 'commented'>,
+  changed: CommentsChanged,
+  now: () => Date,
+  member: Member,
+  id: string,
+  asked: z.infer<typeof agentComment>,
+): Promise<z.infer<typeof agentCommented>> => {
+  await writable(db, member, id, false)
+  if (asked.thread !== undefined) {
+    const thread = await db
+      .selectFrom('comment_threads')
+      .select('id')
+      .where('id', '=', asked.thread)
+      .where('document_id', '=', id)
+      .executeTakeFirst()
+    if (thread === undefined) throw httpError(404, 'no such thread')
+  }
+  const text = allowedMentions(member, asked.text, '')
+  const thread = await writeComment(db, {
+    documentId: id,
+    thread: asked.thread,
+    member: member.id,
+    agent: member.agent?.name,
+    text,
+    at: now().toISOString(),
+  })
+  await notifier.commented(id, member.id, text)
+  changed(id)
+  return { thread }
 }
 
 const byId = z.object({ id: z.string() })
@@ -194,6 +367,10 @@ export const registerAgents = (
   db: Kysely<DB>,
   authenticate: (request: FastifyRequest) => Promise<Member>,
   live: LiveContent,
+  change: AgentChange,
+  notifier: Pick<Notifier, 'commented'>,
+  changed: CommentsChanged,
+  now: () => Date,
 ): void => {
   const open = { agents: true }
   app.get(
@@ -208,6 +385,51 @@ export const registerAgents = (
     },
     async (request, _reply) =>
       readDocument(db, live, await authenticate(request), request.params.id, request.query),
+  )
+  app.put(
+    '/api/agent/documents/:id',
+    {
+      config: open,
+      schema: {
+        params: byId,
+        body: agentChange,
+        response: { 200: agentDocument, default: errorResponse },
+      },
+    },
+    async (request, _reply) =>
+      changeDocument(
+        db,
+        live,
+        change,
+        await authenticate(request),
+        request.params.id,
+        request.body,
+      ),
+  )
+  app.post(
+    '/api/agent/documents/:id/comments',
+    {
+      config: open,
+      schema: {
+        params: byId,
+        body: agentComment,
+        response: { 201: agentCommented, default: errorResponse },
+      },
+    },
+    async (request, reply) =>
+      reply
+        .code(201)
+        .send(
+          await commentOn(
+            db,
+            notifier,
+            changed,
+            now,
+            await authenticate(request),
+            request.params.id,
+            request.body,
+          ),
+        ),
   )
   app.get(
     '/api/agent/documents/:id/comments',

@@ -64,7 +64,13 @@ export interface Member {
   readonly density: Density
   // A request made by an agent with a personal token: the token, its name and whether it also writes (FR-G-09,
   // FR-G-10).
-  readonly agent?: { readonly id: string; readonly name: string; readonly writes: boolean }
+  readonly agent?: {
+    readonly id: string
+    readonly name: string
+    readonly writes: boolean
+    // Whether what it writes may mention members (FR-G-22).
+    readonly mentions: boolean
+  }
 }
 
 // The personal collections an administrator reads through emergency access now (FR-A-20).
@@ -193,6 +199,7 @@ const agentOf = async (
       'mcp_tokens.id as token_id',
       'mcp_tokens.name as token_name',
       'mcp_tokens.access',
+      'mcp_tokens.mentions',
       'mcp_tokens.expires_at',
     ])
     .where('mcp_tokens.token_hash', '=', hash(token))
@@ -220,7 +227,10 @@ const agentOf = async (
     throw httpError(403, 'the temporary password must be changed first', 'password-change-required')
   if (request.routeOptions.config.agents !== true)
     throw httpError(403, 'agents are not let in here', 'not-for-agents')
-  return { ...member, agent: { id: row.token_id, name: row.token_name, writes } }
+  return {
+    ...member,
+    agent: { id: row.token_id, name: row.token_name, writes, mentions: row.mentions === 1 },
+  }
 }
 
 // The member of the request, or a 401 (the API's own check; pages are guarded in app.ts).
