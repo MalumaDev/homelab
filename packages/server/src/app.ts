@@ -62,6 +62,7 @@ import { scanHost, type Scan } from './git/ssh.ts'
 import websocket from '@fastify/websocket'
 import { registerTree } from './content/tree.ts'
 import { authenticator, memberOf, registerIdentity } from './identity/identity.ts'
+import { registerTokens } from './identity/tokens.ts'
 
 interface AppOptions {
   readonly config: Config
@@ -391,6 +392,7 @@ export const buildApp = async ({
   )
   registerIdentity(app, config, db, now, notifier)
   registerPeople(app, db, authenticator(db, config, now), config.adminGroup)
+  registerTokens(app, db, authenticator(db, config, now), now)
   const { live, mergeInto, versionNow, restore, tell } = registerRealtime(
     app,
     db,
@@ -477,3 +479,10 @@ export const buildApp = async ({
 }
 
 export type App = Awaited<ReturnType<typeof buildApp>>
+
+declare module 'fastify' {
+  interface FastifyContextConfig {
+    // A route agents may call with a personal token; every other refuses one (decision-7, FR-G-10).
+    agents?: boolean
+  }
+}

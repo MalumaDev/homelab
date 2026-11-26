@@ -207,6 +207,18 @@ export interface LocalAccounts {
   username: string;
 }
 
+export interface McpTokens {
+  access: string;
+  created_at: string;
+  expires_at: string | null;
+  id: string;
+  last_used_at: string | null;
+  member_id: string;
+  name: string;
+  revoked_at: string | null;
+  token_hash: string;
+}
+
 export interface Members {
   created_at: string;
   density: string | null;
@@ -433,6 +445,7 @@ export interface DB {
   invitation_leaves: InvitationLeaves;
   invitations: Invitations;
   local_accounts: LocalAccounts;
+  mcp_tokens: McpTokens;
   members: Members;
   notifications: Notifications;
   overlaps: Overlaps;

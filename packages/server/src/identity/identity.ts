@@ -62,6 +62,9 @@ export interface Member {
   readonly theme: Theme
   readonly titles: Titles
   readonly density: Density
+  // A request made by an agent with a personal token: the token, its name and whether it also writes (FR-G-09,
+  // FR-G-10).
+  readonly agent?: { readonly id: string; readonly name: string; readonly writes: boolean }
 }
 
 // The personal collections an administrator reads through emergency access now (FR-A-20).
@@ -88,9 +91,20 @@ export const memberOf = async (
 ): Promise<Member | undefined> => {
   const token = request.cookies[sessionCookie]
   if (token === undefined || token === '') return undefined
-  const row = await db
-    .selectFrom('sessions')
-    .innerJoin('members', 'members.id', 'sessions.member_id')
+  const row = await memberRows(db)
+    .innerJoin('sessions', 'sessions.member_id', 'members.id')
+    .select('sessions.groups')
+    .where('sessions.token_hash', '=', hash(token))
+    // A session past its time is no session (FR-A-04).
+    .where('sessions.expires_at', '>', now().toISOString())
+    .executeTakeFirst()
+  return row === undefined ? undefined : asMember(db, config, row, now)
+}
+
+// Members as a session or a token finds them, with their local account if any.
+const memberRows = (db: Kysely<DB>) =>
+  db
+    .selectFrom('members')
     .leftJoin('local_accounts', 'local_accounts.member_id', 'members.id')
     .select([
       'local_accounts.must_change',
@@ -102,14 +116,27 @@ export const memberOf = async (
       'members.theme',
       'members.titles',
       'members.density',
-      'sessions.groups',
     ])
-    .where('sessions.token_hash', '=', hash(token))
-    // A session past its time is no session (FR-A-04).
-    .where('sessions.expires_at', '>', now().toISOString())
-    .executeTakeFirst()
-  // A disabled local account has no session (FR-A-21).
-  if (row === undefined || row.disabled_at !== null) return undefined
+
+const asMember = async (
+  db: Kysely<DB>,
+  config: Config,
+  row: {
+    readonly must_change: number | null
+    readonly disabled_at: string | null
+    readonly id: string
+    readonly display_name: string
+    readonly email: string | null
+    readonly language: string | null
+    readonly theme: string | null
+    readonly titles: string | null
+    readonly density: string | null
+    readonly groups: string
+  },
+  now: () => Date,
+): Promise<Member | undefined> => {
+  // A disabled local account has no session, and its tokens no use (FR-A-21).
+  if (row.disabled_at !== null) return undefined
   const groups: unknown = JSON.parse(row.groups)
   const isAdmin = Array.isArray(groups) && groups.includes(config.adminGroup)
   return {
@@ -148,10 +175,60 @@ const returnAddress = (asked: string | undefined, publicUrl: URL): string => {
 
 const changing = new Set(['GET /api/me', 'PUT /api/me/password'])
 
+// The agent of a request with a personal token (`Authorization: Bearer`), with the member it acts for and the
+// groups that member last signed in with; its use recorded (FR-G-08 to FR-G-10). Refused when unknown, revoked or
+// past its date; where agents are not let in (a route's `agents`, decision-7), and when it only reads, anything
+// but reading.
+const agentOf = async (
+  db: Kysely<DB>,
+  config: Config,
+  request: FastifyRequest,
+  token: string,
+  now: () => Date,
+): Promise<Member> => {
+  const row = await memberRows(db)
+    .innerJoin('mcp_tokens', 'mcp_tokens.member_id', 'members.id')
+    .select([
+      'members.groups',
+      'mcp_tokens.id as token_id',
+      'mcp_tokens.name as token_name',
+      'mcp_tokens.access',
+      'mcp_tokens.expires_at',
+    ])
+    .where('mcp_tokens.token_hash', '=', hash(token))
+    .where('mcp_tokens.revoked_at', 'is', null)
+    .executeTakeFirst()
+  const at = now().toISOString()
+  const member = row === undefined ? undefined : await asMember(db, config, row, now)
+  if (row === undefined || member === undefined) throw httpError(401, 'unknown or revoked token')
+  if (row.expires_at !== null && row.expires_at <= at)
+    throw httpError(401, 'the token expired; its member makes a new one', 'token-expired')
+  await db
+    .updateTable('mcp_tokens')
+    .set({ last_used_at: at })
+    .where('id', '=', row.token_id)
+    .execute()
+  const writes = row.access === 'write'
+  if (!writes && !['GET', 'HEAD'].includes(request.method))
+    throw httpError(
+      403,
+      'the token only reads; its member makes one that writes',
+      'token-reads-only',
+    )
+  // Their member's temporary password stops their agents too, until it is changed (FR-A-22).
+  if (member.mustChangePassword)
+    throw httpError(403, 'the temporary password must be changed first', 'password-change-required')
+  if (request.routeOptions.config.agents !== true)
+    throw httpError(403, 'agents are not let in here', 'not-for-agents')
+  return { ...member, agent: { id: row.token_id, name: row.token_name, writes } }
+}
+
 // The member of the request, or a 401 (the API's own check; pages are guarded in app.ts).
 export const authenticator =
   (db: Kysely<DB>, config: Config, now: () => Date) =>
   async (request: FastifyRequest): Promise<Member> => {
+    const bearer = /^Bearer (\S+)$/i.exec(request.headers.authorization ?? '')?.[1]
+    if (bearer !== undefined) return agentOf(db, config, request, bearer, now)
     const member = await memberOf(db, config, request, now)
     if (member === undefined) throw httpError(401, 'no session')
     // A temporary password: nothing but reading who one is and changing it (FR-A-22).
