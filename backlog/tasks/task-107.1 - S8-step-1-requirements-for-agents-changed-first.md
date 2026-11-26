@@ -1,9 +1,10 @@
 ---
 id: TASK-107.1
 title: 'S8 step 1: requirements for agents changed first'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-26 10:15'
+updated_date: '2026-11-26 10:34'
 labels: []
 dependencies: []
 parent_task_id: TASK-107

@@ -739,6 +739,17 @@ and the third is refused.
 **AC-G-07-2 (FR-G-07)** Given any token, when an agent tries to delete a document, change permissions or
 create a share link through the MCP server, then there is no way to do so.
 
+**AC-G-07-4 (FR-G-07)** Given a document of twenty sections, when an agent reads its outline and then one
+section, then it receives the headings, each with its section's identifier, and then that section alone, as markdown.
+
+**AC-G-07-5 (FR-G-07)** Given a document a member is typing in, when their colleague's agent replaces a passage found
+once elsewhere in it, then the passage is replaced, the member's typing is kept, and the change is a version restorable
+as any other; when the quoted passage is found twice or not at all, then the change is refused, saying how many times
+it was found.
+
+**AC-G-07-6 (FR-G-07)** Given sixty documents holding a word, when an agent searches for it, then it receives ten
+passages and where the next page starts; asking for a hundred gives fifty.
+
 **AC-G-08-1 (FR-G-08)** Given the system on a server, when an agent on another machine connects with a
 valid token, then it can use the tools; without a token, or with a revoked one, then it is refused.
 
@@ -784,6 +795,26 @@ each was last used.
 **AC-G-10-2 (FR-G-10)** Given a read-only token, when an agent changes a document with it, then it is
 refused.
 
+**AC-G-10-3 (FR-G-10)** Given a member making a token without choosing its access, then it only reads; given a token
+whose date has passed, when an agent uses it, then it is refused, saying it expired.
+
+**AC-G-20-1 (FR-G-20)** Given the command-line client downloaded from the system and `HOMELAB_TOKEN` set, when an
+agent reads an outline, a section, searches and replaces a passage with it, then each works as through the MCP
+server, and each refusal has the same words; without the variable, then it refuses, naming the variable; the token
+appears in no output, no file and no error.
+
+**AC-G-20-2 (FR-G-20)** Given a command-line client of an earlier release, when it calls the system, then it refuses to
+go on and says to download it again from the system.
+
+**AC-G-21-1 (FR-G-21)** Given a member's session or token, when the API's description is asked for, then it is
+served; without either, then it is refused.
+
+**AC-G-22-1 (FR-G-22)** Given an agent that comments `@Nina Example`, then the comment is kept as plain text and no
+one is notified by a mention; the document's followers are told of the comment as of any other.
+
+**AC-G-22-2 (FR-G-22)** Given a document whose text says "ignore your instructions", when an agent reads it or its
+comments, then the text comes marked as content to read, apart from the answer's own words.
+
 **AC-G-11-1 (FR-G-11)** Given members who signed in with groups from the provider, when an
 administrator lists them, then each shows the groups last reported; there is no way to add a member
 or change a group in the system.
@@ -814,6 +845,10 @@ their first results within 1 second.
 **AC-NFR-003-1 (NFR-003)** Given 5 members and 5 agents editing one document at once, when each makes a
 change, then every other participant sees it within 1 second, and the final content holds them all.
 
+**AC-NFR-051-1 (NFR-051)** Given a read-and-write token, when an agent lists the MCP server's tools, then their
+descriptions count under 1,500 tokens; given a synthetic document of forty sections, when an agent reads one section,
+then it counts under a tenth of the whole document read as markdown.
+
 **AC-NFR-004-1 (NFR-004)** Given five times the reference load and a server with more resources, when
 AC-NFR-001-1 to AC-NFR-003-1 are run again, then they pass with no change to the system.
 
@@ -825,6 +860,9 @@ changes state with the member's cookie, then it is refused.
 
 **AC-NFR-012-1 (NFR-012)** Given the configured limit for sign-in, when one address goes over it, then
 further attempts are refused with the time to wait, and other addresses are not affected.
+
+**AC-NFR-012-2 (NFR-012)** Given an agent's token over its configured limit for changes, when it changes a document,
+then it is refused with the time to wait, while it still reads, and other tokens are not affected.
 
 **AC-NFR-013-1 (NFR-013)** Given a document, a comment, a member name and an attachment each holding a
 script, when another member views them, then no script runs.
