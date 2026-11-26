@@ -2,7 +2,7 @@
 id: decision-30
 title: 'The command-line client for agents: one JavaScript file served by the system'
 date: '2026-11-26 11:25'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -54,7 +54,7 @@ NFR-051). Choosing how the client is built and shipped is a new tool (AGENTS.md 
 
 ## Decision
 
-Proposed:
+Accepted by the owner on 2026-11-26:
 
 1. The command-line client is **one ES module, `homelab.mjs`**, bundled from a TypeScript entry in the workspace with
    the bundler the workspace already holds (rolldown through Vite), the contract's Zod schemas included; no package
