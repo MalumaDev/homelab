@@ -1,9 +1,10 @@
 ---
 id: TASK-107.11
 title: 'S8 step 4b: the agent writes, in the API'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-26 13:49'
+updated_date: '2026-11-26 15:42'
 labels: []
 dependencies: []
 parent_task_id: TASK-107
@@ -18,5 +19,5 @@ Plan: docs/plans/s8-agents.md, step 4b. In agents/agents.ts beside the reading o
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AC-G-07-1, AC-G-07-4 for replacing, AC-G-07-5, AC-G-09-1 for the history, AC-G-14-2 for the refusal and AC-G-22-1 pass
+- [x] #1 AC-G-07-1, AC-G-07-4 for replacing, AC-G-07-5, AC-G-09-1 for the history, AC-G-14-2 for the refusal and AC-G-22-1 pass
 <!-- AC:END -->

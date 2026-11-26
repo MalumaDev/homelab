@@ -394,7 +394,7 @@ export const buildApp = async ({
   registerIdentity(app, config, db, now, notifier)
   registerPeople(app, db, authenticator(db, config, now), config.adminGroup)
   registerTokens(app, db, authenticator(db, config, now), now)
-  const { live, mergeInto, versionNow, restore, tell } = registerRealtime(
+  const { live, mergeInto, versionNow, restore, tell, change } = registerRealtime(
     app,
     db,
     authenticator(db, config, now),
@@ -435,20 +435,23 @@ export const buildApp = async ({
   })
   registerExportImport(app, db, authenticator(db, config, now), config, now, git)
   registerHistory(app, db, authenticator(db, config, now), restore)
-  registerComments(
-    app,
-    db,
-    authenticator(db, config, now),
-    now,
-    (documentId) => {
-      tell(documentId, { type: 'comments' })
-    },
-    notifier,
-  )
+  const commentsChanged = (documentId: string) => {
+    tell(documentId, { type: 'comments' })
+  }
+  registerComments(app, db, authenticator(db, config, now), now, commentsChanged, notifier)
   registerAttachments(app, db, authenticator(db, config, now), config, now)
   registerSearchIndex(app, db)
   registerSearch(app, db, authenticator(db, config, now))
-  registerAgents(app, db, authenticator(db, config, now), live)
+  registerAgents(
+    app,
+    db,
+    authenticator(db, config, now),
+    live,
+    change,
+    notifier,
+    commentsChanged,
+    now,
+  )
   registerExportHtml(app, db, authenticator(db, config, now), config, now, live)
   const accessChanged = registerAccessRequests(
     app,

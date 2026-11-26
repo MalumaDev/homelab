@@ -148,8 +148,8 @@ describe("the agent's operations", () => {
           quote: null,
           resolved: false,
           comments: [
-            { author: 'Writer', text: 'Is this still right?' },
-            { author: 'Reader', text: 'Yes.' },
+            { author: 'Writer', agent: null, text: 'Is this still right?' },
+            { author: 'Reader', agent: null, text: 'Yes.' },
           ],
         },
       ],

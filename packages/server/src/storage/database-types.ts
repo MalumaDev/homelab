@@ -88,6 +88,7 @@ export interface CommentReactions {
 }
 
 export interface Comments {
+  author_agent: string | null;
   author_member: string;
   created_at: string;
   id: string;
@@ -214,6 +215,7 @@ export interface McpTokens {
   id: string;
   last_used_at: string | null;
   member_id: string;
+  mentions: Generated<number>;
   name: string;
   revoked_at: string | null;
   token_hash: string;

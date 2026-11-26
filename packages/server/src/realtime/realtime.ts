@@ -27,7 +27,7 @@ import type { Config } from '../config/config.ts'
 import { inGit } from '../git/parts.ts'
 import type { GitDocuments } from '../git/tree-recorder.ts'
 import { emergencyOf, type Member } from '../identity/identity.ts'
-import { insertVersion, recordVersion } from './versions.ts'
+import { insertVersion, memberOf, recordVersion, type Author } from './versions.ts'
 import { withAudit } from '../audit/audit.ts'
 import type { DB } from '../storage/database-types.ts'
 
@@ -84,6 +84,17 @@ export type Restore = (
   subject: string,
 ) => Promise<void>
 
+// A change an agent makes to a document (FR-G-07): made from the document as it is now, in its profile; it throws to
+// refuse.
+export type AgentChange = (
+  documentId: string,
+  change: (content: JSONContent, profile: Profile) => JSONContent,
+  author: Author,
+) => Promise<void>
+
+// How long an agent is shown present in a document after it changed it (FR-C-04).
+const agentPresence = 10_000
+
 export const registerRealtime = (
   app: App,
   db: Kysely<DB>,
@@ -98,6 +109,7 @@ export const registerRealtime = (
   readonly mergeInto: MergeInto
   readonly versionNow: (documentId: string, member: string) => Promise<void>
   readonly restore: Restore
+  readonly change: AgentChange
   // A short message to every page open on a document (decision-26 point 5).
   readonly tell: (documentId: string, message: Readonly<Record<string, unknown>>) => void
 } => {
@@ -121,11 +133,12 @@ export const registerRealtime = (
   // The profile of a document not open here: the git one when its file is in a repository (`parts.ts`).
   const profileFor = async (documentId: string): Promise<Profile> =>
     (await inGit(db, documentId)) ? gitProfile : fullProfile
-  const versioned = async (document: Y.Doc, documentName: string, by: readonly string[]) => {
+  const versioned = async (document: Y.Doc, documentName: string, by: readonly Author[]) => {
     const content = fromYDoc(document, profileOf(document))
     const recorded = await recordVersion(db, documentName, content, by, now().toISOString())
-    if (recorded && profileOf(document) === gitProfile) git.version(documentName, content, by)
-    if (recorded) await onVersion(documentName, by)
+    const members = by.map(memberOf)
+    if (recorded && profileOf(document) === gitProfile) git.version(documentName, content, members)
+    if (recorded) await onVersion(documentName, members)
     return recorded
   }
 
@@ -298,6 +311,7 @@ export const registerRealtime = (
       .where('document_id', '=', documentId)
       .executeTakeFirst()
     const state = new Y.Doc()
+    profiles.set(state, profile)
     if (stored !== undefined) {
       Y.applyUpdate(state, new Uint8Array(stored.state))
       return state
@@ -491,6 +505,34 @@ export const registerRealtime = (
         await store(state, documentId, profile)
       }
       if (profile === gitProfile) git.version(documentId, content, [member], subject)
+    },
+    // An agent's change (FR-G-07, FR-G-09): what was typed since the last version kept as one first; the change made
+    // from the document as it is now and applied as one change everyone sees, merging with what is typed meanwhile,
+    // or to the stored state; then a version of it by the agent, shown present meanwhile (FR-C-04).
+    change: async (documentId, change, author) => {
+      const open = hocuspocus.documents.get(documentId)
+      if (
+        open !== undefined &&
+        (await versioned(open, documentId, authors.get(documentId) ?? []))
+      ) {
+        authors.delete(documentId)
+        since.delete(documentId)
+      }
+      const profile = open === undefined ? await profileFor(documentId) : profileOf(open)
+      const state = open ?? (await storedState(documentId, profile))
+      const content = change(fromYDoc(state, profile), profile)
+      const agent = typeof author === 'string' ? undefined : author
+      if (agent !== undefined)
+        open?.awareness.setLocalState({
+          user: { id: agent.member, name: agent.agent, color: '#2450d8', agent: true },
+        })
+      applyMerged(state, content, profile)
+      if (open === undefined) await store(state, documentId, profile)
+      await versioned(state, documentId, [author])
+      if (open !== undefined && agent !== undefined)
+        setTimeout(() => {
+          open.awareness.setLocalState(null)
+        }, agentPresence).unref()
     },
     // A version now of a document open here, by its authors since the last and the member (an overlap
     // resolved, decision-25 point 11).

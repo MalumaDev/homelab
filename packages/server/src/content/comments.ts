@@ -11,6 +11,7 @@ import {
   resolution,
   thread as threadView,
   threadList,
+  type Passage,
   type Thread,
 } from '@homelab/contract/comments'
 import { errorResponse } from '@homelab/contract/errors'
@@ -105,6 +106,51 @@ const threadsOf = async (db: Kysely<DB>, documentId: string): Promise<Thread[]> 
   }))
 }
 
+// A comment written: the first of a thread of its own, on a passage or on the document whole, or a reply in a
+// thread; by a member, maybe through an agent (FR-G-09). Its thread's identifier.
+export const writeComment = async (
+  db: Kysely<DB>,
+  comment: {
+    readonly documentId: string
+    readonly thread?: string | undefined
+    readonly passage?: Passage | undefined
+    readonly member: string
+    readonly agent?: string | undefined
+    readonly text: string
+    readonly at: string
+  },
+): Promise<string> => {
+  const thread = comment.thread ?? randomUUID()
+  await db.transaction().execute(async (trx) => {
+    if (comment.thread === undefined)
+      await trx
+        .insertInto('comment_threads')
+        .values({
+          id: thread,
+          document_id: comment.documentId,
+          passage_start: comment.passage?.start ?? null,
+          passage_end: comment.passage?.end ?? null,
+          quote: comment.passage?.quote ?? null,
+          resolved_by: null,
+          resolved_at: null,
+          created_at: comment.at,
+        })
+        .execute()
+    await trx
+      .insertInto('comments')
+      .values({
+        id: comment.thread === undefined ? thread : randomUUID(),
+        thread_id: thread,
+        author_member: comment.member,
+        author_agent: comment.agent ?? null,
+        text: comment.text,
+        created_at: comment.at,
+      })
+      .execute()
+  })
+  return thread
+}
+
 export const registerComments = (
   app: App,
   db: Kysely<DB>,
@@ -185,33 +231,12 @@ export const registerComments = (
     async (request, reply) => {
       const member = await authenticate(request)
       await readable(member, request.params.id, true)
-      const at = now().toISOString()
-      const id = randomUUID()
-      const { passage } = request.body
-      await db.transaction().execute(async (trx) => {
-        await trx
-          .insertInto('comment_threads')
-          .values({
-            id,
-            document_id: request.params.id,
-            passage_start: passage?.start ?? null,
-            passage_end: passage?.end ?? null,
-            quote: passage?.quote ?? null,
-            resolved_by: null,
-            resolved_at: null,
-            created_at: at,
-          })
-          .execute()
-        await trx
-          .insertInto('comments')
-          .values({
-            id,
-            thread_id: id,
-            author_member: member.id,
-            text: request.body.text,
-            created_at: at,
-          })
-          .execute()
+      const id = await writeComment(db, {
+        documentId: request.params.id,
+        passage: request.body.passage,
+        member: member.id,
+        text: request.body.text,
+        at: now().toISOString(),
       })
       await notifier.commented(request.params.id, member.id, request.body.text)
       return reply.code(201).send(await answer(request.params.id, id))
@@ -230,16 +255,13 @@ export const registerComments = (
     async (request, reply) => {
       const member = await authenticate(request)
       const thread = await threadAt(member, request.params.id, true)
-      await db
-        .insertInto('comments')
-        .values({
-          id: randomUUID(),
-          thread_id: thread.id,
-          author_member: member.id,
-          text: request.body.text,
-          created_at: now().toISOString(),
-        })
-        .execute()
+      await writeComment(db, {
+        documentId: thread.document_id,
+        thread: thread.id,
+        member: member.id,
+        text: request.body.text,
+        at: now().toISOString(),
+      })
       await notifier.commented(thread.document_id, member.id, request.body.text)
       return reply.code(201).send(await answer(thread.document_id, thread.id))
     },

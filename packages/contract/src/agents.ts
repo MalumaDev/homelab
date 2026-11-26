@@ -60,11 +60,33 @@ export const agentComments = z.object({
         resolved: z.boolean(),
         comments: z
           // A deleted comment keeps its place in its thread, without its text.
-          .array(z.object({ author: z.string(), text: z.string().nullable() }))
+          .array(
+            z.object({
+              author: z.string(),
+              // The agent the author wrote it through, if one (FR-G-09).
+              agent: z.string().nullable(),
+              text: z.string().nullable(),
+            }),
+          )
           .readonly(),
       }),
     )
     .readonly(),
 })
+
+// A change: one passage, quoted as the markdown reads it and found exactly once, replaced by another; or one
+// section, by its identifier, replaced by markdown (FR-G-07).
+export const agentChange = z.union([
+  z.object({ old: z.string().min(1).max(100_000), new: z.string().max(100_000) }),
+  z.object({ section: z.string().max(200), markdown: z.string().max(100_000) }),
+])
+
+// A comment on the document as a whole, or a reply in one of its threads.
+export const agentComment = z.object({
+  text: z.string().trim().min(1).max(4000),
+  thread: z.string().optional(),
+})
+
+export const agentCommented = z.object({ thread: z.string() })
 
 export type OutlineEntry = z.infer<typeof outlineEntry>

@@ -75,6 +75,20 @@ describe('authorisation for every route and role (NFR-015)', () => {
         { title: 'New' },
         [403, 201, 201, 201, 404],
       ],
+      [
+        'comment as an agent would',
+        'POST',
+        `/api/agent/documents/${open}/comments`,
+        { text: 'A note.' },
+        [201, 201, 201, 201, 404],
+      ],
+      [
+        'comment on a narrowed document as an agent would',
+        'POST',
+        `/api/agent/documents/${secret}/comments`,
+        { text: 'A note.' },
+        [404, 201, 201, 201, 404],
+      ],
     ]
     for (const [what, method, url, body, statuses] of expected) {
       const got = []
