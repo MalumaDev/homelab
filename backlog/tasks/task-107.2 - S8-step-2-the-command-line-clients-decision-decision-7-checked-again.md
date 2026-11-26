@@ -1,9 +1,10 @@
 ---
 id: TASK-107.2
 title: 'S8 step 2: the command-line client''s decision, decision-7 checked again'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-26 10:15'
+updated_date: '2026-11-26 11:39'
 labels: []
 dependencies: []
 parent_task_id: TASK-107
@@ -18,5 +19,5 @@ Plan: docs/plans/s8-agents.md, step 2. The command-line client served by the ser
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The owner accepts the decisions
+- [x] #1 The owner accepts the decisions
 <!-- AC:END -->
