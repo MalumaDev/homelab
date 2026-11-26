@@ -207,7 +207,8 @@ Actors: member; agent.
 
 1. A member creates a read-and-write MCP token named after their agent (FR-G-10).
 2. The agent connects over the network with it and is told which tools it has (FR-G-08, FR-G-14).
-3. It searches, reads a document, learns it may change it, and adds a section (FR-G-07, FR-G-14).
+3. It searches, reads a document's outline and one section, learns it may change it, and replaces a passage
+   (FR-G-07, FR-G-14).
 4. The change is shown as the agent's, for that member, in the document's history and the audit
    (FR-G-09).
 5. The member revokes the token; the agent can no longer connect (FR-G-10).

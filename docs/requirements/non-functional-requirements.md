@@ -17,6 +17,7 @@ MCP server, on 10,000 documents, on one server of the size the operator document
 | NFR-001 | At the reference load, opening a document shows its content within 1 second for 95% of requests. | CON-008 |
 | NFR-002 | At the reference load, a search returns its first results within 1 second for 95% of searches. | CON-008, LD-011 |
 | NFR-003 | One document is edited in real time by 5 members and 5 agents at once with every change shown to the others within 1 second (FR-C-03). | CON-008 |
+| NFR-051 | Agents spend few tokens: the MCP server's tools, for a read-and-write token, are described in under 1,500 tokens; reading one section of a long document costs under a tenth of reading it whole. Tokens are counted as characters divided by four, on fixed synthetic documents. | owner, 2026-11-26 (S8 plan, task-107) |
 | NFR-004 | Growth needs no redesign: at five times the reference load, the targets of NFR-001 to NFR-003 are met by giving the server more resources, with no change to the system. | CON-008 |
 
 ## Security
@@ -25,7 +26,7 @@ MCP server, on 10,000 documents, on one server of the size the operator document
 |---|---|---|
 | NFR-010 | In production every connection uses HTTPS, and the session cookie is secure, HTTP-only and same-site. | LD-003, `legacy:server/session.ts:24-27` |
 | NFR-011 | Every request that changes state is protected against cross-site request forgery. | `legacy:BUILD_PLAN.md`, "Ongoing — security" |
-| NFR-012 | Sign-in, access requests, comments, uploads, share links opened without a session and the MCP server are rate limited per member and per address; going over the limit is refused with the time to wait. | LD-014; share links, S2b plan step 5 (owner, 2026-10-08) |
+| NFR-012 | Sign-in, access requests, comments, uploads, share links opened without a session and the MCP server are rate limited per member and per address; going over the limit is refused with the time to wait. An agent's requests, through the MCP server or the command-line client, are also limited per token, its changes more strictly than its reads. | LD-014; share links, S2b plan step 5 (owner, 2026-10-08); per token, owner, 2026-11-26 (S8 plan, task-107) |
 | NFR-013 | Content written by members and agents cannot run code in another member's browser: anything rendered from markdown, comments, names or attachments is made safe first. | FR-C-10, KP-006 |
 | NFR-014 | Secrets (git credentials, keys) are encrypted at rest; MCP tokens and share tokens are random with at least 160 bits; no secret, token or document content is written to the logs, but the one-time setup code FR-A-23 writes there on purpose. | LD-012, LD-015, LD-016, AGENTS.md §9; the setup code in the log, owner 2026-11-25 (FR-A-23, task-116) |
 | NFR-015 | Every endpoint and MCP tool is covered by an authorisation test for each role: no session, reader, editor, administrator, agent with a read-only token, agent with a read-and-write token. | FR-A-11, AGENTS.md §12.1 |
