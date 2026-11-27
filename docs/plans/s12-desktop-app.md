@@ -1,6 +1,6 @@
 # S12: the desktop app
 
-Status: **Approved by the owner 2026-11-27** with its five proposals, the first and third as the owner changed them (git collections in local mode with the computer's git; the background later, with an icon while it runs), the second as "no signing for now". Task: task-119 (subtasks task-119.1 to task-119.9); the background, after it, is task-122.
+Status: **Approved by the owner 2026-11-27** with its five proposals, the first and third as the owner changed them (git collections in local mode with the computer's git; the background later, with an icon while it runs), the second as "no signing for now". Decision: decision-31 (Electron as the window, the unchanged server on the official Node 26, electron-builder), accepted 2026-11-27. Task: task-119 (subtasks task-119.1 to task-119.9); the background, after it, is task-122.
 
 A slice asked by the owner on 2026-11-26, after S8, outside the order of
 [implementation-plan.md](implementation-plan.md): a person alone downloads an app and uses homelab with no server, with
@@ -85,3 +85,4 @@ same, in the container.
 | Step | RED | GREEN |
 |---|---|---|
 | 1 | — (requirements only) | 2026-11-27: G6 in the scope; CON-002 and `out-of-scope.md` changed; FR-G-23 to FR-G-27 (local mode, the local server's protection, the computer's git, connections, a collection moved with its attachments), AC-G-23-1 to AC-G-27-1, UC-025, "Local mode" and "Connection" in the glossary; attachments carried by the move and so by the archive (task-75 in step 7), owner, 2026-11-27; approved by the owner 2026-11-27; `doclint.py trace` and `check` pass |
+| 2 | — (a decision) | 2026-11-27: decision-31 accepted by the owner: Electron as the window, the unchanged server on the official Node 26 started as a child process on `127.0.0.1`, a secret per launch, one session partition per connection, electron-builder (NSIS, AppImage, unsigned, no automatic updates yet), Playwright's Electron support; measured first: Electron 45.4.1's Node 24.22.3 on BoringSSL throws "Argon2 algorithm not supported" |
