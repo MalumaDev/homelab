@@ -1,6 +1,6 @@
 # S12: the desktop app
 
-Status: **Proposed 2026-11-27**, awaiting the owner's approval of its five proposals. Task: task-119.
+Status: **Approved by the owner 2026-11-27** with its five proposals, the first and third as the owner changed them (git collections in local mode with the computer's git; the background later, with an icon while it runs), the second as "no signing for now". Task: task-119 (subtasks task-119.1 to task-119.9); the background, after it, is task-122.
 
 A slice asked by the owner on 2026-11-26, after S8, outside the order of
 [implementation-plan.md](implementation-plan.md): a person alone downloads an app and uses homelab with no server, with
@@ -42,9 +42,9 @@ advisories (CVE-2026-54069), Tauri's guide to a Node.js sidecar.
 
 | Question | Proposal | What it changes |
 |---|---|---|
-| Git collections in local mode | **Not in the first version**: local mode has database collections only; a person who wants a repository uses a server. Git in the app means shipping git for Windows, its updates and its flaws (task-109), for one person's use | FR (step 1); a task for later |
-| Code signing | **Unsigned builds until the first release (S10)**, the warning each system shows said in the download page; signing (a Windows certificate or Azure Trusted Signing, Apple's developer programme for macOS) chosen with its yearly cost before S10 | A decision before S10; nothing in this slice |
-| Agents and the local server | **Reached only while the app is open**, at a fixed local port the person may change, with a personal token as on a server (S8); the app's window keeps its per-launch secret. Running the server with the app closed (a background service) is a later task, if asked | FR (step 1); the port a setting |
+| Git collections in local mode | **Allowed, with the git installed on the computer**: the app ships no git; it looks for one when a git collection is first needed, and if none is found, or one older than the release fixing the flaws of 2026-11-10 (task-109), it says so and asks the person to install it, with where to get it. Database collections need no git. **Owner, 2026-11-27: git collections in local mode, the app asking for git when it is needed** | FR and criteria (step 1); the check in steps 4 and 5 |
+| Code signing | **Unsigned builds**, the warning each system shows said in the download page; signing (a Windows certificate or Azure Trusted Signing, Apple's developer programme for macOS) left for later. **Owner, 2026-11-27: no signing for now** | Nothing in this slice |
+| Agents and the local server | **Reached only while the app is open**, at a fixed local port the person may change, with a personal token as on a server (S8); the app's window keeps its per-launch secret. **Owner, 2026-11-27: running in the background comes later**, as a task of its own: the app's icon in the notification area (Windows) or the menu bar (macOS) while it runs, with a menu to open it, stop it and start it at sign-in; closing the window says once that it keeps running there | FR (step 1); the port a setting; task-122 for the background |
 | Offline against a server | **Left to S7, which serves both**: the app loads each server's own client, so offline reading and editing written once in the client (S7) work in the browser and in the app alike. This slice adds no offline of its own | S7 written for both; this slice smaller |
 | Which systems | **Windows first, built and tested here; Linux built and tested in the Linux container (task-118); macOS built but untested** until a Mac is available, said so in the download page | The exit; a task for macOS |
 
@@ -60,7 +60,7 @@ The criteria step 1 adds for local mode, the capabilities endpoint, the local se
 and moving a collection. Every new endpoint joins the authorisation matrix (NFR-015).
 
 **Exit:** a person installs the app on Windows and, with no server and no sign-in, creates a collection and
-writes documents, sees no groups, sharing or administration; a web page open in their browser cannot reach the local
+writes documents; asks for a git collection and, with no git on the computer, is asked to install it, then has it; sees no groups, sharing or administration; a web page open in their browser cannot reach the local
 server; an agent with a personal token reads and writes there while the app is open; they add a connection to a team's
 server, sign in, and switch between the two, each in its own view; they move the local collection onto the server, where
 the team sees it, and the local copy is read-only with a link to it; in Italian and English, by keyboard. On Linux the
@@ -73,8 +73,8 @@ same, in the container.
 | 1 | **Requirements changed first**: the scope (area G), CON-002, `out-of-scope.md`; new FRs and criteria for local mode, the local server's protection, connections, moving a collection; the owner approves | — | — | `doclint.py trace`; the owner's word |
 | 2 | **The desktop app's decision**: Electron, the server on its own Node, packaging and updates; the facts above checked again | — | the desktop app's | The owner's acceptance |
 | 3 | **The shell, a spike kept**: `packages/desktop`, Electron starting the unchanged server from the Node it ships on `127.0.0.1`, its window opening the client with the per-launch secret; installer size, start time and memory measured | The local server's protection | the desktop app's | A test driving the app with Playwright's Electron support; the measures recorded |
-| 4 | **Local mode on the server**: one person, no sign-in page, signed in by the app's secret; the capabilities endpoint; groups, sharing, invitations and administration refused | Local mode's criteria on the server | — | Server tests, the matrix |
-| 5 | **Local mode in the client**: what the capabilities leave out hidden; the agents' tokens and their address shown | Local mode's criteria in the interface | — | Stories with axe; the catalogue republished |
+| 4 | **Local mode on the server**: one person, no sign-in page, signed in by the app's secret; the capabilities endpoint, saying whether a usable git was found; groups, sharing, invitations and administration refused | Local mode's criteria on the server | — | Server tests, the matrix |
+| 5 | **Local mode in the client**: what the capabilities leave out hidden; the agents' tokens and their address shown; a git collection asked for without a usable git, the request to install it | Local mode's criteria in the interface | — | Stories with axe; the catalogue republished |
 | 6 | **Several connections**: the app's list of servers and accounts, added, renamed, removed; one view each with its own session storage; switching from a menu | The connections' criteria | — | The app's tests; stories with axe |
 | 7 | **A local collection moved onto a server**: exported locally, imported where the person may create collections, the local copy read-only with a link | The move's criteria | — | Server tests; the app's tests |
 | 8 | **The installers**: Windows and Linux built by `make`, unsigned; the download page | — | the desktop app's | Installed and started on Windows and in the Linux container |
