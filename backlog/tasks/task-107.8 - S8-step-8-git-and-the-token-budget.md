@@ -1,10 +1,10 @@
 ---
 id: TASK-107.8
 title: 'S8 step 8: git and the token budget'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-26 10:15'
-updated_date: '2026-11-27 08:27'
+updated_date: '2026-11-27 09:04'
 labels: []
 dependencies: []
 parent_task_id: TASK-107

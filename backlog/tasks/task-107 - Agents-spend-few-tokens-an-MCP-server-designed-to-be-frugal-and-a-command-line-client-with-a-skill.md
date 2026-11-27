@@ -3,10 +3,10 @@ id: TASK-107
 title: >-
   Agents spend few tokens: an MCP server designed to be frugal, and a
   command-line client with a skill
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-06 17:14'
-updated_date: '2026-11-26 09:24'
+updated_date: '2026-11-27 09:08'
 labels: []
 dependencies: []
 ordinal: 215000
@@ -20,7 +20,7 @@ Chosen by the owner on 2026-11-06 for S8 (docs/plans/implementation-plan.md), af
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 S8's plan holds both, with their requirements and the token budget
+- [x] #1 S8's plan holds both, with their requirements and the token budget
 <!-- AC:END -->
 
 ## Implementation Notes
