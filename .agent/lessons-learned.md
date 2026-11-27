@@ -301,3 +301,11 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   (rules, limits, pure functions) live in a module without zod (`appearance-rules.ts`). Stories do not catch it: only
   the end-to-end policy watch does, so run one end-to-end spec before the full gate when the client starts importing a
   value from `contract`.
+
+## L-032 A document's text on the page is not the editor connected (2026-11-27)
+
+- **What happened:** S8's exit failed now and then (task-121): an agent's change arrived without the agent shown
+  present. Measured with a probe in the server: the change reached the server 100 ms before the member's real-time
+  connection, while the test already saw the text, shown by the page from the stored markdown while it loads.
+- **Rule:** a test that has someone else change a document a member has open first waits for the member's editor to
+  be connected: the text inside the `Document` textbox and the bar saying "Saved", never the text alone.

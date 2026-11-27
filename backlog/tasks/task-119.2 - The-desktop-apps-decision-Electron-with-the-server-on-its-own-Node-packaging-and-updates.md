@@ -3,10 +3,10 @@ id: TASK-119.2
 title: >-
   The desktop app's decision: Electron with the server on its own Node,
   packaging and updates
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-27 14:37'
-updated_date: '2026-11-27 16:21'
+updated_date: '2026-11-27 18:47'
 labels: []
 dependencies: []
 parent_task_id: TASK-119

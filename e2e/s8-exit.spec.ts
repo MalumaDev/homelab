@@ -221,9 +221,14 @@ it('AC-G-10-1 AC-G-14-1 AC-G-14-2 AC-G-20-1 AC-G-09-1 AC-G-08-1 a member’s two
     'the writing agent replaces a passage while the member reads along: it arrives as the agent’s',
     async () => {
       await grace.goto(`/documents/${document}`)
-      await expect(grace.getByText('Check the service named step-1 and write down')).toBeVisible({
-        timeout: 15_000,
-      })
+      // Open in the editor, connected: before, the page may show the stored text while it loads, and an agent's
+      // change then reaches a document no one has open, with no one to be shown present to (task-121).
+      await expect(
+        grace
+          .getByRole('textbox', { name: 'Document' })
+          .getByText('Check the service named step-1 and write down'),
+      ).toBeVisible({ timeout: 15_000 })
+      await expect(grace.getByText('Saved')).toBeVisible({ timeout: 15_000 })
       const replaced = await run(
         tokens.writes,
         'replace',
