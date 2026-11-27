@@ -76,7 +76,7 @@ same, in the container.
 | 4 | **Local mode on the server**: one person, no sign-in page, signed in by the app's secret; the capabilities endpoint, saying whether a usable git was found; groups, sharing, invitations and administration refused | Local mode's criteria on the server | — | Server tests, the matrix |
 | 5 | **Local mode in the client**: what the capabilities leave out hidden; the agents' tokens and their address shown; a git collection asked for without a usable git, the request to install it | Local mode's criteria in the interface | — | Stories with axe; the catalogue republished |
 | 6 | **Several connections**: the app's list of servers and accounts, added, renamed, removed; one view each with its own session storage; switching from a menu | The connections' criteria | — | The app's tests; stories with axe |
-| 7 | **A local collection moved onto a server**: exported locally, imported where the person may create collections, the local copy read-only with a link | The move's criteria | — | Server tests; the app's tests |
+| 7 | **A local collection moved onto a server**: exported locally with its attachments, which the archive then carries for every member (task-75, owner, 2026-11-27), imported where the person may create documents, the local copy read-only with a link | The move's criteria | — | Server tests; the app's tests |
 | 8 | **The installers**: Windows and Linux built by `make`, unsigned; the download page | — | the desktop app's | Installed and started on Windows and in the Linux container |
 | 9 | **End to end and closure**: the exit on Windows and Linux; S12 closed | The exit's criteria | — | `make verify`; S12 closed (AGENTS.md §12.2) |
 
@@ -84,3 +84,4 @@ same, in the container.
 
 | Step | RED | GREEN |
 |---|---|---|
+| 1 | — (requirements only) | 2026-11-27: G6 in the scope; CON-002 and `out-of-scope.md` changed; FR-G-23 to FR-G-27 (local mode, the local server's protection, the computer's git, connections, a collection moved with its attachments), AC-G-23-1 to AC-G-27-1, UC-025, "Local mode" and "Connection" in the glossary; attachments carried by the move and so by the archive (task-75 in step 7), owner, 2026-11-27; approved by the owner 2026-11-27; `doclint.py trace` and `check` pass |

@@ -36,5 +36,6 @@ Tests name the criterion they verify: its ID starts the test's name (AGENTS.md �
 | **G3** Personal tokens for MCP clients, several per user, each revocable. | Legacy | LD-016 | FR-G-10 | — | UC-022 | AC-G-10-1, AC-G-10-2, AC-G-10-3 |
 | **G4** Administration of members, groups and collections, and of the interfac… | Legacy | `legacy:client/pages/AdminPage.tsx` | FR-G-19, FR-G-11, FR-G-12, FR-G-16 | — | UC-023 | AC-G-19-1, AC-G-19-2, AC-G-11-1, AC-G-12-1, AC-G-16-1, AC-G-16-2 |
 | **G5** Every interface text in Italian and English, English by default. | Owner | CON-007 | FR-G-13 | NFR-021 | UC-023 | AC-G-13-1, AC-NFR-021-1 |
+| **G6** A desktop app: one person uses the system alone on their computer with… | Owner | CON-002; owner, 2026-11-26 (task-119) | FR-G-23, FR-G-24, FR-G-25, FR-G-26, FR-G-27 | — | UC-025 | AC-G-23-1, AC-G-23-2, AC-G-24-1, AC-G-24-2, AC-G-25-1, AC-G-26-1, AC-G-27-1 |
 
 Capabilities with neither FR nor NFR: 0.

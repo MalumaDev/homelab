@@ -16,6 +16,8 @@ glossary (AGENTS.md §7.2). Where the legacy word differs, it is given.
 | Reader | A member who may read a document but not edit it; a reader may comment (FR-A-10). | — |
 | Editor | A member who may edit a document; editing includes reading (FR-A-10). | — |
 | Agent | An AI client working through the MCP server with a member's token; its changes are its own, for that member (FR-G-07, FR-G-09). | — |
+| Local mode | The system run by the desktop app on one person's computer, with no server and no sign-in, that person its only member (FR-G-23). | — |
+| Connection | A server the desktop app opens in a view of its own, with its own sign-in, or local mode (FR-G-26). | — |
 | Collection | A top-level set of documents with its storage and default permissions (FR-B-01). | Kind |
 | Personal collection | A collection a member creates for themselves, private to them and to the members and groups they invite, administrators included (FR-B-16, FR-A-19). | — |
 | Emergency access | An administrator's time-limited, read-only, audited opening of a personal collection, with a reason the owner is told (FR-A-20). | — |
