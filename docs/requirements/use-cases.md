@@ -223,6 +223,16 @@ Actors: member; their agent, working in a clone of a bound repository.
 3. It reads the comments of the document it is editing, by the identifier in the file, and adds
    one; the comment is the agent's, for the member, and is audited (FR-G-07, FR-G-09).
 
+## UC-025 Use homelab alone, then bring it to the team
+
+Actor: a person with the desktop app.
+
+1. They install the app and, with no server, write documents in a collection of their own (FR-G-23).
+2. Their agent, on the same computer, reads and changes them with a personal token while the app is open (FR-G-24).
+3. They make a git collection; the app asks them to install git first (FR-G-25).
+4. They add a connection to their team's server, sign in, and switch between the two (FR-G-26).
+5. They move their collection onto the server; the local one becomes read-only, with a link to it (FR-G-27).
+
 ## UC-023 Administer the workspace
 
 Actor: administrator.

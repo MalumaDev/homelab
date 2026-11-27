@@ -74,3 +74,4 @@ answer that adds to or changes the legacy behaviour. *Origin* is the evidence.
 | G3 | Personal tokens for MCP clients, several per user, each revocable. | Legacy | LD-016 |
 | G4 | Administration of members, groups and collections, and of the interface's accent colour (owner, 2026-10-06, OQ-033). | Legacy | `legacy:client/pages/AdminPage.tsx` |
 | G5 | Every interface text in Italian and English, English by default. | Owner | CON-007 |
+| G6 | A desktop app: one person uses the system alone on their computer with no server (local mode), with what only a team needs left out; the same app holds connections to several servers; a collection made locally is brought onto a server. | Owner | CON-002; owner, 2026-11-26 (task-119) |

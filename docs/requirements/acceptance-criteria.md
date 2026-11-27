@@ -838,6 +838,34 @@ is refused.
 when they choose Italian, then every text of the interface is in Italian, and it stays so at their
 next sign-in.
 
+**AC-G-23-1 (FR-G-23)** Given the desktop app in local mode, when the person opens it, then they are in with no sign-in;
+they create a collection and a document, write in it, find it by search and see its versions.
+
+**AC-G-23-2 (FR-G-23)** Given local mode, then groups, roles for others, public links, invitations, access requests,
+the members' administration and emergency access are not shown; when any of them is asked of the API, then it is
+refused.
+
+**AC-G-24-1 (FR-G-24)** Given the app open in local mode, when a web page in a browser on the same computer calls the
+local server, or a request names another `Host`, then it is refused; the window's secret is in no file the app wrote;
+from another computer the server cannot be reached.
+
+**AC-G-24-2 (FR-G-24)** Given a personal token made in local mode and the app open, when an agent on the same computer
+uses the command-line client or the MCP server at the port set, then it reads and writes as on a server; with the app
+closed, then it is told the server cannot be reached.
+
+**AC-G-25-1 (FR-G-25)** Given local mode and no git on the computer, when the person creates a git collection, then they
+are told git is needed and where to get it, and nothing is created; once a fixed git is installed, then it is
+created. Given a git of a release not listed as fixed, then they are told to update it.
+
+**AC-G-26-1 (FR-G-26)** Given local mode and a connection to a server, when the person signs in to the server and
+switches between the two, then each view keeps its own sign-in and documents; signing out of the server leaves local
+mode as it was; given a connection removed, then nothing the app kept for it remains.
+
+**AC-G-27-1 (FR-G-27)** Given a local collection with nested documents, tags and images, when the person moves it onto a server
+into a collection where they may create documents, then they are told first that history, comments and audit stay
+behind; the documents arrive in the same tree, theirs, their images shown; the local collection is then read-only, with a link to where
+it went.
+
 **AC-G-16-1 (FR-G-16)** Given an administrator who sets an accent colour that passes, when any member opens
 the interface in that theme, then links, primary actions, selection and the focus ring use it.
 
