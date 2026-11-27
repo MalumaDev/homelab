@@ -27,7 +27,7 @@ import type { GitStore, Remote } from './git-store.ts'
 import { documentsOf, holdsBinding, partAt } from './parts.ts'
 import { open, seal } from './sealed.ts'
 import { knownHostsPath } from './ssh-hosts.ts'
-import type { Actor, GitDocuments } from './tree-recorder.ts'
+import { agentsFile, type Actor, type GitDocuments } from './tree-recorder.ts'
 
 const byId = z.object({ id: z.string().max(100) })
 
@@ -402,7 +402,10 @@ export const registerBindings = (
           theirs === undefined
             ? []
             : (await repository.filesIn(theirs, change.folder)).filter(
-                (path) => path.endsWith('.md') && !path.startsWith(`${change.folder}/assets/`),
+                (path) =>
+                  path.endsWith('.md') &&
+                  !path.startsWith(`${change.folder}/assets/`) &&
+                  path !== `${change.folder}/${agentsFile}`,
               )
         const held = await db
           .selectFrom('documents')
@@ -432,6 +435,7 @@ export const registerBindings = (
                 folder: change.folder,
                 credential_id: change.credentialId,
                 per_member: change.perMember ? 1 : 0,
+                agent_files: change.agentFiles ? 1 : 0,
                 hook_secret: seal(key, id, hookSecret),
                 created_by: member.id,
                 created_at: now().toISOString(),
@@ -486,6 +490,7 @@ export const registerBindings = (
                 folder: change.folder,
                 credential_id: change.credentialId,
                 per_member: change.perMember ? 1 : 0,
+                agent_files: change.agentFiles ? 1 : 0,
               })
               .where('id', '=', found.id)
               .execute(),
@@ -515,6 +520,7 @@ export const registerBindings = (
             'git_bindings.branch',
             'git_bindings.folder',
             'git_bindings.per_member',
+            'git_bindings.agent_files',
             'git_bindings.fetched_at',
             'git_bindings.pushed_at',
             'git_bindings.called_at',
@@ -533,6 +539,7 @@ export const registerBindings = (
                 id: row.id,
                 folder: row.folder,
                 perMember: row.per_member === 1,
+                agentFiles: row.agent_files === 1,
                 credential:
                   row.kind === null || row.name === null
                     ? null

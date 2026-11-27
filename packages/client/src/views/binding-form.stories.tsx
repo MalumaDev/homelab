@@ -47,7 +47,31 @@ export const Connect: Story = {
       folder: 'docs',
       credentialId: 't-ci',
       perMember: false,
+      agentFiles: false,
     })
+  },
+}
+
+export const AgentFiles: Story = {
+  name: 'AC-G-15-1 the agents’ files asked for, off by default, saying no secret is written',
+  play: async ({ args }) => {
+    const dialog = await screen.findByRole('dialog')
+    const option = within(dialog).getByRole('checkbox', {
+      name: /Write an MCP configuration and instructions for agents beside the documents/,
+    })
+    await expect(option).not.toBeChecked()
+    await expect(within(dialog).getByText(/never a token/)).toBeVisible()
+    await userEvent.type(
+      within(dialog).getByLabelText(/Repository address/),
+      'https://git.example.test/ada/notes.git',
+    )
+    await userEvent.click(within(dialog).getByRole('button', { name: /Credential/ }))
+    await userEvent.click(await screen.findByRole('option', { name: 'HTTPS token “CI token”' }))
+    await userEvent.click(option)
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Connect' }))
+    await expect(args.onSave).toHaveBeenLastCalledWith(
+      expect.objectContaining({ agentFiles: true }),
+    )
   },
 }
 
@@ -88,6 +112,7 @@ export const Settings: Story = {
       folder: 'docs',
       credentialId: '',
       perMember: true,
+      agentFiles: true,
     },
     onRemove: fn<() => void>(),
   },

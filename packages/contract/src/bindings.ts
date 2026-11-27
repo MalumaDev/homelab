@@ -28,6 +28,8 @@ export const bindingChange = z.object({
   credentialId: z.string().max(100),
   // Each member's own credential first, this one when they have none (FR-G-04).
   perMember: z.boolean().default(false),
+  // An MCP client configuration and an instructions file written into the bound folder (FR-G-15); off by default.
+  agentFiles: z.boolean().default(false),
 })
 
 // The secret the git host calls with, shown when the binding is made (decision-28 point 8).
@@ -45,6 +47,7 @@ export const binding = z
         id: z.string(),
         folder: z.string(),
         perMember: z.boolean(),
+        agentFiles: z.boolean(),
         // Its kind and name, never its value; none once deleted.
         credential: z.object({ kind: z.enum(['token', 'ssh']), name: z.string() }).nullable(),
         pushedAt: z.string().nullable(),

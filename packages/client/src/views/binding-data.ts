@@ -17,6 +17,8 @@ export interface BindingDraft {
   readonly folder: string
   readonly credentialId: string
   readonly perMember: boolean
+  // The agents' files written into the folder (FR-G-15).
+  readonly agentFiles: boolean
 }
 
 export const emptyDraft: BindingDraft = {
@@ -25,6 +27,7 @@ export const emptyDraft: BindingDraft = {
   folder: defaultFolder,
   credentialId: '',
   perMember: false,
+  agentFiles: false,
 }
 
 export const changeOf = (draft: BindingDraft): BindingChange => ({
@@ -33,6 +36,7 @@ export const changeOf = (draft: BindingDraft): BindingChange => ({
   folder: draft.folder.trim() || defaultFolder,
   credentialId: draft.credentialId,
   perMember: draft.perMember,
+  agentFiles: draft.agentFiles,
 })
 
 export const bindingsKey = ['bindings']

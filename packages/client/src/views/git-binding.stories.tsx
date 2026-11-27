@@ -10,6 +10,7 @@ const details = {
   id: 'b-handbook',
   folder: 'docs',
   perMember: false,
+  agentFiles: false,
   credential: { kind: 'token' as const, name: 'Release automation' },
   pushedAt: minutesAgo(12),
   calledAt: minutesAgo(2),

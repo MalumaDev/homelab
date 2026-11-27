@@ -1,9 +1,10 @@
 ---
 id: TASK-107.8
 title: 'S8 step 8: git and the token budget'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-26 10:15'
+updated_date: '2026-11-27 08:27'
 labels: []
 dependencies: []
 parent_task_id: TASK-107
@@ -18,5 +19,5 @@ Plan: docs/plans/s8-agents.md, step 8. An agent's version committed in a bound c
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AC-G-02-2, AC-G-15-1 and the budget's criterion pass
+- [x] #1 AC-G-02-2, AC-G-15-1 and the budget's criterion pass
 <!-- AC:END -->
