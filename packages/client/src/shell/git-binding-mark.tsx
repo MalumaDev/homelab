@@ -122,6 +122,7 @@ export const GitBindingMark = ({
               folder: details.folder,
               credentialId: '',
               perMember: details.perMember,
+              agentFiles: details.agentFiles,
             }
       }
       made={made}

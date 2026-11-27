@@ -137,7 +137,7 @@ export const registerRealtime = (
     const content = fromYDoc(document, profileOf(document))
     const recorded = await recordVersion(db, documentName, content, by, now().toISOString())
     const members = by.map(memberOf)
-    if (recorded && profileOf(document) === gitProfile) git.version(documentName, content, members)
+    if (recorded && profileOf(document) === gitProfile) git.version(documentName, content, by)
     if (recorded) await onVersion(documentName, members)
     return recorded
   }

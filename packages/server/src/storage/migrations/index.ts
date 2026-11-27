@@ -47,6 +47,7 @@ import { notificationsAboutMembers } from './0044-notifications-about-members.ts
 import { mcpTokens } from './0045-mcp-tokens.ts'
 import { agentWrites } from './0046-agent-writes.ts'
 import { documentLocks } from './0047-document-locks.ts'
+import { agentFiles } from './0048-agent-files.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -96,4 +97,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0045-mcp-tokens': mcpTokens,
   '0046-agent-writes': agentWrites,
   '0047-document-locks': documentLocks,
+  '0048-agent-files': agentFiles,
 }

@@ -1,10 +1,10 @@
 ---
 id: TASK-107.10
 title: 'S8 step 7b: locks on documents'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-26 10:47'
-updated_date: '2026-11-26 20:50'
+updated_date: '2026-11-27 08:17'
 labels: []
 dependencies: []
 parent_task_id: TASK-107

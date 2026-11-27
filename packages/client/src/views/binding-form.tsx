@@ -1,10 +1,10 @@
 // Binding a git collection to a branch and a folder of a repository, or changing its binding (FR-G-01, FR-G-04), as
 // the agreed prototype draws it: the address, the branch, the folder, a credential the member may use, each
-// member's own first or not; once made, the address and the secret the git host calls with, shown this once. A view.
+// member's own first or not, the agents' files written into the folder or not (FR-G-15); once made, the address and the secret the git host calls with, shown this once. A view.
 import type { Credential } from '@homelab/contract/credentials'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { ChevronDown } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import {
   Button,
   CheckboxButton,
@@ -54,6 +54,7 @@ export const BindingForm = ({
 }: BindingFormProps) => {
   const { t } = useLingui()
   const [draft, setDraft] = useState<BindingDraft>(initial ?? emptyDraft)
+  const agentFilesHelp = useId()
   const set = (change: Partial<BindingDraft>) => {
     setDraft((before) => ({ ...before, ...change }))
   }
@@ -166,6 +167,29 @@ export const BindingForm = ({
               </Trans>
             </CheckboxButton>
           </CheckboxField>
+          <CheckboxField
+            isSelected={draft.agentFiles}
+            onChange={(agentFiles) => {
+              set({ agentFiles })
+            }}
+            aria-describedby={agentFilesHelp}
+          >
+            <CheckboxButton className="group flex items-start gap-2 text-[14px]">
+              <span
+                aria-hidden
+                className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-[3px] border border-control group-data-selected:bg-accent group-data-focus-visible:ring-2 group-data-focus-visible:ring-accent"
+              />
+              <Trans>
+                Write an MCP configuration and instructions for agents beside the documents
+              </Trans>
+            </CheckboxButton>
+          </CheckboxField>
+          <p id={agentFilesHelp} className="m-0 -mt-2 ps-6 text-[13px] text-muted">
+            <Trans>
+              .mcp.json and AGENTS.md, with this system’s address: each agent reads its member’s
+              token from HOMELAB_TOKEN, never a token in the repository.
+            </Trans>
+          </p>
           <p className="m-0 text-[13px] text-muted">
             <Trans>
               Bound only when the folder or the collection holds no document: the files come in, or

@@ -154,6 +154,7 @@ export interface EmergencyAccess {
 
 export interface GitBindings {
   address: string;
+  agent_files: Generated<number>;
   branch: string;
   called_at: string | null;
   collection_id: string;

@@ -139,3 +139,39 @@ describe('the MCP server', () => {
     ).not.toBe(true)
   })
 })
+
+// Tokens counted as NFR-051 counts them: characters divided by four.
+const tokensIn = (text: string): number => text.length / 4
+
+describe('the token budget (NFR-051)', () => {
+  test('AC-NFR-051-1 the tools of a token that writes described in under 1,500 tokens; one section of forty read for under a tenth of the whole', async () => {
+    const { team: collection, tokenFor, connect } = await setUp()
+    const agent = await connect(await tokenFor('sub-writer', 'write'))
+    const { tools } = await agent.listTools()
+    expect(tools).toHaveLength(8)
+    expect(tokensIn(JSON.stringify(tools))).toBeLessThan(1500)
+
+    // A fixed synthetic document of forty sections, each a heading and two paragraphs.
+    const sections = Array.from(
+      { length: 40 },
+      (_, n) =>
+        `## Step ${String(n + 1)}\n\nCheck the service named step-${String(n + 1)} and write down what it answers.\n\nIf it does not answer within a minute, restart it and check it again before going on.`,
+    )
+    const created = await agent.callTool({
+      name: 'create_document',
+      arguments: { collection, title: 'Long runbook' },
+    })
+    const id = String(field(JSON.parse(textOf(created)), 'id'))
+    await agent.callTool({
+      name: 'change_document',
+      arguments: { id, append: sections.join('\n\n') },
+    })
+    const whole = textOf(await agent.callTool({ name: 'read_document', arguments: { id } }))
+    const one = textOf(
+      await agent.callTool({ name: 'read_document', arguments: { id, section: 'step-20' } }),
+    )
+    expect(one).toContain('step-20')
+    expect(whole).toContain('step-40')
+    expect(tokensIn(one)).toBeLessThan(tokensIn(whole) / 10)
+  })
+})

@@ -7,6 +7,10 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: it\n"
 
+#: src/views/binding-form.tsx
+msgid ".mcp.json and AGENTS.md, with this system’s address: each agent reads its member’s token from HOMELAB_TOKEN, never a token in the repository."
+msgstr ".mcp.json e AGENTS.md, con l’indirizzo di questo sistema: ogni agente legge il token del suo membro da HOMELAB_TOKEN, mai un token nel repository."
+
 #: src/views/audit.tsx
 msgid "(gone)"
 msgstr "(non c’è più)"
@@ -3279,6 +3283,10 @@ msgstr "Lavori fino a tardi, {name}?"
 #: src/shell/account-menu.tsx
 msgid "Wrap long titles in the tree"
 msgstr "Titoli lunghi a capo nell’albero"
+
+#: src/views/binding-form.tsx
+msgid "Write an MCP configuration and instructions for agents beside the documents"
+msgstr "Scrivi accanto ai documenti una configurazione MCP e le istruzioni per gli agenti"
 
 #: src/views/access/access-dialogs.tsx
 #: src/views/documents.tsx
