@@ -1,10 +1,10 @@
 ---
 id: TASK-117
 title: The full gate passes without failures that come and go
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-25 10:12'
-updated_date: '2026-11-27 13:54'
+updated_date: '2026-11-27 14:11'
 labels:
   - bug
 dependencies: []

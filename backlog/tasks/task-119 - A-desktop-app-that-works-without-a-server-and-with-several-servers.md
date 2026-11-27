@@ -1,9 +1,10 @@
 ---
 id: TASK-119
 title: 'A desktop app that works without a server, and with several servers'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-26 10:15'
+updated_date: '2026-11-27 14:20'
 labels: []
 dependencies: []
 ordinal: 272000
