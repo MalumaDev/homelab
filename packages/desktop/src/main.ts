@@ -1,9 +1,10 @@
 // The desktop app's main process (S12, decision-31): it starts the unchanged server on the official Node beside
 // it, on the computer's loopback address, and opens it in a window; it stops the server with the app.
 import { spawn, type ChildProcess } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { app, BrowserWindow, shell } from 'electron'
+import { app, BrowserWindow, session, shell } from 'electron'
 
 // The Node that runs the server, the server's entry and where it keeps its data: the packaged app's own, or these
 // for development and tests (step 8 packages them).
@@ -16,6 +17,9 @@ const port = Number(process.env['HOMELAB_DESKTOP_PORT'] ?? '41780')
 const address = `http://127.0.0.1:${String(port)}`
 
 let server: ChildProcess | undefined
+// This launch's secret, the window's only way in (FR-G-24): given to the server in its environment and to the window
+// as a cookie with no date, so that neither keeps it in a file.
+const secret = randomBytes(32).toString('base64url')
 
 const startServer = (): ChildProcess =>
   spawn(node, [entry], {
@@ -24,14 +28,12 @@ const startServer = (): ChildProcess =>
     env: {
       ...process.env,
       HOMELAB_DESKTOP: 'true',
+      HOMELAB_DESKTOP_SECRET: secret,
       HOMELAB_HOST: '127.0.0.1',
       HOMELAB_PORT: String(port),
       HOMELAB_PUBLIC_URL: address,
       HOMELAB_DATA_DIR:
         process.env['HOMELAB_DESKTOP_DATA'] ?? join(app.getPath('userData'), 'data'),
-      // ponytail: local accounts until local mode signs the window in by itself (step 4, FR-G-23).
-      HOMELAB_LOCAL_ACCOUNTS: 'true',
-      HOMELAB_ADMIN_GROUP: 'administrators',
       HOMELAB_LOG_LEVEL: 'warn',
     },
   })
@@ -73,6 +75,13 @@ const open = async (): Promise<void> => {
     app.quit()
   })
   await ready()
+  await session.fromPartition('persist:local').cookies.set({
+    url: address,
+    name: 'homelab_desktop',
+    value: secret,
+    httpOnly: true,
+    sameSite: 'strict',
+  })
   const window = new BrowserWindow({
     width: 1280,
     height: 800,

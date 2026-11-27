@@ -1,6 +1,6 @@
 // Sign-in through the team's OIDC provider, members and sessions (components.md `identity`; decision-5;
 // FR-A-01 to FR-A-06).
-import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { errorResponse } from '@homelab/contract/errors'
 import {
   density as densities,
@@ -29,6 +29,7 @@ import { withAudit } from '../audit/audit.ts'
 import type { Config } from '../config/config.ts'
 import type { Notifier } from '../content/notifications.ts'
 import type { DB } from '../storage/database-types.ts'
+import { desktopCookie, desktopSubject } from './desktop.ts'
 import { registerPasswords } from './passwords.ts'
 import { registerSetup } from './setup.ts'
 
@@ -95,6 +96,17 @@ export const memberOf = async (
   request: FastifyRequest,
   now: () => Date,
 ): Promise<Member | undefined> => {
+  // In the desktop app, the window with this launch's secret is its one person, and no one else is (FR-G-24).
+  if (config.desktop) {
+    const given = Buffer.from(request.cookies[desktopCookie] ?? '')
+    const secret = Buffer.from(config.desktopSecret)
+    if (given.length !== secret.length || !timingSafeEqual(given, secret)) return undefined
+    const person = await memberRows(db)
+      .select('members.groups')
+      .where('members.subject', '=', desktopSubject)
+      .executeTakeFirst()
+    return person === undefined ? undefined : asMember(db, config, person, now)
+  }
   const token = request.cookies[sessionCookie]
   if (token === undefined || token === '') return undefined
   const row = await memberRows(db)

@@ -22,12 +22,13 @@ const { migrate, openDatabase } = await import('./storage/database.ts')
 const { migrations } = await import('./storage/migrations/index.ts')
 
 // Start order (decision-8 point 6): configuration, the data directory closed to other users (AC-NFR-014-2) and
-// git checked (decision-25 point 1), migrations, then listening. The backup before migrations arrives with
+// git checked, except in the desktop app (decision-25 point 1), migrations, then listening. The backup before migrations arrives with
 // backups (S10).
 if ((await secureDataDir(config.dataDir)).tightened)
   console.warn('the data directory was open to other users: it is now closed to them')
 const git = await gitVersion().catch(() => 'no git')
-if (!gitIsRecentEnough(git)) {
+// The desktop app starts without it: a git collection asks for it when one is made (FR-G-25).
+if (!gitIsRecentEnough(git) && !config.desktop) {
   console.error(`git 2.47.3 or later is needed (found: ${git})`)
   process.exit(1)
 }

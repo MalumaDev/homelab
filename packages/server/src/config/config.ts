@@ -109,6 +109,9 @@ const schema = z
     // Run by the desktop app (decision-31): on the loopback address only, answering only requests that name it
     // (FR-G-24).
     HOMELAB_DESKTOP: z.enum(['true', 'false']).default('false'),
+    // The secret the desktop app gives its window at each launch, the only way in there (FR-G-24): never written to
+    // a file.
+    HOMELAB_DESKTOP_SECRET: unset(z.string().min(32)),
     NODE_ENV: z.string().optional(),
   })
   .refine(
@@ -119,15 +122,21 @@ const schema = z
   )
   .refine(
     (settings) =>
+      settings.HOMELAB_DESKTOP === 'false' || settings.HOMELAB_DESKTOP_SECRET !== undefined,
+    { path: ['HOMELAB_DESKTOP_SECRET'], message: 'needed in the desktop app' },
+  )
+  .refine(
+    (settings) =>
       settings.NODE_ENV !== 'production' || settings.HOMELAB_OIDC_ISSUER?.protocol !== 'http:',
     { path: ['HOMELAB_OIDC_ISSUER'], message: 'must use https in production' },
   )
 
 // The ways of signing in, checked on the settings as given, so they are named even beside other problems
 // (FR-A-02): the provider's three settings together or none, local accounts or the provider, one administrator
-// group.
+// group. The desktop app has none of them: its window's secret is the way in (FR-G-23).
 const given = (env: Env, name: string): boolean => (env[name] ?? '').trim() !== ''
 const signInProblems = (env: Env): string[] => {
+  if (env['HOMELAB_DESKTOP'] === 'true') return []
   const provider = ['HOMELAB_OIDC_ISSUER', 'HOMELAB_OIDC_CLIENT_ID', 'HOMELAB_OIDC_CLIENT_SECRET']
   const problems = provider.some((name) => given(env, name))
     ? provider.filter((name) => !given(env, name))
@@ -204,9 +213,14 @@ export const loadConfig = (env: Env, readFile: ReadFile) => {
             groupsClaim: settings.HOMELAB_OIDC_GROUPS_CLAIM,
             scopes: settings.HOMELAB_OIDC_SCOPES,
           } as const),
-    localAccounts: settings.HOMELAB_LOCAL_ACCOUNTS === 'true',
-    adminGroup: settings.HOMELAB_ADMIN_GROUP ?? settings.HOMELAB_OIDC_ADMIN_GROUP ?? '',
+    localAccounts:
+      settings.HOMELAB_LOCAL_ACCOUNTS === 'true' && settings.HOMELAB_DESKTOP === 'false',
+    adminGroup:
+      settings.HOMELAB_ADMIN_GROUP ??
+      settings.HOMELAB_OIDC_ADMIN_GROUP ??
+      (settings.HOMELAB_DESKTOP === 'true' ? 'administrators' : ''),
     desktop: settings.HOMELAB_DESKTOP === 'true',
+    desktopSecret: settings.HOMELAB_DESKTOP_SECRET ?? '',
   } as const
 }
 

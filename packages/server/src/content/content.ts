@@ -38,7 +38,7 @@ import type { Viewed } from './home.ts'
 import { iconOf } from './icons.ts'
 import { lockView } from './locks.ts'
 import { tagsOf } from './tags.ts'
-import type { GitStore } from '../git/git-store.ts'
+import type { GitState, GitStore } from '../git/git-store.ts'
 import { inGit } from '../git/parts.ts'
 import type { LiveContent } from '../realtime/realtime.ts'
 import { templateCopy } from './templates.ts'
@@ -55,6 +55,8 @@ export const registerContent = (
   git: Readonly<GitStore>,
   // A member read a document's page: the home's recent views (FR-E-13).
   viewed: Viewed,
+  // Whether the computer's git can be used: in the desktop app it may be missing or not fixed (FR-G-25).
+  gitState: () => GitState | Promise<GitState>,
 ): void => {
   // A collection the member may not read does not exist for them (FR-A-11).
   const readable = async (member: Member, id: string) => {
@@ -142,6 +144,10 @@ export const registerContent = (
       }
       if (kind === 'personal' && roles.length > 0) {
         throw httpError(400, 'a personal collection is shared by invitation, not roles')
+      }
+      if (storage === 'git') {
+        const state = await gitState()
+        if (state !== 'usable') throw httpError(409, `git is ${state}`, `git-${state}`)
       }
       const checked = await checkedRoles(db, roles)
       const id = randomUUID()
