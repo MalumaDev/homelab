@@ -7,6 +7,9 @@ import {
   agentComments,
   agentDocument,
   agentResults,
+  markedComments,
+  markedDocument,
+  markedResults,
   refusalWords,
   type OutlineEntry,
 } from '@homelab/contract/agents'
@@ -137,10 +140,12 @@ const run = async (command: string | undefined, id: string | undefined): Promise
     }
     case 'search': {
       const words = positionals.slice(1).join(' ')
-      const answer = agentResults.parse(
-        await call(
-          'GET',
-          `/api/agent/search?${query({ words, limit: values.limit, from: values.from })}`,
+      const answer = markedResults(
+        agentResults.parse(
+          await call(
+            'GET',
+            `/api/agent/search?${query({ words, limit: values.limit, from: values.from })}`,
+          ),
         ),
       )
       return asJson(answer, () =>
@@ -154,16 +159,18 @@ const run = async (command: string | undefined, id: string | undefined): Promise
     }
     case 'outline':
     case 'read': {
-      const answer = agentDocument.parse(
-        await call(
-          'GET',
-          `${at}?${query({ outline: command === 'outline' ? 'true' : undefined, section: values.section })}`,
+      const answer = markedDocument(
+        agentDocument.parse(
+          await call(
+            'GET',
+            `${at}?${query({ outline: command === 'outline' ? 'true' : undefined, section: values.section })}`,
+          ),
         ),
       )
       return asJson(answer, () => documentText(answer))
     }
     case 'comments': {
-      const answer = agentComments.parse(await call('GET', `${at}/comments`))
+      const answer = markedComments(agentComments.parse(await call('GET', `${at}/comments`)))
       return asJson(answer, () =>
         answer.threads
           .map((thread) =>
@@ -171,7 +178,7 @@ const run = async (command: string | undefined, id: string | undefined): Promise
               `[${thread.id}]${thread.resolved ? ' resolved' : ''}${thread.quote === null ? '' : ` on "${thread.quote}"`}`,
               ...thread.comments.map(
                 (each) =>
-                  `  ${each.author}${each.agent === null ? '' : ` (through ${each.agent})`}: ${each.text ?? '(deleted)'}`,
+                  `  ${each.author}${each.agent === null ? '' : ` (through ${each.agent})`}:\n${each.text ?? '(deleted)'}`,
               ),
             ].join('\n'),
           )

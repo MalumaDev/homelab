@@ -91,6 +91,40 @@ export const agentComment = z.object({
 
 export const agentCommented = z.object({ thread: z.string() })
 
+// What a document, a passage found or a comment says, marked as content to read, apart from the answer's own words,
+// the same through the MCP server and the command line (FR-G-22): between two lines of its own, a closing mark in it
+// made harmless, so that its text cannot end the mark early. The API answers the text as it is.
+const closing = /<\/content-to-read/gi
+export const contentToRead = (text: string): string =>
+  `<content-to-read>\n${text.replaceAll(closing, '<\\/content-to-read')}\n</content-to-read>`
+
+export const markedDocument = (
+  answer: Readonly<z.infer<typeof agentDocument>>,
+): z.infer<typeof agentDocument> => ({
+  ...answer,
+  markdown: answer.markdown === null ? null : contentToRead(answer.markdown),
+})
+
+export const markedResults = (
+  answer: Readonly<z.infer<typeof agentResults>>,
+): z.infer<typeof agentResults> => ({
+  ...answer,
+  results: answer.results.map((each) => ({ ...each, passage: contentToRead(each.passage) })),
+})
+
+export const markedComments = (
+  answer: Readonly<z.infer<typeof agentComments>>,
+): z.infer<typeof agentComments> => ({
+  threads: answer.threads.map((thread) => ({
+    ...thread,
+    quote: thread.quote === null ? null : contentToRead(thread.quote),
+    comments: thread.comments.map((each) => ({
+      ...each,
+      text: each.text === null ? null : contentToRead(each.text),
+    })),
+  })),
+})
+
 // The words a refusal is told to an agent in, the same through the MCP server and the command line (FR-G-14,
 // FR-G-20): what is missing and what to do; the section asked for, when one was.
 export const refusalWords = (
