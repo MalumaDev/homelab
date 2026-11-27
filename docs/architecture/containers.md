@@ -52,6 +52,7 @@ flowchart TB
 | Git repositories | git CLI | Git collections' documents and history; bound remotes | decision-3, FR-B-02 |
 | Attachments | Files | Images and files, served after a permission check | decision-3, FR-C-11 |
 | Backups | Files in a configured directory | Dated backups with a manifest | decision-8, NFR-031 |
+| Desktop app (S12) | Electron (`packages/desktop`) | A window onto the server process above, run beside it on the person's computer by the official Node on `127.0.0.1` with `HOMELAB_DESKTOP` on, and stopped with the app; no Node in its pages, other addresses opened in the person's browser | decision-31, FR-G-23, FR-G-24 |
 
 Heavy work (indexing, git operations, exports, backups) runs off the request path so that one
 process meets NFR-001 to NFR-003 (decision-1). Scaling out later goes through Hocuspocus's Redis
