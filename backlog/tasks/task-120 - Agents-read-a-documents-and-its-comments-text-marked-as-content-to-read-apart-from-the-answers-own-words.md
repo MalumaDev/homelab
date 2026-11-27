@@ -3,10 +3,10 @@ id: TASK-120
 title: >-
   Agents read a document's and its comments' text marked as content to read,
   apart from the answer's own words
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-27 09:08'
-updated_date: '2026-11-27 10:45'
+updated_date: '2026-11-27 11:48'
 labels: []
 dependencies: []
 ordinal: 275000
