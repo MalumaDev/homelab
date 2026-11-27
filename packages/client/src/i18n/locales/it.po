@@ -156,6 +156,10 @@ msgid "{who} declined making {link} shared"
 msgstr "{who} ha rifiutato di rendere condivisa {link}"
 
 #: src/views/notifications.tsx
+msgid "{who} ended your lock on {link}"
+msgstr "{who} ha terminato il tuo blocco su {link}"
+
+#: src/views/notifications.tsx
 msgid "{who} gave {link} to a new owner"
 msgstr "{who} ha ceduto {link} a un nuovo proprietario"
 
@@ -178,6 +182,22 @@ msgstr "{who} ha ripristinato {link}"
 #: src/views/notifications.tsx
 msgid "{who} revoked a link of {link} through emergency access"
 msgstr "{who} ha revocato un link di {link} con l’accesso d’emergenza"
+
+#: src/views/lock.tsx
+msgid "1 hour"
+msgstr "1 ora"
+
+#: src/views/lock.tsx
+msgid "15 minutes"
+msgstr "15 minuti"
+
+#: src/views/lock.tsx
+msgid "2 hours"
+msgstr "2 ore"
+
+#: src/views/lock.tsx
+msgid "30 minutes"
+msgstr "30 minuti"
 
 #: src/views/admin-git.tsx
 msgid "A binding over SSH connects only to a host approved here."
@@ -601,6 +621,7 @@ msgstr "Può usarla"
 #: src/views/description-editor.tsx
 #: src/views/history.tsx
 #: src/views/lifecycle.tsx
+#: src/views/lock.tsx
 #: src/views/move-confirm.tsx
 #: src/views/sharing-requests.tsx
 #: src/views/sharing.tsx
@@ -1176,6 +1197,14 @@ msgstr "Ha riattivato un account locale"
 msgid "End now"
 msgstr "Termina ora"
 
+#: src/views/lock.tsx
+msgid "End the lock"
+msgstr "Termina il blocco"
+
+#: src/views/audit.tsx
+msgid "Ended another's lock on a document"
+msgstr "Ha terminato il blocco di un altro su un documento"
+
 #: src/shell/account-menu.tsx
 msgid "English"
 msgstr "Inglese"
@@ -1201,6 +1230,14 @@ msgstr "Tutti i membri"
 #: src/views/audit.tsx
 msgid "Every sign-in and every change: who did it, when, and how it ended. Entries cannot be changed."
 msgstr "Ogni accesso e ogni modifica: chi l’ha fatto, quando e com’è andata. Le voci non si possono modificare."
+
+#: src/views/lock.tsx
+msgid "Everyone but my agents"
+msgstr "Tutti tranne i miei agenti"
+
+#: src/views/lock.tsx
+msgid "Everyone else, members and agents"
+msgstr "Tutti gli altri, membri e agenti"
 
 #: src/views/admin-personal.tsx
 msgid "Everyone with access still reads it; no one changes it, it leaves every sidebar and its links stop working, until it is restored. {owner} is told, with the reason."
@@ -1229,6 +1266,18 @@ msgstr "Ha esportato un documento"
 #: src/views/audit.tsx
 msgid "Exported the audit"
 msgstr "Ha esportato l’audit"
+
+#: src/views/lock.tsx
+msgid "Extend"
+msgstr "Estendi"
+
+#: src/shell/document-actions.tsx
+msgid "Extend the lock…"
+msgstr "Estendi il blocco…"
+
+#: src/views/lock.tsx
+msgid "Extend your lock"
+msgstr "Estendi il tuo blocco"
 
 #: src/views/audit.tsx
 msgid "Failed"
@@ -1293,6 +1342,10 @@ msgstr "Segui le modifiche"
 #: src/views/editor/editor.tsx
 msgid "Footnote"
 msgstr "Nota a piè di pagina"
+
+#: src/views/lock.tsx
+msgid "For"
+msgstr "Per"
 
 #. placeholder {0}: comment.author.name
 #: src/views/comments.tsx
@@ -1700,6 +1753,26 @@ msgstr "Collegato da"
 msgid "Loading…"
 msgstr "Caricamento…"
 
+#: src/views/lock.tsx
+msgid "Lock"
+msgstr "Blocca"
+
+#: src/views/lock.tsx
+msgid "Lock this document"
+msgstr "Blocca questo documento"
+
+#: src/shell/document-actions.tsx
+msgid "Lock…"
+msgstr "Blocca…"
+
+#: src/views/lock.tsx
+msgid "Locked against agents by {name} until {time}."
+msgstr "Bloccato per gli agenti da {name} fino alle {time}."
+
+#: src/views/lock.tsx
+msgid "Locked by {name} until {time}: you can only read it."
+msgstr "Bloccato da {name} fino alle {time}: puoi solo leggerlo."
+
 #: src/views/admin-appearance.tsx
 msgid "Logo"
 msgstr "Logo"
@@ -2071,6 +2144,10 @@ msgstr "Sull’intero documento"
 #: src/views/sharing-requests.tsx
 msgid "Once shared"
 msgstr "Una volta condivisa"
+
+#: src/views/lock.tsx
+msgid "Only agents"
+msgstr "Solo gli agenti"
 
 #: src/views/history.tsx
 msgid "Only editors restore a version."
@@ -3170,6 +3247,10 @@ msgstr "Chi può leggere e modificare {title}"
 msgid "Who has access"
 msgstr "Chi ha accesso"
 
+#: src/views/lock.tsx
+msgid "Who only reads it meanwhile"
+msgstr "Chi può solo leggerlo nel frattempo"
+
 #. placeholder {0}: filters.member.name
 #: src/views/audit.tsx
 msgid "Who: {0}"
@@ -3238,6 +3319,18 @@ msgstr "Non hai ancora nessun token."
 #: src/views/sharing.tsx
 msgid "You have not created any public link."
 msgstr "Non hai creato nessun link pubblico."
+
+#: src/views/lock.tsx
+msgid "You locked it until {time}: agents only read it."
+msgstr "Lo hai bloccato fino alle {time}: gli agenti possono solo leggerlo."
+
+#: src/views/lock.tsx
+msgid "You locked it until {time}: everyone but your agents only reads it."
+msgstr "Lo hai bloccato fino alle {time}: tutti tranne i tuoi agenti possono solo leggerlo."
+
+#: src/views/lock.tsx
+msgid "You locked it until {time}: everyone else only reads it."
+msgstr "Lo hai bloccato fino alle {time}: tutti gli altri possono solo leggerlo."
 
 #: src/views/archive.tsx
 msgid "you may not edit where it goes"

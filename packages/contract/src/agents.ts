@@ -101,6 +101,7 @@ export const refusalWords = (
 ): string => {
   const measured = (code: string) =>
     String(error.violations.find((each) => each.code === code)?.measured ?? 0)
+  const value = (path: string) => error.violations.find((each) => each.path === path)?.value ?? ''
   const words: Readonly<Record<string, string>> = {
     'token-expired': 'The token expired: its member makes a new one.',
     'token-reads-only': 'This token only reads: its member makes one that also writes.',
@@ -109,6 +110,7 @@ export const refusalWords = (
     'no-edit-right':
       'Its member may only read this document: changing it needs the edit permission. A comment is allowed.',
     trashed: 'The document is in the trash: it is neither changed nor commented on.',
+    locked: `The document is locked by ${value('lock.by')} until ${value('lock.until')}: it is only read until then.`,
     'passage-not-once': `The passage was found ${measured('found')} times: quote it as the markdown reads it, enough of it to be found exactly once.`,
     'no-such-section': `No section "${section ?? ''}" now: its heading changed or was removed. The outline as it is now:`,
     'rate-limited': `Too many requests for this token: wait ${measured('wait')} seconds.`,

@@ -78,6 +78,7 @@ const useActionLabels = (): Readonly<Record<string, string>> => {
     'document.trash': t`Moved a document to the trash`,
     'document.restore': t`Restored a document`,
     'document.delete': t`Deleted a document`,
+    'document.unlock': t`Ended another's lock on a document`,
     'document.permissions': t`Changed a document's permissions`,
     'document.cover': t`Changed a document's cover`,
     'document.export': t`Exported a document`,

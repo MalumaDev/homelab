@@ -156,6 +156,10 @@ msgid "{who} declined making {link} shared"
 msgstr "{who} declined making {link} shared"
 
 #: src/views/notifications.tsx
+msgid "{who} ended your lock on {link}"
+msgstr "{who} ended your lock on {link}"
+
+#: src/views/notifications.tsx
 msgid "{who} gave {link} to a new owner"
 msgstr "{who} gave {link} to a new owner"
 
@@ -178,6 +182,22 @@ msgstr "{who} restored {link}"
 #: src/views/notifications.tsx
 msgid "{who} revoked a link of {link} through emergency access"
 msgstr "{who} revoked a link of {link} through emergency access"
+
+#: src/views/lock.tsx
+msgid "1 hour"
+msgstr "1 hour"
+
+#: src/views/lock.tsx
+msgid "15 minutes"
+msgstr "15 minutes"
+
+#: src/views/lock.tsx
+msgid "2 hours"
+msgstr "2 hours"
+
+#: src/views/lock.tsx
+msgid "30 minutes"
+msgstr "30 minutes"
 
 #: src/views/admin-git.tsx
 msgid "A binding over SSH connects only to a host approved here."
@@ -601,6 +621,7 @@ msgstr "Can use"
 #: src/views/description-editor.tsx
 #: src/views/history.tsx
 #: src/views/lifecycle.tsx
+#: src/views/lock.tsx
 #: src/views/move-confirm.tsx
 #: src/views/sharing-requests.tsx
 #: src/views/sharing.tsx
@@ -1176,6 +1197,14 @@ msgstr "Enabled a local account"
 msgid "End now"
 msgstr "End now"
 
+#: src/views/lock.tsx
+msgid "End the lock"
+msgstr "End the lock"
+
+#: src/views/audit.tsx
+msgid "Ended another's lock on a document"
+msgstr "Ended another's lock on a document"
+
 #: src/shell/account-menu.tsx
 msgid "English"
 msgstr "English"
@@ -1201,6 +1230,14 @@ msgstr "Every member"
 #: src/views/audit.tsx
 msgid "Every sign-in and every change: who did it, when, and how it ended. Entries cannot be changed."
 msgstr "Every sign-in and every change: who did it, when, and how it ended. Entries cannot be changed."
+
+#: src/views/lock.tsx
+msgid "Everyone but my agents"
+msgstr "Everyone but my agents"
+
+#: src/views/lock.tsx
+msgid "Everyone else, members and agents"
+msgstr "Everyone else, members and agents"
 
 #: src/views/admin-personal.tsx
 msgid "Everyone with access still reads it; no one changes it, it leaves every sidebar and its links stop working, until it is restored. {owner} is told, with the reason."
@@ -1229,6 +1266,18 @@ msgstr "Exported a document"
 #: src/views/audit.tsx
 msgid "Exported the audit"
 msgstr "Exported the audit"
+
+#: src/views/lock.tsx
+msgid "Extend"
+msgstr "Extend"
+
+#: src/shell/document-actions.tsx
+msgid "Extend the lock…"
+msgstr "Extend the lock…"
+
+#: src/views/lock.tsx
+msgid "Extend your lock"
+msgstr "Extend your lock"
 
 #: src/views/audit.tsx
 msgid "Failed"
@@ -1293,6 +1342,10 @@ msgstr "Follow changes"
 #: src/views/editor/editor.tsx
 msgid "Footnote"
 msgstr "Footnote"
+
+#: src/views/lock.tsx
+msgid "For"
+msgstr "For"
 
 #. placeholder {0}: comment.author.name
 #: src/views/comments.tsx
@@ -1700,6 +1753,26 @@ msgstr "Linked from"
 msgid "Loading…"
 msgstr "Loading…"
 
+#: src/views/lock.tsx
+msgid "Lock"
+msgstr "Lock"
+
+#: src/views/lock.tsx
+msgid "Lock this document"
+msgstr "Lock this document"
+
+#: src/shell/document-actions.tsx
+msgid "Lock…"
+msgstr "Lock…"
+
+#: src/views/lock.tsx
+msgid "Locked against agents by {name} until {time}."
+msgstr "Locked against agents by {name} until {time}."
+
+#: src/views/lock.tsx
+msgid "Locked by {name} until {time}: you can only read it."
+msgstr "Locked by {name} until {time}: you can only read it."
+
 #: src/views/admin-appearance.tsx
 msgid "Logo"
 msgstr "Logo"
@@ -2071,6 +2144,10 @@ msgstr "On the whole document"
 #: src/views/sharing-requests.tsx
 msgid "Once shared"
 msgstr "Once shared"
+
+#: src/views/lock.tsx
+msgid "Only agents"
+msgstr "Only agents"
 
 #: src/views/history.tsx
 msgid "Only editors restore a version."
@@ -3170,6 +3247,10 @@ msgstr "Who can read and edit {title}"
 msgid "Who has access"
 msgstr "Who has access"
 
+#: src/views/lock.tsx
+msgid "Who only reads it meanwhile"
+msgstr "Who only reads it meanwhile"
+
 #. placeholder {0}: filters.member.name
 #: src/views/audit.tsx
 msgid "Who: {0}"
@@ -3238,6 +3319,18 @@ msgstr "You have no token yet."
 #: src/views/sharing.tsx
 msgid "You have not created any public link."
 msgstr "You have not created any public link."
+
+#: src/views/lock.tsx
+msgid "You locked it until {time}: agents only read it."
+msgstr "You locked it until {time}: agents only read it."
+
+#: src/views/lock.tsx
+msgid "You locked it until {time}: everyone but your agents only reads it."
+msgstr "You locked it until {time}: everyone but your agents only reads it."
+
+#: src/views/lock.tsx
+msgid "You locked it until {time}: everyone else only reads it."
+msgstr "You locked it until {time}: everyone else only reads it."
 
 #: src/views/archive.tsx
 msgid "you may not edit where it goes"

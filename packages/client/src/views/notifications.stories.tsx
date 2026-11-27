@@ -245,6 +245,18 @@ export const GivenOrArchived: Story = {
   },
 }
 
+export const LockEnded: Story = {
+  name: 'AC-C-16-2 its editor told a collection administrator ended their lock',
+  args: { list: { notifications: [made('l1', 'lock-ended', false, 1)], unread: 1 } },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Notifications, 1 unread' }))
+    const panel = within(await screen.findByRole('dialog', { name: 'Notifications' }))
+    await expect(panel.getByRole('listitem')).toHaveTextContent(
+      'Grace Example ended your lock on Release checklist',
+    )
+  },
+}
+
 export const AccountPaused: Story = {
   name: 'AC-A-24-1 the administrators told a local account is paused, led to the members',
   args: {

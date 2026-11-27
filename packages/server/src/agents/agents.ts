@@ -22,7 +22,8 @@ import type { JSONContent } from '@tiptap/core'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
 import { z } from 'zod'
-import { documentAt } from '../access/places.ts'
+import { documentAt, lockedOut } from '../access/places.ts'
+import { lockedError } from '../content/locks.ts'
 import { httpError, type App } from '../app.ts'
 import { writeComment, type CommentsChanged } from '../content/comments.ts'
 import { contentOf } from '../content/document-content.ts'
@@ -315,6 +316,8 @@ const writable = async (db: Kysely<DB>, member: Member, id: string, changing: bo
   if (found === undefined) throw httpError(404, 'no such document')
   if (found.located.status === 'trashed')
     throw httpError(403, 'a document in the trash is not changed', 'trashed')
+  if (changing && !found.rights.edit && found.lock !== undefined && lockedOut(found.lock, member))
+    throw lockedError(found.lock)
   if (changing && !found.rights.edit)
     throw httpError(403, 'its member may only read this document, not edit it', 'no-edit-right')
 }

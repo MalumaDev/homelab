@@ -1,9 +1,10 @@
 ---
 id: TASK-107.10
 title: 'S8 step 7b: locks on documents'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-26 10:47'
+updated_date: '2026-11-26 20:50'
 labels: []
 dependencies: []
 parent_task_id: TASK-107
@@ -18,5 +19,5 @@ Plan: docs/plans/s8-agents.md, step 7b. An editor locks a document for up to 2 h
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AC-C-16-1 and AC-C-16-2 pass; the catalogue republished
+- [x] #1 AC-C-16-1 and AC-C-16-2 pass; the catalogue republished
 <!-- AC:END -->

@@ -47,7 +47,7 @@ describe('authorisation for every route and role (NFR-015)', () => {
     ] as const
     const expected: readonly (readonly [
       string,
-      string,
+      'GET' | 'POST' | 'PUT' | 'DELETE',
       string,
       object | undefined,
       readonly number[],
@@ -89,11 +89,20 @@ describe('authorisation for every route and role (NFR-015)', () => {
         { text: 'A note.' },
         [404, 201, 201, 201, 404],
       ],
+      // In turn: the writer's lock holds against the others (FR-C-16).
+      [
+        'lock a document',
+        'PUT',
+        `/api/documents/${open}/lock`,
+        { minutes: 15 },
+        [403, 200, 409, 409, 404],
+      ],
+      // In turn: the reader may not end it, its editor does, then there is none.
+      ['end a lock', 'DELETE', `/api/documents/${open}/lock`, undefined, [403, 204, 204, 204, 404]],
     ]
     for (const [what, method, url, body, statuses] of expected) {
       const got = []
-      for (const role of roles)
-        got.push((await call(as(role), method === 'GET' ? 'GET' : 'POST', url, body)).statusCode)
+      for (const role of roles) got.push((await call(as(role), method, url, body)).statusCode)
       expect({ what, got }).toEqual({ what, got: statuses })
     }
   })

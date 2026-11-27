@@ -104,6 +104,13 @@ const Sentence = ({
         {who} restored {link}
       </Trans>
     )
+  // A member's lock ended early by a collection administrator (FR-C-16).
+  if (notification.kind === 'lock-ended')
+    return (
+      <Trans>
+        {who} ended your lock on {link}
+      </Trans>
+    )
   // A local account paused after wrong passwords, told to the administrators (FR-A-24).
   if (notification.kind === 'account-paused')
     return <Trans>The account of {link} is paused after 10 wrong passwords</Trans>

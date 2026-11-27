@@ -72,7 +72,7 @@ flowchart LR
 |---|---|---|
 | `identity` | FR-A-01 to FR-A-06 | OIDC sign-in (openid-client), sessions, the member directory, administrators (decision-5) |
 | `access` | FR-A-07 to FR-A-18 | Permissions and their inheritance, the readable-documents query, access requests, share links, invitations, emergency access |
-| `content` | FR-B-01 to FR-B-15 | Collections, the document tree, stable identifiers, lifecycle, tags, templates, export and import |
+| `content` | FR-B-01 to FR-B-15, FR-C-16 | Collections, the document tree, stable identifiers, lifecycle, tags, templates, export and import; locks on documents (`content/locks.ts`), applied where a member's rights on a document are worked out (`access/places.ts`, `documentAt`), so that every route keeps to them |
 | `writing` | FR-C-01 to FR-C-13 | Real-time sessions (Hocuspocus), per-change permission checks, presence, offline settings, attachments |
 | `history` | FR-D-01 to FR-D-06 | Versions on interval and on leave, differences, restore; git commits for git collections |
 | `audit` | FR-D-07 to FR-D-11 | The append-only audit, its writer, viewing and export |

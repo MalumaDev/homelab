@@ -25,6 +25,8 @@ export const notificationKind = z.enum([
   'collection-restored',
   // A local account paused after 10 wrong passwords (FR-A-24); told to the administrators.
   'account-paused',
+  // A member's lock on a document ended early by a collection administrator (FR-C-16); told to the member.
+  'lock-ended',
 ])
 
 // What a notification is about: a document, or a collection (FR-E-08).

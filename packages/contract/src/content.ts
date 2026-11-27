@@ -142,6 +142,22 @@ export const document = z.object({
 // A document's lifecycle (FR-B-07): archived or in the trash, itself or through a document above it.
 export const documentStatus = z.enum(['active', 'archived', 'trashed'])
 
+// A lock on a document (FR-C-16): whom it keeps to reading, everyone else, only agents, or everyone but its editor's
+// agents; for 15 minutes, 30, an hour or two; taken again by its editor to extend or change it.
+export const lockKeepOut = z.enum(['everyone', 'agents', 'others'])
+export const newLock = z.object({
+  minutes: z.union([z.literal(15), z.literal(30), z.literal(60), z.literal(120)]),
+  keepOut: lockKeepOut.default('everyone'),
+})
+export const documentLock = z.object({
+  by: z.object({ id: z.string(), name: z.string() }),
+  until: z.iso.datetime(),
+  keepOut: lockKeepOut,
+  // The reader's own lock, and whether they may end it: its editor or a collection administrator.
+  mine: z.boolean(),
+  mayEnd: z.boolean(),
+})
+
 export const documentView = document.extend({
   ancestors: z.array(z.object({ id: z.string(), title: z.string() })).readonly(),
   editable: z.boolean(),
@@ -156,6 +172,8 @@ export const documentView = document.extend({
   template: z.boolean(),
   // Its file is in a repository, a git collection's or a bound subtree's: edited with the git profile (FR-C-01).
   git: z.boolean(),
+  // Its lock while one holds (FR-C-16).
+  lock: documentLock.nullable(),
 })
 
 // An editor archives, trashes or restores a document, its children with it (FR-B-07, FR-B-09).
@@ -224,6 +242,8 @@ export type DocumentSummary = z.infer<typeof documentSummary>
 export type Documents = z.infer<typeof documents>
 export type Document = z.infer<typeof document>
 export type DocumentView = z.infer<typeof documentView>
+export type DocumentLock = z.infer<typeof documentLock>
+export type NewLock = z.input<typeof newLock>
 export type NewDocument = z.input<typeof newDocument>
 export type TemplateList = z.infer<typeof templateList>
 export type CollectionDescription = z.infer<typeof collectionDescription>

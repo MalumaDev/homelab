@@ -3,11 +3,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { fullProfile, gitProfile } from '@homelab/editor-schema/profiles'
 import { Trans } from '@lingui/react/macro'
+import { useState } from 'react'
 import { ApiError } from '../api/api.ts'
 import { api } from '../api/client.ts'
 import { DocumentAccess } from '../shell/access.tsx'
 import {
   DocumentActions,
+  DocumentLockNotice,
   DocumentOutputs,
   DocumentStatusNotice,
   DocumentTagsBar,
@@ -31,7 +33,19 @@ const DocumentRoute = () => {
   const document = useQuery({
     queryKey: ['document', documentId],
     queryFn: async () => api.document(documentId),
+    // Another's lock read again until it ends, by itself or early (FR-C-16).
+    refetchInterval: (query) =>
+      query.state.data?.lock != null && !query.state.data.lock.mine ? 15_000 : false,
   })
+  // The editor connected again once the member may edit again, a lock ended (FR-C-16); not when they may no longer,
+  // so that it says what they typed was not saved (FR-C-12).
+  const editable = document.data?.editable
+  const [seen, setSeen] = useState({ editable, opened: 0 })
+  if (seen.editable !== editable)
+    setSeen({
+      editable,
+      opened: editable === true && seen.editable === false ? seen.opened + 1 : seen.opened,
+    })
   // Its siblings, in the editors' order, from the list the tree reads too (FR-F-07).
   const parentId = document.data?.ancestors.at(-1)?.id
   const listId = parentId ?? document.data?.collectionId ?? ''
@@ -85,6 +99,7 @@ const DocumentRoute = () => {
     <>
       <div className="print:hidden">
         <DocumentStatusNotice document={document.data} />
+        <DocumentLockNotice document={document.data} />
       </div>
       {document.data.template ? (
         <TemplateNotice
@@ -108,7 +123,7 @@ const DocumentRoute = () => {
               body: (
                 <PersonCards collectionId={document.data.collectionId}>
                   <DocumentEditorContainer
-                    key={documentId}
+                    key={`${documentId}:${String(seen.opened)}`}
                     documentId={documentId}
                     collectionId={document.data.collectionId}
                     me={me.data}

@@ -12,6 +12,8 @@ import type {
   NewDocument,
   PendingInvitations,
   DocumentView,
+  DocumentLock,
+  NewLock,
   Created,
   DocumentPermissionViews,
   DocumentPermissions,
@@ -259,6 +261,11 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
         index,
         ...(collectionId === undefined ? {} : { collectionId }),
       }),
+    // A lock on a document, taken or extended, and ended (FR-C-16).
+    lock: async (documentId: string, lock: NewLock) =>
+      request<DocumentLock>('PUT', `/api/documents/${id(documentId)}/lock`, lock),
+    unlock: async (documentId: string) =>
+      request<undefined>('DELETE', `/api/documents/${id(documentId)}/lock`),
     setStatus: async (documentId: string, status: DocumentStatus) =>
       request<undefined>('PUT', `/api/documents/${id(documentId)}/status`, { status }),
     deleteDocument: async (documentId: string) =>

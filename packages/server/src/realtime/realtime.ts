@@ -19,7 +19,7 @@ import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
 import * as Y from 'yjs'
 import { z } from 'zod'
-import { documentAt } from '../access/places.ts'
+import { documentAt, endExpiredLocks } from '../access/places.ts'
 import { httpError, type App } from '../app.ts'
 import { referTo } from '../content/attachments.ts'
 import { contentOf } from '../content/document-content.ts'
@@ -400,10 +400,12 @@ export const registerRealtime = (
 
   // Every open connection checked again against its member's rights now, emergency access read afresh: closed once
   // they may no longer read the document, read-only and told once they may no longer change it (FR-A-20,
-  // FR-B-17, task-114), or once they have no session left (FR-A-21). Run at each store's interval, so a right lost by any route, or by time running out, is
+  // FR-B-17, task-114), or kept to reading by a lock (FR-C-16), or once they have no session left (FR-A-21). Run at each store's interval, so a right lost by any route, or by time running out, is
   // lost within seconds while the document stays open.
   // ponytail: one query per open connection each interval; per-collection events if many connections stay open.
   const recheck = async (): Promise<void> => {
+    // A lock past its time ends here, so that every route finds it gone (FR-C-16).
+    await endExpiredLocks(db, now)
     for (const [documentName, document] of hocuspocus.documents) {
       for (const connection of document.getConnections()) {
         const context: unknown = connection.context
