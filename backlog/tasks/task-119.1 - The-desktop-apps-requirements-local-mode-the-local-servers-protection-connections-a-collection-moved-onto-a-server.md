@@ -3,10 +3,10 @@ id: TASK-119.1
 title: >-
   The desktop app's requirements: local mode, the local server's protection,
   connections, a collection moved onto a server
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-27 14:37'
-updated_date: '2026-11-27 15:37'
+updated_date: '2026-11-27 15:59'
 labels: []
 dependencies: []
 parent_task_id: TASK-119

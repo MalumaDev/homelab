@@ -3,9 +3,10 @@ id: TASK-119.2
 title: >-
   The desktop app's decision: Electron with the server on its own Node,
   packaging and updates
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-27 14:37'
+updated_date: '2026-11-27 16:21'
 labels: []
 dependencies: []
 parent_task_id: TASK-119
@@ -20,5 +21,5 @@ See docs/plans/s12-desktop-app.md, step 2. The research of 2026-11-26 checked ag
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The decision proposed with its sources and accepted by the owner
+- [x] #1 The decision proposed with its sources and accepted by the owner
 <!-- AC:END -->
