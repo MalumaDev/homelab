@@ -3,9 +3,10 @@ id: TASK-120
 title: >-
   Agents read a document's and its comments' text marked as content to read,
   apart from the answer's own words
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-27 09:08'
+updated_date: '2026-11-27 10:45'
 labels: []
 dependencies: []
 ordinal: 275000
@@ -19,5 +20,5 @@ Open from S8 (docs/plans/s8-agents.md, closed 2026-11-27): AC-G-22-2 (FR-G-22) w
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AC-G-22-2 passes over the MCP server and the command-line client
+- [x] #1 AC-G-22-2 passes over the MCP server and the command-line client
 <!-- AC:END -->
