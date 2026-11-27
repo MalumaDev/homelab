@@ -26,6 +26,7 @@ const issuerUrl = url.refine(
 // A setting left empty is a setting not given.
 const unset = <T extends z.ZodType>(type: T) =>
   z.preprocess((value) => (value === '' ? undefined : value), type.optional())
+const loopback = new Set(['127.0.0.1', '::1', '[::1]'])
 const list = z
   .string()
   .default('')
@@ -105,8 +106,17 @@ const schema = z
     // The administrators' group, for both ways (FR-A-06); its earlier name still read.
     HOMELAB_ADMIN_GROUP: unset(required),
     HOMELAB_OIDC_ADMIN_GROUP: unset(required),
+    // Run by the desktop app (decision-31): on the loopback address only, answering only requests that name it
+    // (FR-G-24).
+    HOMELAB_DESKTOP: z.enum(['true', 'false']).default('false'),
     NODE_ENV: z.string().optional(),
   })
+  .refine(
+    (settings) =>
+      settings.HOMELAB_DESKTOP === 'false' ||
+      (loopback.has(settings.HOMELAB_HOST) && loopback.has(settings.HOMELAB_PUBLIC_URL.hostname)),
+    { path: ['HOMELAB_HOST'], message: 'must be the loopback address in the desktop app' },
+  )
   .refine(
     (settings) =>
       settings.NODE_ENV !== 'production' || settings.HOMELAB_OIDC_ISSUER?.protocol !== 'http:',
@@ -196,6 +206,7 @@ export const loadConfig = (env: Env, readFile: ReadFile) => {
           } as const),
     localAccounts: settings.HOMELAB_LOCAL_ACCOUNTS === 'true',
     adminGroup: settings.HOMELAB_ADMIN_GROUP ?? settings.HOMELAB_OIDC_ADMIN_GROUP ?? '',
+    desktop: settings.HOMELAB_DESKTOP === 'true',
   } as const
 }
 

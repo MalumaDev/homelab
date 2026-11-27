@@ -257,6 +257,17 @@ export const buildApp = async ({
   // Limits are set per route, where they apply (NFR-012).
   await app.register(rateLimit, { global: false })
 
+  // In the desktop app, a request that does not name the local address is refused: a page elsewhere reaching it by
+  // another name (DNS rebinding) never gets an answer (FR-G-24, decision-31).
+  if (config.desktop)
+    app.addHook('onRequest', (request, _reply, done) => {
+      done(
+        request.headers.host === config.publicUrl.host
+          ? undefined
+          : httpError(403, 'request for another host refused'),
+      )
+    })
+
   // Cross-site request forgery: a state-changing request from another site is refused, by Fetch
   // Metadata or, where a browser sends none, by Origin (NFR-011, decision-5 point 3). A request with
   // neither comes from no browser, so it carries no cookie a page could abuse.

@@ -54,3 +54,8 @@ process.once('SIGTERM', () => {
 process.once('SIGINT', () => {
   void stop()
 })
+// Started by the desktop app, the same stop when the app lets go of it (decision-31): on Windows a parent has no
+// signal to send that the server could catch.
+process.once('disconnect', () => {
+  void stop()
+})
