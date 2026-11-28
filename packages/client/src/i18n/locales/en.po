@@ -332,6 +332,10 @@ msgstr "Actions for {title}"
 msgid "Acts for"
 msgstr "Acts for"
 
+#: src/views/connections.tsx
+msgid "Add"
+msgstr "Add"
+
 #: src/views/credentials.tsx
 msgid "Add a credential"
 msgstr "Add a credential"
@@ -339,6 +343,10 @@ msgstr "Add a credential"
 #: src/views/collection-description.tsx
 msgid "Add a description"
 msgstr "Add a description"
+
+#: src/views/connections.tsx
+msgid "Add a server"
+msgstr "Add a server"
 
 #: src/views/tags.tsx
 msgid "Add a tag"
@@ -364,6 +372,10 @@ msgstr "Add the credential"
 #: src/views/overlaps.tsx
 msgid "Added"
 msgstr "Added"
+
+#: src/views/connections.tsx
+msgid "Address"
+msgstr "Address"
 
 #: src/routes/admin.requests.tsx
 #: src/views/audit.tsx
@@ -629,6 +641,7 @@ msgstr "Can use"
 #: src/views/admin-personal.tsx
 #: src/views/binding-form.tsx
 #: src/views/comments.tsx
+#: src/views/connections.tsx
 #: src/views/credentials.tsx
 #: src/views/description-editor.tsx
 #: src/views/history.tsx
@@ -870,6 +883,14 @@ msgstr "Connect to git…"
 #: src/views/binding-form.tsx
 msgid "Connected: the documents and the repository are in step."
 msgstr "Connected: the documents and the repository are in step."
+
+#: src/views/connections.tsx
+msgid "Connections"
+msgstr "Connections"
+
+#: src/routes/connections.tsx
+msgid "Connections are managed in the desktop app."
+msgstr "Connections are managed in the desktop app."
 
 #: src/views/sharing.tsx
 msgid "Copy"
@@ -1134,6 +1155,10 @@ msgstr "Drag {0}"
 msgid "E-mail"
 msgstr "E-mail"
 
+#: src/views/connections.tsx
+msgid "Each opens in a window of its own, with its own sign-in. Switch between them from the Connections menu."
+msgstr "Each opens in a window of its own, with its own sign-in. Switch between them from the Connections menu."
+
 #: src/views/admin-members.tsx
 msgid "Edit"
 msgstr "Edit"
@@ -1255,6 +1280,10 @@ msgstr "Everyone else, members and agents"
 #: src/views/admin-personal.tsx
 msgid "Everyone with access still reads it; no one changes it, it leaves every sidebar and its links stop working, until it is restored. {owner} is told, with the reason."
 msgstr "Everyone with access still reads it; no one changes it, it leaves every sidebar and its links stop working, until it is restored. {owner} is told, with the reason."
+
+#: src/views/connections.tsx
+msgid "Everything the app kept for it goes, its sign-in included. Nothing changes on the server."
+msgstr "Everything the app kept for it goes, its sign-in included. Nothing changes on the server."
 
 #: src/views/archive.tsx
 msgid "Export"
@@ -1921,6 +1950,7 @@ msgstr "Moving a document between a git collection and a database collection is 
 #: src/views/account-form.tsx
 #: src/views/admin-collections.tsx
 #: src/views/admin-personal.tsx
+#: src/views/connections.tsx
 #: src/views/credentials.tsx
 #: src/views/new-collection.tsx
 #: src/views/sign-in.tsx
@@ -2188,12 +2218,22 @@ msgid "Only you can see a personal collection, and those you invite. It is priva
 msgstr "Only you can see a personal collection, and those you invite. It is private within the system, not from whoever runs the server."
 
 #: src/views/admin-personal.tsx
+#: src/views/connections.tsx
 msgid "Open"
 msgstr "Open"
+
+#. placeholder {0}: connection.name
+#: src/views/connections.tsx
+msgid "Open {0}"
+msgstr "Open {0}"
 
 #: src/shell/nav-drawer.tsx
 msgid "Open navigation"
 msgstr "Open navigation"
+
+#: src/views/connections.tsx
+msgid "Open This computer"
+msgstr "Open This computer"
 
 #: src/views/editor/docbar.tsx
 msgid "Opening…"
@@ -2437,13 +2477,21 @@ msgstr "Reload"
 
 #: src/views/access/access-editor.tsx
 #: src/views/admin-git.tsx
+#: src/views/connections.tsx
 msgid "Remove"
 msgstr "Remove"
 
+#. placeholder {0}: connection.name
 #. placeholder {0}: each.host
 #: src/views/admin-git.tsx
+#: src/views/connections.tsx
 msgid "Remove {0}"
 msgstr "Remove {0}"
+
+#. placeholder {0}: removing?.name ?? ''
+#: src/views/connections.tsx
+msgid "Remove {0}?"
+msgstr "Remove {0}?"
 
 #: src/views/access/access-editor.tsx
 msgid "Remove {name}"
@@ -2483,6 +2531,7 @@ msgstr "Removed"
 #: src/routes/collections.$collectionId.tsx
 #: src/shell/sidebar-tree.tsx
 #: src/shell/sidebar.tsx
+#: src/views/connections.tsx
 #: src/views/credentials.tsx
 #: src/views/documents.tsx
 msgid "Rename"
@@ -2493,7 +2542,10 @@ msgstr "Rename"
 msgid "Rename “{0}”"
 msgstr "Rename “{0}”"
 
+#. placeholder {0}: connection.name
 #. placeholder {0}: credential.name
+#. placeholder {0}: renaming?.name ?? ''
+#: src/views/connections.tsx
 #: src/views/credentials.tsx
 msgid "Rename {0}"
 msgstr "Rename {0}"
@@ -3069,6 +3121,10 @@ msgstr "This collection has no live link."
 msgid "This comment was deleted."
 msgstr "This comment was deleted."
 
+#: src/views/connections.tsx
+msgid "This computer"
+msgstr "This computer"
+
 #: src/views/lifecycle.tsx
 msgid "This document is archived with a document above it."
 msgstr "This document is archived with a document above it."
@@ -3382,6 +3438,10 @@ msgstr "Your agent tokens"
 #: src/views/credentials.tsx
 msgid "Your git credentials"
 msgstr "Your git credentials"
+
+#: src/views/connections.tsx
+msgid "Your own collections, with no server"
+msgstr "Your own collections, with no server"
 
 #: src/views/sign-in.tsx
 msgid "Your password is a temporary one, given by an administrator. Choose your own before going on."
