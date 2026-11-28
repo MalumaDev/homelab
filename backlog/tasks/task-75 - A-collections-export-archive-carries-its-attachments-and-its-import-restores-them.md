@@ -3,10 +3,10 @@ id: TASK-75
 title: >-
   A collection's export archive carries its attachments, and its import restores
   them
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-12 13:59'
-updated_date: '2026-11-28 08:36'
+updated_date: '2026-11-28 09:07'
 labels: []
 dependencies: []
 ordinal: 131000

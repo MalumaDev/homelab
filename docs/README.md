@@ -3,6 +3,8 @@
 Map of the repository's documents (AGENTS.md §10). Tasks and decisions are in `backlog/`
 (AGENTS.md §11.1, §11.2).
 
+The repository's [README](../README.md) says what homelab is and how to get and use the desktop app.
+
 ## Discovery (G0)
 
 | Document | Holds |

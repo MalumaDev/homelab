@@ -51,6 +51,18 @@ linux-tests: ## The server's tests on Linux in the image's Node, what Windows sk
 	docker build --target linux-tests --tag homelab-linux-tests .
 	docker run --rm homelab-linux-tests
 
+desktop: build ## The desktop app's Windows installer in packages/desktop/release, installed, started and removed (decision-31)
+	pnpm --filter @homelab/desktop run dist
+	HOMELAB_INSTALLER="$$(ls packages/desktop/release/*Setup*.exe)" pnpm exec vitest run --project node packages/desktop/src/installed.test.ts
+
+desktop-linux: ## The desktop app's Linux AppImage, built and started in a container; copied to packages/desktop/release; needs Docker
+	docker build --target desktop-linux --tag homelab-desktop-linux .
+	docker run --rm homelab-desktop-linux
+	mkdir -p packages/desktop/release
+	# Copied by `docker cp` from a stopped container: Git Bash on Windows rewrites a bare /src/... argument.
+	docker create --name homelab-desktop-linux-copy homelab-desktop-linux > /dev/null
+	docker cp homelab-desktop-linux-copy:/src/packages/desktop/release/homelab-0.1.0.AppImage packages/desktop/release/; status=$$?; docker container rm homelab-desktop-linux-copy > /dev/null; exit $$status
+
 docs-legacy: ## Legacy citations too; needs ../homelab-v2 beside this repository
 	$(PYTHON) tools/doclint.py check --legacy
 

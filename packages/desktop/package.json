@@ -1,15 +1,67 @@
 {
   "name": "@homelab/desktop",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
+  "description": "homelab on your own computer, and your team's servers",
   "main": "dist/main.mjs",
   "scripts": {
     "build": "vite build",
     "start": "vite build && electron .",
+    "dist": "vite build && node stage.ts && electron-builder",
     "typecheck": "tsc --noEmit -p ."
   },
   "devDependencies": {
     "electron": "45.4.1",
+    "electron-builder": "26.18.1",
     "vite": "8.3.4"
+  },
+  "build": {
+    "appId": "org.homelab.desktop",
+    "productName": "homelab",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/main.mjs",
+      "src/preload.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/server",
+        "to": "server"
+      },
+      {
+        "from": "build/server/node_modules",
+        "to": "server/node_modules"
+      },
+      {
+        "from": "build/client",
+        "to": "client"
+      },
+      {
+        "from": "build/agents",
+        "to": "agents"
+      },
+      {
+        "from": "build/node",
+        "to": "node"
+      }
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Office"
+    },
+    "publish": null,
+    "executableName": "homelab"
   }
 }

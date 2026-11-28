@@ -309,3 +309,13 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
   connection, while the test already saw the text, shown by the page from the stored markdown while it loads.
 - **Rule:** a test that has someone else change a document a member has open first waits for the member's editor to
   be connected: the text inside the `Document` textbox and the bar saying "Saved", never the text alone.
+
+## L-033 A new workspace package breaks the image, and the gate does not build it (2026-11-28)
+
+- **What happened:** S12 step 3 added `packages/desktop`; the Dockerfile's `build` stage copies each package's
+  `package.json` by name before `pnpm install --frozen-lockfile`, which then refused the lockfile that names the new
+  one. The server's image did not build for a day, and no gate said so: `make verify` builds no image; `make
+  desktop-linux` found it in step 8.
+- **Rule:** a change that adds a workspace package copies its `package.json` into the Dockerfile's `build` stage in
+  the same change (installing it there or filtering it out), and builds the image once (`make linux-tests` or
+  `make e2e-image`) before the step closes.

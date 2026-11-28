@@ -1,10 +1,10 @@
 ---
 id: TASK-119.7
 title: 'A local collection moved onto a server, the local copy read-only with a link'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-27 14:37'
-updated_date: '2026-11-28 08:36'
+updated_date: '2026-11-28 09:07'
 labels: []
 dependencies: []
 parent_task_id: TASK-119
