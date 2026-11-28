@@ -11,6 +11,11 @@ msgstr ""
 msgid ".mcp.json and AGENTS.md, with this system’s address: each agent reads its member’s token from HOMELAB_TOKEN, never a token in the repository."
 msgstr ".mcp.json and AGENTS.md, with this system’s address: each agent reads its member’s token from HOMELAB_TOKEN, never a token in the repository."
 
+#. placeholder {0}: moved.name
+#: src/views/move-collection.tsx
+msgid "“{0}” is on the server now, and read-only here. <0>Where it went</0>"
+msgstr "“{0}” is on the server now, and read-only here. <0>Where it went</0>"
+
 #: src/views/audit.tsx
 msgid "(gone)"
 msgstr "(gone)"
@@ -647,6 +652,7 @@ msgstr "Can use"
 #: src/views/history.tsx
 #: src/views/lifecycle.tsx
 #: src/views/lock.tsx
+#: src/views/move-collection.tsx
 #: src/views/move-confirm.tsx
 #: src/views/sharing-requests.tsx
 #: src/views/sharing.tsx
@@ -734,6 +740,10 @@ msgstr "Checked less than a minute ago; you can check again in {wait} s."
 msgid "Checking…"
 msgstr "Checking…"
 
+#: src/views/move-collection.tsx
+msgid "Choose a collection"
+msgstr "Choose a collection"
+
 #: src/views/binding-form.tsx
 msgid "Choose a credential"
 msgstr "Choose a credential"
@@ -742,9 +752,17 @@ msgstr "Choose a credential"
 msgid "Choose a member"
 msgstr "Choose a member"
 
+#: src/views/move-collection.tsx
+msgid "Choose a server"
+msgstr "Choose a server"
+
 #: src/views/admin-appearance.tsx
 msgid "Choose an image"
 msgstr "Choose an image"
+
+#: src/views/move-collection.tsx
+msgid "Choose where"
+msgstr "Choose where"
 
 #: src/views/sign-in.tsx
 msgid "Choose your own password"
@@ -805,6 +823,10 @@ msgstr "Collection administrator"
 #: src/views/admin-collections.tsx
 msgid "Collection admins"
 msgstr "Collection admins"
+
+#: src/views/move-collection.tsx
+msgid "Collection on this computer"
+msgstr "Collection on this computer"
 
 #: src/routes/__root.tsx
 #: src/shell/account-menu.tsx
@@ -1608,6 +1630,10 @@ msgstr "Included"
 msgid "Indent"
 msgstr "Indent"
 
+#: src/views/move-collection.tsx
+msgid "Into its collection"
+msgstr "Into its collection"
+
 #: src/views/sharing-requests.tsx
 msgid "Invitation not accepted: dropped"
 msgstr "Invitation not accepted: dropped"
@@ -1659,6 +1685,10 @@ msgstr "Italic"
 #: src/views/tokens.tsx
 msgid "Its agent"
 msgstr "Its agent"
+
+#: src/views/move-collection.tsx
+msgid "Its documents, their tree, tags, files and images go. Their history, comments and audit stay behind, on this computer. Here the collection becomes read-only, with a link to where it went."
+msgstr "Its documents, their tree, tags, files and images go. Their history, comments and audit stay behind, on this computer. Here the collection becomes read-only, with a link to where it went."
 
 #: src/views/archive.tsx
 msgid "its files overlap each other"
@@ -1914,13 +1944,23 @@ msgstr "More formatting"
 msgid "Morning, {name}. Coffee first?"
 msgstr "Morning, {name}. Coffee first?"
 
+#: src/views/move-collection.tsx
 #: src/views/move-confirm.tsx
 msgid "Move"
 msgstr "Move"
 
+#. placeholder {0}: chosen?.name ?? ''
+#: src/views/move-collection.tsx
+msgid "Move {0} onto {serverName}?"
+msgstr "Move {0} onto {serverName}?"
+
 #: src/views/move-confirm.tsx
 msgid "Move {title} into {destination}?"
 msgstr "Move {title} into {destination}?"
+
+#: src/views/move-collection.tsx
+msgid "Move a collection onto a server"
+msgstr "Move a collection onto a server"
 
 #: src/shell/sidebar-tree.tsx
 msgid "Move down"
@@ -1935,6 +1975,14 @@ msgstr "Move to trash"
 msgid "Move up"
 msgstr "Move up"
 
+#: src/views/move-collection.tsx
+msgid "Move…"
+msgstr "Move…"
+
+#: src/views/audit.tsx
+msgid "Moved a collection onto a server"
+msgstr "Moved a collection onto a server"
+
 #: src/views/audit.tsx
 msgid "Moved a document"
 msgstr "Moved a document"
@@ -1942,6 +1990,10 @@ msgstr "Moved a document"
 #: src/views/audit.tsx
 msgid "Moved a document to the trash"
 msgstr "Moved a document to the trash"
+
+#: src/views/lifecycle.tsx
+msgid "moved onto a server"
+msgstr "moved onto a server"
 
 #: src/views/move-confirm.tsx
 msgid "Moving a document between a git collection and a database collection is not possible yet."
@@ -2226,6 +2278,10 @@ msgstr "Open"
 #: src/views/connections.tsx
 msgid "Open {0}"
 msgstr "Open {0}"
+
+#: src/views/move-collection.tsx
+msgid "Open {serverName}"
+msgstr "Open {serverName}"
 
 #: src/shell/nav-drawer.tsx
 msgid "Open navigation"
@@ -2784,6 +2840,10 @@ msgstr "Secret"
 msgid "Selection"
 msgstr "Selection"
 
+#: src/views/move-collection.tsx
+msgid "Server"
+msgstr "Server"
+
 #: src/views/audit.tsx
 msgid "Set a temporary password"
 msgstr "Set a temporary password"
@@ -2860,6 +2920,10 @@ msgstr "Sign in"
 #: src/views/sign-in.tsx
 msgid "Sign in again"
 msgstr "Sign in again"
+
+#: src/views/move-collection.tsx
+msgid "Sign in to {serverName} first, then choose it again."
+msgstr "Sign in to {serverName} first, then choose it again."
 
 #: src/views/sign-in.tsx
 msgid "Sign in with the team’s provider"
@@ -3093,6 +3157,10 @@ msgstr "Their content is their owners’. You open one only through emergency ac
 msgid "Theme"
 msgstr "Theme"
 
+#: src/views/move-collection.tsx
+msgid "There is no collection there where you may create documents."
+msgstr "There is no collection there where you may create documents."
+
 #: src/views/credentials.tsx
 msgid "These bindings stop until they are given another credential:"
 msgstr "These bindings stop until they are given another credential:"
@@ -3116,6 +3184,10 @@ msgstr "This collection has no documents yet."
 #: src/views/admin-personal.tsx
 msgid "This collection has no live link."
 msgstr "This collection has no live link."
+
+#: src/views/lifecycle.tsx
+msgid "This collection was moved onto a server: here it is read-only. It goes on <0>where it went</0>."
+msgstr "This collection was moved onto a server: here it is read-only. It goes on <0>where it went</0>."
 
 #: src/views/comments.tsx
 msgid "This comment was deleted."

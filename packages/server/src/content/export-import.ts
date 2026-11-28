@@ -2,10 +2,11 @@
 // NFR-017, decision-19): a zip of markdown files with front matter, in the tree's folders. An export holds
 // what the member reads and nothing from the trash, a git collection's documents as their files hold them
 // (decision-25); an import is checked whole before anything is written, and each file it cannot place is skipped
-// and reported. Audited (FR-D-09).
+// and reported. The files and images its documents hold travel with it, each under `_attachments/<id>/<name>`, and
+// are stored where they are not yet (FR-G-27, task-75). Audited (FR-D-09).
 import { randomUUID } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
@@ -37,6 +38,8 @@ import {
   rewriteLinks,
   uniqueNames,
 } from './document-files.ts'
+import { referTo } from './attachments.ts'
+import { typeOf } from './file-type.ts'
 import { iconOf } from './icons.ts'
 import { hueOf } from './tags.ts'
 
@@ -110,12 +113,23 @@ const entriesOf = async (zip: yauzl.ZipFile) =>
     zip.readEntry()
   })
 
+// The attachments a document's text holds, an image or a file, by their identifiers (decision-22).
+const attachmentsOf = (body: string): string[] => [
+  ...new Set(
+    [...body.matchAll(/\]\(attachment:([0-9a-f-]{36})\)/g)].map((found) => found[1] ?? ''),
+  ),
+]
+// An attachment's place in the archive: its identifier, and its name made safe for a file name.
+const attachmentEntry = /^_attachments\/([0-9a-f-]{36})\/([^/]+)$/
+const attachmentPath = (id: string, name: string) =>
+  `_attachments/${id}/${name.replaceAll(/[\p{Cc}:/\\]/gu, '_').slice(0, 200) || 'file'}`
+
 const symbolicLink = 0o120000
 const unsafeCharacters = /[\p{Cc}:]/u
 const bytes = (text: string) => Buffer.byteLength(text, 'utf8')
 
 // Decision-19 point 8: the whole archive checked before anything is written.
-const check = (entries: readonly yauzl.Entry[], limit: number): void => {
+const check = (entries: readonly yauzl.Entry[], limit: number, attachmentLimit: number): void => {
   const names = new Set<string>()
   let total = 0
   const spans: [number, number][] = []
@@ -133,8 +147,12 @@ const check = (entries: readonly yauzl.Entry[], limit: number): void => {
       unsafeCharacters.test(name)
     )
       throw refused(entry.fileName, 'unsafe_name')
-    if (!entry.fileName.endsWith('/') && !name.endsWith('.md'))
+    const attached = attachmentEntry.test(name)
+    const folder = entry.fileName.endsWith('/')
+    if (!folder && !attached && (!name.endsWith('.md') || name.startsWith('_attachments/')))
       throw refused(entry.fileName, 'not_markdown')
+    if (attached && entry.uncompressedSize > attachmentLimit)
+      throw refused(entry.fileName, 'file_too_large')
     const folded = name.normalize('NFC').toLowerCase()
     if (names.has(folded)) throw refused(entry.fileName, 'duplicate_name')
     names.add(folded)
@@ -157,7 +175,10 @@ const check = (entries: readonly yauzl.Entry[], limit: number): void => {
 }
 
 const readText = async (zip: yauzl.ZipFile, entry: yauzl.Entry) =>
-  new Promise<string>((resolve, reject) => {
+  (await readBytes(zip, entry)).toString('utf8')
+
+const readBytes = async (zip: yauzl.ZipFile, entry: yauzl.Entry) =>
+  new Promise<Buffer>((resolve, reject) => {
     zip.openReadStream(entry, (error, stream) => {
       if (error !== null) {
         reject(refused(entry.fileName, 'unreadable'))
@@ -171,7 +192,7 @@ const readText = async (zip: yauzl.ZipFile, entry: yauzl.Entry) =>
         reject(refused(entry.fileName, 'unreadable'))
       })
       stream.on('end', () => {
-        resolve(Buffer.concat(parts).toString('utf8'))
+        resolve(Buffer.concat(parts))
       })
     })
   })
@@ -235,11 +256,12 @@ export const registerExportImport = (
   app: App,
   db: Kysely<DB>,
   authenticate: (request: FastifyRequest) => Promise<Member>,
-  config: Pick<Config, 'dataDir' | 'importLimit' | 'importRate' | 'publicUrl'>,
+  config: Pick<Config, 'dataDir' | 'importLimit' | 'importRate' | 'publicUrl' | 'attachmentLimit'>,
   now: () => Date,
   git: Readonly<GitStore>,
 ): void => {
   const origin = new URL(config.publicUrl).origin
+  const attachmentDir = join(config.dataDir, 'attachments')
   // An archive is read as it arrives, never parsed into memory (decision-19 point 6).
   app.addContentTypeParser('application/zip', (_request, payload, done) => {
     done(null, payload)
@@ -355,6 +377,21 @@ export const registerExportImport = (
         }
       }
       add(null, '')
+      // The files and images the documents hold, those still stored; none their texts do not name.
+      const held = [
+        ...new Set(documents.flatMap((each) => attachmentsOf(bodies.get(each.id) ?? each.body))),
+      ]
+      const attached = await db
+        .selectFrom('attachments')
+        .select(['id', 'name'])
+        .where('id', 'in', held.length === 0 ? [''] : held)
+        .orderBy('id')
+        .execute()
+      for (const each of attached) {
+        const path = join(attachmentDir, each.id)
+        if ((await stat(path).catch(() => undefined))?.isFile() === true)
+          zip.addFile(path, attachmentPath(each.id, each.name))
+      }
       zip.end()
       await withAudit(
         db,
@@ -415,7 +452,7 @@ export const registerExportImport = (
         const zip = await openZip(file)
         try {
           const entries = await entriesOf(zip)
-          check(entries, config.importLimit)
+          check(entries, config.importLimit, config.attachmentLimit)
           return await importEntries(zip, entries, member, request.params.id, place)
         } finally {
           zip.close()
@@ -434,8 +471,14 @@ export const registerExportImport = (
     collectionId: string,
     place: NonNullable<Awaited<ReturnType<typeof collectionOf>>>,
   ) => {
+    const attachments = new Map(
+      entries.flatMap((entry) => {
+        const found = attachmentEntry.exec(entry.fileName)
+        return found === null ? [] : [[found[1] ?? '', { entry, name: found[2] ?? '' }] as const]
+      }),
+    )
     const files = entries
-      .filter((entry) => !entry.fileName.endsWith('/'))
+      .filter((entry) => !entry.fileName.endsWith('/') && !attachmentEntry.test(entry.fileName))
       .toSorted(
         (a, b) =>
           a.fileName.split('/').length - b.fileName.split('/').length ||
@@ -539,6 +582,38 @@ export const registerExportImport = (
           children.set(target.parentId, siblings)
           targets.set(own, { parentId: id, editable: true })
           imported += 1
+        }
+        // The files and images each document holds: stored once, from the archive where this instance has none
+        // under that identifier, their type found again from their bytes as an upload's is (FR-G-27, decision-22).
+        for (const each of made) {
+          const ids = attachmentsOf(each.body)
+          for (const id of ids) {
+            const carried = attachments.get(id)
+            const known = await trx
+              .selectFrom('attachments')
+              .select('id')
+              .where('id', '=', id)
+              .executeTakeFirst()
+            if (known !== undefined || carried === undefined) continue
+            const content = await readBytes(zip, carried.entry)
+            const { kind, type } = typeOf(content)
+            await mkdir(attachmentDir, { recursive: true })
+            await writeFile(join(attachmentDir, id), content)
+            await trx
+              .insertInto('attachments')
+              .values({
+                id,
+                document_id: each.id,
+                uploaded_by: member.id,
+                name: carried.name,
+                kind,
+                type,
+                size: content.length,
+                created_at: at,
+              })
+              .execute()
+          }
+          await referTo(trx, each.id, ids)
         }
         // Each relative link between two files imported opens the document imported from the file it names
         // (FR-B-14, AC-B-13-2).

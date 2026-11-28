@@ -11,6 +11,11 @@ msgstr ""
 msgid ".mcp.json and AGENTS.md, with this system’s address: each agent reads its member’s token from HOMELAB_TOKEN, never a token in the repository."
 msgstr ".mcp.json e AGENTS.md, con l’indirizzo di questo sistema: ogni agente legge il token del suo membro da HOMELAB_TOKEN, mai un token nel repository."
 
+#. placeholder {0}: moved.name
+#: src/views/move-collection.tsx
+msgid "“{0}” is on the server now, and read-only here. <0>Where it went</0>"
+msgstr "“{0}” ora è sul server, e qui è in sola lettura. <0>Dove è andata</0>"
+
 #: src/views/audit.tsx
 msgid "(gone)"
 msgstr "(non c’è più)"
@@ -647,6 +652,7 @@ msgstr "Può usarla"
 #: src/views/history.tsx
 #: src/views/lifecycle.tsx
 #: src/views/lock.tsx
+#: src/views/move-collection.tsx
 #: src/views/move-confirm.tsx
 #: src/views/sharing-requests.tsx
 #: src/views/sharing.tsx
@@ -734,6 +740,10 @@ msgstr "Controllato meno di un minuto fa; puoi ricontrollare tra {wait} s."
 msgid "Checking…"
 msgstr "Controllo in corso…"
 
+#: src/views/move-collection.tsx
+msgid "Choose a collection"
+msgstr "Scegli una collezione"
+
 #: src/views/binding-form.tsx
 msgid "Choose a credential"
 msgstr "Scegli una credenziale"
@@ -742,9 +752,17 @@ msgstr "Scegli una credenziale"
 msgid "Choose a member"
 msgstr "Scegli un membro"
 
+#: src/views/move-collection.tsx
+msgid "Choose a server"
+msgstr "Scegli un server"
+
 #: src/views/admin-appearance.tsx
 msgid "Choose an image"
 msgstr "Scegli un’immagine"
+
+#: src/views/move-collection.tsx
+msgid "Choose where"
+msgstr "Scegli dove"
 
 #: src/views/sign-in.tsx
 msgid "Choose your own password"
@@ -805,6 +823,10 @@ msgstr "Amministratore della collezione"
 #: src/views/admin-collections.tsx
 msgid "Collection admins"
 msgstr "Admin della collezione"
+
+#: src/views/move-collection.tsx
+msgid "Collection on this computer"
+msgstr "Collezione su questo computer"
 
 #: src/routes/__root.tsx
 #: src/shell/account-menu.tsx
@@ -1608,6 +1630,10 @@ msgstr "Incluso"
 msgid "Indent"
 msgstr "Aumenta rientro"
 
+#: src/views/move-collection.tsx
+msgid "Into its collection"
+msgstr "Nella sua collezione"
+
 #: src/views/sharing-requests.tsx
 msgid "Invitation not accepted: dropped"
 msgstr "Invito non accettato: tolto"
@@ -1659,6 +1685,10 @@ msgstr "Corsivo"
 #: src/views/tokens.tsx
 msgid "Its agent"
 msgstr "Il suo agente"
+
+#: src/views/move-collection.tsx
+msgid "Its documents, their tree, tags, files and images go. Their history, comments and audit stay behind, on this computer. Here the collection becomes read-only, with a link to where it went."
+msgstr "Vanno i suoi documenti, il loro albero, i tag, i file e le immagini. La cronologia, i commenti e l’audit restano su questo computer. Qui la collezione diventa di sola lettura, con un link a dove è andata."
 
 #: src/views/archive.tsx
 msgid "its files overlap each other"
@@ -1914,13 +1944,23 @@ msgstr "Altra formattazione"
 msgid "Morning, {name}. Coffee first?"
 msgstr "Buongiorno, {name}. Prima il caffè?"
 
+#: src/views/move-collection.tsx
 #: src/views/move-confirm.tsx
 msgid "Move"
 msgstr "Sposta"
 
+#. placeholder {0}: chosen?.name ?? ''
+#: src/views/move-collection.tsx
+msgid "Move {0} onto {serverName}?"
+msgstr "Spostare {0} su {serverName}?"
+
 #: src/views/move-confirm.tsx
 msgid "Move {title} into {destination}?"
 msgstr "Spostare {title} in {destination}?"
+
+#: src/views/move-collection.tsx
+msgid "Move a collection onto a server"
+msgstr "Sposta una collezione su un server"
 
 #: src/shell/sidebar-tree.tsx
 msgid "Move down"
@@ -1935,6 +1975,14 @@ msgstr "Sposta nel cestino"
 msgid "Move up"
 msgstr "Sposta su"
 
+#: src/views/move-collection.tsx
+msgid "Move…"
+msgstr "Sposta…"
+
+#: src/views/audit.tsx
+msgid "Moved a collection onto a server"
+msgstr "Ha spostato una collezione su un server"
+
 #: src/views/audit.tsx
 msgid "Moved a document"
 msgstr "Ha spostato un documento"
@@ -1942,6 +1990,10 @@ msgstr "Ha spostato un documento"
 #: src/views/audit.tsx
 msgid "Moved a document to the trash"
 msgstr "Ha spostato un documento nel cestino"
+
+#: src/views/lifecycle.tsx
+msgid "moved onto a server"
+msgstr "spostata su un server"
 
 #: src/views/move-confirm.tsx
 msgid "Moving a document between a git collection and a database collection is not possible yet."
@@ -2226,6 +2278,10 @@ msgstr "Apri"
 #: src/views/connections.tsx
 msgid "Open {0}"
 msgstr "Apri {0}"
+
+#: src/views/move-collection.tsx
+msgid "Open {serverName}"
+msgstr "Apri {serverName}"
 
 #: src/shell/nav-drawer.tsx
 msgid "Open navigation"
@@ -2784,6 +2840,10 @@ msgstr "Segreto"
 msgid "Selection"
 msgstr "Selezione"
 
+#: src/views/move-collection.tsx
+msgid "Server"
+msgstr "Server"
+
 #: src/views/audit.tsx
 msgid "Set a temporary password"
 msgstr "Ha dato una password temporanea"
@@ -2860,6 +2920,10 @@ msgstr "Accedi"
 #: src/views/sign-in.tsx
 msgid "Sign in again"
 msgstr "Accedi di nuovo"
+
+#: src/views/move-collection.tsx
+msgid "Sign in to {serverName} first, then choose it again."
+msgstr "Accedi prima a {serverName}, poi sceglilo di nuovo."
 
 #: src/views/sign-in.tsx
 msgid "Sign in with the team’s provider"
@@ -3093,6 +3157,10 @@ msgstr "Il loro contenuto è dei proprietari. Ne apri una solo con l’accesso d
 msgid "Theme"
 msgstr "Tema"
 
+#: src/views/move-collection.tsx
+msgid "There is no collection there where you may create documents."
+msgstr "Lì non c’è una collezione in cui puoi creare documenti."
+
 #: src/views/credentials.tsx
 msgid "These bindings stop until they are given another credential:"
 msgstr "Questi collegamenti si fermano finché non ricevono un’altra credenziale:"
@@ -3116,6 +3184,10 @@ msgstr "Questa collezione non ha ancora documenti."
 #: src/views/admin-personal.tsx
 msgid "This collection has no live link."
 msgstr "Questa collezione non ha link attivi."
+
+#: src/views/lifecycle.tsx
+msgid "This collection was moved onto a server: here it is read-only. It goes on <0>where it went</0>."
+msgstr "Questa collezione è stata spostata su un server: qui è in sola lettura. Continua <0>dove è andata</0>."
 
 #: src/views/comments.tsx
 msgid "This comment was deleted."

@@ -154,6 +154,106 @@ describe('export and import', () => {
     expect(again.files.get('Open/Below.md')).toContain('name: rocket')
   })
 
+  test('AC-G-27-1 the archive carries the files and images its documents hold, and another instance imported into shows and offers them; files no document holds stay out', async () => {
+    const png = Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      Buffer.alloc(32, 7),
+    ])
+    const { as, server, db, team: collection, open, exported } = await setUp()
+    const upload = async (name: string, bytes: Buffer) =>
+      idOf(
+        await server.inject({
+          method: 'PUT',
+          url: `/api/documents/${open}/attachments?name=${encodeURIComponent(name)}`,
+          cookies: { homelab_session: as('sub-writer') },
+          headers: { 'content-type': 'application/octet-stream' },
+          payload: bytes,
+        }),
+      )
+    const image = await upload('diagram: v2.png', png)
+    const file = await upload('notes.txt', Buffer.from('plain words'))
+    const unused = await upload('unused.txt', Buffer.from('held by nothing'))
+    await db
+      .updateTable('documents')
+      .set({
+        body: `![The diagram](attachment:${image})
+
+[notes.txt](attachment:${file})
+`,
+      })
+      .where('id', '=', open)
+      .execute()
+    const { response, files } = await exported('sub-writer', collection)
+    const held = [...files.keys()].filter((name) => name.startsWith('_attachments/')).toSorted()
+    expect(held).toEqual(
+      [`_attachments/${file}/notes.txt`, `_attachments/${image}/diagram_ v2.png`].toSorted(),
+    )
+    expect(held.some((name) => name.includes(unused))).toBe(false)
+
+    // Another instance, with none of these files.
+    const other = await setUp()
+    const into = idOf(
+      await other.call(other.as('sub-admin'), 'POST', '/api/collections', {
+        name: 'Moved',
+        kind: 'shared',
+      }),
+    )
+    const result = await other.imported('sub-admin', into, response.rawPayload)
+    expect(result.statusCode).toBe(200)
+    expect(field(result.json(), 'skipped')).toEqual([])
+    const shown = await other.server.inject({
+      url: `/api/attachments/${image}`,
+      cookies: { homelab_session: other.as('sub-admin') },
+    })
+    expect(shown.statusCode).toBe(200)
+    expect(shown.rawPayload.equals(png)).toBe(true)
+    expect(shown.headers['content-type']).toBe('image/png')
+    const offered = await other.server.inject({
+      url: `/api/attachments/${file}`,
+      cookies: { homelab_session: other.as('sub-admin') },
+    })
+    expect(offered.statusCode).toBe(200)
+    expect(offered.headers['content-disposition']).toContain('notes.txt')
+    // Imported again, the files already there are kept, not doubled.
+    expect((await other.imported('sub-admin', into, response.rawPayload)).statusCode).toBe(200)
+    expect(
+      (await other.db.selectFrom('attachments').select('id').execute())
+        .map((each) => each.id)
+        .toSorted(),
+    ).toEqual([file, image].toSorted())
+  })
+
+  test('an archive whose attachment is not a file under its identifier, or too large, is refused whole', async () => {
+    const { as, call, imported } = await setUp({ HOMELAB_ATTACHMENT_LIMIT: '10' })
+    const into = idOf(
+      await call(as('sub-admin'), 'POST', '/api/collections', { name: 'In', kind: 'shared' }),
+    )
+    const id = '00000000-0000-4000-8000-000000000001'
+    for (const name of [
+      `_attachments/not-an-id/a.png`,
+      `_attachments/${id}`,
+      `_attachments/${id}/a/b.png`,
+    ]) {
+      const answer = await imported(
+        'sub-admin',
+        into,
+        await zipOf({ 'A.md': page('A'), [name]: 'x' }),
+      )
+      expect(answer.statusCode).toBe(400)
+    }
+    const large = await imported(
+      'sub-admin',
+      into,
+      await zipOf({ 'A.md': page('A', ''), [`_attachments/${id}/a.txt`]: 'more than ten bytes' }),
+    )
+    expect(large.statusCode).toBe(400)
+    expect(
+      await call(as('sub-admin'), 'GET', `/api/collections/${into}/documents`).then((r) =>
+        field(r.json(), 'documents'),
+      ),
+    ).toEqual([])
+  })
+
   test('AC-B-13-2 links between documents are relative links between the archive’s files, and open the documents imported', async () => {
     const { as, call, db, team: collection, open, exported, imported, child } = await setUp()
     const below = await child('sub-writer', open, 'Below')

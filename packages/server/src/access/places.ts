@@ -215,6 +215,8 @@ export const collectionOf = async (
     id: collectionId,
     kind: 'shared',
     ownerId: first.owner_id,
+    // Archived once moved from the desktop app's local mode onto a server (FR-G-27).
+    archived: first.archived_at !== null,
     grants: grants(
       rows.flatMap((row) =>
         row.right === null || row.subject_kind === null
@@ -243,6 +245,7 @@ export const readableCollections = async (db: Kysely<DB>, who: Who) =>
       'collections.storage',
       'collections.icon',
       'collections.archived_at',
+      'collections.moved_to',
     ])
     .where((w) =>
       w.or([

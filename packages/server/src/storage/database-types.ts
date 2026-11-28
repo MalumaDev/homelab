@@ -75,6 +75,7 @@ export interface Collections {
   icon: string | null;
   id: string;
   kind: string;
+  moved_to: string | null;
   name: string;
   owner_id: string | null;
   storage: string;

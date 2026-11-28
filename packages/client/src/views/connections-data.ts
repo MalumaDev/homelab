@@ -9,12 +9,21 @@ export interface Connection {
   readonly url: string
 }
 
+// Where on a server a collection may move: its collections where the person may create documents, or that they
+// must sign in there first (FR-G-27).
+export type MoveTargets =
+  | { readonly collections: readonly { readonly id: string; readonly name: string }[] }
+  | { readonly signIn: true }
+
 export interface DesktopBridge {
   readonly list: () => Promise<readonly Connection[]>
   readonly add: (name: string, url: string) => Promise<Connection>
   readonly rename: (id: string, name: string) => Promise<void>
   readonly remove: (id: string) => Promise<void>
   readonly open: (id: string) => Promise<void>
+  readonly targets: (id: string) => Promise<MoveTargets>
+  // The collection exported here, imported there, and archived here with a link: the address it went to.
+  readonly move: (collectionId: string, connectionId: string, targetId: string) => Promise<string>
 }
 
 // This computer's local mode, always there, never renamed or removed.

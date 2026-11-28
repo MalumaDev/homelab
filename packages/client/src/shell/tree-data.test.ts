@@ -13,6 +13,7 @@ describe('the order of collections', () => {
       role: 'reader',
       icon: null,
       archived: false,
+      movedTo: null,
     })
     expect(node.may.move).toBe(true)
   })

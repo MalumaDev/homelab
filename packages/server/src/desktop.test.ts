@@ -149,6 +149,43 @@ describe('the server in the desktop app', () => {
     expect(plain.statusCode).toBe(201)
   })
 
+  test('AC-G-27-1 a collection moved onto a server: archived, read-only, with a link to where it went; audited', async () => {
+    const { call } = await local()
+    const made = await call('POST', '/api/collections', window, { name: 'Notes', kind: 'shared' })
+    const id = String(field(made.json(), 'id'))
+    const to = 'https://kb.example.test/collections/c-remote'
+    const moved = await call('PUT', `/api/collections/${id}/moved`, window, { to })
+    expect(moved.statusCode).toBe(204)
+    const listed: unknown = field((await call('GET', '/api/collections')).json(), 'collections')
+    expect(listed).toMatchObject([{ id, archived: true, movedTo: to }])
+    // Read-only: nothing new is written there.
+    const added = await call('POST', `/api/collections/${id}/documents`, window, { title: 'More' })
+    expect(added.statusCode).toBe(403)
+    const audit = await call('GET', '/api/audit')
+    expect(JSON.stringify(audit.json())).toContain('collection.move')
+    // Only an http or https address; a collection moved once stays where it went.
+    expect(
+      (await call('PUT', `/api/collections/${id}/moved`, window, { to: 'javascript:alert(1)' }))
+        .statusCode,
+    ).toBe(400)
+    expect((await call('PUT', `/api/collections/${id}/moved`, window, { to })).statusCode).toBe(409)
+  })
+
+  test('a collection is moved only in the desktop app, by who administers it (NFR-015)', async () => {
+    const { as, call, team: collection } = await team()
+    const to = { to: 'https://kb.example.test/collections/c-remote' }
+    expect(
+      (await call(as('sub-admin'), 'PUT', `/api/collections/${collection}/moved`, to)).statusCode,
+    ).toBe(404)
+    const alone = await local()
+    expect((await alone.call('PUT', '/api/collections/none/moved', window, to)).statusCode).toBe(
+      404,
+    )
+    expect(
+      (await alone.call('PUT', '/api/collections/none/moved', { host: loopback }, to)).statusCode,
+    ).toBe(401)
+  })
+
   test('the capabilities: the window’s; no session, none; not an agent’s (NFR-015)', async () => {
     const { call } = await local()
     expect((await call('GET', '/api/capabilities')).statusCode).toBe(200)

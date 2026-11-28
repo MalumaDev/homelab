@@ -169,4 +169,119 @@ describe('the desktop app', () => {
     expect(existsSync(join(profile, 'Partitions', id))).toBe(false)
     remote.close()
   }, 120_000)
+
+  test('AC-G-27-1 a collection of this computer moved onto a server: asked to sign in there first, then exported here, imported there into a collection chosen, and read-only here with a link', async () => {
+    // A stand-in for a team's server: its collections once signed in, and the archive it was sent.
+    const sent: Buffer[] = []
+    const remote = createServer((incoming, answer) => {
+      const signedIn = (incoming.headers.cookie ?? '').includes('remote_session=signed-in')
+      if (incoming.url === '/') {
+        answer.writeHead(200, {
+          'content-type': 'text/html',
+          'set-cookie': 'remote_session=signed-in; Path=/; HttpOnly',
+        })
+        answer.end('<!doctype html><title>Team server</title><p>Team server</p>')
+        return
+      }
+      if (!signedIn) {
+        answer.writeHead(401, { 'content-type': 'application/json' }).end('{}')
+        return
+      }
+      if (incoming.url === '/api/collections') {
+        answer.writeHead(200, { 'content-type': 'application/json' })
+        answer.end(
+          JSON.stringify({
+            collections: [
+              { id: 'r-handbook', name: 'Handbook', role: 'writer', archived: false },
+              { id: 'r-read', name: 'Read only', role: 'reader', archived: false },
+            ],
+          }),
+        )
+        return
+      }
+      if (incoming.url === '/api/collections/r-handbook/import' && incoming.method === 'POST') {
+        const parts: Buffer[] = []
+        incoming.on('data', (part: Buffer) => {
+          parts.push(part)
+        })
+        incoming.on('end', () => {
+          sent.push(Buffer.concat(parts))
+          answer.writeHead(200, { 'content-type': 'application/json' })
+          answer.end('{"imported":1,"skipped":[]}')
+        })
+        return
+      }
+      answer.writeHead(404).end()
+    })
+    await new Promise<void>((resolve) => {
+      remote.listen(41793, '127.0.0.1', resolve)
+    })
+    const remoteUrl = 'http://127.0.0.1:41793'
+    const profile = mkdtempSync(join(tmpdir(), 'homelab-desktop-'))
+    const app = await electron.launch({
+      executablePath: executable,
+      args: [folder, `--user-data-dir=${profile}`, '--lang=en-US'],
+      env: { ...process.env, HOMELAB_NODE: process.execPath, HOMELAB_DESKTOP_PORT: '41794' },
+    })
+    const local = await app.firstWindow()
+    await local.getByRole('button', { name: /^Notifications/ }).waitFor({ timeout: 30_000 })
+    // A collection with a document, made on this computer.
+    const collection = await local.evaluate(async () => {
+      const json = { 'content-type': 'application/json' }
+      const made: unknown = await (
+        await fetch('/api/collections', {
+          method: 'POST',
+          headers: json,
+          body: JSON.stringify({ name: 'Notes', kind: 'shared' }),
+        })
+      ).json()
+      const id = String(Reflect.get(Object(made), 'id'))
+      await fetch(`/api/collections/${id}/documents`, {
+        method: 'POST',
+        headers: json,
+        body: JSON.stringify({ title: 'First steps' }),
+      })
+      return id
+    })
+
+    const managing = app.waitForEvent('window')
+    await app.evaluate(({ Menu }) => {
+      Menu.getApplicationMenu()?.getMenuItemById('manage')?.click()
+    })
+    const manage = await managing
+    await manage.getByLabel('Name').fill('Team')
+    await manage.getByLabel('Address').fill(remoteUrl)
+    await manage.getByRole('button', { name: 'Add' }).click()
+    await manage.getByLabel('Collection on this computer').selectOption({ label: 'Notes' })
+    await manage.getByLabel('Server').selectOption({ label: 'Team' })
+    await manage.getByRole('alert').filter({ hasText: 'Sign in to Team first' }).waitFor()
+    const moving = manage
+      .locator('section')
+      .filter({ has: manage.getByRole('heading', { name: 'Move a collection onto a server' }) })
+    const opening = app.waitForEvent('window')
+    await moving.getByRole('button', { name: 'Open Team' }).click()
+    await (await opening).getByText('Team server').waitFor()
+    await manage.getByLabel('Server').selectOption({ label: 'Choose a server' })
+    await manage.getByLabel('Server').selectOption({ label: 'Team' })
+    const into = manage.getByLabel('Into its collection')
+    await into.waitFor()
+    expect(await into.locator('option').allTextContents()).toEqual(['Choose where', 'Handbook'])
+    await into.selectOption({ label: 'Handbook' })
+    await manage.getByRole('button', { name: 'Move…' }).click()
+    await manage.getByRole('dialog').getByRole('button', { name: 'Move' }).click()
+    await manage.getByText(/is on the server now, and read-only here/).waitFor()
+
+    expect(sent).toHaveLength(1)
+    expect(sent[0]?.includes(Buffer.from('First steps.md'))).toBe(true)
+    const listed: unknown = await local.evaluate(async (): Promise<unknown> =>
+      (await fetch('/api/collections')).json(),
+    )
+    expect(listed).toMatchObject({
+      collections: [
+        { id: collection, archived: true, movedTo: `${remoteUrl}/collections/r-handbook` },
+      ],
+    })
+    await app.close()
+    remote.close()
+  }, 120_000)
 })

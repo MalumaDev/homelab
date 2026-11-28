@@ -108,6 +108,18 @@ export const ArchivedCollections: StoryObj<typeof StatusList> = {
   },
 }
 
+export const MovedCollection: StoryObj<typeof ArchivedCollectionNotice> = {
+  name: 'AC-G-27-1 a local collection moved onto a server: read-only here, with a link to where it went',
+  render: () => <ArchivedCollectionNotice movedTo="https://kb.example.test/collections/c-1" />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/here it is read-only/)).toBeVisible()
+    await expect(canvas.getByRole('link', { name: 'where it went' })).toHaveAttribute(
+      'href',
+      'https://kb.example.test/collections/c-1',
+    )
+  },
+}
+
 export const ArchivedCollection: StoryObj<typeof ArchivedCollectionNotice> = {
   name: 'AC-B-17-2 an archived collection says it is read-only',
   render: () => <ArchivedCollectionNotice />,

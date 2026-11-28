@@ -97,6 +97,7 @@ const useActionLabels = (): Readonly<Record<string, string>> => {
     'collection.roles': t`Changed a collection's roles`,
     'collection.export': t`Exported a collection`,
     'collection.import': t`Imported into a collection`,
+    'collection.move': t`Moved a collection onto a server`,
     'collection.leave': t`Left a collection`,
     'invitation.create': t`Invited someone`,
     'invitation.accept': t`Accepted an invitation`,

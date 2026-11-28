@@ -1,10 +1,10 @@
 ---
 id: TASK-119.6
 title: 'The desktop app holds several connections, each in its own view'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-27 14:37'
-updated_date: '2026-11-28 08:08'
+updated_date: '2026-11-28 08:23'
 labels: []
 dependencies: []
 parent_task_id: TASK-119
