@@ -11,7 +11,10 @@ COPY packages/client/package.json packages/client/
 COPY packages/cli/package.json packages/cli/
 COPY packages/contract/package.json packages/contract/
 COPY packages/editor-schema/package.json packages/editor-schema/
-RUN pnpm install --frozen-lockfile
+# The desktop app's package is named in the lockfile; its Electron and packager are installed only where its installers
+# are built (desktop-linux).
+COPY packages/desktop/package.json packages/desktop/
+RUN pnpm install --frozen-lockfile --filter '!@homelab/desktop'
 COPY tsconfig.base.json ./
 COPY packages packages
 RUN pnpm --filter @homelab/client run build && pnpm --filter @homelab/cli run build
@@ -43,6 +46,27 @@ RUN chown -R node:node /src/e2e
 USER node
 ENTRYPOINT ["pnpm", "exec", "playwright", "test"]
 CMD ["--project", "webkit-desktop", "--project", "webkit-360px"]
+
+# The desktop app's Linux AppImage, built and started under a virtual display with the installed app's test (S12
+# step 8, decision-31 point 5); never the release. `make desktop-linux` copies the AppImage out.
+FROM linux-tests AS desktop-linux
+USER root
+RUN apt-get update \
+  && apt-get install --yes --no-install-recommends xvfb xauth libnss3 libgtk-3-0t64 libgbm1 libasound2t64 \
+    libxss1 libxtst6 libatk-bridge2.0-0t64 libdrm2 libsecret-1-0 \
+  && rm -rf /var/lib/apt/lists/* \
+  && mkdir -p /tmp/.X11-unix && chmod 1777 /tmp/.X11-unix
+COPY packages/desktop/package.json packages/desktop/
+RUN pnpm install --frozen-lockfile --filter @homelab/desktop
+COPY packages/desktop packages/desktop
+RUN chown -R node:node /src
+USER node
+RUN pnpm --filter @homelab/desktop run dist
+ENV HOMELAB_INSTALLER=/src/packages/desktop/release/homelab-0.1.0.AppImage APPIMAGE_EXTRACT_AND_RUN=1
+# Xvfb started by hand: xvfb-run, as the container's first process, never hears that the display is ready.
+ENV DISPLAY=:99
+ENTRYPOINT ["sh", "-c", "Xvfb :99 -screen 0 1280x1024x24 -nolisten tcp & exec pnpm exec vitest run --project node \"$@\"", "--"]
+CMD ["packages/desktop/src/installed.test.ts"]
 
 # Production dependencies of the server alone; tests and development tools stay behind.
 FROM build AS release-files

@@ -11,6 +11,8 @@ blockExoticSubdeps: true
 # (decision-18 point 4).
 allowBuilds:
   esbuild: false
+  # electron-builder's Squirrel maker, unused (decision-31 point 5 builds NSIS and AppImage): its install script is not run.
+  electron-winstaller: false
 engineStrict: true
 saveExact: true
 

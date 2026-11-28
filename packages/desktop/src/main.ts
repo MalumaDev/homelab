@@ -16,12 +16,27 @@ import {
   type MenuItemConstructorOptions,
 } from 'electron'
 
-// The Node that runs the server, the server's entry and where it keeps its data: the packaged app's own, or these
-// for development and tests (step 8 packages them).
-const node = process.env['HOMELAB_NODE'] ?? 'node'
+// The Node that runs the server, the server's entry, the clients it serves: those the installer carries beside the
+// app (stage.ts), or the repository's for development and tests.
+const resources = app.isPackaged ? process.resourcesPath : undefined
+const node =
+  process.env['HOMELAB_NODE'] ??
+  (resources === undefined
+    ? 'node'
+    : join(resources, 'node', process.platform === 'win32' ? 'node.exe' : 'node'))
 const entry =
   process.env['HOMELAB_SERVER_ENTRY'] ??
-  fileURLToPath(new URL('../../server/src/main.ts', import.meta.url))
+  (resources === undefined
+    ? fileURLToPath(new URL('../../server/src/main.ts', import.meta.url))
+    : join(resources, 'server', 'main.mjs'))
+const packaged =
+  resources === undefined
+    ? {}
+    : {
+        NODE_ENV: 'production',
+        HOMELAB_CLIENT_DIR: join(resources, 'client'),
+        HOMELAB_AGENTS_DIR: join(resources, 'agents'),
+      }
 const preload = fileURLToPath(new URL('../src/preload.cjs', import.meta.url))
 // ponytail: a fixed port; the person's own setting (FR-G-24) is still to come, before the exit (step 9).
 const port = Number(process.env['HOMELAB_DESKTOP_PORT'] ?? '41780')
@@ -85,6 +100,7 @@ const startServer = (): ChildProcess =>
     stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
     env: {
       ...process.env,
+      ...packaged,
       HOMELAB_DESKTOP: 'true',
       HOMELAB_DESKTOP_SECRET: secret,
       HOMELAB_HOST: '127.0.0.1',
