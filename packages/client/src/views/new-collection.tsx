@@ -16,6 +16,7 @@ import {
   TextField,
 } from 'react-aria-components'
 import { ErrorNotice } from '../ui/feedback.tsx'
+import { control, primary } from '../ui/styles.ts'
 import { AccessEditor, type Entry } from './access/access-editor.tsx'
 import { personKey, rights, subjectOf, type Person } from './access/people.ts'
 import {
@@ -82,6 +83,7 @@ export const NewCollection = ({
   const [roles, setRoles] = useState<readonly Entry<'read' | 'edit' | 'admin'>[]>([])
   return (
     <Form
+      className="grid gap-4"
       onSubmit={(event) => {
         event.preventDefault()
         const form = new FormData(event.currentTarget)
@@ -101,14 +103,15 @@ export const NewCollection = ({
         })
       }}
     >
-      <TextField name="name" isRequired>
+      <TextField name="name" isRequired className="grid gap-1">
         <Label>
           <Trans>Name</Trans>
         </Label>
-        <Input />
+        <Input className={control} />
       </TextField>
       {isAdmin && !local ? (
         <RadioGroup
+          className="grid gap-1"
           value={kind}
           onChange={(value) => {
             setKind(kindOf(value))
@@ -127,6 +130,7 @@ export const NewCollection = ({
       ) : null}
       {kind === defaultKind ? null : (
         <RadioGroup
+          className="grid gap-1"
           value={storage}
           onChange={(value) => {
             setStorage(storageOf(value))
@@ -211,9 +215,11 @@ export const NewCollection = ({
         </p>
       ) : null}
       {error === undefined ? null : <ErrorNotice error={error} />}
-      <Button type="submit">
-        <Trans>Create collection</Trans>
-      </Button>
+      <div>
+        <Button type="submit" className={primary}>
+          <Trans>Create collection</Trans>
+        </Button>
+      </div>
     </Form>
   )
 }

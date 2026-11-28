@@ -153,4 +153,16 @@ describe('the new collection form', () => {
     await userEvent.click(screen.getByText('Git repository'))
     await expect.element(screen.getByText(/too old: it has known flaws/)).toBeVisible()
   })
+
+  test('its field, choices and button look as the other forms do: a bordered field, a filled button, room between them', async () => {
+    const screen = await show(<NewCollection isAdmin onCreate={() => undefined} />)
+    const field = screen.getByLabelText('Name').element()
+    const button = screen.getByRole('button', { name: 'Create collection' }).element()
+    expect(getComputedStyle(field).borderStyle).not.toBe('none')
+    expect(getComputedStyle(field).borderTopWidth).not.toBe('0px')
+    expect(getComputedStyle(button).backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
+    const form = button.closest('form')
+    expect(form === null ? '' : getComputedStyle(form).rowGap).not.toBe('normal')
+    expect(await accessibilityViolations()).toEqual([])
+  })
 })

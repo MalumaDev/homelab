@@ -1,10 +1,10 @@
 ---
 id: TASK-119.9
 title: 'S12''s exit end to end on Windows and Linux, and its closure'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-27 14:37'
-updated_date: '2026-11-28 15:05'
+updated_date: '2026-11-28 16:21'
 labels: []
 dependencies: []
 parent_task_id: TASK-119
