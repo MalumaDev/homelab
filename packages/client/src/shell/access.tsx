@@ -8,6 +8,7 @@ import { Lock, LogOut, UserPlus, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from 'react-aria-components'
 import { api } from '../api/client.ts'
+import { useLocal } from './capabilities.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import {
   AccessDialog,
@@ -246,6 +247,8 @@ export const CollectionAccess = ({ collection }: { readonly collection: Collecti
     },
   })
   const name = collection.name
+  // Alone in the desktop app there is no one to give a role, invite or leave to (FR-G-23).
+  if (useLocal()) return null
   return (
     <div className="flex flex-wrap gap-2">
       {collection.kind === 'shared' ? (
@@ -311,7 +314,8 @@ export const CollectionAccess = ({ collection }: { readonly collection: Collecti
 // A document's permissions, offered only to who may edit it (FR-A-12, AC-A-13-1).
 export const DocumentAccess = ({ document }: { readonly document: DocumentView }) => {
   const [open, setOpen] = useState(false)
-  if (!document.editable) return null
+  const local = useLocal()
+  if (!document.editable || local) return null
   return (
     <>
       <Button

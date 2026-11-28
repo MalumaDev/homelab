@@ -7,6 +7,7 @@ import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/rea
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Link, type Key } from 'react-aria-components'
+import { useLocal } from './capabilities.ts'
 import { NewCollectionButton } from './new-collection-dialog.tsx'
 import { Archive, Trash2 } from 'lucide-react'
 import { api } from '../api/client.ts'
@@ -251,6 +252,7 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
       onDrop={onDrop}
     />
   )
+  const local = useLocal()
   const shared = t`Shared`
   const personal = t`Personal`
   const askedTitle = asking?.node.title ?? ''
@@ -258,14 +260,20 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
   return (
     <>
       <NewCollectionButton className="mt-1 flex w-full items-center gap-2 rounded-control px-2 min-h-(--side-row) text-[14px] text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent" />
+      {/* Alone in the desktop app, nothing is shared with anyone: one list (FR-G-23). */}
       <h2 className="px-2 pt-3 pb-1 text-[12px] font-semibold tracking-wide text-muted uppercase">
-        <Trans>Shared</Trans>
+        {local ? <Trans>Collections</Trans> : <Trans>Shared</Trans>}
       </h2>
-      {tree(kinds.shared, shared)}
-      <h2 className="px-2 pt-3 pb-1 text-[12px] font-semibold tracking-wide text-muted uppercase">
-        <Trans>Personal</Trans>
-      </h2>
-      {tree(kinds.personal, personal)}
+      {tree(kinds.shared, local ? t`Collections` : shared)}
+      {local ? null : (
+        <h2 className="px-2 pt-3 pb-1 text-[12px] font-semibold tracking-wide text-muted uppercase">
+          <Trans>Personal</Trans>
+        </h2>
+      )}
+      {/* Alone, a personal collection only if an agent made one: no second "nothing here". */}
+      {local && !(collections.data?.collections ?? []).some((each) => each.kind === kinds.personal)
+        ? null
+        : tree(kinds.personal, personal)}
       <ul className="mt-4 grid gap-0.5 border-t border-line pt-3 text-[14px]">
         <li>
           <Link

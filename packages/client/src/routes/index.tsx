@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { api } from '../api/client.ts'
 import { ErrorNotice } from '../ui/feedback.tsx'
 import { primary } from '../ui/styles.ts'
+import { useTeam } from '../shell/capabilities.ts'
 import { NewCollectionButton } from '../shell/new-collection-dialog.tsx'
 import { HomePage } from '../views/home.tsx'
 import { Invitations } from '../views/invitations.tsx'
@@ -16,7 +17,12 @@ const Home = () => {
   const me = useQuery({ queryKey: ['me'], queryFn: api.me })
   const collections = useQuery({ queryKey: ['collections'], queryFn: api.collections })
   const home = useQuery({ queryKey: ['home'], queryFn: api.home })
-  const invitations = useQuery({ queryKey: ['invitations'], queryFn: api.invitations })
+  // Invitations only where there is a team (FR-G-23).
+  const invitations = useQuery({
+    queryKey: ['invitations'],
+    queryFn: api.invitations,
+    enabled: useTeam(),
+  })
   // The device's time when the home was opened.
   const [now] = useState(() => new Date())
   const answer = useMutation({

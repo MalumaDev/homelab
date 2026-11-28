@@ -29,6 +29,7 @@ import { StatusNotice } from '../views/lifecycle.tsx'
 import { LockDialog, LockNotice } from '../views/lock.tsx'
 import { lockKey } from '../views/lock-data.ts'
 import { PublicLinkPanel } from '../views/sharing.tsx'
+import { useLocal } from './capabilities.ts'
 import { DocumentTags } from '../views/tags.tsx'
 import { pinKey } from '../views/home-data.ts'
 import { subscriptionKey } from '../views/notifications-data.ts'
@@ -139,11 +140,13 @@ export const DocumentActions = ({ document }: { readonly document: DocumentView 
         await queryClient.invalidateQueries({ queryKey })
     },
   })
+  // No public links alone in the desktop app (FR-G-23).
+  const local = useLocal()
   if (document.status !== statuses.active) return null
   const editing = document.editable
   return (
     <>
-      {editing ? (
+      {editing && !local ? (
         <Button
           onPress={() => {
             setLinkOpen(true)

@@ -45,6 +45,7 @@ describe('the api module', () => {
       'bind',
       'binding',
       'bindings',
+      'capabilities',
       'changeAccount',
       'changeBinding',
       'changePassword',

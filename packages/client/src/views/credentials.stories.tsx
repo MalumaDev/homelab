@@ -121,3 +121,13 @@ export const None: Story = {
     ).toBeVisible()
   },
 }
+
+export const InLocalMode: Story = {
+  name: 'AC-G-23-2 alone in the desktop app, a credential is not offered to share',
+  render: ({ onShare: _shared, ...args }) => <Credentials {...args} />,
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement)
+    await expect(page.getByRole('button', { name: 'Rename Deploy key' })).toBeVisible()
+    await expect(page.queryByRole('button', { name: /^Share / })).toBeNull()
+  },
+}

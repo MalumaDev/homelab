@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { api } from '../api/client.ts'
 import { useDirectory } from '../shell/access.tsx'
+import { useLocal } from '../shell/capabilities.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { Credentials } from '../views/credentials.tsx'
 import { credentialsKey } from '../views/credentials-data.ts'
@@ -12,6 +13,7 @@ const CredentialsRoute = () => {
   const queryClient = useQueryClient()
   const credentials = useQuery({ queryKey: credentialsKey, queryFn: api.credentials })
   const search = useDirectory(false)
+  const local = useLocal()
   const changed = async () => queryClient.invalidateQueries({ queryKey: credentialsKey })
   const add = useMutation({
     mutationFn: async (credential: NewCredential) => api.addCredential(credential),
@@ -45,9 +47,13 @@ const CredentialsRoute = () => {
         onRename={(id, name) => {
           rename.mutate({ id, name })
         }}
-        onShare={(id, sharing) => {
-          share.mutate({ id, sharing })
-        }}
+        {...(local
+          ? {}
+          : {
+              onShare: (id: string, sharing: CredentialSharing) => {
+                share.mutate({ id, sharing })
+              },
+            })}
         onDelete={(id) => {
           remove.mutate(id)
         }}

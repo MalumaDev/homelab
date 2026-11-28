@@ -6,6 +6,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { ApiError } from '../api/api.ts'
+import { useTeam } from '../shell/capabilities.ts'
 import { api } from '../api/client.ts'
 import { ErrorNotice } from '../ui/feedback.tsx'
 import { AuditPage, type ShownFilters } from '../views/audit.tsx'
@@ -38,10 +39,12 @@ const AuditRoute = () => {
     initialPageParam: undefined as number | undefined,
     getNextPageParam: (last) => last.next ?? undefined,
   })
+  const team = useTeam()
   const found = useQuery({
     queryKey: ['directory', query.trim()],
     queryFn: async () => api.directory(query.trim()),
-    enabled: query.trim() !== '',
+    // Alone in the desktop app, the audit's actor is always the one person (FR-G-23).
+    enabled: query.trim() !== '' && team,
   })
   const refused = pages.error instanceof ApiError && pages.error.status === 403
   if (pages.isError && !refused) return <ErrorNotice error={pages.error} />

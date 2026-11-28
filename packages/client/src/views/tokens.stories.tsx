@@ -131,3 +131,12 @@ export const None: Story = {
     await expect(within(canvasElement).getByText('You have no token yet.')).toBeVisible()
   },
 }
+
+export const InLocalMode: Story = {
+  name: 'AC-G-24-2 in the desktop app, agents on this computer reach its address only while the app is open',
+  args: { address: 'http://127.0.0.1:41780', local: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('http://127.0.0.1:41780')).toBeVisible()
+    await expect(canvas.getByText(/only while the app is open/)).toBeVisible()
+  },
+}
