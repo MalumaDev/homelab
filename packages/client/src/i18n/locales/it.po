@@ -399,6 +399,10 @@ msgstr "Agente"
 msgid "Agents on this computer reach it at <0>{address}</0>, only while the app is open."
 msgstr "Gli agenti su questo computer lo raggiungono a <0>{address}</0>, solo mentre l’app è aperta."
 
+#: src/views/connections.tsx
+msgid "Agents reach it at <0>{at}</0> while the app is open"
+msgstr "Gli agenti lo raggiungono a <0>{at}</0> mentre l’app è aperta"
+
 #: src/views/search.tsx
 msgid "All collections"
 msgstr "Tutte le collezioni"
@@ -668,6 +672,10 @@ msgstr "Festeggia"
 #: src/views/editor/float-bar.tsx
 msgid "Centre"
 msgstr "Al centro"
+
+#: src/views/connections.tsx
+msgid "Change port"
+msgstr "Cambia porta"
 
 #: src/shell/account-menu.tsx
 #: src/views/sign-in.tsx
@@ -2398,6 +2406,7 @@ msgid "Pinned"
 msgstr "Fissati"
 
 #: src/views/admin-git.tsx
+#: src/views/connections.tsx
 msgid "Port"
 msgstr "Porta"
 
@@ -3072,6 +3081,10 @@ msgstr "L’account viene disconnesso ovunque e al prossimo accesso dovrà scegl
 msgid "The account of {link} is paused after 10 wrong passwords"
 msgstr "L’account di {link} è in pausa dopo 10 password sbagliate"
 
+#: src/views/connections.tsx
+msgid "The app starts this computer's server again at the new port; agents use the new address from then on."
+msgstr "L’app riavvia il server di questo computer sulla nuova porta; da allora gli agenti usano il nuovo indirizzo."
+
 #: src/views/archive.tsx
 msgid "The archive was refused and nothing was imported: {reason}."
 msgstr "L’archivio è stato rifiutato e non è stato importato nulla: {reason}."
@@ -3107,6 +3120,10 @@ msgstr "Il logo in uso"
 #: src/views/comments.tsx
 msgid "The passage was removed; the comment stays on the document."
 msgstr "Il passaggio è stato tolto; il commento resta sul documento."
+
+#: src/views/connections.tsx
+msgid "The port agents use"
+msgstr "La porta usata dagli agenti"
 
 #: src/views/sharing.tsx
 msgid "The public links you may see. Revoking one stops it at once."

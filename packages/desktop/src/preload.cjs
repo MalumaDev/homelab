@@ -10,6 +10,8 @@ contextBridge.exposeInMainWorld('homelabDesktop', {
   remove: async (id) => ipcRenderer.invoke('connections:remove', id),
   open: async (id) => ipcRenderer.invoke('connections:open', id),
   targets: async (id) => ipcRenderer.invoke('connections:targets', id),
+  port: async () => ipcRenderer.invoke('connections:port'),
+  setPort: async (port) => ipcRenderer.invoke('connections:setPort', port),
   move: async (collectionId, connectionId, targetId) =>
     ipcRenderer.invoke('connections:move', collectionId, connectionId, targetId),
 })

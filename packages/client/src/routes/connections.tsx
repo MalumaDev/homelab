@@ -33,6 +33,13 @@ const ConnectionsRoute = () => {
     mutationFn: async (id: string) => bridge?.remove(id),
     onSuccess: changed,
   })
+  // The port agents use (FR-G-24): changing it opens this page again at the new address.
+  const port = useQuery({
+    queryKey: ['desktop-port'],
+    queryFn: async () => (bridge === undefined ? undefined : bridge.port()),
+    enabled: bridge !== undefined,
+  })
+  const setPort = useMutation({ mutationFn: async (chosen: number) => bridge?.setPort(chosen) })
   // A collection of this computer moved onto a server (FR-G-27).
   const collections = useQuery({
     queryKey: ['collections'],
@@ -83,7 +90,11 @@ const ConnectionsRoute = () => {
         onOpen={(id) => {
           void bridge.open(id)
         }}
-        {...(error === null ? {} : { error })}
+        {...(port.data === undefined ? {} : { port: port.data })}
+        onPort={(chosen) => {
+          setPort.mutate(chosen)
+        }}
+        {...((error ?? setPort.error) === null ? {} : { error: error ?? setPort.error })}
       />
       <div className="mx-auto max-w-3xl px-4 pb-4">
         <MoveCollection

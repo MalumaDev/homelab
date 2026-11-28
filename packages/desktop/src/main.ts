@@ -38,9 +38,23 @@ const packaged =
         HOMELAB_AGENTS_DIR: join(resources, 'agents'),
       }
 const preload = fileURLToPath(new URL('../src/preload.cjs', import.meta.url))
-// ponytail: a fixed port; the person's own setting (FR-G-24) is still to come, before the exit (step 9).
-const port = Number(process.env['HOMELAB_DESKTOP_PORT'] ?? '41780')
-const address = `http://127.0.0.1:${String(port)}`
+// The port agents reach this computer's server at while the app is open (FR-G-24): the person's setting, kept in
+// the app's folder; 41780 until they change it; the tests' own when they name one.
+const settings = () => join(app.getPath('userData'), 'settings.json')
+const savedPort = (): number => {
+  try {
+    const saved: unknown = Reflect.get(Object(JSON.parse(readFileSync(settings(), 'utf8'))), 'port')
+    return typeof saved === 'number' && Number.isInteger(saved) ? saved : 41780
+  } catch {
+    return 41780
+  }
+}
+let port = 41780
+let address = 'http://127.0.0.1:41780'
+const listenAt = (chosen: number) => {
+  port = chosen
+  address = `http://127.0.0.1:${String(chosen)}`
+}
 const local = 'local'
 
 let server: ChildProcess | undefined
@@ -342,16 +356,55 @@ handle('connections:move', async (collectionId, connectionId, targetId) => {
   return to
 })
 
+// The server started at the port set, the app ending if it stops by itself.
+const quitWithServer = () => {
+  server = undefined
+  app.quit()
+}
+const serve = async (): Promise<void> => {
+  server = startServer()
+  server.once('exit', quitWithServer)
+  await ready()
+}
+// The server stopped in order: the channel let go, its exit waited for, ten seconds at most.
+const stopServer = async (): Promise<void> => {
+  const running = server
+  if (running === undefined) return
+  running.removeListener('exit', quitWithServer)
+  await new Promise<void>((resolve) => {
+    running.once('exit', () => {
+      resolve()
+    })
+    setTimeout(() => {
+      running.kill()
+    }, 10_000).unref()
+    running.disconnect()
+  })
+  server = undefined
+}
+
+handle('connections:port', () => port)
+// Another port: the server started again there, and this computer's windows opened again at it.
+handle('connections:setPort', async (chosen) => {
+  if (typeof chosen !== 'number' || !Number.isInteger(chosen) || chosen < 1024 || chosen > 65_535)
+    throw new Error('a port from 1024 to 65535')
+  if (chosen === port) return
+  await stopServer()
+  listenAt(chosen)
+  writeFileSync(settings(), JSON.stringify({ port: chosen }, null, 2))
+  await serve()
+  setImmediate(() => {
+    void windows.get(local)?.loadURL(address)
+    void manager?.loadURL(`${address}/connections`)
+  })
+})
+
 const start = async (): Promise<void> => {
   connections = load()
   sweep()
   menu()
-  server = startServer()
-  server.once('exit', () => {
-    server = undefined
-    app.quit()
-  })
-  await ready()
+  listenAt(Number(process.env['HOMELAB_DESKTOP_PORT'] ?? savedPort()))
+  await serve()
   await session.fromPartition(`persist:${local}`).cookies.set({
     url: address,
     name: 'homelab_desktop',
