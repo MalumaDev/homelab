@@ -1,6 +1,6 @@
 import { execSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync } from 'node:fs'
-import { request } from 'node:http'
+import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs'
+import { createServer, request } from 'node:http'
 import { createRequire } from 'node:module'
 import { networkInterfaces, tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -87,4 +87,86 @@ describe('the desktop app', () => {
     )
     expect(keeping).toEqual([])
   }, 90_000)
+
+  test('AC-G-26-1 a server added, opened in a window of its own with its own stored data, switched to from the menu, renamed, and removed with all the app kept for it; its pages get no bridge', async () => {
+    // A stand-in for a team's server: it signs the window in with a cookie of its own.
+    const remote = createServer((_asked, answer) => {
+      answer.writeHead(200, {
+        'content-type': 'text/html',
+        'set-cookie': 'remote_session=signed-in; Path=/; HttpOnly',
+      })
+      answer.end('<!doctype html><title>Team server</title><p>Team server</p>')
+    })
+    await new Promise<void>((resolve) => {
+      remote.listen(41792, '127.0.0.1', resolve)
+    })
+    const remoteUrl = 'http://127.0.0.1:41792'
+    const profile = mkdtempSync(join(tmpdir(), 'homelab-desktop-'))
+    const app = await electron.launch({
+      executablePath: executable,
+      // In English whatever the computer speaks: its pages follow the computer's language.
+      args: [folder, `--user-data-dir=${profile}`, '--lang=en-US'],
+      env: { ...process.env, HOMELAB_NODE: process.execPath, HOMELAB_DESKTOP_PORT: '41791' },
+    })
+    const local = await app.firstWindow()
+    await local.getByRole('button', { name: /^Notifications/ }).waitFor({ timeout: 30_000 })
+    const cookies = async (partition: string) =>
+      app.evaluate(
+        async ({ session }, name) =>
+          (await session.fromPartition(name).cookies.get({})).map((cookie) => cookie.name),
+        partition,
+      )
+    const click = async (id: string) =>
+      app.evaluate(({ Menu }, item) => {
+        Menu.getApplicationMenu()?.getMenuItemById(item)?.click()
+      }, id)
+
+    const managing = app.waitForEvent('window')
+    await click('manage')
+    const manage = await managing
+    await manage.getByRole('heading', { name: 'Connections' }).waitFor()
+    await manage.getByLabel('Name').fill('Team')
+    await manage.getByLabel('Address').fill(remoteUrl)
+    await manage.getByRole('button', { name: 'Add' }).click()
+    await manage.getByRole('button', { name: 'Open Team' }).waitFor()
+    const stored: unknown = JSON.parse(readFileSync(join(profile, 'connections.json'), 'utf8'))
+    expect(stored).toMatchObject([{ name: 'Team', url: remoteUrl }])
+    const id = String(Reflect.get(Array.isArray(stored) ? Object(stored[0]) : {}, 'id'))
+
+    const opening = app.waitForEvent('window')
+    await manage.getByRole('button', { name: 'Open Team' }).click()
+    const team = await opening
+    await team.getByText('Team server').waitFor()
+    expect(await team.evaluate(() => 'homelabDesktop' in window)).toBe(false)
+    expect(await local.evaluate(() => 'homelabDesktop' in window)).toBe(false)
+    expect(await cookies(`persist:${id}`)).toEqual(['remote_session'])
+    expect(await cookies('persist:local')).not.toContain('remote_session')
+
+    // Switched from the menu: the window already open comes forward, not another.
+    await click('open-local')
+    await click(`open-${id}`)
+    expect(app.windows()).toHaveLength(3)
+
+    await manage.getByRole('button', { name: 'Rename Team' }).click()
+    const name = manage.getByRole('dialog').getByRole('textbox', { name: 'Name' })
+    await name.fill('Team handbook')
+    await manage.getByRole('dialog').getByRole('button', { name: 'Rename' }).click()
+    await manage.getByRole('button', { name: 'Remove Team handbook' }).click()
+    await manage.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
+    await manage.getByRole('button', { name: 'Open Team handbook' }).waitFor({ state: 'detached' })
+    expect(JSON.parse(readFileSync(join(profile, 'connections.json'), 'utf8'))).toEqual([])
+    expect(await cookies(`persist:${id}`)).toEqual([])
+    expect(app.windows()).toHaveLength(2)
+    await app.close()
+    // Its folder, held by the session until the app ends, is gone by the next start at the latest.
+    const again = await electron.launch({
+      executablePath: executable,
+      args: [folder, `--user-data-dir=${profile}`, '--lang=en-US'],
+      env: { ...process.env, HOMELAB_NODE: process.execPath, HOMELAB_DESKTOP_PORT: '41791' },
+    })
+    await (await again.firstWindow()).waitForURL(`http://127.0.0.1:41791/**`, { timeout: 30_000 })
+    await again.close()
+    expect(existsSync(join(profile, 'Partitions', id))).toBe(false)
+    remote.close()
+  }, 120_000)
 })

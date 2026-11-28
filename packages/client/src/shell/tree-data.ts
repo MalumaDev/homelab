@@ -58,9 +58,10 @@ export const dragType = 'text/plain'
 export const moveOnly: DropOperation[] = ['move']
 export const dropOperation = (allowed: boolean): DropOperation => (allowed ? 'move' : 'cancel')
 
-// A share link's page, shown without the shell (FR-A-16).
+// A share link's page, shown without the shell (FR-A-16); the desktop app's connections too (FR-G-26).
 export const isPublicPage = (pathname: string): boolean =>
-  pathname.startsWith('/s/') || ['/signed-out', '/sign-in', '/setup'].includes(pathname)
+  pathname.startsWith('/s/') ||
+  ['/signed-out', '/sign-in', '/setup', '/connections'].includes(pathname)
 
 // What an archived, trashed, restored or deleted document changes on the screens: itself, the tree's
 // lists, the archive and the trash (FR-B-07).

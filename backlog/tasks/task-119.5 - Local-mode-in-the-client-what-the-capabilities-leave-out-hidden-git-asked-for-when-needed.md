@@ -3,10 +3,10 @@ id: TASK-119.5
 title: >-
   Local mode in the client: what the capabilities leave out hidden, git asked
   for when needed
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-27 14:37'
-updated_date: '2026-11-28 07:38'
+updated_date: '2026-11-28 07:57'
 labels: []
 dependencies: []
 parent_task_id: TASK-119
