@@ -219,6 +219,10 @@ msgstr "c’è già un documento con quel nome"
 msgid "A drawing (SVG) cannot be a cover; choose a photo or picture."
 msgstr "Un disegno (SVG) non può essere una copertina; scegli una foto o un'immagine."
 
+#: src/views/new-collection.tsx
+msgid "A git collection needs git, and this computer has none. Install it from <0>git-scm.com</0>, then create the collection again."
+msgstr "Una collezione git ha bisogno di git, e questo computer non ce l’ha. Installalo da <0>git-scm.com</0>, poi crea di nuovo la collezione."
+
 #: src/views/about.tsx
 msgid "A knowledge base for your team: nested documents, shared by group, with their history."
 msgstr "Una base di conoscenza per il tuo team: documenti annidati, condivisi per gruppo, con la loro storia."
@@ -373,6 +377,10 @@ msgstr "Amministratore"
 #: src/views/audit.tsx
 msgid "Agent"
 msgstr "Agente"
+
+#: src/views/tokens.tsx
+msgid "Agents on this computer reach it at <0>{address}</0>, only while the app is open."
+msgstr "Gli agenti su questo computer lo raggiungono a <0>{address}</0>, solo mentre l’app è aperta."
 
 #: src/views/search.tsx
 msgid "All collections"
@@ -787,6 +795,7 @@ msgstr "Admin della collezione"
 
 #: src/routes/__root.tsx
 #: src/shell/account-menu.tsx
+#: src/shell/sidebar.tsx
 #: src/views/admin-collections.tsx
 msgid "Collections"
 msgstr "Collezioni"
@@ -2970,6 +2979,10 @@ msgstr "Il primo amministratore"
 #: src/views/archive.tsx
 msgid "the folder it is in matches no document"
 msgstr "la cartella in cui si trova non corrisponde a nessun documento"
+
+#: src/views/new-collection.tsx
+msgid "The git on this computer is too old: it has known flaws. Update it from <0>git-scm.com</0>, then create the collection again."
+msgstr "Il git di questo computer è troppo vecchio: ha difetti noti. Aggiornalo da <0>git-scm.com</0>, poi crea di nuovo la collezione."
 
 #: src/views/admin-appearance.tsx
 msgid "The logo in use"

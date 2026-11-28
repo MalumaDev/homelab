@@ -55,6 +55,9 @@ interface AccountMenuProps {
   // Whether making a personal collection shared waits for an administrator (FR-B-21): administrators only.
   readonly sharingApproval?: boolean
   readonly onSharingApproval?: (on: boolean) => void
+  // The desktop app's local mode: no public links, members, groups, personal collections of others, requests or
+  // signing out, for one person alone (FR-G-23).
+  readonly local?: boolean
 }
 
 const Toggle = ({
@@ -95,6 +98,7 @@ export const AccountMenu = ({
   onEmoji,
   sharingApproval = true,
   onSharingApproval,
+  local = false,
 }: AccountMenuProps) => {
   const { t } = useLingui()
   const themeLabelId = useId()
@@ -204,22 +208,24 @@ export const AccountMenu = ({
                     <Trans>Emoji icons for everyone</Trans>
                   </Toggle>
                 ) : null}
-                {me.isAdmin && onSharingApproval !== undefined ? (
+                {me.isAdmin && onSharingApproval !== undefined && !local ? (
                   <Toggle isSelected={sharingApproval} onChange={onSharingApproval}>
                     <Trans>Approve before a personal collection is made shared</Trans>
                   </Toggle>
                 ) : null}
               </div>
               <div className="grid gap-2 border-t border-line px-3 py-2">
-                <Link
-                  // Chosen, the menu closes: open, it would cover the page it leads to.
-                  onPress={close}
-                  href="/links"
-                  className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
-                >
-                  <Globe size={16} aria-hidden />
-                  <Trans>Your public links</Trans>
-                </Link>
+                {local ? null : (
+                  <Link
+                    // Chosen, the menu closes: open, it would cover the page it leads to.
+                    onPress={close}
+                    href="/links"
+                    className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <Globe size={16} aria-hidden />
+                    <Trans>Your public links</Trans>
+                  </Link>
+                )}
                 <Link
                   onPress={close}
                   href="/credentials"
@@ -246,7 +252,7 @@ export const AccountMenu = ({
                     <Trans>Change your password</Trans>
                   </Link>
                 ) : null}
-                {me.isAdmin ? (
+                {me.isAdmin && !local ? (
                   <Link
                     onPress={close}
                     href="/admin/members"
@@ -266,7 +272,7 @@ export const AccountMenu = ({
                     <Trans>Collections</Trans>
                   </Link>
                 ) : null}
-                {me.isAdmin ? (
+                {me.isAdmin && !local ? (
                   <Link
                     onPress={close}
                     href="/admin/personal"
@@ -306,7 +312,7 @@ export const AccountMenu = ({
                     <Trans>Audit</Trans>
                   </Link>
                 ) : null}
-                {me.isAdmin ? (
+                {me.isAdmin && !local ? (
                   <Link
                     onPress={close}
                     href="/admin/requests"
@@ -324,12 +330,14 @@ export const AccountMenu = ({
                   <Info size={16} aria-hidden />
                   <Trans>About</Trans>
                 </Link>
-                <Button
-                  onPress={onSignOut}
-                  className="min-h-9 w-full rounded-control border border-control bg-transparent text-sm font-medium text-ink hover:bg-sunken"
-                >
-                  <Trans>Sign out</Trans>
-                </Button>
+                {local ? null : (
+                  <Button
+                    onPress={onSignOut}
+                    className="min-h-9 w-full rounded-control border border-control bg-transparent text-sm font-medium text-ink hover:bg-sunken"
+                  >
+                    <Trans>Sign out</Trans>
+                  </Button>
+                )}
               </div>
             </>
           )}

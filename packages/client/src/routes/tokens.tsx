@@ -2,6 +2,7 @@
 import type { NewToken } from '@homelab/contract/tokens'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
+import { useLocal } from '../shell/capabilities.ts'
 import { api } from '../api/client.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { Tokens } from '../views/tokens.tsx'
@@ -10,6 +11,7 @@ import { tokensKey } from '../views/tokens-data.ts'
 const TokensRoute = () => {
   const queryClient = useQueryClient()
   const tokens = useQuery({ queryKey: tokensKey, queryFn: api.tokens })
+  const local = useLocal()
   const changed = async () => queryClient.invalidateQueries({ queryKey: tokensKey })
   const make = useMutation({
     mutationFn: async (token: NewToken) => api.makeToken(token),
@@ -28,6 +30,7 @@ const TokensRoute = () => {
         tokens={tokens.data.tokens}
         made={make.data}
         address={window.location.origin}
+        local={local}
         onMake={(token) => {
           make.mutate(token)
         }}

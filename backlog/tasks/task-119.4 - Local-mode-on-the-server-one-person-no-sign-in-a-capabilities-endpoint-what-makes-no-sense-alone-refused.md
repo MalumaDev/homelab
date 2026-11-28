@@ -3,10 +3,10 @@ id: TASK-119.4
 title: >-
   Local mode on the server: one person, no sign-in, a capabilities endpoint,
   what makes no sense alone refused
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-27 14:37'
-updated_date: '2026-11-27 21:39'
+updated_date: '2026-11-28 07:22'
 labels: []
 dependencies: []
 parent_task_id: TASK-119

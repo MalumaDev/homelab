@@ -1,5 +1,6 @@
 // Creating a collection: personal for anyone, shared for administrators, with its roles chosen at once
-// (FR-B-01, FR-B-16, FR-A-07).
+// (FR-B-01, FR-B-16, FR-A-07). Alone in the desktop app, a collection of one's own, a git one only with the
+// computer's git (FR-G-23, FR-G-25).
 import type { NewCollection as Created } from '@homelab/contract/content'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useState, type ReactNode } from 'react'
@@ -20,7 +21,12 @@ import { personKey, rights, subjectOf, type Person } from './access/people.ts'
 import {
   defaultKind,
   defaultStorage,
+  gitDownloads,
   gitStorage,
+  localKind,
+  missingGit,
+  usableGit,
+  type GitState,
   kindOf,
   storageOf,
   type Kind,
@@ -39,6 +45,10 @@ interface NewCollectionProps {
   readonly search?: Search
   readonly onCreate: (collection: Created) => void
   readonly error?: unknown
+  // The desktop app's local mode: no kind to choose and no one to give a role to.
+  readonly local?: boolean
+  // Whether the computer's git can be used for a git collection; usable when not said.
+  readonly git?: GitState
 }
 
 // One choice of a radio group, as the agreed prototype draws it.
@@ -56,9 +66,17 @@ const Choice = ({ value, children }: { readonly value: string; readonly children
   </RadioField>
 )
 
-export const NewCollection = ({ isAdmin, search, onCreate, error }: NewCollectionProps) => {
+export const NewCollection = ({
+  isAdmin,
+  search,
+  onCreate,
+  error,
+  local = false,
+  git = usableGit,
+}: NewCollectionProps) => {
   const { t } = useLingui()
-  const [kind, setKind] = useState<Kind>(defaultKind)
+  // Alone, a collection is the person's own and needs no kind: made as the kind git collections are (FR-G-23).
+  const [kind, setKind] = useState<Kind>(local ? localKind : defaultKind)
   // Chosen once, for a shared collection: a personal one binds its own repository in S9 (FR-B-01, FR-B-16).
   const [storage, setStorage] = useState<Storage>(defaultStorage)
   const [roles, setRoles] = useState<readonly Entry<'read' | 'edit' | 'admin'>[]>([])
@@ -89,7 +107,7 @@ export const NewCollection = ({ isAdmin, search, onCreate, error }: NewCollectio
         </Label>
         <Input />
       </TextField>
-      {isAdmin ? (
+      {isAdmin && !local ? (
         <RadioGroup
           value={kind}
           onChange={(value) => {
@@ -123,7 +141,27 @@ export const NewCollection = ({ isAdmin, search, onCreate, error }: NewCollectio
           <Choice value={gitStorage}>
             <Trans>Git repository</Trans>
           </Choice>
-          {storage === gitStorage ? (
+          {storage === gitStorage && git !== usableGit ? (
+            <p role="alert" className="m-0 text-[13px] text-danger">
+              {git === missingGit ? (
+                <Trans>
+                  A git collection needs git, and this computer has none. Install it from{' '}
+                  <a href={gitDownloads} target="_blank" rel="noreferrer" className="underline">
+                    git-scm.com
+                  </a>
+                  , then create the collection again.
+                </Trans>
+              ) : (
+                <Trans>
+                  The git on this computer is too old: it has known flaws. Update it from{' '}
+                  <a href={gitDownloads} target="_blank" rel="noreferrer" className="underline">
+                    git-scm.com
+                  </a>
+                  , then create the collection again.
+                </Trans>
+              )}
+            </p>
+          ) : storage === gitStorage ? (
             <Text slot="description" className="text-[13px] text-muted">
               <Trans>
                 Every document is a markdown file and every version is a commit, readable with git
@@ -133,7 +171,7 @@ export const NewCollection = ({ isAdmin, search, onCreate, error }: NewCollectio
           ) : null}
         </RadioGroup>
       )}
-      {kind !== defaultKind && search !== undefined ? (
+      {kind !== defaultKind && search !== undefined && !local ? (
         <fieldset className="grid gap-2">
           <legend className="text-[14px] font-semibold">
             <Trans>Who has access</Trans>

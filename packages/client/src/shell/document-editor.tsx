@@ -54,6 +54,7 @@ import {
   showPassages,
   type PassageEvents,
 } from '../views/editor/passages.ts'
+import { useLocal } from './capabilities.ts'
 import { cursorColour, useCollab } from './collab.ts'
 
 // Members and groups found by name for a mention (FR-C-01, FR-E-05), in the text and in a comment.
@@ -64,6 +65,9 @@ const findPeople = async (query: string): Promise<readonly Person[]> => {
     ...found.groups.map((name) => ({ id: groupMention(name), label: name })),
   ]
 }
+
+// No one else to mention alone in the desktop app (FR-G-23).
+const noPeople = async (): Promise<readonly Person[]> => Promise.resolve([])
 
 // Documents found by part of their title for a link by "@" (FR-F-13): only those the member may read.
 const findDocuments = async (query: string): Promise<readonly Person[]> =>
@@ -126,6 +130,7 @@ export const DocumentEditorContainer = ({
   // among their inputs.
   const user = useMemo(() => ({ name: me.name, color: cursorColour(me.id) }), [me.name, me.id])
   const collab = useCollab(documentId, user)
+  const people = useLocal() ? noPeople : findPeople
   const navigate = useNavigate()
   const linked = useMemo<LinkedDocuments>(
     () => ({
@@ -406,7 +411,7 @@ export const DocumentEditorContainer = ({
         <DocumentEditor
           document={collab.document}
           readOnly={collab.readOnly}
-          findPeople={findPeople}
+          findPeople={people}
           findDocuments={findDocuments}
           linked={linked}
           uploading={uploading}
@@ -480,7 +485,7 @@ export const DocumentEditorContainer = ({
             onClose={() => {
               setRail(undefined)
             }}
-            findPeople={findPeople}
+            findPeople={people}
           />
         )}
         {!resolving || open === undefined ? null : (

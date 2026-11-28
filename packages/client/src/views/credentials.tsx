@@ -55,7 +55,8 @@ export interface CredentialsProps {
   }
   readonly onAdd: (credential: NewCredential) => void
   readonly onRename: (id: string, name: string) => void
-  readonly onShare: (id: string, sharing: CredentialSharing) => void
+  // Absent alone in the desktop app, with no one to share with (FR-G-23).
+  readonly onShare?: (id: string, sharing: CredentialSharing) => void
   readonly onDelete: (id: string) => void
   // A message after a change, said politely.
   readonly said?: string | undefined
@@ -177,15 +178,17 @@ export const Credentials = ({
                   <td className={`${tableCell} whitespace-nowrap`}>
                     {credential.mine ? (
                       <div className="flex gap-2">
-                        <Button
-                          className={secondary}
-                          onPress={() => {
-                            setOpen({ kind: sharing, credential })
-                          }}
-                          aria-label={t`Share ${credential.name}`}
-                        >
-                          <Trans>Share</Trans>
-                        </Button>
+                        {onShare === undefined ? null : (
+                          <Button
+                            className={secondary}
+                            onPress={() => {
+                              setOpen({ kind: sharing, credential })
+                            }}
+                            aria-label={t`Share ${credential.name}`}
+                          >
+                            <Trans>Share</Trans>
+                          </Button>
+                        )}
                         <Button
                           className={secondary}
                           onPress={() => {
@@ -335,13 +338,13 @@ export const Credentials = ({
             onAdd={(person) => {
               const now = sharingOf(open.credential)
               if (person.kind === 'member')
-                onShare(open.credential.id, { ...now, members: [...now.members, person.id] })
+                onShare?.(open.credential.id, { ...now, members: [...now.members, person.id] })
               if (person.kind === 'group')
-                onShare(open.credential.id, { ...now, groups: [...now.groups, person.name] })
+                onShare?.(open.credential.id, { ...now, groups: [...now.groups, person.name] })
             }}
             onRemove={(person) => {
               const now = sharingOf(open.credential)
-              onShare(open.credential.id, {
+              onShare?.(open.credential.id, {
                 members: now.members.filter((id) => person.kind !== 'member' || id !== person.id),
                 groups: now.groups.filter(
                   (name) => person.kind !== 'group' || name !== person.name,

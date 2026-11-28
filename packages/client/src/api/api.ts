@@ -36,6 +36,7 @@ import type { ErrorResponse } from '@homelab/contract/errors'
 import type { NewToken, TokenList, TokenSummary } from '@homelab/contract/tokens'
 import type { DocumentShare, ShareLink, ShareList, SharedDocument } from '@homelab/contract/shares'
 import type {
+  Capabilities,
   Density,
   Directory,
   Language,
@@ -213,6 +214,8 @@ export const createApi = ({ release, fetcher = fetch, onStale }: ApiOptions) => 
   // Each endpoint names its path and its answer's type once, from the contract; no caller picks a type.
   return {
     me: async () => request<Me>('GET', '/api/me'),
+    // What this installation offers: local mode, the computer's git (FR-G-23, FR-G-25).
+    capabilities: async () => request<Capabilities>('GET', '/api/capabilities'),
     signOut: async () => request<undefined>('POST', '/auth/logout'),
     // Signing in with a local account, its first administrator, its password (FR-A-21 to FR-A-23).
     signInWays: async () => request<SignInWays>('GET', '/auth/ways'),

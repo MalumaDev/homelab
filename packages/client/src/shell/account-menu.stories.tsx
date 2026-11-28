@@ -157,3 +157,29 @@ export const LocalAccount: Story = {
     )
   },
 }
+
+export const InLocalMode: Story = {
+  name: 'AC-G-23-2 alone in the desktop app: no public links, members and groups, personal collections, requests or signing out',
+  args: {
+    me: { ...meta.args.me, isAdmin: true },
+    local: true,
+    sharingApproval: true,
+    onSharingApproval: fn<(on: boolean) => void>(),
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Ada Example/ }))
+    await expect(await screen.findByRole('link', { name: 'Your agent tokens' })).toBeVisible()
+    await expect(screen.getByRole('link', { name: 'Audit' })).toBeVisible()
+    for (const name of [
+      'Your public links',
+      'Members and groups',
+      'Personal collections',
+      'Requests',
+    ])
+      await expect(screen.queryByRole('link', { name })).toBeNull()
+    await expect(
+      screen.queryByRole('switch', { name: 'Approve before a personal collection is made shared' }),
+    ).toBeNull()
+    await expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull()
+  },
+}

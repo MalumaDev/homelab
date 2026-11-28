@@ -40,9 +40,19 @@ export interface TokensProps {
   readonly onMake: (token: NewToken) => void
   readonly onRevoke: (id: string) => void
   readonly onDismiss: () => void
+  // The desktop app's local mode: agents reach it only on this computer, while the app is open (FR-G-24).
+  readonly local?: boolean
 }
 
-export const Tokens = ({ tokens, made, address, onMake, onRevoke, onDismiss }: TokensProps) => {
+export const Tokens = ({
+  tokens,
+  made,
+  address,
+  onMake,
+  onRevoke,
+  onDismiss,
+  local = false,
+}: TokensProps) => {
   const { t, i18n } = useLingui()
   const [making, setMaking] = useState(false)
   const [access, setAccess] = useState<Access>(reads)
@@ -63,6 +73,14 @@ export const Tokens = ({ tokens, made, address, onMake, onRevoke, onDismiss }: T
             What it changes is shown as the agent, acting for you.
           </Trans>
         </p>
+        {local ? (
+          <p className="m-0 mt-1 text-muted">
+            <Trans>
+              Agents on this computer reach it at <span className="font-mono">{address}</span>, only
+              while the app is open.
+            </Trans>
+          </p>
+        ) : null}
       </div>
       {made === undefined ? null : (
         <div className="grid max-w-xl gap-3 rounded-panel border border-accent p-4">

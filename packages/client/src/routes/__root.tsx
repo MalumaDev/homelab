@@ -15,6 +15,7 @@ import { Notifications } from '../shell/notifications.tsx'
 import { settingsKey, useEmojiOn } from '../shell/icon-choice.ts'
 import { MenuButton, NavDrawer } from '../shell/nav-drawer.tsx'
 import { useNarrow } from '../shell/narrow.ts'
+import { useLocal } from '../shell/capabilities.ts'
 import { Sidebar } from '../shell/sidebar.tsx'
 import { PasswordChangeScreen } from '../shell/sign-in.tsx'
 import { currentItem, isPublicPage } from '../shell/tree-data.ts'
@@ -35,6 +36,7 @@ const signOut = () => {
 const Shell = ({ appearance }: { readonly appearance: Appearance | undefined }) => {
   const { t, i18n } = useLingui()
   const me = useQuery({ queryKey: ['me'], queryFn: api.me })
+  const local = useLocal()
   const queryClient = useQueryClient()
   const router = useRouter()
   const language = me.data?.language
@@ -157,10 +159,11 @@ const Shell = ({ appearance }: { readonly appearance: Appearance | undefined }) 
                   .setSettings({ sharingApproval: on })
                   .then(async () => queryClient.invalidateQueries({ queryKey: settingsKey }))
               }}
+              local={local}
             />
           )}
         </header>
-        {me.data?.isAdmin === true ? <EmergencyBanner isAdmin /> : null}
+        {me.data?.isAdmin === true && !local ? <EmergencyBanner isAdmin /> : null}
         <ReloadPrompt
           stale={stale}
           onReload={() => {

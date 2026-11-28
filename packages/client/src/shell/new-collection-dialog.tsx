@@ -7,6 +7,7 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from 'react-aria-components'
 import { api } from '../api/client.ts'
+import { gitRefused, useCapabilities } from './capabilities.ts'
 import { AccessDialog } from '../views/access/access-dialogs.tsx'
 import { NewCollection } from '../views/new-collection.tsx'
 import { useDirectory } from './access.tsx'
@@ -18,8 +19,13 @@ export const NewCollectionButton = ({ className }: { readonly className: string 
   const navigate = useNavigate()
   const me = useQuery({ queryKey: ['me'], queryFn: api.me })
   const search = useDirectory(true)
+  const capabilities = useCapabilities()
   const create = useMutation({
     mutationFn: api.createCollection,
+    // Refused for want of git: what the computer has now is said in the dialog (FR-G-25).
+    onError: async (error) => {
+      if (gitRefused(error)) await capabilities.refetch()
+    },
     onSuccess: async ({ id }) => {
       await queryClient.invalidateQueries({ queryKey: ['collections'] })
       setOpen(false)
@@ -31,6 +37,8 @@ export const NewCollectionButton = ({ className }: { readonly className: string 
       <Button
         onPress={() => {
           setOpen(true)
+          // Git may have been installed since it was last asked.
+          void capabilities.refetch()
         }}
         className={className}
       >
@@ -47,10 +55,12 @@ export const NewCollectionButton = ({ className }: { readonly className: string 
         <NewCollection
           isAdmin={me.data?.isAdmin === true}
           search={search}
+          local={capabilities.data?.local === true}
+          {...(capabilities.data === undefined ? {} : { git: capabilities.data.git })}
           onCreate={(collection) => {
             create.mutate(collection)
           }}
-          {...(create.isError ? { error: create.error } : {})}
+          {...(create.isError && !gitRefused(create.error) ? { error: create.error } : {})}
         />
       </AccessDialog>
     </>

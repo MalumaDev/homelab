@@ -113,4 +113,44 @@ describe('the new collection form', () => {
     ])
     expect(await accessibilityViolations()).toEqual([])
   })
+
+  test('AC-G-23-2 alone in the desktop app: no kind to choose and no one to give access to; made as git collections are', async () => {
+    const sent: unknown[] = []
+    const screen = await show(
+      <NewCollection
+        isAdmin
+        local
+        search={{ query: '', onQueryChange: () => undefined, found: [] }}
+        onCreate={(collection) => {
+          sent.push(collection)
+        }}
+      />,
+    )
+    await expect.element(screen.getByRole('radio', { name: 'Personal' })).not.toBeInTheDocument()
+    await expect.element(screen.getByText('Who has access')).not.toBeInTheDocument()
+    await userEvent.fill(screen.getByLabelText('Name'), 'Notes')
+    await userEvent.click(screen.getByRole('button', { name: 'Create collection' }))
+    expect(sent).toEqual([{ name: 'Notes', kind: 'shared' }])
+    expect(await accessibilityViolations()).toEqual([])
+  })
+
+  test('AC-G-25-1 a git collection with no git on the computer: told git is needed and where to get it', async () => {
+    const screen = await show(
+      <NewCollection isAdmin local git="missing" onCreate={() => undefined} />,
+    )
+    await userEvent.click(screen.getByText('Git repository'))
+    await expect.element(screen.getByText(/needs git, and this computer has none/)).toBeVisible()
+    await expect
+      .element(screen.getByRole('link', { name: 'git-scm.com' }))
+      .toHaveAttribute('href', 'https://git-scm.com/downloads')
+    expect(await accessibilityViolations()).toEqual([])
+  })
+
+  test('AC-G-25-1 a git collection with a git not fixed: told to update it', async () => {
+    const screen = await show(
+      <NewCollection isAdmin local git="outdated" onCreate={() => undefined} />,
+    )
+    await userEvent.click(screen.getByText('Git repository'))
+    await expect.element(screen.getByText(/too old: it has known flaws/)).toBeVisible()
+  })
 })
