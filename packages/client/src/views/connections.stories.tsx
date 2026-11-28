@@ -64,6 +64,21 @@ export const Removed: Story = {
   },
 }
 
+export const PortChanged: Story = {
+  name: 'AC-G-24-2 the address agents reach this computer at, and its port changed',
+  args: { port: 41780, onPort: fn<(port: number) => void>() },
+  play: async ({ args, canvas }) => {
+    await expect(canvas.getByText('http://127.0.0.1:41780')).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Change port' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    const port = dialog.getByRole('spinbutton', { name: 'Port' })
+    await userEvent.clear(port)
+    await userEvent.type(port, '41800')
+    await userEvent.click(dialog.getByRole('button', { name: 'Change port' }))
+    await expect(args.onPort).toHaveBeenCalledWith(41800)
+  },
+}
+
 export const InItalian: Story = {
   globals: { language: 'it' },
 }

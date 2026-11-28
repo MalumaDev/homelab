@@ -1,10 +1,10 @@
 ---
 id: TASK-119
 title: 'A desktop app that works without a server, and with several servers'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-26 10:15'
-updated_date: '2026-11-27 14:20'
+updated_date: '2026-11-28 15:05'
 labels: []
 dependencies: []
 ordinal: 272000
@@ -20,3 +20,9 @@ Asked by the owner 2026-11-26, after S8. A person alone downloads the app and us
 <!-- AC:BEGIN -->
 - [ ] #1 A plan for the desktop app, its decision and phases, approved by the owner
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-11-28: S12 closed (docs/plans/s12-desktop-app.md Done). Open after it: task-122, task-125, task-126, task-127, task-128, task-109.
+<!-- SECTION:NOTES:END -->

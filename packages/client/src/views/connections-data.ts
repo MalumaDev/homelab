@@ -22,6 +22,9 @@ export interface DesktopBridge {
   readonly remove: (id: string) => Promise<void>
   readonly open: (id: string) => Promise<void>
   readonly targets: (id: string) => Promise<MoveTargets>
+  // The port agents reach this computer at while the app is open, and changing it (FR-G-24).
+  readonly port: () => Promise<number>
+  readonly setPort: (port: number) => Promise<void>
   // The collection exported here, imported there, and archived here with a link: the address it went to.
   readonly move: (collectionId: string, connectionId: string, targetId: string) => Promise<string>
 }
@@ -29,7 +32,9 @@ export interface DesktopBridge {
 // This computer's local mode, always there, never renamed or removed.
 export const localConnection = 'local'
 
-export const connectionFields = { name: 'name', url: 'url' } as const
+export const connectionFields = { name: 'name', url: 'url', port: 'port' } as const
+export const portRange = { min: 1024, max: 65_535 } as const
+export const loopback = 'http://127.0.0.1:'
 export const connectionsKey = ['connections']
 export const addressHint = 'https://kb.example.org'
 

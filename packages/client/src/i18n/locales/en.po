@@ -399,6 +399,10 @@ msgstr "Agent"
 msgid "Agents on this computer reach it at <0>{address}</0>, only while the app is open."
 msgstr "Agents on this computer reach it at <0>{address}</0>, only while the app is open."
 
+#: src/views/connections.tsx
+msgid "Agents reach it at <0>{at}</0> while the app is open"
+msgstr "Agents reach it at <0>{at}</0> while the app is open"
+
 #: src/views/search.tsx
 msgid "All collections"
 msgstr "All collections"
@@ -668,6 +672,10 @@ msgstr "Celebrate"
 #: src/views/editor/float-bar.tsx
 msgid "Centre"
 msgstr "Centre"
+
+#: src/views/connections.tsx
+msgid "Change port"
+msgstr "Change port"
 
 #: src/shell/account-menu.tsx
 #: src/views/sign-in.tsx
@@ -2398,6 +2406,7 @@ msgid "Pinned"
 msgstr "Pinned"
 
 #: src/views/admin-git.tsx
+#: src/views/connections.tsx
 msgid "Port"
 msgstr "Port"
 
@@ -3072,6 +3081,10 @@ msgstr "The account is signed out everywhere, and asked to choose its own passwo
 msgid "The account of {link} is paused after 10 wrong passwords"
 msgstr "The account of {link} is paused after 10 wrong passwords"
 
+#: src/views/connections.tsx
+msgid "The app starts this computer's server again at the new port; agents use the new address from then on."
+msgstr "The app starts this computer's server again at the new port; agents use the new address from then on."
+
 #: src/views/archive.tsx
 msgid "The archive was refused and nothing was imported: {reason}."
 msgstr "The archive was refused and nothing was imported: {reason}."
@@ -3107,6 +3120,10 @@ msgstr "The logo in use"
 #: src/views/comments.tsx
 msgid "The passage was removed; the comment stays on the document."
 msgstr "The passage was removed; the comment stays on the document."
+
+#: src/views/connections.tsx
+msgid "The port agents use"
+msgstr "The port agents use"
 
 #: src/views/sharing.tsx
 msgid "The public links you may see. Revoking one stops it at once."
