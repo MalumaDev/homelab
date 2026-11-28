@@ -55,7 +55,7 @@ import { registerExportHtml } from './content/export-html.ts'
 import { registerTemplates } from './content/templates.ts'
 import { registerBindings } from './git/bindings.ts'
 import { registerCredentials } from './git/credentials.ts'
-import { gitStore } from './git/git-store.ts'
+import { gitState as computersGit, gitStore, type GitState } from './git/git-store.ts'
 import { registerTreeRecorder } from './git/tree-recorder.ts'
 import { credentialsKey } from './git/sealed.ts'
 import { registerSshHosts } from './git/ssh-hosts.ts'
@@ -63,6 +63,7 @@ import { scanHost, type Scan } from './git/ssh.ts'
 import websocket from '@fastify/websocket'
 import { registerTree } from './content/tree.ts'
 import { authenticator, memberOf, registerIdentity } from './identity/identity.ts'
+import { registerDesktop } from './identity/desktop.ts'
 import { registerTokens } from './identity/tokens.ts'
 import { registerAgents } from './agents/agents.ts'
 import { registerCli } from './agents/cli.ts'
@@ -80,6 +81,8 @@ interface AppOptions {
   readonly channels?: readonly Channel[]
   // How an SSH host's keys are read (FR-G-05): `ssh-keyscan` in the product; tests give a host's keys.
   readonly scanSsh?: Scan
+  // Whether the computer's git can be used (FR-G-25): asked of it in the product; tests say.
+  readonly gitState?: () => GitState | Promise<GitState>
 }
 
 const codes: Readonly<Record<number, string>> = {
@@ -173,6 +176,7 @@ export const buildApp = async ({
   now = () => new Date(),
   channels = [],
   scanSsh = scanHost,
+  gitState = computersGit,
 }: AppOptions) => {
   const app = Fastify({
     logger: {
@@ -258,15 +262,21 @@ export const buildApp = async ({
   await app.register(rateLimit, { global: false })
 
   // In the desktop app, a request that does not name the local address is refused: a page elsewhere reaching it by
-  // another name (DNS rebinding) never gets an answer (FR-G-24, decision-31).
+  // another name (DNS rebinding) never gets an answer; nor does one from a page of another origin, a read included
+  // (FR-G-24, decision-31).
   if (config.desktop)
     app.addHook('onRequest', (request, _reply, done) => {
+      const origin = request.headers.origin
       done(
-        request.headers.host === config.publicUrl.host
-          ? undefined
-          : httpError(403, 'request for another host refused'),
+        request.headers.host !== config.publicUrl.host
+          ? httpError(403, 'request for another host refused')
+          : origin !== undefined && origin !== config.publicUrl.origin
+            ? httpError(403, 'request from another origin refused')
+            : undefined,
       )
     })
+  // Local mode: one person, what only a team needs refused, what the installation offers told (FR-G-23).
+  registerDesktop(app, config, db, authenticator(db, config, now), gitState, now)
 
   // Cross-site request forgery: a state-changing request from another site is refused, by Fetch
   // Metadata or, where a browser sends none, by Origin (NFR-011, decision-5 point 3). A request with
@@ -419,7 +429,7 @@ export const buildApp = async ({
     notifier.versioned,
   )
   const viewed = registerHome(app, db, authenticator(db, config, now), now)
-  registerContent(app, db, authenticator(db, config, now), now, live, git, viewed)
+  registerContent(app, db, authenticator(db, config, now), now, live, git, viewed, gitState)
   registerTree(app, db, authenticator(db, config, now), now, live)
   registerTemplates(app, db, authenticator(db, config, now), now)
   registerLifecycle(app, db, authenticator(db, config, now), now)

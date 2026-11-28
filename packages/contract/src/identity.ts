@@ -61,6 +61,14 @@ export const passwordChange = z.object({ current: z.string().max(512), password:
 export const signInWays = z.object({ provider: z.boolean(), password: z.boolean() })
 export type SignInWays = z.infer<typeof signInWays>
 
+// What this installation offers the interface (FR-G-23, FR-G-25): local mode, and whether the computer's git can be
+// used for git collections.
+export const capabilities = z.object({
+  local: z.boolean(),
+  git: z.enum(['usable', 'missing', 'outdated']),
+})
+export type Capabilities = z.infer<typeof capabilities>
+
 // Whether the first administrator is still to be made, and how (FR-A-23).
 export const setupNeeded = z.object({ needed: z.boolean() })
 export const firstAdministrator = z.object({

@@ -125,6 +125,16 @@ const named = (person: Person): string => `${line(person.name)} <${line(person.e
 // The git on this host, checked at start (decision-25 point 1).
 export const gitVersion = async (): Promise<string> => run(['--version'], process.env)
 
+// Whether the computer's git may be used (FR-G-25): absent, older than the release that fixes the flaws published on
+// 2026-11-10, or usable.
+// ponytail: the version alone; the list of distributions' fixed releases comes with task-109.
+export type GitState = 'usable' | 'missing' | 'outdated'
+export const gitState = async (): Promise<GitState> => {
+  const version = await gitVersion().catch(() => undefined)
+  if (version === undefined) return 'missing'
+  return gitIsRecentEnough(version) ? 'usable' : 'outdated'
+}
+
 export type GitStore = ReturnType<typeof gitStore>
 
 export const gitStore = ({

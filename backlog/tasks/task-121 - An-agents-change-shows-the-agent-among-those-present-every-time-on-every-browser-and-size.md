@@ -3,10 +3,10 @@ id: TASK-121
 title: >-
   An agent's change shows the agent among those present every time, on every
   browser and size
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-27 13:54'
-updated_date: '2026-11-27 19:05'
+updated_date: '2026-11-27 21:32'
 labels:
   - bug
 dependencies: []
