@@ -3,10 +3,10 @@ id: TASK-123
 title: >-
   The New collection dialog draws its name field and its button with the app's
   styles
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-28 07:38'
-updated_date: '2026-11-28 16:33'
+updated_date: '2026-11-28 16:49'
 labels:
   - bug
 dependencies: []
