@@ -92,6 +92,7 @@ export const registerContent = (
                   role: roleOf(member, place),
                   icon: iconOf(row.icon),
                   archived: row.archived_at !== null,
+                  movedTo: row.moved_to,
                 },
               ]
         }),
@@ -186,6 +187,7 @@ export const registerContent = (
         role: kind === 'personal' ? 'owner' : 'admin',
         icon: null,
         archived: false,
+        movedTo: null,
       })
     },
   )

@@ -24,6 +24,13 @@ export const collection = z.object({
   icon: icon.nullable(),
   // Archived by an administrator (FR-B-17): read-only, on the Archive page, in no sidebar.
   archived: z.boolean(),
+  // Made in the desktop app's local mode and moved onto a server: its address there (FR-G-27).
+  movedTo: z.string().nullable(),
+})
+
+// A local collection moved onto a server, at this address there (FR-G-27).
+export const collectionMove = z.object({
+  to: z.url({ protocol: /^https?$/ }).max(2000),
 })
 
 // Who a role or a permission names (FR-A-07, FR-A-08).

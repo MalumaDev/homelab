@@ -101,15 +101,32 @@ export const StatusNotice = ({ status, own, editable, onRestore, onDelete }: Sta
 }
 
 // A personal collection an administrator archived (FR-B-17): read only, by everyone, until restored.
-export const ArchivedCollectionNotice = () => (
+// Archived by an administrator, or moved from the desktop app onto a server, with where it went (FR-B-17, FR-G-27).
+export const ArchivedCollectionNotice = ({
+  movedTo = null,
+}: {
+  readonly movedTo?: string | null
+}) => (
   <div className="my-3 flex gap-3 rounded-panel border border-line bg-sunken p-3 text-[14px]">
     <Archive size={18} aria-hidden className="mt-0.5 shrink-0 text-muted" />
-    <p className="m-0">
-      <Trans>
-        An administrator archived this collection: everyone reads it, no one changes it, and its
-        links do not open, until an administrator restores it.
-      </Trans>
-    </p>
+    {movedTo === null ? (
+      <p className="m-0">
+        <Trans>
+          An administrator archived this collection: everyone reads it, no one changes it, and its
+          links do not open, until an administrator restores it.
+        </Trans>
+      </p>
+    ) : (
+      <p className="m-0">
+        <Trans>
+          This collection was moved onto a server: here it is read-only. It goes on{' '}
+          <a href={movedTo} target="_blank" rel="noreferrer" className="font-semibold underline">
+            where it went
+          </a>
+          .
+        </Trans>
+      </p>
+    )}
   </div>
 )
 
@@ -117,7 +134,11 @@ interface StatusListProps {
   readonly status: 'archived' | 'trashed'
   readonly documents: readonly Readonly<Listed['documents'][number]>[]
   // Personal collections an administrator archived, read-only until restored (FR-B-17).
-  readonly collections?: readonly { readonly id: string; readonly name: string }[]
+  readonly collections?: readonly {
+    readonly id: string
+    readonly name: string
+    readonly movedTo?: string | null
+  }[]
 }
 
 // The archived or trashed documents a member may read, each the one moved there (FR-B-07).
@@ -154,6 +175,11 @@ export const StatusList = ({ status, documents, collections = [] }: StatusListPr
                 >
                   <EmojiText text={collection.name} />
                 </Link>
+                {collection.movedTo == null ? null : (
+                  <span className="ml-2 text-[13px] text-muted">
+                    <Trans>moved onto a server</Trans>
+                  </span>
+                )}
               </li>
             ))}
           </ul>

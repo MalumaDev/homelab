@@ -88,7 +88,9 @@ const CollectionPage = () => {
       {documents.isPending || description.isPending ? <Loading /> : null}
       {documents.isError ? <ErrorNotice error={documents.error} /> : null}
       {describe.isError ? <ErrorNotice error={describe.error} /> : null}
-      {collection?.archived === true ? <ArchivedCollectionNotice /> : null}
+      {collection?.archived === true ? (
+        <ArchivedCollectionNotice movedTo={collection.movedTo} />
+      ) : null}
       {/* Drawn once the description is known too: arriving later, it pushed down what is below, and a press
           begun on the import button ended elsewhere (task-106). */}
       {documents.data === undefined || description.isPending ? null : (

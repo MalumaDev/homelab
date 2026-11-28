@@ -3,12 +3,16 @@
 // refused; what this installation offers told to the interface.
 import { randomUUID } from 'node:crypto'
 import { userInfo } from 'node:os'
+import { collectionMove } from '@homelab/contract/content'
 import { capabilities } from '@homelab/contract/identity'
 import { errorResponse } from '@homelab/contract/errors'
 import type { FastifyRequest } from 'fastify'
 import type { Kysely } from 'kysely'
+import { z } from 'zod'
+import { collectionOf } from '../access/places.ts'
+import { collectionRights } from '../access/rights.ts'
 import { httpError, type App } from '../app.ts'
-import { withAudit } from '../audit/audit.ts'
+import { actorOf, withAudit } from '../audit/audit.ts'
 import type { Config } from '../config/config.ts'
 import type { GitState } from '../git/git-store.ts'
 import type { DB } from '../storage/database-types.ts'
@@ -83,6 +87,50 @@ export const registerDesktop = (
   app.addHook('onRequest', (request, _reply, done) => {
     done(forATeam.test(request.routeOptions.url ?? '') ? notHere() : undefined)
   })
+
+  // A local collection moved onto a server, which the app has just imported there (FR-G-27): archived here, so
+  // read-only, with the address it went to; once only.
+  app.put(
+    '/api/collections/:id/moved',
+    {
+      schema: {
+        params: z.object({ id: z.string() }),
+        body: collectionMove,
+        response: { 204: z.null(), default: errorResponse },
+      },
+    },
+    async (request, reply) => {
+      const member = await authenticate(request)
+      const place = await collectionOf(db, request.params.id)
+      const rights = place === undefined ? undefined : collectionRights(member, place)
+      if (place === undefined || rights?.read !== true) throw httpError(404, 'no such collection')
+      const row = await db
+        .selectFrom('collections')
+        .select(['moved_to', 'archived_at'])
+        .where('id', '=', request.params.id)
+        .executeTakeFirstOrThrow()
+      if (row.moved_to !== null || row.archived_at !== null)
+        throw httpError(409, 'the collection was moved or archived already')
+      if (!rights.administer) throw httpError(403, 'only who administers a collection moves it')
+      await withAudit(
+        db,
+        async (trx) =>
+          trx
+            .updateTable('collections')
+            .set({ archived_at: now().toISOString(), moved_to: request.body.to })
+            .where('id', '=', request.params.id)
+            .execute(),
+        () => ({
+          actor: actorOf(member),
+          action: 'collection.move',
+          target: { kind: 'collection', id: request.params.id },
+          outcome: 'done',
+        }),
+        now,
+      )
+      return reply.code(204).send(null)
+    },
+  )
   // A shared collection's roles name others.
   app.addHook('preHandler', (request, _reply, done) => {
     const roles: unknown =

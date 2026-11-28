@@ -272,6 +272,60 @@ handle('connections:remove', async (id) => {
 })
 handle('connections:open', async (id) => open(String(id)))
 
+// A collection of this computer moved onto a server (FR-G-27), done here with each side's own session: the server's
+// collections where the person may create documents, or that they must sign in there first.
+const connectionOf = (id: unknown): Connection => {
+  const found = connections.find((each) => each.id === id)
+  if (found === undefined) throw new Error('no such connection')
+  return found
+}
+const refusal = async (answer: Response, what: string) =>
+  new Error(`${what}: ${String(answer.status)} ${await answer.text().catch(() => '')}`)
+handle('connections:targets', async (id) => {
+  const connection = connectionOf(id)
+  const answer = await session
+    .fromPartition(`persist:${connection.id}`)
+    .fetch(`${connection.url}/api/collections`)
+  if (answer.status === 401) return { signIn: true }
+  if (!answer.ok) throw await refusal(answer, 'the server did not list its collections')
+  const listed: unknown = await answer.json()
+  const all: unknown = field(listed, 'collections')
+  return {
+    collections: (Array.isArray(all) ? all : []).flatMap((each: unknown) =>
+      field(each, 'archived') === false &&
+      ['owner', 'admin', 'writer'].includes(String(field(each, 'role')))
+        ? [{ id: String(field(each, 'id')), name: String(field(each, 'name')) }]
+        : [],
+    ),
+  }
+})
+// Exported here, imported there, then archived here with the address it went to: nothing changes here until the
+// server took it.
+handle('connections:move', async (collectionId, connectionId, targetId) => {
+  const connection = connectionOf(connectionId)
+  const here = session.fromPartition(`persist:${local}`)
+  const collection = encodeURIComponent(String(collectionId))
+  const target = encodeURIComponent(String(targetId))
+  const exported = await here.fetch(`${address}/api/collections/${collection}/export`)
+  if (!exported.ok) throw await refusal(exported, 'the collection was not exported')
+  const imported = await session
+    .fromPartition(`persist:${connection.id}`)
+    .fetch(`${connection.url}/api/collections/${target}/import`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/zip' },
+      body: Buffer.from(await exported.arrayBuffer()),
+    })
+  if (!imported.ok) throw await refusal(imported, 'the server did not import the collection')
+  const to = `${connection.url}/collections/${target}`
+  const moved = await here.fetch(`${address}/api/collections/${collection}/moved`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ to }),
+  })
+  if (!moved.ok) throw await refusal(moved, 'imported, but not marked as moved here')
+  return to
+})
+
 const start = async (): Promise<void> => {
   connections = load()
   sweep()
