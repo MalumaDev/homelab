@@ -2,21 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { expect, test } from 'vitest'
 import { field } from '../test/app.ts'
 import { team } from '../test/team.ts'
-import { indexPending } from './search-index.ts'
+import { measured, percentile, scale, seconds, sequence } from '../test/load.ts'
 
-const documents = 10_000
-const searchers = 5
-// Ten minutes, as AC-NFR-002-1 asks, when measured on purpose; a short run on every `make verify`.
-const seconds = Number(process.env['NFR_002_SECONDS'] ?? '10')
-
-// A fixed sequence of numbers, so that every run writes the same documents and asks the same searches.
-const sequence = (seed: number) => {
-  let state = seed
-  return () => {
-    state = (state * 1_103_515_245 + 12_345) % 2 ** 31
-    return state / 2 ** 31
-  }
-}
+const documents = 10_000 * scale
+const searchers = 5 * scale
 
 // 5,000 made-up words, each of two to four syllables; chosen as words are in real text, a few often and most
 // rarely (Zipf), so that a common word matches thousands of documents and a rare one a handful.
@@ -62,17 +51,12 @@ const asks = (): string => {
   return `words=${encodeURIComponent(word())}&mine=true`
 }
 
-const percentile = (values: readonly number[], share: number): number => {
-  const sorted = values.toSorted((a, b) => a - b)
-  return sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))] ?? 0
-}
-
-// NFR-002 at the reference load (CON-008: 20 people, 5 at the same time): 10,000 documents of about 300 words,
+// NFR-002 at the reference load (CON-008: 20 people, 5 at the same time), or `NFR_SCALE` times it (NFR-004): 10,000 documents of about 300 words,
 // one in ten under another, some under a document the reader may not read; 5 members searching at once, each
 // asking again as soon as answered, by one to three words, by part of a title as the palette does, or by
 // words and a filter; every answer timed from the request to the whole response.
 test(
-  'AC-NFR-002-1 at the reference load, 95% of searches return their results within a second',
+  measured('AC-NFR-002-1', '95% of searches return their results within a second'),
   async () => {
     const { as, call, db, open, secret, team: collection } = await team()
     const writer = await db
@@ -119,7 +103,17 @@ test(
       }
     })
     const indexing = performance.now()
-    await indexPending(db)
+    // By the server's own indexer, which looks for marked documents every second.
+    for (;;) {
+      const left = await db
+        .selectFrom('search_pending')
+        .select((eb) => eb.fn.countAll<number>().as('count'))
+        .executeTakeFirstOrThrow()
+      if (left.count === 0) break
+      await new Promise((resolve) => {
+        setTimeout(resolve, 200)
+      })
+    }
     const indexed = performance.now() - indexing
 
     const times: number[] = []
@@ -144,5 +138,5 @@ test(
     expect(found).toBeGreaterThan(times.length / 2)
     expect(p95).toBeLessThan(1000)
   },
-  120_000 + seconds * 1000,
+  120_000 * scale + seconds * 1000,
 )

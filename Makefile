@@ -5,7 +5,7 @@
 # Where `python3` is not the interpreter (Windows): make PYTHON=python verify
 PYTHON ?= python3
 
-.PHONY: help verify-fast verify check docs code deps build e2e e2e-image linux-tests docs-legacy g2-exit
+.PHONY: help verify-fast verify check docs code deps build e2e e2e-image linux-tests measure measure-at docs-legacy g2-exit
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -50,6 +50,27 @@ e2e-image: ## The end-to-end tests against the container image behind Caddy; nee
 linux-tests: ## The server's tests on Linux in the image's Node, what Windows skips included (task-118); needs Docker
 	docker build --target linux-tests --tag homelab-linux-tests .
 	docker run --rm homelab-linux-tests
+
+measure: ## NFR-001 to NFR-004, ten minutes each: the image with 1 CPU and 1 GB at the reference load, 4 CPUs and 4 GB at five times it, the load from outside; needs Docker
+	docker build --target linux-tests --tag homelab-linux-tests .
+	docker build --tag homelab-measure .
+	$(MAKE) measure-at SCALE=1 CPUS=1 MEMORY=1g; one=$$?; $(MAKE) measure-at SCALE=5 CPUS=4 MEMORY=4g; five=$$?; exit $$((one + five))
+
+# One measure: the data seeded into a fresh volume, the image started on it with set resources, the load run here.
+# The real-time tickets' limit per address lifted: every simulated person comes from this one address (task-130).
+MEASURE_SECONDS ?= 600
+measure-at:
+	docker container rm --force homelab-measure-server >/dev/null 2>&1; docker volume rm --force homelab-measure >/dev/null
+	docker run --rm --user root --volume homelab-measure:/data --entrypoint sh homelab-linux-tests -c \
+	  "node packages/server/measure/seed.ts /data $(SCALE) $$(( $(SCALE) * (5 + ($(MEASURE_SECONDS) + 59) / 60) )) && chown -R node:node /data"
+	docker run --detach --name homelab-measure-server --cpus $(CPUS) --memory $(MEMORY) --volume homelab-measure:/data \
+	  --publish 127.0.0.1:8380:8080 --env NODE_ENV=production --env HOMELAB_PUBLIC_URL=http://127.0.0.1:8380 \
+	  --env HOMELAB_LOCAL_ACCOUNTS=true --env HOMELAB_ADMIN_GROUP=administrators --env HOMELAB_COLLAB_RATE=1000000 \
+	  homelab-measure >/dev/null
+	until curl --silent --fail http://127.0.0.1:8380/health/live >/dev/null; do sleep 1; done
+	pnpm exec node packages/server/measure/load.ts http://127.0.0.1:8380 $(SCALE) $(MEASURE_SECONDS); status=$$?; \
+	  docker stats --no-stream --format 'server: {{.CPUPerc}} CPU, {{.MemUsage}}' homelab-measure-server; \
+	  docker container rm --force homelab-measure-server >/dev/null; docker volume rm homelab-measure >/dev/null; exit $$status
 
 desktop: build ## The desktop app's Windows installer in packages/desktop/release, installed, started and removed (decision-31)
 	pnpm --filter @homelab/desktop run dist

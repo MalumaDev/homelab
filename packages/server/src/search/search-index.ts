@@ -65,8 +65,14 @@ export const indexPending = async (db: Kysely<DB>): Promise<number> => {
       .select('document_id')
       .limit(batch)
       .execute()
-    for (const each of marked)
+    for (const each of marked) {
       await db.transaction().execute(async (trx) => indexOne(trx, each.document_id))
+      // The driver answers at once, so awaiting it never lets a request in: the turn given back here (S10 step 1,
+      // 10,000 documents marked at once held every request for 47 s).
+      await new Promise((resolve) => {
+        setImmediate(resolve)
+      })
+    }
     done += marked.length
     if (marked.length < batch) return done
   }

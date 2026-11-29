@@ -49,6 +49,7 @@ import { agentWrites } from './0046-agent-writes.ts'
 import { documentLocks } from './0047-document-locks.ts'
 import { agentFiles } from './0048-agent-files.ts'
 import { collectionMoved } from './0049-collection-moved.ts'
+import { searchOrder } from './0050-search-order.ts'
 
 export const migrations: Readonly<Record<string, Migration>> = {
   '0001-audit': audit,
@@ -100,4 +101,5 @@ export const migrations: Readonly<Record<string, Migration>> = {
   '0047-document-locks': documentLocks,
   '0048-agent-files': agentFiles,
   '0049-collection-moved': collectionMoved,
+  '0050-search-order': searchOrder,
 }

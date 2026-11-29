@@ -319,3 +319,13 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
 - **Rule:** a change that adds a workspace package copies its `package.json` into the Dockerfile's `build` stage in
   the same change (installing it there or filtering it out), and builds the image once (`make linux-tests` or
   `make e2e-image`) before the step closes.
+
+## L-034 The release image did not start for seven weeks, and nothing ran it (2026-11-28)
+
+- **What happened:** S3a step 3 (2026-10-12) made the server import `@homelab/editor-schema`; the Dockerfile's last
+  stage copies the server's and the contract's folders by name, not the new one, so the release image stopped at
+  start with `ERR_MODULE_NOT_FOUND`. The image built, so L-033's rule did not catch it: no gate started it, and
+  `make e2e-image` was not run again until S10 step 1's measure started the image and found it.
+- **Rule:** a change that makes the server import another workspace package copies that package into the
+  Dockerfile's last stage in the same change, and starts the image once (`make e2e-image`) before the step closes;
+  the release checklist starts the image (S10 step 8).

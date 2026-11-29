@@ -3,6 +3,7 @@
 import Database from 'better-sqlite3'
 import { Kysely, SqliteDialect } from 'kysely'
 import { Migrator, type Migration } from 'kysely/migration'
+import { folded } from '../search/words.ts'
 import type { DB } from './database-types.ts'
 
 export class DatabaseNewerError extends Error {}
@@ -13,6 +14,13 @@ export const openDatabase = <Schema = DB>(file: string): Kysely<Schema> => {
   database.pragma('synchronous = FULL') // a confirmed change survives a power cut (NFR-030)
   database.pragma('foreign_keys = ON')
   database.pragma('busy_timeout = 5000')
+  // The query planner's statistics gathered where missing or stale, as SQLite advises at each open: without them
+  // it reads a whole collection through its index rather than the documents asked for (S10 step 1).
+  database.pragma('optimize = 0x10002')
+  // Titles compared as the palette compares them, in SQL (FR-F-08).
+  database.function('folded', { deterministic: true }, (text: unknown) =>
+    typeof text === 'string' ? folded(text) : text,
+  )
   return new Kysely<Schema>({ dialect: new SqliteDialect({ database }) })
 }
 

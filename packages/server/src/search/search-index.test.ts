@@ -55,6 +55,24 @@ describe('search index', () => {
     expect(await indexed(db, open)).toBeUndefined()
   })
 
+  test('many documents marked at once leave room for requests between them (S10 step 1)', async () => {
+    const { db } = await team()
+    await sql`update documents set body = 'Riavviare i servizi'`.execute(db)
+    await sql`insert or ignore into search_pending (document_id) select id from documents`.execute(
+      db,
+    )
+    let finished = false
+    const indexing = indexPending(db).then(() => {
+      finished = true
+    })
+    // A timer stands for a request: it runs only when the indexer gives the turn back.
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0)
+    })
+    expect(finished).toBe(false)
+    await indexing
+  })
+
   test('every document written before the index is indexed once as it starts', async () => {
     const db = await database(
       undefined,

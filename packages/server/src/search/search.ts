@@ -137,37 +137,44 @@ export const findDocuments = async (
         .select('document_id')
         .where('tag', '=', tag.trim().toLowerCase()),
     )
-  const matched =
+  // Part of a title (the palette, FR-F-08), compared folded on the titles' index rather than the documents' rows;
+  // those starting with it first.
+  if (part !== '')
+    query = query
+      .where(
+        'documents.id',
+        'in',
+        sql<string>`(select id from documents where instr(folded(title), ${part}) > 0)`,
+      )
+      .orderBy(sql`instr(folded(documents.title), ${part}) <> 1`)
+  // The words matched through the index's own row keys: reading its document column for every match of a common
+  // word cost more than the rest of the search (S10 step 1: 76 ms against 6 ms at 10,000 documents).
+  const ordered =
     terms.length === 0
-      ? await query.orderBy('documents.updated_at', 'desc').execute()
-      : await query
-          .innerJoin('search_index', 'search_index.document_id', 'documents.id')
+      ? query.orderBy('documents.updated_at', 'desc')
+      : query
+          .innerJoin('search_keys', 'search_keys.document_id', 'documents.id')
+          .innerJoin('search_index', (join) =>
+            join.on(sql`search_index.rowid`, '=', sql.ref('search_keys.key')),
+          )
           .where(sql<boolean>`search_index match ${matching(terms)}`)
           .orderBy(sql`bm25(search_index, 0, 0, 10, 10, 1, 1, 5, 5)`)
-          .execute()
-  // Part of a title (the palette, FR-F-08): those starting with it first, the order otherwise kept.
-  // ponytail: every title of the collections opened is compared here; a folded title column in SQL
-  // if NFR-002's measurement finds it slow.
-  const starts = (row: Readonly<{ title: string }>) => folded(row.title).startsWith(part)
-  const rows =
-    part === ''
-      ? matched
-      : matched
-          .filter((row) => folded(row.title).includes(part))
-          .toSorted((a, b) => Number(!starts(a)) - Number(!starts(b)))
-  // The access rule asked of the matches in their order, a chunk at a time, until enough are shown.
-  const found: { row: (typeof rows)[number]; archived: boolean }[] = []
-  for (let at = 0; at < rows.length && found.length < wanted; at += chunk) {
-    const some = rows.slice(at, at + chunk)
+  // The matches read in their order a chunk at a time, the access rule asked of each chunk, until enough are
+  // shown: a common word matches thousands, and only those shown are read (S10 step 1, NFR-004).
+  const found: { row: Awaited<ReturnType<typeof ordered.execute>>[number]; archived: boolean }[] =
+    []
+  for (let at = 0; found.length < wanted; at += chunk) {
+    const rows = await ordered.limit(chunk).offset(at).execute()
     const places = await placesOf(
       db,
-      some.map((row) => row.id),
+      rows.map((row) => row.id),
     )
-    for (const row of some) {
+    for (const row of rows) {
       const place = places.get(row.id)
       if (place !== undefined && place.status !== 'trashed' && rightsAt(member, place).read)
         found.push({ row, archived: place.status === 'archived' })
     }
+    if (rows.length < chunk) break
   }
   found.splice(wanted)
   // The text, as indexed, only of those shown: a common word can match thousands.

@@ -92,6 +92,7 @@ COPY --from=release-files /src/package.json ./
 COPY --from=release-files /src/node_modules node_modules
 COPY --from=release-files /src/packages/server packages/server
 COPY --from=release-files /src/packages/contract packages/contract
+COPY --from=release-files /src/packages/editor-schema packages/editor-schema
 COPY --from=build /src/packages/client/dist client
 COPY --from=build /src/packages/cli/dist/homelab.mjs agents/
 ENV NODE_ENV=production \
