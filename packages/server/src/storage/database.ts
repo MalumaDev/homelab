@@ -55,6 +55,20 @@ const inTransaction = (migration: Migration): Migration => ({
   },
 })
 
+// Whether this release upgrades the database: some migrations already ran, and some of this release's have not. A
+// new database is no upgrade (decision-8 point 6).
+export const upgrading = async <Schema>(
+  db: Kysely<Schema>,
+  migrations: Readonly<Record<string, Migration>>,
+): Promise<boolean> => {
+  const known = await new Migrator({
+    db,
+    provider: { getMigrations: async () => Promise.resolve(migrations) },
+  }).getMigrations()
+  const ran = known.filter((each) => each.executedAt !== undefined).length
+  return ran > 0 && ran < known.length
+}
+
 export const migrate = async <Schema>(
   db: Kysely<Schema>,
   migrations: Readonly<Record<string, Migration>>,

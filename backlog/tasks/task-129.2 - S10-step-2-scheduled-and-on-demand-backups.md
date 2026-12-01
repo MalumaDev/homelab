@@ -1,10 +1,10 @@
 ---
 id: TASK-129.2
 title: 'S10 step 2: scheduled and on-demand backups'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-28 18:18'
-updated_date: '2026-12-01 10:54'
+updated_date: '2026-12-01 11:16'
 labels: []
 dependencies: []
 parent_task_id: TASK-129
