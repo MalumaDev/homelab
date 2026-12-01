@@ -43,6 +43,10 @@ interfaces, deployment and cross-cutting concerns, from the decisions in `backlo
 [plans/implementation-plan.md](plans/implementation-plan.md): the slices S1 to S10, their
 requirements and their order.
 
+## Releases
+
+[releases/](releases/0.1.0.md): each release's notes, copied into its folder for the Releases page by `make release`.
+
 ## Product record
 
 [../PRODUCT.md](../PRODUCT.md): the summary of users, purpose, positioning and principles that design work

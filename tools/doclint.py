@@ -54,7 +54,7 @@ NFR_BY_CAPABILITY: dict[str, str] = {
 }
 
 
-SKIP_DIRS = {".git", "node_modules", ".pnpm-store", ".venv", "test-results", "playwright-report"}
+SKIP_DIRS = {".git", "node_modules", ".pnpm-store", ".venv", "test-results", "playwright-report", "release"}
 
 
 def markdown_files() -> list[Path]:

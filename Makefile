@@ -5,7 +5,7 @@
 # Where `python3` is not the interpreter (Windows): make PYTHON=python verify
 PYTHON ?= python3
 
-.PHONY: help verify-fast verify check docs code deps build e2e e2e-image linux-tests measure measure-at docs-legacy g2-exit
+.PHONY: help verify-fast verify check docs code deps build e2e e2e-image linux-tests measure measure-at release docs-legacy g2-exit
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -71,6 +71,29 @@ measure-at:
 	pnpm exec node packages/server/measure/load.ts http://127.0.0.1:8380 $(SCALE) $(MEASURE_SECONDS); status=$$?; \
 	  docker stats --no-stream --format 'server: {{.CPUPerc}} CPU, {{.MemUsage}}' homelab-measure-server; \
 	  docker container rm --force homelab-measure-server >/dev/null; docker volume rm homelab-measure >/dev/null; exit $$status
+
+# The release (S10 step 4): the image tagged with the version, and release/<version> holding what the Releases page
+# carries: the desktop installers, the deployment files with the image named, the notes and every file's SHA-256.
+# Nothing is published: the owner publishes the folder, and pushes the image named IMAGE (the registry's path).
+VERSION := $(shell node -p "require('./packages/server/package.json').version")
+IMAGE ?= homelab
+RELEASE := release/$(VERSION)
+DEPLOY := homelab-$(VERSION)-deploy
+release: desktop desktop-linux ## The release in release/<version> and the image IMAGE:<version>; nothing published
+	docker build --tag $(IMAGE):$(VERSION) .
+	rm -rf $(RELEASE)
+	mkdir -p $(RELEASE)/$(DEPLOY)
+	cp "packages/desktop/release/homelab Setup $(VERSION).exe" packages/desktop/release/homelab-$(VERSION).AppImage $(RELEASE)/
+	cp deploy/Caddyfile deploy/homelab.env.example $(RELEASE)/$(DEPLOY)/
+	sed 's|^    build: \.\.$$|    image: $(IMAGE):$(VERSION)|' deploy/compose.yaml > $(RELEASE)/$(DEPLOY)/compose.yaml
+	grep -q 'image: $(IMAGE):$(VERSION)' $(RELEASE)/$(DEPLOY)/compose.yaml
+	# The same bytes from the same commit: names sorted, times and owners fixed, no gzip timestamp.
+	cd $(RELEASE) && tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf - $(DEPLOY) | gzip -n > $(DEPLOY).tar.gz
+	rm -rf $(RELEASE)/$(DEPLOY)
+	cp docs/releases/$(VERSION).md $(RELEASE)/RELEASE-NOTES.md
+	cd $(RELEASE) && sha256sum -- *.exe *.AppImage *.tar.gz RELEASE-NOTES.md > SHA256SUMS
+	docker image inspect --format '$(IMAGE):$(VERSION) {{.Id}}' $(IMAGE):$(VERSION)
+	cat $(RELEASE)/SHA256SUMS
 
 desktop: build ## The desktop app's Windows installer in packages/desktop/release, installed, started and removed (decision-31)
 	pnpm --filter @homelab/desktop run dist
