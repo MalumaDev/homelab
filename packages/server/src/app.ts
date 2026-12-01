@@ -22,6 +22,7 @@ import { errorResponse } from '@homelab/contract/errors'
 import type { DB } from './storage/database-types.ts'
 import { registerSearch } from './search/search.ts'
 import { registerSearchIndex } from './search/search-index.ts'
+import { searchPool } from './search/search-pool.ts'
 import type { Config } from './config/config.ts'
 import { registerHealth } from './health/health.ts'
 import { registerDocumentPermissions } from './access/document-permissions.ts'
@@ -467,7 +468,9 @@ export const buildApp = async ({
   registerLocks(app, db, authenticator(db, config, now), now, notifier)
   registerAttachments(app, db, authenticator(db, config, now), config, now)
   registerSearchIndex(app, db)
-  registerSearch(app, db, authenticator(db, config, now))
+  const search = searchPool(join(config.dataDir, 'homelab.db'), config.searchWorkers)
+  app.addHook('onClose', async () => search.close())
+  registerSearch(app, search.find, authenticator(db, config, now))
   registerAgents(
     app,
     db,
@@ -477,6 +480,7 @@ export const buildApp = async ({
     notifier,
     commentsChanged,
     now,
+    search.find,
   )
   registerMcp(app, authenticator(db, config, now), release)
   registerCli(app, config.agentsDir, config.publicUrl.origin, release)

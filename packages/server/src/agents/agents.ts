@@ -31,7 +31,7 @@ import type { Notifier } from '../content/notifications.ts'
 import { inGit } from '../git/parts.ts'
 import type { Member } from '../identity/identity.ts'
 import type { AgentChange, LiveContent } from '../realtime/realtime.ts'
-import { findDocuments } from '../search/search.ts'
+import type { Find } from '../search/search-pool.ts'
 import type { DB } from '../storage/database-types.ts'
 
 // Longer than this, a document is answered with its outline (FR-G-07).
@@ -150,16 +150,11 @@ export const readDocument = async (
 
 // The documents holding the words, a passage of each, a page at a time.
 export const searchPassages = async (
-  db: Kysely<DB>,
+  find: Find,
   member: Member,
   asked: z.infer<typeof agentSearch>,
 ): Promise<z.infer<typeof agentResults>> => {
-  const found = await findDocuments(
-    db,
-    member,
-    { words: asked.words },
-    asked.from + asked.limit + 1,
-  )
+  const found = await find(member, { words: asked.words }, asked.from + asked.limit + 1)
   return {
     results: found.slice(asked.from, asked.from + asked.limit).map((each) => ({
       id: each.id,
@@ -391,6 +386,7 @@ export const registerAgents = (
   notifier: Pick<Notifier, 'commented'>,
   changed: CommentsChanged,
   now: () => Date,
+  find: Find,
 ): void => {
   const open = { agents: true }
   app.get(
@@ -465,7 +461,7 @@ export const registerAgents = (
       config: open,
       schema: { querystring: agentSearch, response: { 200: agentResults, default: errorResponse } },
     },
-    async (request, _reply) => searchPassages(db, await authenticate(request), request.query),
+    async (request, _reply) => searchPassages(find, await authenticate(request), request.query),
   )
   // The API's description, to whoever has a session or a token (FR-G-21).
   app.get(

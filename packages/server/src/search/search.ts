@@ -18,6 +18,7 @@ import { rightsAt } from '../access/rights.ts'
 import type { App } from '../app.ts'
 import type { Member } from '../identity/identity.ts'
 import type { DB } from '../storage/database-types.ts'
+import type { Find } from './search-pool.ts'
 import { folded, stemOf, stemsOf, wordPattern, type Stems } from './words.ts'
 
 const shown = 50
@@ -210,7 +211,7 @@ export const findDocuments = async (
 
 export const registerSearch = (
   app: App,
-  db: Kysely<DB>,
+  find: Find,
   authenticate: (request: FastifyRequest) => Promise<Member>,
 ): void => {
   app.get(
@@ -222,7 +223,7 @@ export const registerSearch = (
       },
     },
     async (request, _reply) => {
-      return { results: await findDocuments(db, await authenticate(request), request.query, shown) }
+      return { results: await find(await authenticate(request), request.query, shown) }
     },
   )
 }
