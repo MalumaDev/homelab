@@ -1,10 +1,10 @@
 ---
 id: TASK-129.4
 title: 'S10 step 4: the release built by make release, nothing published'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-28 18:18'
-updated_date: '2026-12-01 11:51'
+updated_date: '2026-12-01 12:53'
 labels: []
 dependencies: []
 parent_task_id: TASK-129

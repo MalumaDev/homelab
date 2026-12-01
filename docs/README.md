@@ -45,7 +45,11 @@ requirements and their order.
 
 ## Releases
 
-[releases/](releases/0.1.0.md): each release's notes, copied into its folder for the Releases page by `make release`.
+[releases/](releases/0.1.0.md): each release's notes, copied into its folder for the Releases page by `make release`;
+[releases/checklist.md](releases/checklist.md): the release checklist, G7's exit artifact.
+
+[../deploy/README.md](../deploy/README.md): the deployment guide, from nothing to running, backed up, restored and
+upgraded; shipped in each release's deployment archive.
 
 ## Product record
 

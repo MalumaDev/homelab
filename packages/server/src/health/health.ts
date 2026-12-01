@@ -1,4 +1,5 @@
 // Liveness and readiness for monitors and the reverse proxy; no personal data (NFR-041, decision-8 point 4).
+import { randomUUID } from 'node:crypto'
 import { rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { errorResponse } from '@homelab/contract/errors'
@@ -27,7 +28,9 @@ const passes = async (probe: Promise<unknown>): Promise<Check> => {
 }
 
 const writable = async (dir: string): Promise<void> => {
-  const probe = join(dir, '.health-probe')
+  // A name of its own: probes asked at once (a container's health check beside a monitor) each remove only theirs,
+  // which one shared name made fail (`ENOENT`, seen in the image, S10 step 8).
+  const probe = join(dir, `.health-probe-${randomUUID()}`)
   await writeFile(probe, '')
   await rm(probe)
 }
