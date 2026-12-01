@@ -18,12 +18,14 @@ try {
 const { buildApp } = await import('./app.ts')
 const { gitIsRecentEnough, gitVersion } = await import('./git/git-store.ts')
 const { secureDataDir } = await import('./storage/data-dir.ts')
-const { migrate, openDatabase } = await import('./storage/database.ts')
+const { DatabaseNewerError, migrate, openDatabase, upgrading } =
+  await import('./storage/database.ts')
+const { makeBackup } = await import('./storage/backup.ts')
 const { migrations } = await import('./storage/migrations/index.ts')
 
 // Start order (decision-8 point 6): configuration, the data directory closed to other users (AC-NFR-014-2) and
-// git checked, except in the desktop app (decision-25 point 1), migrations, then listening. The backup before migrations arrives with
-// backups (S10).
+// git checked, except in the desktop app (decision-25 point 1), a backup when this release upgrades the database,
+// migrations, then listening.
 if ((await secureDataDir(config.dataDir)).tightened)
   console.warn('the data directory was open to other users: it is now closed to them')
 const git = await gitVersion().catch(() => 'no git')
@@ -33,7 +35,30 @@ if (!gitIsRecentEnough(git) && !config.desktop) {
   process.exit(1)
 }
 const db = openDatabase(join(config.dataDir, 'homelab.db'))
-await migrate(db, migrations)
+// An upgrade backed up first (decision-8 point 6, NFR-032): the release before it can be put back with its data.
+if (await upgrading(db, migrations)) {
+  const name = await makeBackup({
+    db,
+    git: (await import('./git/git-store.ts')).gitStore({
+      root: join(config.dataDir, 'repositories'),
+      committer: config.gitCommitter,
+    }),
+    dataDir: config.dataDir,
+    backupDir: config.backupDir,
+    keep: config.backupKeep,
+    release: packageJson.version,
+    now: () => new Date(),
+  })
+  console.info(`backed up before the upgrade: ${name}`)
+}
+try {
+  await migrate(db, migrations)
+} catch (error: unknown) {
+  // A database from a newer release is named and refused, never changed (decision-8 point 6).
+  if (!(error instanceof DatabaseNewerError)) throw error
+  console.error(error.message)
+  process.exit(1)
+}
 const app = await buildApp({ config, release: packageJson.version, db })
 await app.listen({ host: config.host, port: config.port })
 

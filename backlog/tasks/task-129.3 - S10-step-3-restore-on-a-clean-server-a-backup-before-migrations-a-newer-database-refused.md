@@ -3,9 +3,10 @@ id: TASK-129.3
 title: >-
   S10 step 3: restore on a clean server, a backup before migrations, a newer
   database refused
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-28 18:18'
+updated_date: '2026-12-01 11:16'
 labels: []
 dependencies: []
 parent_task_id: TASK-129
