@@ -1,6 +1,6 @@
 # S10: the first release
 
-Status: **Approved by the owner 2026-11-28** with its six proposals, the second as the owner changed it (the image in the registry, the other files on the Releases page, nothing published before the owner has tried the release). Decision: decision-8 (deployment: one container behind a
+Status: **Approved by the owner 2026-11-28** with its six proposals, the second as the owner changed it (the image in the registry, the other files on the Releases page, nothing published before the owner has tried the release). Steps 5, 6 and 7 left out of the first release (owner, 2026-12-01): the Proxmox VE scripts, the reverse proxies beyond the bundled Caddy and the second OIDC provider follow it, in task-129.5 to task-129.7. Decision: decision-8 (deployment: one container behind a
 reverse proxy, built-in scheduled backups, migrations at start, the Proxmox VE installation). Task: task-129 (subtasks task-129.1 to task-129.9).
 
 The slice that makes homelab something an operator installs, backs up, restores and upgrades by following the
@@ -38,12 +38,12 @@ How each step is done: [`workflow.md`](../engineering/workflow.md) §2; how code
 ## Criteria
 
 NFR-001, NFR-003 and NFR-004 measured (AC-NFR-001-1, AC-NFR-003-1, AC-NFR-004-1; AC-NFR-002-1 already passes);
-NFR-031 (AC-NFR-031-1, AC-NFR-031-2), NFR-032 (AC-NFR-032-1), NFR-043 (AC-NFR-043-1, AC-NFR-043-2), NFR-050
-(AC-NFR-050-1, in the gate already); AC-NFR-040-2; AC-A-02-1, the release suite (testing.md §2).
+NFR-031 (AC-NFR-031-1, AC-NFR-031-2), NFR-032 (AC-NFR-032-1), NFR-050 (AC-NFR-050-1, in the gate already). After the
+first release (owner, 2026-12-01): NFR-043 (AC-NFR-043-1, AC-NFR-043-2), AC-NFR-040-2, AC-A-02-1.
 
 **Exit:** an operator who knows neither the code nor this repository installs the first release with the container
-image behind their reverse proxy, and again on Proxmox VE with the script, by the deployment guide alone; signs in
-through their OIDC provider; a scheduled backup is made each day; the workspace is restored on a clean server within
+image behind the bundled Caddy, by the deployment guide alone; signs in through their OIDC provider or with local
+accounts; a scheduled backup is made each day; the workspace is restored on a clean server within
 the hour; the next release is installed over it and everything is still there; the performance targets hold at the
 reference load and at five times it with more resources; the release checklist is filled and every item is checked.
 
@@ -54,14 +54,15 @@ reference load and at five times it with more resources; the release checklist i
 | 1 | **Load measured**: the load script, the reference load and five times it, on the image with set resources; what misses its target becomes a task before the release | AC-NFR-001-1, AC-NFR-003-1, AC-NFR-004-1 | the load tests' (small) | The measures recorded in the plan's evidence |
 | 2 | **Backups**: scheduled (daily by default, a setting, off allowed) and on demand; the SQLite online backup, a bundle per git repository, the attachments, a manifest with checksums; a kept number of backups in a set directory; audited | AC-NFR-031-2 | decision-8 point 6 | Server tests with the clock set |
 | 3 | **Restore and upgrade**: the restore command rebuilding a data directory from a backup on a clean server; the backup before migrations at start; a database newer than the release refused at start | AC-NFR-031-1, AC-NFR-032-1 | decision-8 point 6 | The restore timed in the image; the upgrade from the previous build's data kept whole |
-| 4 | **The release built**: `make release` with the version: the image tagged for the registry, and one folder for the Releases page with the archive the Proxmox script installs, the desktop installers, checksums and the notes; nothing published | — | — | Built twice from the same commit, the same checksums |
-| 5 | **Proxmox VE**: the host script creating an unprivileged Debian LXC, the inside script installing Node, git, an SSH client, the release and a systemd service, and upgrading on a second run | AC-NFR-043-1, AC-NFR-043-2 | decision-8 point 7 | Inside part in a Debian container here; the whole on the owner's host |
-| 6 | **Behind a reverse proxy**: nginx, Traefik and Caddy configured as the guide says, each checked by the image's end-to-end tests with a 10 MB attachment, real time, a share link and an agent; a forwarded header from an untrusted address ignored | AC-NFR-040-2 | — | `make e2e-image` against each; NetBird by the owner |
-| 7 | **The release suite**: Keycloak and Authentik in turn, the main scenarios signing in through each | AC-A-02-1 | the second provider's (small) | The release suite run |
-| 8 | **The deployment guide and the release checklist**: one document from nothing to running, backed up, restored, upgraded, for both ways; the checklist of G7 | — | — | Followed once by hand, start to end, on a clean machine |
+| 4 | **The release built**: `make release` with the version: the image tagged for the registry, and one folder for the Releases page with the desktop installers, checksums and the notes (the archive the Proxmox script installs comes with step 5); nothing published | — | — | Built twice from the same commit, the same checksums |
+| 5 | **After the first release** (owner, 2026-12-01). **Proxmox VE**: the host script creating an unprivileged Debian LXC, the inside script installing Node, git, an SSH client, the release and a systemd service, and upgrading on a second run | AC-NFR-043-1, AC-NFR-043-2 | decision-8 point 7 | Inside part in a Debian container here; the whole on the owner's host |
+| 6 | **After the first release** (owner, 2026-12-01). **Behind a reverse proxy**: nginx, Traefik and Caddy configured as the guide says, each checked by the image's end-to-end tests with a 10 MB attachment, real time, a share link and an agent; a forwarded header from an untrusted address ignored | AC-NFR-040-2 | — | `make e2e-image` against each; NetBird by the owner |
+| 7 | **After the first release** (owner, 2026-12-01). **The release suite**: Keycloak and Authentik in turn, the main scenarios signing in through each | AC-A-02-1 | the second provider's (small) | The release suite run |
+| 8 | **The deployment guide and the release checklist**: one document from nothing to running, backed up, restored, upgraded, with the container image; the checklist of G7 | — | — | Followed once by hand, start to end, on a clean machine |
 | 9 | **Closure**: the exit; S10 closed; the gates G6 and G7 put to the owner | The exit's criteria | — | `make verify`, the release suite, the checklist |
 
 ## Evidence
 
 | Step | RED | GREEN |
 |---|---|---|
+| 1 | 2026-11-28: `make measure` first run in the server's process with 1 CPU and 1 GB: search p95 1,298 ms, real time max 2,442 ms, the test's own clients spending the CPU they measured, and the worker killed at the memory limit; then, the release image started on seeded data with the load from outside (owner's choice), the image did not start at all (`ERR_MODULE_NOT_FOUND`: `@homelab/editor-schema` never copied since 2026-10-12, L-034); once fixed, at the reference load every target met, at five times (4 CPUs, 4 GB) search p95 5,120 ms, max 36 s, one core of four used. On the way: `search-index.test.ts` 'many documents marked at once leave room for requests' failing (`expected true to be false`): 10,000 documents marked at once held every request for 47 s; `search-pool.test.ts` failing (`the search worker stopped (1)`): a stopped worker's late exit failed its replacement's searches | 2026-11-29: `make measure` (ten minutes each, the release image, the load from `packages/server/measure/load.ts` on the data `measure/seed.ts` wrote). Reference load, 1 CPU, 1 GB, one search worker: a document opened p95 119 ms (42,315), a search p95 108 ms (41,117), every real-time change within 43 ms (185,040), the server at 308 MB. Five times, 4 CPUs, 4 GB, four workers (`HOMELAB_SEARCH_WORKERS`): opened p95 820 ms (42,651), searched p95 448 ms, max 766 ms (51,843), real time p95 22 ms, slowest 147 ms (920,232), the server at 907 MB. Search made about four times cheaper first (option A, the owner's choice): migration 0050's covering indexes, `PRAGMA optimize` at open, the words matched through the index's row keys, stems cached; then searches on worker threads, one by default, never fewer (decision-32, accepted by the owner 2026-11-29). The indexer gives requests their turn between documents. task-130 opened (real-time tickets limited per address). `make verify` passes (the commit's gate) |

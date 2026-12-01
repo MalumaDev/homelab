@@ -13,7 +13,18 @@ export const folded = (text: string): string => plain(text.toLowerCase())
 
 // One word, lower case and composed, as each language's stem stripped of accents.
 export type Stems = Readonly<{ it: string; en: string }>
+// Each word's stems kept once worked out: every search stems its results' passages again (S10 step 1).
+// ponytail: emptied whole when full; a least-recently-used order if a language's words ever outgrow it.
+const stemmed = new Map<string, Stems>()
 export const stemOf = (word: string): Stems => {
+  const known = stemmed.get(word)
+  if (known !== undefined) return known
+  if (stemmed.size >= 100_000) stemmed.clear()
+  const stems = stemFresh(word)
+  stemmed.set(word, stems)
+  return stems
+}
+const stemFresh = (word: string): Stems => {
   const composed = word
     .toLowerCase()
     .normalize('NFC')

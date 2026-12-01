@@ -6,7 +6,7 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   build: {
-    ssr: fileURLToPath(new URL('../server/src/main.ts', import.meta.url)),
+    ssr: true,
     target: 'node26',
     outDir: 'build/server',
     emptyOutDir: true,
@@ -14,7 +14,14 @@ export default defineConfig({
     rolldownOptions: {
       // Every bare name but the workspace's own: npm's packages and Node's.
       external: (id) => /^[^./\\]/.test(id) && !/^[a-z]:/i.test(id) && !id.startsWith('@homelab/'),
-      output: { entryFileNames: 'main.mjs', chunkFileNames: '[name]-[hash].mjs' },
+      // The search worker beside the server, which starts it by its file (decision-32).
+      input: {
+        main: fileURLToPath(new URL('../server/src/main.ts', import.meta.url)),
+        'search-worker': fileURLToPath(
+          new URL('../server/src/search/search-worker.ts', import.meta.url),
+        ),
+      },
+      output: { entryFileNames: '[name].mjs', chunkFileNames: '[name]-[hash].mjs' },
     },
   },
   ssr: { noExternal: [/^@homelab\//] },

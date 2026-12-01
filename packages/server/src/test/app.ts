@@ -23,7 +23,7 @@ export const onCleanup = (cleanup: () => Promise<void> | void): void => {
   cleanups.push(cleanup)
 }
 
-const dataDir = (): string => {
+export const dataDir = (): string => {
   const dir = mkdtempSync(join(tmpdir(), 'homelab-'))
   onCleanup(() => {
     rmSync(dir, { recursive: true, force: true })

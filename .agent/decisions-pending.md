@@ -48,6 +48,7 @@ Each one is a `decision-<n>`, checked at primary sources (L-002).
 | 29 | Passwords kept with Argon2id from `node:crypto`, no library: 19 MiB, 2 passes, parallelism 1, a 16-byte salt, a PHC string, compared in constant time, a fixed hash for an unknown username, no pepper (FR-A-22, FR-A-24) | S11 | decision-29, accepted 2026-11-25 |
 | 30 | The command-line client for agents: one ES module bundled from the workspace, for Node 22 or later, served with its skill file by the system at `/agents/`, of the server's release, the token only from `HOMELAB_TOKEN` (FR-G-20); decision-7 checked again and standing (SDK 2.4.0) | S8 | decision-30, accepted 2026-11-26 |
 | 31 | The desktop app: Electron as the window, the unchanged server on the official Node 26 as a child process on `127.0.0.1` behind a secret per launch, one session partition per connection, electron-builder (NSIS, AppImage, unsigned) | S12 | decision-31, accepted 2026-11-27 |
+| 32 | Searches on worker threads, each with a read-only database connection: one by default, never fewer, more with `HOMELAB_SEARCH_WORKERS` for a server given more cores (NFR-004) | S10 | decision-32, accepted 2026-11-29 |
 | — | Stemmer package (`@orama/stemmers` or Snowball's own JavaScript); listed as 19, then 21, until 2026-10-08, when the export archive and the editor took those numbers; numbered when it is written | S6 | to write |
 
 ## Process

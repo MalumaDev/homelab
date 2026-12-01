@@ -3,6 +3,7 @@
 import Database from 'better-sqlite3'
 import { Kysely, SqliteDialect } from 'kysely'
 import { Migrator, type Migration } from 'kysely/migration'
+import { folded } from '../search/words.ts'
 import type { DB } from './database-types.ts'
 
 export class DatabaseNewerError extends Error {}
@@ -13,7 +14,24 @@ export const openDatabase = <Schema = DB>(file: string): Kysely<Schema> => {
   database.pragma('synchronous = FULL') // a confirmed change survives a power cut (NFR-030)
   database.pragma('foreign_keys = ON')
   database.pragma('busy_timeout = 5000')
+  // The query planner's statistics gathered where missing or stale, as SQLite advises at each open: without them
+  // it reads a whole collection through its index rather than the documents asked for (S10 step 1).
+  database.pragma('optimize = 0x10002')
+  database.function('folded', { deterministic: true }, folding)
   return new Kysely<Schema>({ dialect: new SqliteDialect({ database }) })
+}
+
+// Titles compared as the palette compares them, in SQL (FR-F-08).
+const folding = (text: unknown): unknown => (typeof text === 'string' ? folded(text) : text)
+
+// The database opened for reading only, as a search worker does (decision-32): it writes nothing, not even the
+// statistics, and sees each write once committed (WAL).
+export const openReader = (file: string): Kysely<DB> => {
+  const database = new Database(file, { readonly: true, fileMustExist: true })
+  database.pragma('query_only = ON')
+  database.pragma('busy_timeout = 5000')
+  database.function('folded', { deterministic: true }, folding)
+  return new Kysely<DB>({ dialect: new SqliteDialect({ database }) })
 }
 
 // Kysely runs SQLite migrations outside a transaction (its adapter declares no transactional DDL),
