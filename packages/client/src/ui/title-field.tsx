@@ -4,6 +4,7 @@ import { documentTitleLimit } from '@homelab/contract/limits'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import { useState } from 'react'
 import { FieldError, Input, Label, Text, TextField } from 'react-aria-components'
+import { control } from './styles.ts'
 
 export const TitleField = ({
   defaultValue = '',
@@ -23,17 +24,18 @@ export const TitleField = ({
       onChange={setTitle}
       // Checked as the member types, so the field and the form agree at once.
       isInvalid={left < 0}
+      className="grid gap-1"
     >
       <Label>
         <Trans>Title</Trans>
       </Label>
-      <Input />
+      <Input className={control} />
       {left >= 0 && left < 20 ? (
-        <Text slot="description">
+        <Text slot="description" className="text-[13px] text-muted">
           <Plural value={left} one="# character left" other="# characters left" />
         </Text>
       ) : null}
-      <FieldError>
+      <FieldError className="text-[13px] text-danger">
         {({ validationErrors }) =>
           left < 0 ? t`At most ${documentTitleLimit} characters.` : validationErrors.join(' ')
         }

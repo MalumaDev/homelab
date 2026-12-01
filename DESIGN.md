@@ -39,6 +39,10 @@ typography:
     fontFamily: "system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
     fontSize: "14px"
     fontWeight: 600
+  small:
+    fontFamily: "system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
   label:
     fontFamily: "system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
     fontSize: "12px"
@@ -193,6 +197,8 @@ bundled, licensed or cached offline.
 - **Body** (400, 15px, 1.5): interface text. Document text is 16px at about 72 characters a line
   (decision-17).
 - **Control** (600, 14px): button labels; field text is 14px at 400.
+- **Small** (400, 13px): what sits beside the work, quieter than it: a document's byline and save state, its
+  tools' row, breadcrumbs, menus' notes, field hints and errors.
 - **Label** (600, 12px, tracked, uppercase): section labels in the sidebar.
 
 ### Named Rules

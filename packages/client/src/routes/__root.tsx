@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Outlet, createRootRoute, useRouter, useRouterState } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { I18nProvider, RouterProvider } from 'react-aria-components'
+import { ApiError } from '../api/api.ts'
 import { api, useStaleRelease } from '../api/client.ts'
 import { activate, browserLanguage } from '../i18n/i18n.ts'
 import { AccountMenu } from '../shell/account-menu.tsx'
@@ -25,6 +26,7 @@ import { EmergencyBanner } from '../shell/emergency.tsx'
 import type { Appearance } from '@homelab/contract/appearance'
 import { Brand } from '../ui/brand.tsx'
 import { ReloadPrompt } from '../ui/reload-prompt.tsx'
+import { signInAddress } from '../views/sign-in-data.ts'
 
 // The provider's own session stays (FR-A-05), so signing in again asks it to show its login.
 const signOut = () => {
@@ -36,6 +38,13 @@ const signOut = () => {
 const Shell = ({ appearance }: { readonly appearance: Appearance | undefined }) => {
   const { t, i18n } = useLingui()
   const me = useQuery({ queryKey: ['me'], queryFn: api.me })
+  // No session, or one gone while the page was open: to the sign-in page and back, never a page of errors (the
+  // critique of 2026-12-01). The server sends a page asked for with no session there itself; this covers the rest.
+  const signedOutNow = me.error instanceof ApiError && me.error.status === 401
+  useEffect(() => {
+    if (signedOutNow)
+      window.location.assign(signInAddress(`${window.location.pathname}${window.location.search}`))
+  }, [signedOutNow])
   const local = useLocal()
   const queryClient = useQueryClient()
   const router = useRouter()

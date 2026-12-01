@@ -27,3 +27,7 @@ export const autofill = {
 // A form field's value as text.
 export const text = (value: FormDataEntryValue | null): string =>
   typeof value === 'string' ? value : ''
+
+// The sign-in page for one whose session has gone, back to where they were once signed in.
+export const signInAddress = (path: string): string =>
+  `/sign-in?returnTo=${encodeURIComponent(path)}`

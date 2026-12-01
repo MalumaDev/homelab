@@ -2,7 +2,7 @@
 export const control =
   'min-h-(--control-h) rounded-control border border-control bg-raised px-2 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent'
 export const primary =
-  'rounded-control bg-accent px-3 py-(--pad-y) text-[14px] font-semibold text-on-accent outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60'
+  'rounded-control bg-accent px-3 py-(--pad-y) text-[14px] font-semibold text-on-accent outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:bg-sunken disabled:text-muted'
 export const secondary =
   'rounded-control border border-control px-3 py-(--pad-y) text-[14px] font-semibold text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent'
 export const action =

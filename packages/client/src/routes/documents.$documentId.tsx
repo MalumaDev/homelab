@@ -20,6 +20,7 @@ import { around, listKeyOf } from '../shell/tree-data.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { AccessScreen } from '../views/access-screen.tsx'
 import { bindingKeyOf, documentTarget } from '../views/binding-data.ts'
+import { Byline } from '../views/byline.tsx'
 import { DocumentPage } from '../views/documents.tsx'
 import { PreviousNext } from '../views/outline.tsx'
 import { TemplateNotice } from '../views/templates.tsx'
@@ -92,6 +93,11 @@ const DocumentRoute = () => {
     enabled: bindable,
   })
   const [connecting, setConnecting] = useState(false)
+  // The newest version, for who changed the document last (the history's list, read again with it).
+  const versions = useQuery({
+    queryKey: ['versions', documentId],
+    queryFn: async () => api.versions(documentId),
+  })
   if (document.isPending) return <Loading />
   if (document.isError)
     return document.error instanceof ApiError && document.error.status === 404 ? (
@@ -132,6 +138,16 @@ const DocumentRoute = () => {
       {removeTemplate.isError ? <ErrorNotice error={removeTemplate.error} /> : null}
       <DocumentPage
         document={document.data}
+        byline={
+          <Byline
+            {...(versions.data?.versions[0] === undefined
+              ? {}
+              : { last: versions.data.versions[0] })}
+            git={document.data.git}
+            // As of the versions read last: "5 minutes ago" said from then.
+            now={new Date(versions.dataUpdatedAt)}
+          />
+        }
         actions={
           <DocumentActions
             document={document.data}

@@ -16,9 +16,9 @@ import {
   RadioButton,
   RadioField,
   RadioGroup,
-  useLocale,
 } from 'react-aria-components'
 import { control, iconButton, primary, secondary } from '../ui/styles.ts'
+import { drawn, versionTime } from './history-data.ts'
 
 export interface HistoryProps {
   readonly title: string
@@ -43,7 +43,7 @@ export interface HistoryProps {
 const Difference = ({ changes }: { readonly changes: readonly BlockChange[] }) => (
   <>
     {changes.map((block, at) => (
-      <p key={at} className="m-0">
+      <p key={at} className={`m-0 ${drawn(block)}`}>
         {block.words.map((part, index) =>
           part.change === 'added' ? (
             <ins key={index} className="bg-success/15 underline decoration-2">
@@ -77,8 +77,7 @@ export const HistoryDialog = ({
   restored,
   onRestore,
 }: HistoryProps) => {
-  const { t } = useLingui()
-  const { locale } = useLocale()
+  const { t, i18n } = useLingui()
   // The version a restore was asked for: another one chosen since, the question is gone.
   const [askedFor, setAskedFor] = useState<number>()
   const asking = askedFor === from
@@ -145,7 +144,7 @@ export const HistoryDialog = ({
                         {label(version.number)} · {who(version)}
                       </span>
                       <small className="text-[12px] text-muted">
-                        {new Date(version.createdAt).toLocaleString(locale)}
+                        {versionTime(version.createdAt, i18n.locale)}
                         {version.restoredFrom === null
                           ? null
                           : ` · ${t`restored from version ${version.restoredFrom}`}`}
@@ -154,134 +153,147 @@ export const HistoryDialog = ({
                   </RadioField>
                 ))}
               </RadioGroup>
-              <div className="flex min-w-0 flex-col">
-                <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5 text-[14px]">
-                  <label htmlFor="history-from">
-                    <Trans>Compare</Trans>
-                  </label>
-                  <select
-                    id="history-from"
-                    value={from}
-                    onChange={(event) => {
-                      onCompare(Number(event.target.value), to)
-                    }}
-                    className={control}
-                  >
-                    {versions.map((version) => (
-                      <option key={version.id} value={version.number}>
-                        {label(version.number)}
-                      </option>
-                    ))}
-                  </select>
-                  <label htmlFor="history-to">
-                    <Trans>with</Trans>
-                  </label>
-                  <select
-                    id="history-to"
-                    value={to}
-                    onChange={(event) => {
-                      onCompare(from, Number(event.target.value))
-                    }}
-                    className={control}
-                  >
-                    {versions.map((version) => (
-                      <option key={version.id} value={version.number}>
-                        {label(version.number)}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="flex-1" />
-                  {editable && from !== current ? (
-                    <Button
-                      onPress={() => {
-                        setAskedFor(from)
+              {versions.length === 1 ? (
+                <p className="m-0 p-4 text-muted">
+                  <Trans>
+                    This is the first version: there is nothing earlier to compare it with. The next
+                    change is recorded as version 2.
+                  </Trans>
+                </p>
+              ) : (
+                <div className="flex min-w-0 flex-col">
+                  <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5 text-[14px]">
+                    <label htmlFor="history-from">
+                      <Trans>Compare</Trans>
+                    </label>
+                    <select
+                      id="history-from"
+                      value={from}
+                      onChange={(event) => {
+                        onCompare(Number(event.target.value), to)
                       }}
-                      isDisabled={restoring}
-                      className={secondary}
+                      className={control}
                     >
-                      <RotateCcw size={16} aria-hidden />
-                      {t`Restore version ${from}`}
-                    </Button>
-                  ) : null}
-                </div>
-                {asking ? (
-                  <div
-                    role="alert"
-                    className="mx-4 mt-3 flex gap-3 rounded-panel bg-warning p-3 text-[14px]"
-                  >
-                    <TriangleAlert size={18} aria-hidden className="mt-0.5 shrink-0" />
-                    <div className="grid gap-2">
-                      <span>
-                        {t`Restore version ${from}? It is recorded as version ${next}; every later version stays in the history.`}
-                      </span>
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          onPress={() => {
-                            setAskedFor(undefined)
-                          }}
-                          className={secondary}
-                        >
-                          <Trans>Cancel</Trans>
-                        </Button>
-                        <Button
-                          ref={confirm}
-                          onPress={() => {
-                            setAskedFor(undefined)
-                            onRestore(from)
-                          }}
-                          className={primary}
-                        >
-                          <Trans>Restore</Trans>
-                        </Button>
+                      {versions.map((version) => (
+                        <option key={version.id} value={version.number}>
+                          {label(version.number)}
+                        </option>
+                      ))}
+                    </select>
+                    <label htmlFor="history-to">
+                      <Trans>with</Trans>
+                    </label>
+                    <select
+                      id="history-to"
+                      value={to}
+                      onChange={(event) => {
+                        onCompare(from, Number(event.target.value))
+                      }}
+                      className={control}
+                    >
+                      {versions.map((version) => (
+                        <option key={version.id} value={version.number}>
+                          {label(version.number)}
+                        </option>
+                      ))}
+                    </select>
+                    <span className="flex-1" />
+                    {editable && from !== current ? (
+                      <Button
+                        onPress={() => {
+                          setAskedFor(from)
+                        }}
+                        isDisabled={restoring}
+                        className={secondary}
+                      >
+                        <RotateCcw size={16} aria-hidden />
+                        {t`Restore version ${from}`}
+                      </Button>
+                    ) : null}
+                  </div>
+                  {asking ? (
+                    <div
+                      role="alert"
+                      className="mx-4 mt-3 flex gap-3 rounded-panel bg-warning p-3 text-[14px]"
+                    >
+                      <TriangleAlert size={18} aria-hidden className="mt-0.5 shrink-0" />
+                      <div className="grid gap-2">
+                        <span>
+                          {t`Restore version ${from}? It is recorded as version ${next}; every later version stays in the history.`}
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            onPress={() => {
+                              setAskedFor(undefined)
+                            }}
+                            className={secondary}
+                          >
+                            <Trans>Cancel</Trans>
+                          </Button>
+                          <Button
+                            ref={confirm}
+                            onPress={() => {
+                              setAskedFor(undefined)
+                              onRestore(from)
+                            }}
+                            className={primary}
+                          >
+                            <Trans>Restore</Trans>
+                          </Button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ) : null}
-                {failed ? (
-                  <div
-                    role="alert"
-                    className="mx-4 mt-3 flex gap-3 rounded-panel bg-danger/10 p-3 text-[14px]"
-                  >
-                    <TriangleAlert size={18} aria-hidden className="mt-0.5 shrink-0 text-danger" />
-                    <Trans>The version could not be restored. Try again.</Trans>
-                  </div>
-                ) : null}
-                {restored === undefined ? null : (
-                  <output
-                    ref={done}
-                    tabIndex={-1}
-                    className="mx-4 mt-3 flex gap-3 rounded-panel bg-success/10 p-3 text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    <Check size={18} aria-hidden className="mt-0.5 shrink-0 text-success" />
-                    {t`Version ${restored.from} restored as version ${restored.as}.`}
-                  </output>
-                )}
-                {editable ? null : (
-                  <p className="mx-4 mt-2.5 mb-0 text-[13px] text-muted">
-                    <Trans>Only editors restore a version.</Trans>
-                  </p>
-                )}
-                <p className="m-0 flex gap-3 px-4 pt-2 text-[12px] text-muted">
-                  <ins className="bg-success/15 text-ink underline decoration-2">
-                    <Trans>Added</Trans>
-                  </ins>
-                  <del className="bg-danger/15 text-ink">
-                    <Trans>Removed</Trans>
-                  </del>
-                </p>
-                <section
-                  aria-label={t`Version ${from} compared with ${to}`}
-                  className="grid content-start gap-2.5 overflow-y-auto px-4 py-3.5 text-[15px] leading-relaxed"
-                >
-                  {changes === undefined ? (
-                    <output className="m-0 text-muted">
-                      <Trans>Loading…</Trans>
+                  ) : null}
+                  {failed ? (
+                    <div
+                      role="alert"
+                      className="mx-4 mt-3 flex gap-3 rounded-panel bg-danger/10 p-3 text-[14px]"
+                    >
+                      <TriangleAlert
+                        size={18}
+                        aria-hidden
+                        className="mt-0.5 shrink-0 text-danger"
+                      />
+                      <Trans>The version could not be restored. Try again.</Trans>
+                    </div>
+                  ) : null}
+                  {restored === undefined ? null : (
+                    <output
+                      ref={done}
+                      tabIndex={-1}
+                      className="mx-4 mt-3 flex gap-3 rounded-panel bg-success/10 p-3 text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    >
+                      <Check size={18} aria-hidden className="mt-0.5 shrink-0 text-success" />
+                      {t`Version ${restored.from} restored as version ${restored.as}.`}
                     </output>
-                  ) : (
-                    <Difference changes={changes} />
                   )}
-                </section>
-              </div>
+                  {editable ? null : (
+                    <p className="mx-4 mt-2.5 mb-0 text-[13px] text-muted">
+                      <Trans>Only editors restore a version.</Trans>
+                    </p>
+                  )}
+                  <p className="m-0 flex gap-3 px-4 pt-2 text-[12px] text-muted">
+                    <ins className="bg-success/15 text-ink underline decoration-2">
+                      <Trans>Added</Trans>
+                    </ins>
+                    <del className="bg-danger/15 text-ink">
+                      <Trans>Removed</Trans>
+                    </del>
+                  </p>
+                  <section
+                    aria-label={t`Version ${from} compared with ${to}`}
+                    className="grid content-start gap-2.5 overflow-y-auto px-4 py-3.5 text-[15px] leading-relaxed"
+                  >
+                    {changes === undefined ? (
+                      <output className="m-0 text-muted">
+                        <Trans>Loading…</Trans>
+                      </output>
+                    ) : (
+                      <Difference changes={changes} />
+                    )}
+                  </section>
+                </div>
+              )}
             </>
           )}
         </Dialog>

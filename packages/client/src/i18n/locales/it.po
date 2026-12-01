@@ -85,6 +85,7 @@ msgstr "{left, plural, one {# carattere rimasto} other {# caratteri rimasti}}"
 msgid "{left} characters left"
 msgstr "{left} caratteri rimasti"
 
+#: src/views/byline.tsx
 #: src/views/editor/docbar.tsx
 #: src/views/history.tsx
 msgid "{name} (agent)"
@@ -1223,6 +1224,14 @@ msgstr "Modifica nel testo"
 msgid "Edit tags"
 msgstr "Modifica le etichette"
 
+#: src/views/byline.tsx
+msgid "Edited {when}"
+msgstr "Modificato {when}"
+
+#: src/views/byline.tsx
+msgid "Edited {when} by {who}"
+msgstr "Modificato {when} da {who}"
+
 #: src/shell/emergency.tsx
 msgid "Emergency access"
 msgstr "Accesso d’emergenza"
@@ -1909,6 +1918,10 @@ msgstr "Rendere condivisa questa collezione adesso? Non si torna indietro."
 #: src/views/notifications.tsx
 msgid "Mark all as read"
 msgstr "Segna tutte come lette"
+
+#: src/views/byline.tsx
+msgid "Markdown in git"
+msgstr "Markdown in git"
 
 #: src/views/tokens.tsx
 msgid "may mention members"
@@ -3264,6 +3277,10 @@ msgstr "Questo documento è nel cestino: non compare da nessuna parte finché no
 #: src/views/sign-in.tsx
 msgid "This is not the code from the server’s log."
 msgstr "Questo non è il codice del log del server."
+
+#: src/views/history.tsx
+msgid "This is the first version: there is nothing earlier to compare it with. The next change is recorded as version 2."
+msgstr "Questa è la prima versione: non c'è niente di precedente con cui confrontarla. La prossima modifica viene registrata come versione 2."
 
 #: src/views/sharing.tsx
 msgid "This link no longer works"

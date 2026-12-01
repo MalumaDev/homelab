@@ -85,6 +85,7 @@ msgstr "{left, plural, one {# character left} other {# characters left}}"
 msgid "{left} characters left"
 msgstr "{left} characters left"
 
+#: src/views/byline.tsx
 #: src/views/editor/docbar.tsx
 #: src/views/history.tsx
 msgid "{name} (agent)"
@@ -1223,6 +1224,14 @@ msgstr "Edit in the text"
 msgid "Edit tags"
 msgstr "Edit tags"
 
+#: src/views/byline.tsx
+msgid "Edited {when}"
+msgstr "Edited {when}"
+
+#: src/views/byline.tsx
+msgid "Edited {when} by {who}"
+msgstr "Edited {when} by {who}"
+
 #: src/shell/emergency.tsx
 msgid "Emergency access"
 msgstr "Emergency access"
@@ -1909,6 +1918,10 @@ msgstr "Make this collection shared now? It cannot be undone."
 #: src/views/notifications.tsx
 msgid "Mark all as read"
 msgstr "Mark all as read"
+
+#: src/views/byline.tsx
+msgid "Markdown in git"
+msgstr "Markdown in git"
 
 #: src/views/tokens.tsx
 msgid "may mention members"
@@ -3264,6 +3277,10 @@ msgstr "This document is in the trash: it is hidden everywhere until it is resto
 #: src/views/sign-in.tsx
 msgid "This is not the code from the server’s log."
 msgstr "This is not the code from the server’s log."
+
+#: src/views/history.tsx
+msgid "This is the first version: there is nothing earlier to compare it with. The next change is recorded as version 2."
+msgstr "This is the first version: there is nothing earlier to compare it with. The next change is recorded as version 2."
 
 #: src/views/sharing.tsx
 msgid "This link no longer works"
