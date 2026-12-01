@@ -84,7 +84,7 @@ release: desktop desktop-linux ## The release in release/<version> and the image
 	rm -rf $(RELEASE)
 	mkdir -p $(RELEASE)/$(DEPLOY)
 	cp "packages/desktop/release/homelab Setup $(VERSION).exe" packages/desktop/release/homelab-$(VERSION).AppImage $(RELEASE)/
-	cp deploy/Caddyfile deploy/homelab.env.example $(RELEASE)/$(DEPLOY)/
+	cp deploy/README.md deploy/Caddyfile deploy/homelab.env.example $(RELEASE)/$(DEPLOY)/
 	sed 's|^    build: \.\.$$|    image: $(IMAGE):$(VERSION)|' deploy/compose.yaml > $(RELEASE)/$(DEPLOY)/compose.yaml
 	grep -q 'image: $(IMAGE):$(VERSION)' $(RELEASE)/$(DEPLOY)/compose.yaml
 	# The same bytes from the same commit: names sorted, times and owners fixed, no gzip timestamp.

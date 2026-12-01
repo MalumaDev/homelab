@@ -17,9 +17,13 @@ import { backupInto } from './database.ts'
 
 const prefix = 'homelab-'
 const partial = '.partial'
-// The database and its journal, and the repositories, are copied their own ways; an import's scratch is not data.
+// The database and its journal, and the repositories, are copied their own ways; an import's scratch and a health
+// probe's file are not data.
 const copiedApart = (name: string) =>
-  name === 'repositories' || name.startsWith('homelab.db') || name.startsWith('import-')
+  name === 'repositories' ||
+  name.startsWith('homelab.db') ||
+  name.startsWith('import-') ||
+  name.startsWith('.health-probe')
 
 // A backup's name from its time: sortable, and safe as a directory name everywhere.
 export const backupName = (at: number): string =>
