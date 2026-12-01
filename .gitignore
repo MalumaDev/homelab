@@ -10,3 +10,5 @@ __pycache__/
 .impeccable/hook.cache.json
 packages/desktop/build/
 packages/desktop/release/
+# make release's output, published by the owner (S10 step 4).
+/release/

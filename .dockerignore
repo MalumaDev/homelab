@@ -7,3 +7,7 @@ test-results
 playwright-report
 backlog
 docs
+# The desktop app's and the release's outputs: built from these sources, never into the image (S10 step 4).
+packages/desktop/build
+packages/desktop/release
+release
