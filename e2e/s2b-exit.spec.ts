@@ -99,7 +99,9 @@ it('an editor, a reader and someone with no session through S2b, by keyboard', a
       await accessible(dora)
       await dora.keyboard.press('Escape')
 
-      await dora.getByRole('button', { name: 'Public link' }).focus()
+      await dora.getByRole('button', { name: 'Share', exact: true }).focus()
+      await dora.keyboard.press('Enter')
+      await dora.getByRole('menuitem', { name: 'Public link…' }).focus()
       await dora.keyboard.press('Enter')
       await dora.getByRole('button', { name: 'Create public link' }).focus()
       await dora.keyboard.press('Enter')
@@ -122,7 +124,7 @@ it('an editor, a reader and someone with no session through S2b, by keyboard', a
       await expect(ada.getByRole('heading', { name: 'Restart', exact: true })).toBeVisible()
       await expect(ada.getByText('ops', { exact: true })).toBeVisible()
       await expect(ada.getByRole('main').locator('svg.lucide-rocket')).toBeVisible()
-      for (const control of ['Icon', 'Add tags', 'Edit tags', 'Public link']) {
+      for (const control of ['Icon', 'Add tags', 'Edit tags', 'Share']) {
         await expect(ada.getByRole('button', { name: control, exact: true })).toHaveCount(0)
       }
       await accessible(ada)

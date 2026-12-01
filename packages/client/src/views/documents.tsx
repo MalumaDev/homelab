@@ -23,7 +23,7 @@ import {
 } from 'react-aria-components'
 import type { ReactNode } from 'react'
 import { ErrorNotice } from '../ui/feedback.tsx'
-import { control, menuItem, quiet } from '../ui/styles.ts'
+import { control, menuItem, primary, quiet } from '../ui/styles.ts'
 import { attachmentAddress } from './address.ts'
 import { GitMark } from '../ui/git-mark.tsx'
 import { gitStorage, type Storage } from './kinds.ts'
@@ -154,6 +154,8 @@ export const NewDocument = ({ onCreate, error, templates = [] }: NewDocumentProp
           ...(typeof templateId === 'string' && templateId !== '' ? { templateId } : {}),
         })
       }}
+      // Spaced, the field bordered and the button filled, as the other forms (task-123's).
+      className="grid max-w-md gap-4"
     >
       {templates.length === 0 ? null : (
         <Select name="templateId" defaultValue="" className="grid gap-1">
@@ -186,7 +188,7 @@ export const NewDocument = ({ onCreate, error, templates = [] }: NewDocumentProp
       {/* With a template, a title left empty is the template's. */}
       <TitleField required={templates.length === 0} />
       {error === undefined ? null : <ErrorNotice error={error} />}
-      <Button type="submit">
+      <Button type="submit" className={`${primary} justify-self-start`}>
         <Trans>Create document</Trans>
       </Button>
     </Form>
@@ -202,9 +204,14 @@ interface DocumentPageProps {
   readonly body?: ReactNode
   // The cover taken away, for whoever may edit the document (FR-C-10).
   readonly onRemoveCover?: () => void
+  // What may be done to the document, beside its title.
+  readonly actions?: ReactNode
+  // Who changed it last, under its title.
+  readonly byline?: ReactNode
 }
 
-// Where the document is, top first: its collection, then every document above it (FR-F-07).
+// Where the document is, top first: its collection, then every document above it (FR-F-07); not the document
+// itself, whose title is right below.
 const Breadcrumbs = ({ document, collectionName = '' }: DocumentPageProps) => {
   const { t } = useLingui()
   return (
@@ -232,12 +239,6 @@ const Breadcrumbs = ({ document, collectionName = '' }: DocumentPageProps) => {
             </Link>
           </li>
         ))}
-        <li className="flex items-center gap-1">
-          <span aria-hidden>/</span>
-          <span aria-current="page">
-            <EmojiText text={document.title} />
-          </span>
-        </li>
       </ol>
     </nav>
   )
@@ -250,6 +251,8 @@ export const DocumentPage = ({
   emoji,
   body,
   onRemoveCover,
+  actions,
+  byline,
 }: DocumentPageProps) => (
   <article>
     <Breadcrumbs
@@ -271,12 +274,15 @@ export const DocumentPage = ({
         )}
       </div>
     )}
-    <div className="mb-3 flex items-center gap-2">
+    {/* The title, and what may be done to the document beside it: at hand while reading and writing. */}
+    <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
       <TitleIcon icon={document.icon} folder={false} onIcon={onIcon} emoji={emoji} />
-      <h1 className="mb-0">
+      <h1 className="mb-0 min-w-0 flex-1 basis-56">
         <EmojiText text={document.title} />
       </h1>
+      {actions}
     </div>
+    {byline}
     {body ??
       (document.body === '' ? (
         <p>

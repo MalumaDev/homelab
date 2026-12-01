@@ -1,6 +1,6 @@
-// What an editor does to a document besides its permissions: its public link, archiving it and moving it
-// to the trash; and, for everyone, the notice of an archived or trashed document with what may be done
-// (FR-A-15 to FR-A-17, FR-B-07 to FR-B-09). Containers (frontend.md §2).
+// What may be done to a document, beside its title: sharing it, pinning and following it, its history, its
+// outputs, git, locking, archiving and the trash; and, for everyone, the notice of an archived or trashed document
+// with what may be done (FR-A-15 to FR-A-17, FR-B-07 to FR-B-09). Containers (frontend.md §2).
 import type { DocumentStatus, DocumentView, NewLock } from '@homelab/contract/content'
 import type { Hue } from '@homelab/contract/tags'
 import { Trans, useLingui } from '@lingui/react/macro'
@@ -9,27 +9,39 @@ import { useNavigate } from '@tanstack/react-router'
 import {
   Archive,
   Bell,
-  BellOff,
   Download,
   Ellipsis,
+  GitBranch,
   Globe,
+  History,
   Lock,
   Pin,
-  PinOff,
   Printer,
   Trash2,
+  Users,
 } from 'lucide-react'
 import { useState } from 'react'
-import { Button, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components'
+import {
+  Button,
+  Menu,
+  MenuItem,
+  MenuTrigger,
+  Popover,
+  Separator,
+  ToggleButton,
+  type Key,
+} from 'react-aria-components'
 import { api } from '../api/client.ts'
-import { action, iconButton } from '../ui/styles.ts'
+import { action, iconButton, iconToggle, menuDivider, actionItem } from '../ui/styles.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { AccessDialog } from '../views/access/access-dialogs.tsx'
 import { StatusNotice } from '../views/lifecycle.tsx'
 import { LockDialog, LockNotice } from '../views/lock.tsx'
 import { lockKey } from '../views/lock-data.ts'
 import { PublicLinkPanel } from '../views/sharing.tsx'
+import { DocumentPermissionsDialog } from './access.tsx'
 import { useLocal } from './capabilities.ts'
+import { DocumentHistoryDialog } from './document-history.tsx'
 import { DocumentTags } from '../views/tags.tsx'
 import { pinKey } from '../views/home-data.ts'
 import { subscriptionKey } from '../views/notifications-data.ts'
@@ -99,13 +111,24 @@ const PublicLinkDialog = ({
   )
 }
 
-// The actions on a document: for whoever reads it, following it (FR-E-10); for an editor, its public link, and
-// archiving it or moving it to the trash.
-export const DocumentActions = ({ document }: { readonly document: DocumentView }) => {
+// The actions on a document, beside its title (the critique of 2026-12-01): sharing it, for an editor; pinning and
+// following it, for whoever reads it (FR-E-12, FR-E-10); and one menu, grouped, for the rest: its history, taking it
+// away (FR-B-24), connecting it to git and locking it, archiving it and moving it to the trash, last. A template has
+// only its history and its outputs (FR-B-12); a document in the trash only its history.
+export const DocumentActions = ({
+  document,
+  onConnect,
+}: {
+  readonly document: DocumentView
+  // Offered when the member may connect the document's subtree to git and it is not yet (FR-G-01).
+  readonly onConnect?: () => void
+}) => {
   const { t } = useLingui()
   const queryClient = useQueryClient()
-  const [linkOpen, setLinkOpen] = useState(false)
+  const [sharing, setSharing] = useState<Key>()
   const [locking, setLocking] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const active = document.status === statuses.active && !document.template
   const lock = useMutation({
     mutationFn: async (asked: NewLock) => api.lock(document.id, asked),
     onSuccess: async () => queryClient.invalidateQueries({ queryKey: lockKey(document.id) }),
@@ -114,16 +137,17 @@ export const DocumentActions = ({ document }: { readonly document: DocumentView 
   const followed = useQuery({
     queryKey: followKey,
     queryFn: async () => api.subscription(document.id),
+    enabled: active,
   })
   const follow = useMutation({
     mutationFn: async (following: boolean) => api.follow(document.id, following),
     onSuccess: async () => queryClient.invalidateQueries({ queryKey: followKey }),
   })
   const following = followed.data?.subscribed === true
-  // Pinned to the member's home (FR-E-12).
   const pinned = useQuery({
     queryKey: pinKey(document.id),
     queryFn: async () => api.pinned(document.id),
+    enabled: active,
   })
   const pin = useMutation({
     mutationFn: async (pinning: boolean) => api.pin(document.id, pinning),
@@ -140,81 +164,137 @@ export const DocumentActions = ({ document }: { readonly document: DocumentView 
         await queryClient.invalidateQueries({ queryKey })
     },
   })
-  // No public links alone in the desktop app (FR-G-23).
+  // No permissions or public links alone in the desktop app (FR-G-23).
   const local = useLocal()
-  if (document.status !== statuses.active) return null
-  const editing = document.editable
+  const editing = active && document.editable
+  const shares = editing && !local
+  const locks = editing && (document.lock === null || document.lock.mine)
+  const outputs = document.status !== statuses.trashed
   return (
-    <>
-      {editing && !local ? (
-        <Button
-          onPress={() => {
-            setLinkOpen(true)
-          }}
-          className={action}
-        >
-          <Globe size={16} aria-hidden />
-          <Trans>Public link</Trans>
-        </Button>
+    <div className="flex shrink-0 items-center gap-1 print:hidden">
+      {shares ? (
+        <MenuTrigger>
+          <Button className={action}>
+            <Users size={16} aria-hidden />
+            <Trans>Share</Trans>
+          </Button>
+          <Popover className="min-w-44 rounded-panel border border-line bg-raised p-1 text-ink shadow-raise">
+            <Menu
+              className="outline-none"
+              onAction={(key) => {
+                setSharing(key)
+              }}
+            >
+              <MenuItem id="permissions" className={actionItem}>
+                <Lock size={16} aria-hidden />
+                <Trans>Permissions…</Trans>
+              </MenuItem>
+              <MenuItem id="link" className={actionItem}>
+                <Globe size={16} aria-hidden />
+                <Trans>Public link…</Trans>
+              </MenuItem>
+            </Menu>
+          </Popover>
+        </MenuTrigger>
+      ) : null}
+      {active ? (
+        <>
+          <ToggleButton
+            aria-label={t`Pin`}
+            isSelected={isPinned}
+            onChange={(pinning) => {
+              pin.mutate(pinning)
+            }}
+            className={iconToggle}
+          >
+            <Pin size={18} aria-hidden />
+          </ToggleButton>
+          <ToggleButton
+            aria-label={t`Follow changes`}
+            isSelected={following}
+            onChange={(followingNow) => {
+              follow.mutate(followingNow)
+            }}
+            className={iconToggle}
+          >
+            <Bell size={18} aria-hidden />
+          </ToggleButton>
+        </>
       ) : null}
       <MenuTrigger>
         <Button aria-label={t`More actions`} className={iconButton}>
           <Ellipsis size={18} aria-hidden />
         </Button>
-        <Popover className="min-w-44 rounded-panel border border-line bg-raised p-1 text-ink shadow-raise">
+        <Popover className="min-w-52 rounded-panel border border-line bg-raised p-1 text-ink shadow-raise">
           <Menu
             className="outline-none"
             onAction={(key) => {
-              if (key === 'pin') pin.mutate(!isPinned)
+              if (key === 'history') setHistoryOpen(true)
+              else if (key === 'print') window.print()
+              else if (key === 'git') onConnect?.()
               else if (key === 'lock') setLocking(true)
-              else if (key === 'follow') follow.mutate(!following)
-              else change.mutate(key === 'trash' ? statuses.trashed : statuses.archived)
+              else if (key === 'archive') change.mutate(statuses.archived)
+              else if (key === 'trash') change.mutate(statuses.trashed)
             }}
           >
-            <MenuItem
-              id="pin"
-              className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[14px] outline-none data-[focused]:bg-sunken"
-            >
-              {isPinned ? <PinOff size={16} aria-hidden /> : <Pin size={16} aria-hidden />}
-              {isPinned ? <Trans>Unpin</Trans> : <Trans>Pin</Trans>}
+            <MenuItem id="history" className={actionItem}>
+              <History size={16} aria-hidden />
+              <Trans>History…</Trans>
             </MenuItem>
-            <MenuItem
-              id="follow"
-              className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[14px] outline-none data-[focused]:bg-sunken"
-            >
-              {following ? <BellOff size={16} aria-hidden /> : <Bell size={16} aria-hidden />}
-              {following ? <Trans>Stop following</Trans> : <Trans>Follow changes</Trans>}
-            </MenuItem>
-            {editing && (document.lock === null || document.lock.mine) ? (
-              <MenuItem
-                id="lock"
-                className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[14px] outline-none data-[focused]:bg-sunken"
-              >
+            {outputs ? (
+              <>
+                <Separator className={menuDivider} />
+                <MenuItem
+                  id="export"
+                  href={api.documentExportAddress(document.id)}
+                  download
+                  className={actionItem}
+                >
+                  <Download size={16} aria-hidden />
+                  <Trans>Export as HTML</Trans>
+                </MenuItem>
+                <MenuItem id="print" className={actionItem}>
+                  <Printer size={16} aria-hidden />
+                  <Trans>Print</Trans>
+                </MenuItem>
+              </>
+            ) : null}
+            {onConnect !== undefined || locks ? <Separator className={menuDivider} /> : null}
+            {onConnect === undefined ? null : (
+              <MenuItem id="git" className={actionItem}>
+                <GitBranch size={16} aria-hidden />
+                <Trans>Connect to git…</Trans>
+              </MenuItem>
+            )}
+            {locks ? (
+              <MenuItem id="lock" className={actionItem}>
                 <Lock size={16} aria-hidden />
                 {document.lock === null ? <Trans>Lock…</Trans> : <Trans>Extend the lock…</Trans>}
               </MenuItem>
             ) : null}
             {editing ? (
-              <MenuItem
-                id="archive"
-                className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[14px] outline-none data-[focused]:bg-sunken"
-              >
-                <Archive size={16} aria-hidden />
-                <Trans>Archive</Trans>
-              </MenuItem>
-            ) : null}
-            {editing ? (
-              <MenuItem
-                id="trash"
-                className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[14px] text-danger outline-none data-[focused]:bg-sunken"
-              >
-                <Trash2 size={16} aria-hidden />
-                <Trans>Move to trash</Trans>
-              </MenuItem>
+              <>
+                <Separator className={menuDivider} />
+                <MenuItem id="archive" className={actionItem}>
+                  <Archive size={16} aria-hidden />
+                  <Trans>Archive</Trans>
+                </MenuItem>
+                <MenuItem id="trash" className={`${actionItem} text-danger`}>
+                  <Trash2 size={16} aria-hidden />
+                  <Trans>Move to trash</Trans>
+                </MenuItem>
+              </>
             ) : null}
           </Menu>
         </Popover>
       </MenuTrigger>
+      <DocumentHistoryDialog
+        document={document}
+        isOpen={historyOpen}
+        onClose={() => {
+          setHistoryOpen(false)
+        }}
+      />
       <LockDialog
         isOpen={locking}
         extending={document.lock !== null}
@@ -225,15 +305,28 @@ export const DocumentActions = ({ document }: { readonly document: DocumentView 
           lock.mutate(asked)
         }}
       />
-      {lock.isError ? <ErrorNotice error={lock.error} /> : null}
-      <PublicLinkDialog
-        document={document}
-        isOpen={editing && linkOpen}
-        onClose={() => {
-          setLinkOpen(false)
-        }}
-      />
-    </>
+      {lock.isError || change.isError ? <ErrorNotice error={lock.error ?? change.error} /> : null}
+      {shares ? (
+        <>
+          <DocumentPermissionsDialog
+            documentId={document.id}
+            title={document.title}
+            canChange
+            isOpen={sharing === 'permissions'}
+            onClose={() => {
+              setSharing(undefined)
+            }}
+          />
+          <PublicLinkDialog
+            document={document}
+            isOpen={sharing === 'link'}
+            onClose={() => {
+              setSharing(undefined)
+            }}
+          />
+        </>
+      ) : null}
+    </div>
   )
 }
 
@@ -327,24 +420,3 @@ export const DocumentTagsBar = ({ document }: { readonly document: DocumentView 
     </>
   )
 }
-
-// What anyone who reads a document may take away (FR-B-24): one HTML file, or the browser's print, which saves
-// a PDF; neither for a document in the trash.
-export const DocumentOutputs = ({ document }: { readonly document: DocumentView }) =>
-  document.status === statuses.trashed ? null : (
-    <>
-      <a href={api.documentExportAddress(document.id)} download className={action}>
-        <Download size={16} aria-hidden />
-        <Trans>Export as HTML</Trans>
-      </a>
-      <Button
-        onPress={() => {
-          window.print()
-        }}
-        className={action}
-      >
-        <Printer size={16} aria-hidden />
-        <Trans>Print</Trans>
-      </Button>
-    </>
-  )

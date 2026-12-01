@@ -36,6 +36,12 @@
     color: var(--ink);
     font: 15px/1.5 var(--font-ui);
   }
+  /* A field's example in the muted ink, at its full contrast: the browser's own is the text's at half (the critique
+     of 2026-12-01; WCAG 1.4.3). */
+  ::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
   button,
   input,
   select,

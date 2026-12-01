@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Outlet, createRootRoute, useRouter, useRouterState } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { I18nProvider, RouterProvider } from 'react-aria-components'
+import { ApiError } from '../api/api.ts'
 import { api, useStaleRelease } from '../api/client.ts'
 import { activate, browserLanguage } from '../i18n/i18n.ts'
 import { AccountMenu } from '../shell/account-menu.tsx'
@@ -25,6 +26,7 @@ import { EmergencyBanner } from '../shell/emergency.tsx'
 import type { Appearance } from '@homelab/contract/appearance'
 import { Brand } from '../ui/brand.tsx'
 import { ReloadPrompt } from '../ui/reload-prompt.tsx'
+import { signInAddress } from '../views/sign-in-data.ts'
 
 // The provider's own session stays (FR-A-05), so signing in again asks it to show its login.
 const signOut = () => {
@@ -36,6 +38,13 @@ const signOut = () => {
 const Shell = ({ appearance }: { readonly appearance: Appearance | undefined }) => {
   const { t, i18n } = useLingui()
   const me = useQuery({ queryKey: ['me'], queryFn: api.me })
+  // No session, or one gone while the page was open: to the sign-in page and back, never a page of errors (the
+  // critique of 2026-12-01). The server sends a page asked for with no session there itself; this covers the rest.
+  const signedOutNow = me.error instanceof ApiError && me.error.status === 401
+  useEffect(() => {
+    if (signedOutNow)
+      window.location.assign(signInAddress(`${window.location.pathname}${window.location.search}`))
+  }, [signedOutNow])
   const local = useLocal()
   const queryClient = useQueryClient()
   const router = useRouter()
@@ -121,6 +130,13 @@ const Shell = ({ appearance }: { readonly appearance: Appearance | undefined }) 
         }}
         useHref={(to) => router.buildLocation({ to }).href}
       >
+        {/* The keyboard's way past the top bar and the tree, first on every page (WCAG 2.4.1). */}
+        <a
+          href="#content"
+          className="sr-only rounded-control bg-raised px-3 py-2 text-[14px] font-semibold text-ink shadow-raise focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:outline-none focus:ring-2 focus:ring-accent"
+        >
+          {t`Skip to content`}
+        </a>
         <header className="flex min-h-[52px] items-center gap-2 border-b border-line bg-bg px-4 py-2 print:hidden">
           {narrow ? (
             <MenuButton
@@ -179,7 +195,7 @@ const Shell = ({ appearance }: { readonly appearance: Appearance | undefined }) 
           >
             <Sidebar {...(current === undefined ? {} : { current })} />
           </NavDrawer>
-          <main className="min-w-0 flex-1 p-7 print:p-0">
+          <main id="content" tabIndex={-1} className="min-w-0 flex-1 p-7 outline-none print:p-0">
             <Outlet />
           </main>
         </div>

@@ -5,6 +5,8 @@
    from the tokens. A line of 24px keeps a link alone on its line a large enough target (WCAG 2.2, 2.5.8). */
 .document-body {
   max-width: 72ch;
+  /* Document text is 16px, the interface's 15 (DESIGN.md, decision-17; the critique of 2026-12-01). */
+  font-size: 16px;
   line-height: 1.6;
 }
 .document-body > * + * {

@@ -159,7 +159,8 @@ it.describe('two writers, a reader and a collection administrator in one documen
           await again.keyboard.type('.')
           await expect(again.getByText('Saved')).toBeVisible()
           await opened(bruno, made.address)
-          await bruno.getByRole('button', { name: 'Permissions' }).click()
+          await bruno.getByRole('button', { name: 'Share', exact: true }).click()
+          await bruno.getByRole('menuitem', { name: 'Permissions…' }).click()
           const dialog = bruno.getByRole('dialog')
           await dialog
             .getByRole('radiogroup', { name: 'Who can edit' })

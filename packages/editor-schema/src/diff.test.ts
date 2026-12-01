@@ -56,3 +56,53 @@ describe('the difference between two versions', () => {
     }
   })
 })
+
+const item = (words: string): JSONContent => ({ type: 'listItem', content: [said(words)] })
+
+describe('the difference drawn as the document is', () => {
+  test('AC-D-04-1 a list’s items are blocks of their own, a heading keeps its level', () => {
+    const before = doc(
+      {
+        type: 'heading',
+        attrs: { level: 2 },
+        content: [{ type: 'text', text: 'Before you start' }],
+      },
+      {
+        type: 'bulletList',
+        content: [item('Confirm the alert'), item('Tell the on-call channel')],
+      },
+    )
+    const after = doc(
+      {
+        type: 'heading',
+        attrs: { level: 2 },
+        content: [{ type: 'text', text: 'Before you start' }],
+      },
+      {
+        type: 'bulletList',
+        content: [item('Confirm the alert'), item('Tell the on-call channel now')],
+      },
+    )
+    expect(documentChanges(before, after)).toEqual([
+      {
+        change: 'same',
+        words: [{ text: 'Before you start', change: 'same' }],
+        kind: { type: 'heading', level: 2 },
+      },
+      {
+        change: 'same',
+        words: [{ text: 'Confirm the alert', change: 'same' }],
+        kind: { type: 'item' },
+      },
+      {
+        change: 'changed',
+        words: [
+          { text: 'Tell the on-call ', change: 'same' },
+          { text: 'channel', change: 'removed' },
+          { text: 'channel now', change: 'added' },
+        ],
+        kind: { type: 'item' },
+      },
+    ])
+  })
+})

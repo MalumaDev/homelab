@@ -162,6 +162,20 @@ export const applyFormat = (editor: Editor, id: FormatId): void => {
 export const markIds = ['bold', 'italic', 'underline', 'strike', 'code', 'highlight'] as const
 export type MarkId = (typeof markIds)[number]
 
+// The floating bar's buttons, the first of which Alt+F10 goes to from a selection.
+export const floatingButtons = '[data-floating] button'
+
+// Each mark's keys, as Tiptap binds them: said in the button's tip, so that the bar teaches them (the critique of
+// 2026-12-01). React Aria's button passes no `aria-keyshortcuts` on.
+export const markKeys: Readonly<Record<MarkId, string>> = {
+  bold: 'Ctrl+B',
+  italic: 'Ctrl+I',
+  underline: 'Ctrl+U',
+  strike: 'Ctrl+Shift+S',
+  code: 'Ctrl+E',
+  highlight: 'Ctrl+Shift+H',
+}
+
 export const toggleMark = (editor: Editor, id: MarkId): void => {
   editor.chain().focus().toggleMark(id).run()
 }

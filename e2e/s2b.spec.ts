@@ -98,7 +98,8 @@ test('AC-A-16-1 a public link shows the document without a session, and nothing 
   await page.getByRole('button', { name: 'Create document' }).click()
   await expect(page.getByRole('heading', { name: 'Handover' })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Public link' }).click()
+  await page.getByRole('button', { name: 'Share', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Public link…' }).click()
   await page.getByRole('button', { name: 'Create public link' }).click()
   const address = await page.getByRole('textbox', { name: 'Public link address' }).inputValue()
   expect(address).toMatch(/\/s\/[\w-]{32}$/)
@@ -150,7 +151,7 @@ test('a document moved to the trash says so, and is restored where it was', asyn
   await page.getByRole('link', { name: title }).click()
   await page.getByRole('button', { name: 'Restore' }).click()
   await expect(page.getByText(/This document is in the trash/)).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Public link' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible()
 })
 
 test('AC-B-23-1 a document dragged onto another asks first, naming it; cancelled nothing moves, confirmed it goes under it', async ({

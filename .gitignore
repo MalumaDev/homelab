@@ -12,3 +12,5 @@ packages/desktop/build/
 packages/desktop/release/
 # make release's output, published by the owner (S10 step 4).
 /release/
+# Impeccable's live mode: where the root's session found its app.
+.impeccable/live/app-root.json

@@ -247,7 +247,8 @@ it('AC-G-10-1 AC-G-14-1 AC-G-14-2 AC-G-20-1 AC-G-09-1 AC-G-08-1 a member’s two
   )
 
   await it.step('the history and the audit show the agent with its member', async () => {
-    await press(grace.getByRole('button', { name: 'History', exact: true }))
+    await press(grace.getByRole('button', { name: 'More actions' }))
+    await press(grace.getByRole('menuitem', { name: 'History…' }))
     await expect(grace.getByRole('dialog').getByText('Grace Example (agent)').first()).toBeVisible()
     await grace.keyboard.press('Escape')
     await grace.goto('/admin/audit')

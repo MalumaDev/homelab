@@ -25,6 +25,12 @@ msgstr "(non c’è più)"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# risultato} other {# risultati}}"
 
+#. placeholder {0}: markNames[id]
+#. placeholder {1}: markKeys[id]
+#: src/views/editor/float-bar.tsx
+msgid "{0} ({1})"
+msgstr "{0} ({1})"
+
 #. placeholder {0}: surfaceName(check.surface)
 #. placeholder {1}: themeName(theme).toLowerCase()
 #. placeholder {2}: ratioText(check.ratio)
@@ -79,6 +85,7 @@ msgstr "{left, plural, one {# carattere rimasto} other {# caratteri rimasti}}"
 msgid "{left} characters left"
 msgstr "{left} caratteri rimasti"
 
+#: src/views/byline.tsx
 #: src/views/editor/docbar.tsx
 #: src/views/history.tsx
 msgid "{name} (agent)"
@@ -885,6 +892,11 @@ msgstr "Commenta invece l’intero documento"
 msgid "Comments"
 msgstr "Commenti"
 
+#. placeholder {0}: comments.count
+#: src/views/editor/docbar.tsx
+msgid "Comments {0}"
+msgstr "Commenti {0}"
+
 #. placeholder {0}: thread.passage.quote
 #: src/shell/document-editor.tsx
 msgid "Comments on “{0}”"
@@ -906,6 +918,7 @@ msgstr "Collega"
 msgid "Connect “{name}” to git"
 msgstr "Collega “{name}” a git"
 
+#: src/shell/document-actions.tsx
 #: src/shell/git-binding-mark.tsx
 msgid "Connect to git…"
 msgstr "Collega a git…"
@@ -1210,6 +1223,14 @@ msgstr "Modifica nel testo"
 #: src/views/tags.tsx
 msgid "Edit tags"
 msgstr "Modifica le etichette"
+
+#: src/views/byline.tsx
+msgid "Edited {when}"
+msgstr "Modificato {when}"
+
+#: src/views/byline.tsx
+msgid "Edited {when} by {who}"
+msgstr "Modificato {when} da {who}"
 
 #: src/shell/emergency.tsx
 msgid "Emergency access"
@@ -1555,13 +1576,13 @@ msgstr "Nascondi le discussioni risolte"
 msgid "Highlight"
 msgstr "Evidenzia"
 
-#: src/shell/document-history.tsx
-msgid "History"
-msgstr "Cronologia"
-
 #: src/views/history.tsx
 msgid "History: {title}"
 msgstr "Cronologia: {title}"
+
+#: src/shell/document-actions.tsx
+msgid "History…"
+msgstr "Cronologia…"
 
 #: src/views/admin-git.tsx
 msgid "Host"
@@ -1824,6 +1845,11 @@ msgstr "Link copiato."
 msgid "Linked from"
 msgstr "Collegato da"
 
+#. placeholder {0}: linked.count
+#: src/views/editor/docbar.tsx
+msgid "Linked from {0}"
+msgstr "Collegato da {0}"
+
 #: src/shell/sidebar-tree.tsx
 #: src/ui/feedback.tsx
 #: src/views/audit.tsx
@@ -1892,6 +1918,10 @@ msgstr "Rendere condivisa questa collezione adesso? Non si torna indietro."
 #: src/views/notifications.tsx
 msgid "Mark all as read"
 msgstr "Segna tutte come lette"
+
+#: src/views/byline.tsx
+msgid "Markdown in git"
+msgstr "Markdown in git"
 
 #: src/views/tokens.tsx
 msgid "may mention members"
@@ -2375,9 +2405,9 @@ msgstr "Persone in {name}"
 msgid "People with access"
 msgstr "Persone con accesso"
 
-#: src/shell/access.tsx
-msgid "Permissions"
-msgstr "Permessi"
+#: src/shell/document-actions.tsx
+msgid "Permissions…"
+msgstr "Permessi…"
 
 #: src/shell/sidebar.tsx
 #: src/views/new-collection.tsx
@@ -2443,10 +2473,6 @@ msgstr "Stampa"
 msgid "Private key"
 msgstr "Chiave privata"
 
-#: src/shell/document-actions.tsx
-msgid "Public link"
-msgstr "Link pubblico"
-
 #: src/views/sharing.tsx
 msgid "Public link address"
 msgstr "Indirizzo del link pubblico"
@@ -2454,6 +2480,10 @@ msgstr "Indirizzo del link pubblico"
 #: src/shell/document-actions.tsx
 msgid "Public link of {title}"
 msgstr "Link pubblico di {title}"
+
+#: src/shell/document-actions.tsx
+msgid "Public link…"
+msgstr "Link pubblico…"
 
 #: src/views/tags.tsx
 msgid "Purple"
@@ -2865,6 +2895,7 @@ msgstr "Ha dato una password temporanea"
 msgid "Set the temporary password"
 msgstr "Imposta la password temporanea"
 
+#: src/shell/document-actions.tsx
 #: src/views/credentials.tsx
 msgid "Share"
 msgstr "Condividi"
@@ -2955,6 +2986,10 @@ msgstr "Ha effettuato l’accesso"
 msgid "Signed out"
 msgstr "È uscito"
 
+#: src/routes/__root.tsx
+msgid "Skip to content"
+msgstr "Vai al contenuto"
+
 #: src/views/notifications.tsx
 msgid "Someone"
 msgstr "Qualcuno"
@@ -2992,10 +3027,6 @@ msgstr "Stato"
 #: src/views/home.tsx
 msgid "Still at it, {name}?"
 msgstr "Ancora al lavoro, {name}?"
-
-#: src/shell/document-actions.tsx
-msgid "Stop following"
-msgstr "Smetti di seguire"
 
 #: src/views/admin-collections.tsx
 #: src/views/new-collection.tsx
@@ -3247,6 +3278,10 @@ msgstr "Questo documento è nel cestino: non compare da nessuna parte finché no
 msgid "This is not the code from the server’s log."
 msgstr "Questo non è il codice del log del server."
 
+#: src/views/history.tsx
+msgid "This is the first version: there is nothing earlier to compare it with. The next change is recorded as version 2."
+msgstr "Questa è la prima versione: non c'è niente di precedente con cui confrontarla. La prossima modifica viene registrata come versione 2."
+
 #: src/views/sharing.tsx
 msgid "This link no longer works"
 msgstr "Questo link non funziona più"
@@ -3337,10 +3372,6 @@ msgstr "Togli dall’archivio"
 #: src/views/editor/float-bar.tsx
 msgid "Underline"
 msgstr "Sottolineato"
-
-#: src/shell/document-actions.tsx
-msgid "Unpin"
-msgstr "Togli dai fissati"
 
 #: src/views/notifications.tsx
 msgid "Unread"

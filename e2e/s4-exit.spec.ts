@@ -126,7 +126,8 @@ for (const storage of ['Database', 'Git repository'] as const)
 
     await it.step('the writer compares the two and restores the first, by keyboard', async () => {
       const text = await opened(dora, address)
-      await press(dora.getByRole('button', { name: 'History', exact: true }))
+      await press(dora.getByRole('button', { name: 'More actions' }))
+      await press(dora.getByRole('menuitem', { name: 'History…' }))
       const dialog = dora.getByRole('dialog', { name: 'History: Plan' })
       const list = dialog.getByRole('radiogroup', { name: 'Versions' })
       await expect(list).toContainText('Current (2) · Grace Example')

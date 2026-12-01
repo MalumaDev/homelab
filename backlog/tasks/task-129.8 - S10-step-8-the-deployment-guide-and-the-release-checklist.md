@@ -1,10 +1,10 @@
 ---
 id: TASK-129.8
 title: 'S10 step 8: the deployment guide and the release checklist'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-28 18:18'
-updated_date: '2026-12-01 12:53'
+updated_date: '2026-12-01 16:20'
 labels: []
 dependencies: []
 parent_task_id: TASK-129

@@ -210,3 +210,44 @@ export const Italian: Story = {
     ).toBeVisible()
   },
 }
+
+// A runbook's heading and checklist: each item a block of its own, the heading drawn as one.
+const runbook = (items: readonly string[]) => ({
+  type: 'doc',
+  content: [
+    { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Before you start' }] },
+    {
+      type: 'bulletList',
+      content: items.map((text) => ({
+        type: 'listItem',
+        content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+      })),
+    },
+  ],
+})
+
+export const Structure: Story = {
+  name: 'AC-D-04-1 a list’s items and a heading drawn as the document draws them',
+  args: {
+    changes: documentChanges(
+      runbook(['Confirm the alert is not a false positive', 'Tell the on-call channel']),
+      runbook(['Confirm the alert is not a false positive', 'Tell the on-call channel now']),
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const shown = within(canvasElement.ownerDocument.body).getByRole('region', {
+      name: 'Version 1 compared with 3',
+    })
+    await expect(within(shown).getByText('Before you start')).toBeVisible()
+    await expect(within(shown).getByText('Confirm the alert is not a false positive')).toBeVisible()
+  },
+}
+
+export const FirstVersion: Story = {
+  name: 'AC-D-03-1 the first version alone says there is nothing to compare it with',
+  args: { versions: versions.slice(2), from: 1, to: 1 },
+  play: async ({ canvasElement }) => {
+    const dialog = within(canvasElement.ownerDocument.body).getByRole('dialog')
+    await expect(within(dialog).getByText(/This is the first version/)).toBeVisible()
+  },
+}
