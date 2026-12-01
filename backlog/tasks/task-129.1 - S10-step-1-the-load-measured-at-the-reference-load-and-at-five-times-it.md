@@ -1,10 +1,10 @@
 ---
 id: TASK-129.1
 title: 'S10 step 1: the load measured at the reference load and at five times it'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-28 18:18'
-updated_date: '2026-11-28 18:33'
+updated_date: '2026-12-01 10:54'
 labels: []
 dependencies: []
 parent_task_id: TASK-129

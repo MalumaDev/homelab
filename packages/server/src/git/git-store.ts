@@ -4,7 +4,7 @@
 // transport is ever used, whatever a repository holds. One writer at a time per repository.
 import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { sshCommand } from './ssh.ts'
 
@@ -454,6 +454,21 @@ export const gitStore = ({
     remove: async (key: string): Promise<void> => {
       const dir = join(root, checked(key))
       await queued(dir, async () => rm(dir, { recursive: true, force: true }))
+    },
+    // Every repository written into one bundle each, `<name>.bundle` in `into`, between its commits (NFR-031,
+    // decision-8 point 5); the names bundled.
+    bundleAll: async (into: string): Promise<readonly string[]> => {
+      const names = (await readdir(root, { withFileTypes: true }).catch(() => []))
+        .filter((entry) => entry.isDirectory() && entry.name !== '.git-isolation')
+        .map((entry) => entry.name)
+      await mkdir(into, { recursive: true })
+      for (const name of names) {
+        const dir = join(root, name)
+        await queued(dir, async () =>
+          git(dir, ['bundle', 'create', '--quiet', join(into, `${name}.bundle`), '--all']),
+        )
+      }
+      return names
     },
   }
 }

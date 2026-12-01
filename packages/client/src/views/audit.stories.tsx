@@ -25,6 +25,15 @@ const Searching = (props: AuditPageProps) => {
 
 const entries: readonly AuditEntry[] = [
   {
+    id: 7,
+    at: '2026-10-15T02:00:00.000Z',
+    actor: { id: 'system', name: '' },
+    agent: null,
+    action: 'backup.make',
+    target: { kind: 'backup', id: 'homelab-2026-10-15T02-00-00Z', title: null },
+    outcome: 'done',
+  },
+  {
     id: 6,
     at: '2026-10-14T16:20:00.000Z',
     actor: { id: 'm-ada', name: 'Ada Example' },
@@ -104,11 +113,15 @@ export const Entries: Story = {
   play: async ({ canvas }) => {
     const table = canvas.getByRole('region', { name: 'Audit entries' })
     const rows = within(table).getAllByRole('row')
-    await expect(rows).toHaveLength(7)
-    await expect(rows[1]).toHaveTextContent('Restored a version')
-    await expect(rows[2]).toHaveTextContent('through agent Release helper')
-    await expect(rows[3]).toHaveTextContent('Refused')
-    await expect(rows[5]).toHaveTextContent('(gone)')
+    await expect(rows).toHaveLength(8)
+    // A scheduled backup, the system's own (NFR-031).
+    await expect(rows[1]).toHaveTextContent('The system')
+    await expect(rows[1]).toHaveTextContent('Made a backup')
+    await expect(rows[1]).toHaveTextContent('homelab-2026-10-15T02-00-00Z')
+    await expect(rows[2]).toHaveTextContent('Restored a version')
+    await expect(rows[3]).toHaveTextContent('through agent Release helper')
+    await expect(rows[4]).toHaveTextContent('Refused')
+    await expect(rows[6]).toHaveTextContent('(gone)')
     await expect(canvas.getByRole('link', { name: 'Export as CSV' })).toHaveAttribute(
       'href',
       '/api/audit/export',

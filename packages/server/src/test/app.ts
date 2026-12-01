@@ -64,6 +64,8 @@ export const start = async (
         HOMELAB_OIDC_CLIENT_ID: 'homelab',
         HOMELAB_OIDC_CLIENT_SECRET: 'synthetic-secret',
         HOMELAB_OIDC_ADMIN_GROUP: 'kb-admins',
+        // No backup at each test's start; the backups' own tests ask for them.
+        HOMELAB_BACKUP_HOURS: '0',
         ...settings,
       },
       () => '',

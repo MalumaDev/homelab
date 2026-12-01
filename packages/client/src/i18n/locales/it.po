@@ -1858,6 +1858,10 @@ msgid "Logo"
 msgstr "Logo"
 
 #: src/views/audit.tsx
+msgid "Made a backup"
+msgstr "Ha fatto un backup"
+
+#: src/views/audit.tsx
 msgid "Made a local account"
 msgstr "Ha creato un account locale"
 
@@ -3140,6 +3144,10 @@ msgstr "All’avvio il server ha scritto nel suo log un codice monouso. Inserisc
 #: src/views/sharing.tsx
 msgid "The share was revoked, or the document was deleted."
 msgstr "La condivisione è stata revocata, o il documento è stato eliminato."
+
+#: src/views/audit.tsx
+msgid "The system"
+msgstr "Il sistema"
 
 #: src/views/sign-in.tsx
 msgid "The temporary password is wrong."

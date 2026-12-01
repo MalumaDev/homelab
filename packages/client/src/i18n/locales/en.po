@@ -1858,6 +1858,10 @@ msgid "Logo"
 msgstr "Logo"
 
 #: src/views/audit.tsx
+msgid "Made a backup"
+msgstr "Made a backup"
+
+#: src/views/audit.tsx
 msgid "Made a local account"
 msgstr "Made a local account"
 
@@ -3140,6 +3144,10 @@ msgstr "The server wrote a one-time code to its log at start. Give it here to ma
 #: src/views/sharing.tsx
 msgid "The share was revoked, or the document was deleted."
 msgstr "The share was revoked, or the document was deleted."
+
+#: src/views/audit.tsx
+msgid "The system"
+msgstr "The system"
 
 #: src/views/sign-in.tsx
 msgid "The temporary password is wrong."

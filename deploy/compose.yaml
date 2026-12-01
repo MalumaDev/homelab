@@ -6,6 +6,8 @@ services:
     env_file: homelab.env
     volumes:
       - homelab-data:/data
+      # The backups (NFR-031): bind this to storage apart from the data, a disk or a share, where they are kept.
+      - homelab-backups:/backups
     restart: unless-stopped
     networks:
       edge:
@@ -32,6 +34,7 @@ services:
 
 volumes:
   homelab-data:
+  homelab-backups:
   caddy-data:
 
 networks:
