@@ -27,7 +27,7 @@ export const group = 'm-0 min-w-0 border-0 p-0'
 export const results = 'h-[14.75rem] overflow-y-auto p-0.5'
 // The editor's floating bar, its menu and the lists "/" and "@" open (FR-C-01).
 export const barButton =
-  'grid size-8 place-items-center rounded-control text-ink outline-none hover:bg-sunken aria-pressed:bg-selection focus-visible:ring-2 focus-visible:ring-accent'
+  'relative grid size-8 place-items-center rounded-control text-ink outline-none hover:bg-sunken aria-pressed:bg-selection focus-visible:ring-2 focus-visible:ring-accent'
 export const floating =
   'fixed z-40 flex items-center gap-0.5 rounded-panel border border-line bg-raised p-1 shadow-raise print:hidden'
 export const menuItem =
@@ -73,3 +73,7 @@ export const actionItem =
 export const menuDivider = 'my-1 h-px bg-line'
 // A toggle drawn as an icon, beside a document's title: pressed, its drawing filled in the accent colour.
 export const iconToggle = `${iconButton} data-[selected]:text-accent data-[selected]:[&>svg]:fill-current`
+// The floating bar on a phone: docked at the bottom between the gutters, scrolled sideways when its buttons are more
+// than the width, so that none is cut off (NFR-050; the critique of 2026-12-01).
+export const dockedOnPhone =
+  'max-sm:left-2! max-sm:right-2! max-sm:top-auto! max-sm:bottom-2 max-sm:overflow-x-auto'

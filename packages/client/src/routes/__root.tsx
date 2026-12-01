@@ -121,6 +121,13 @@ const Shell = ({ appearance }: { readonly appearance: Appearance | undefined }) 
         }}
         useHref={(to) => router.buildLocation({ to }).href}
       >
+        {/* The keyboard's way past the top bar and the tree, first on every page (WCAG 2.4.1). */}
+        <a
+          href="#content"
+          className="sr-only rounded-control bg-raised px-3 py-2 text-[14px] font-semibold text-ink shadow-raise focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:outline-none focus:ring-2 focus:ring-accent"
+        >
+          {t`Skip to content`}
+        </a>
         <header className="flex min-h-[52px] items-center gap-2 border-b border-line bg-bg px-4 py-2 print:hidden">
           {narrow ? (
             <MenuButton
@@ -179,7 +186,7 @@ const Shell = ({ appearance }: { readonly appearance: Appearance | undefined }) 
           >
             <Sidebar {...(current === undefined ? {} : { current })} />
           </NavDrawer>
-          <main className="min-w-0 flex-1 p-7 print:p-0">
+          <main id="content" tabIndex={-1} className="min-w-0 flex-1 p-7 outline-none print:p-0">
             <Outlet />
           </main>
         </div>

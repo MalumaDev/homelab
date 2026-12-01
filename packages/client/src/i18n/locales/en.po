@@ -25,6 +25,12 @@ msgstr "(gone)"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# result} other {# results}}"
 
+#. placeholder {0}: markNames[id]
+#. placeholder {1}: markKeys[id]
+#: src/views/editor/float-bar.tsx
+msgid "{0} ({1})"
+msgstr "{0} ({1})"
+
 #. placeholder {0}: surfaceName(check.surface)
 #. placeholder {1}: themeName(theme).toLowerCase()
 #. placeholder {2}: ratioText(check.ratio)
@@ -2966,6 +2972,10 @@ msgstr "Signed in"
 #: src/views/audit.tsx
 msgid "Signed out"
 msgstr "Signed out"
+
+#: src/routes/__root.tsx
+msgid "Skip to content"
+msgstr "Skip to content"
 
 #: src/views/notifications.tsx
 msgid "Someone"

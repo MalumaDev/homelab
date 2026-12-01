@@ -6,6 +6,8 @@ import { extensionsFor, fullProfile, type Profile } from '@homelab/editor-schema
 import type { HocuspocusProvider } from '@hocuspocus/provider'
 import { Collaboration } from '@tiptap/extension-collaboration'
 import { CollaborationCaret } from '@tiptap/extension-collaboration-caret'
+import { TextSelection } from '@tiptap/pm/state'
+import type { EditorProps } from '@tiptap/pm/view'
 import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react'
 import { useLingui } from '@lingui/react/macro'
 import { useEffect, useMemo, useState } from 'react'
@@ -16,6 +18,7 @@ import {
   blockIds,
   chooseFiles,
   fileIds,
+  floatingButtons,
   isFileId,
   blockMenu,
   editorAttributes,
@@ -41,6 +44,21 @@ import { SuggestionList } from './suggestion-list.tsx'
 import { Twemoji } from './twemoji.ts'
 
 // A member, a group, or a document linked by "@" (FR-F-13).
+
+// Escape lets go of a selection, and with it the floating bar over it (the critique of 2026-12-01); an empty
+// selection's Escape is left to whatever list "/" or "@" opened.
+const letGoOfSelection: NonNullable<EditorProps['handleKeyDown']> = (view, event) => {
+  // Alt+F10 goes from a selection to its floating bar (WAI-ARIA's toolbar pattern), the keyboard's way to it.
+  if (event.altKey && event.key === 'F10' && !view.state.selection.empty) {
+    const first = globalThis.document.querySelector<HTMLElement>(floatingButtons)
+    first?.focus()
+    return first !== null
+  }
+  if (event.key !== 'Escape' || view.state.selection.empty) return false
+  const { to } = view.state.selection
+  view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, to)))
+  return true
+}
 export interface Person {
   readonly id: string
   readonly label: string
@@ -195,7 +213,10 @@ export const DocumentEditor = ({
       // Its base rules are in app.css: an injected <style> element is refused by the CSP (decision-22).
       injectCSS: false,
       editable: !readOnly,
-      editorProps: { attributes: editorAttributes(label, readOnly) },
+      editorProps: {
+        attributes: editorAttributes(label, readOnly),
+        handleKeyDown: letGoOfSelection,
+      },
     },
     [extensions],
   )
@@ -205,7 +226,10 @@ export const DocumentEditor = ({
   useEffect(() => {
     editor.setOptions({
       editable: !readOnly,
-      editorProps: { attributes: editorAttributes(label, readOnly) },
+      editorProps: {
+        attributes: editorAttributes(label, readOnly),
+        handleKeyDown: letGoOfSelection,
+      },
     })
   }, [editor, readOnly, label])
 

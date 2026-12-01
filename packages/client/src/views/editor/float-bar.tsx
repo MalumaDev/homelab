@@ -15,7 +15,7 @@ import {
   Underline,
   type LucideIcon,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Button,
   Dialog,
@@ -30,7 +30,7 @@ import {
   TextField,
   ToggleButton,
 } from 'react-aria-components'
-import { barButton, control, floating, menuItem, quiet } from '../../ui/styles.ts'
+import { barButton, control, dockedOnPhone, floating, menuItem, quiet } from '../../ui/styles.ts'
 import {
   applyFormat,
   describeImage,
@@ -40,6 +40,7 @@ import {
   linkAddress,
   setLinkTo,
   markIds,
+  markKeys,
   offersFormat,
   offersMark,
   toggleMark,
@@ -55,6 +56,51 @@ interface FloatBarProps {
   readonly onComment?: () => void
 }
 
+// A button's tip, shown on hover: what it does and its keys. Not its name, which `aria-label` gives.
+const Tip = ({ text }: { readonly text: string }) => (
+  <span title={text} className="absolute inset-0" />
+)
+
+// A bar over the selection, kept inside the window: moved left as far as it would pass the right edge, 8 px from it;
+// on a phone docked at the bottom instead.
+const Floating = ({
+  label,
+  at,
+  wide,
+  onEscape,
+  children,
+}: {
+  readonly label: string
+  readonly at: FloatBarProps['at']
+  readonly wide?: boolean
+  // Escape there goes back to the text (the toolbar pattern of WAI-ARIA's practices).
+  readonly onEscape: () => void
+  readonly children: ReactNode
+}) => {
+  const bar = useRef<HTMLDivElement>(null)
+  const [over, setOver] = useState(0)
+  useLayoutEffect(() => {
+    const width = bar.current?.offsetWidth ?? 0
+    setOver(Math.max(0, at.left + width + 8 - window.innerWidth))
+  }, [at.left])
+  return (
+    <div
+      ref={bar}
+      role="toolbar"
+      aria-label={label}
+      data-floating
+      tabIndex={-1}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') onEscape()
+      }}
+      className={`${floating} ${wide === true ? 'gap-1.5 px-2' : ''} ${dockedOnPhone}`}
+      style={{ left: Math.max(8, at.left - over), top: at.top }}
+    >
+      {children}
+    </div>
+  )
+}
+
 // An image's bar: its description, asked for as soon as it is in but never required; or decorative, with no
 // description to read (WCAG 1.1.1); and, where the document's cover may be set, this image as the cover.
 const ImageBar = ({
@@ -67,7 +113,14 @@ const ImageBar = ({
   const [text, setText] = useState(image.alt ?? '')
   const [decorative, setDecorative] = useState(image.alt === '')
   return (
-    <div role="toolbar" aria-label={t`Image`} className={`${floating} gap-1.5 px-2`} style={at}>
+    <Floating
+      label={t`Image`}
+      at={at}
+      wide
+      onEscape={() => {
+        editor.commands.focus()
+      }}
+    >
       <Form
         onSubmit={(event) => {
           event.preventDefault()
@@ -108,7 +161,7 @@ const ImageBar = ({
           {t`Use as cover`}
         </Button>
       )}
-    </div>
+    </Floating>
   )
 }
 
@@ -169,9 +222,15 @@ export const FloatBar = ({ editor, at, onCover, onComment }: FloatBarProps) => {
   const image = selectedImage(editor)
   if (!editor.isEditable)
     return onComment === undefined ? null : (
-      <div role="toolbar" aria-label={t`Selection`} className={floating} style={at}>
+      <Floating
+        label={t`Selection`}
+        at={at}
+        onEscape={() => {
+          editor.commands.focus()
+        }}
+      >
         <CommentButton onComment={onComment} />
-      </div>
+      </Floating>
     )
   const markNames: Readonly<Record<MarkId, string>> = {
     bold: t`Bold`,
@@ -211,6 +270,7 @@ export const FloatBar = ({ editor, at, onCover, onComment }: FloatBarProps) => {
         }}
         className={barButton}
       >
+        <Tip text={t`${markNames[id]} (${markKeys[id]})`} />
         <Icon size={16} aria-hidden />
       </Button>
     )
@@ -226,7 +286,13 @@ export const FloatBar = ({ editor, at, onCover, onComment }: FloatBarProps) => {
       />
     )
   return (
-    <div role="toolbar" aria-label={t`Formatting`} className={floating} style={at}>
+    <Floating
+      label={t`Formatting`}
+      at={at}
+      onEscape={() => {
+        editor.commands.focus()
+      }}
+    >
       {marks.filter((id) => id !== 'highlight').map(mark)}
       <LinkField editor={editor} />
       {marks.filter((id) => id === 'highlight').map(mark)}
@@ -254,6 +320,6 @@ export const FloatBar = ({ editor, at, onCover, onComment }: FloatBarProps) => {
           </Popover>
         </MenuTrigger>
       )}
-    </div>
+    </Floating>
   )
 }
