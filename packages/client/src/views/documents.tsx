@@ -202,9 +202,12 @@ interface DocumentPageProps {
   readonly body?: ReactNode
   // The cover taken away, for whoever may edit the document (FR-C-10).
   readonly onRemoveCover?: () => void
+  // What may be done to the document, beside its title.
+  readonly actions?: ReactNode
 }
 
-// Where the document is, top first: its collection, then every document above it (FR-F-07).
+// Where the document is, top first: its collection, then every document above it (FR-F-07); not the document
+// itself, whose title is right below.
 const Breadcrumbs = ({ document, collectionName = '' }: DocumentPageProps) => {
   const { t } = useLingui()
   return (
@@ -232,12 +235,6 @@ const Breadcrumbs = ({ document, collectionName = '' }: DocumentPageProps) => {
             </Link>
           </li>
         ))}
-        <li className="flex items-center gap-1">
-          <span aria-hidden>/</span>
-          <span aria-current="page">
-            <EmojiText text={document.title} />
-          </span>
-        </li>
       </ol>
     </nav>
   )
@@ -250,6 +247,7 @@ export const DocumentPage = ({
   emoji,
   body,
   onRemoveCover,
+  actions,
 }: DocumentPageProps) => (
   <article>
     <Breadcrumbs
@@ -271,11 +269,13 @@ export const DocumentPage = ({
         )}
       </div>
     )}
-    <div className="mb-3 flex items-center gap-2">
+    {/* The title, and what may be done to the document beside it: at hand while reading and writing. */}
+    <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
       <TitleIcon icon={document.icon} folder={false} onIcon={onIcon} emoji={emoji} />
-      <h1 className="mb-0">
+      <h1 className="mb-0 min-w-0 flex-1 basis-56">
         <EmojiText text={document.title} />
       </h1>
+      {actions}
     </div>
     {body ??
       (document.body === '' ? (

@@ -52,7 +52,8 @@ test('AC-B-24-1 a document exported as HTML opens with no network, drawn as in t
   let html = ''
   await expect(async () => {
     const download = page.waitForEvent('download')
-    await page.getByRole('link', { name: 'Export as HTML' }).click()
+    await page.getByRole('button', { name: 'More actions' }).click()
+    await page.getByRole('menuitem', { name: 'Export as HTML' }).click()
     html = await readFile(await (await download).path(), 'utf8')
     expect(html).toContain('Read the guide</span>')
   }).toPass()
@@ -73,14 +74,16 @@ test('AC-B-24-1 a document exported as HTML opens with no network, drawn as in t
 
 test('AC-B-24-2 a printed document holds its title and text only', async ({ page }, testInfo) => {
   await written(page, `Print ${testInfo.project.name} ${Date.now()}`)
-  await expect(page.getByRole('button', { name: 'Print', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'More actions' }).click()
+  await expect(page.getByRole('menuitem', { name: 'Print', exact: true })).toBeVisible()
+  await page.keyboard.press('Escape')
   await page.emulateMedia({ media: 'print' })
   await expect(page.getByRole('heading', { level: 1, name: 'Handbook' })).toBeVisible()
   await expect(page.getByRole('textbox', { name: 'Document' })).toContainText('Read the guide')
   await expect(page.getByRole('banner')).toBeHidden()
   await expect(page.getByRole('navigation', { name: 'Breadcrumbs' })).toBeHidden()
-  await expect(page.getByRole('button', { name: 'Print', exact: true })).toBeHidden()
-  await expect(page.getByRole('link', { name: 'Export as HTML' })).toBeHidden()
+  await expect(page.getByRole('button', { name: 'More actions' })).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeHidden()
   await expect(page.getByText('Saved')).toBeHidden()
   await page.emulateMedia({ media: 'screen' })
 })
@@ -91,7 +94,8 @@ test('AC-B-24-3 AC-C-15-1 a share link shows the colour and the emoji as the edi
   watch,
 }, testInfo) => {
   await written(page, `Shared ${testInfo.project.name} ${Date.now()}`)
-  await page.getByRole('button', { name: 'Public link' }).click()
+  await page.getByRole('button', { name: 'Share', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Public link…' }).click()
   await page.getByRole('button', { name: 'Create public link' }).click()
   const address = await page.getByRole('textbox', { name: 'Public link address' }).inputValue()
   const { viewport } = testInfo.project.use

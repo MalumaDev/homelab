@@ -76,8 +76,13 @@ const connect = async (
   address: string,
   folder: string,
   credential: string,
+  // A document's subtree is connected from its actions' menu; a collection from its page.
+  fromMenu = false,
 ): Promise<{ hookAddress: string; secret: string }> => {
-  await press(page.getByRole('button', { name: 'Connect to git…' }))
+  if (fromMenu) {
+    await press(page.getByRole('button', { name: 'More actions' }))
+    await press(page.getByRole('menuitem', { name: 'Connect to git…' }))
+  } else await press(page.getByRole('button', { name: 'Connect to git…' }))
   const dialog = page.getByRole('dialog', { name: heading })
   await dialog.getByLabel('Repository address').fill(address)
   await dialog.getByLabel('Folder').fill(folder)
@@ -276,6 +281,7 @@ it('AC-G-01-1 AC-G-03-1 a database collection’s subtree bound to its folder, a
       hostRepository(repository),
       'manual',
       credential,
+      true,
     )
     await expect(grace.getByRole('button', { name: 'Git: details' })).toBeVisible()
   })
@@ -319,7 +325,14 @@ it('AC-G-01-2 the owner of a personal collection binds a subtree in it with her 
   await dora.getByRole('button', { name: 'Create collection' }).click()
   await created(dora, name)
   const diary = (await newDocument(dora, 'Diary')).split('/').at(-1) ?? ''
-  await connect(dora, 'Connect “Diary” to git', hostRepository(repository), 'diary', credential)
+  await connect(
+    dora,
+    'Connect “Diary” to git',
+    hostRepository(repository),
+    'diary',
+    credential,
+    true,
+  )
   const made = await dora.request.post(`/api/documents/${diary}/documents`, {
     data: { title: 'Monday' },
   })

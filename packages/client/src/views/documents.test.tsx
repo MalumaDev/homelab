@@ -147,7 +147,9 @@ describe('the documents of a collection', () => {
     await expect
       .element(crumbs.getByRole('link', { name: 'Accounts' }))
       .toHaveAttribute('href', '/documents/d2')
-    await expect.element(crumbs.getByText('Setup')).toHaveAttribute('aria-current', 'page')
+    // The document itself is its title, right below: not repeated in the breadcrumbs.
+    expect(crumbs.getByText('Setup').query()).toBeNull()
+    await expect.element(screen.getByRole('heading', { level: 1, name: 'Setup' })).toBeVisible()
     expect(await accessibilityViolations()).toEqual([])
   })
 

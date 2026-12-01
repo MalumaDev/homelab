@@ -67,3 +67,9 @@ export const outlineHeading = (deeper: boolean): string =>
 export const segments = 'flex rounded-control border border-control p-0.5'
 export const segment =
   'min-h-7 flex-1 rounded-[calc(var(--radius)-2px)] px-1.5 text-[13px] text-ink data-selected:bg-selection data-selected:font-semibold'
+// An actions menu's row of icon and words, and the line between its groups.
+export const actionItem =
+  'flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[14px] outline-none data-[focused]:bg-sunken'
+export const menuDivider = 'my-1 h-px bg-line'
+// A toggle drawn as an icon, beside a document's title: pressed, its drawing filled in the accent colour.
+export const iconToggle = `${iconButton} data-[selected]:text-accent data-[selected]:[&>svg]:fill-current`

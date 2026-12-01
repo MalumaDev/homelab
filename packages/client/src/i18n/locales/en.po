@@ -885,6 +885,11 @@ msgstr "Comment on the whole document instead"
 msgid "Comments"
 msgstr "Comments"
 
+#. placeholder {0}: comments.count
+#: src/views/editor/docbar.tsx
+msgid "Comments {0}"
+msgstr "Comments {0}"
+
 #. placeholder {0}: thread.passage.quote
 #: src/shell/document-editor.tsx
 msgid "Comments on “{0}”"
@@ -906,6 +911,7 @@ msgstr "Connect"
 msgid "Connect “{name}” to git"
 msgstr "Connect “{name}” to git"
 
+#: src/shell/document-actions.tsx
 #: src/shell/git-binding-mark.tsx
 msgid "Connect to git…"
 msgstr "Connect to git…"
@@ -1555,13 +1561,13 @@ msgstr "Hide resolved threads"
 msgid "Highlight"
 msgstr "Highlight"
 
-#: src/shell/document-history.tsx
-msgid "History"
-msgstr "History"
-
 #: src/views/history.tsx
 msgid "History: {title}"
 msgstr "History: {title}"
+
+#: src/shell/document-actions.tsx
+msgid "History…"
+msgstr "History…"
 
 #: src/views/admin-git.tsx
 msgid "Host"
@@ -1823,6 +1829,11 @@ msgstr "Link copied."
 #: src/views/linked-from.tsx
 msgid "Linked from"
 msgstr "Linked from"
+
+#. placeholder {0}: linked.count
+#: src/views/editor/docbar.tsx
+msgid "Linked from {0}"
+msgstr "Linked from {0}"
 
 #: src/shell/sidebar-tree.tsx
 #: src/ui/feedback.tsx
@@ -2375,9 +2386,9 @@ msgstr "People in {name}"
 msgid "People with access"
 msgstr "People with access"
 
-#: src/shell/access.tsx
-msgid "Permissions"
-msgstr "Permissions"
+#: src/shell/document-actions.tsx
+msgid "Permissions…"
+msgstr "Permissions…"
 
 #: src/shell/sidebar.tsx
 #: src/views/new-collection.tsx
@@ -2443,10 +2454,6 @@ msgstr "Print"
 msgid "Private key"
 msgstr "Private key"
 
-#: src/shell/document-actions.tsx
-msgid "Public link"
-msgstr "Public link"
-
 #: src/views/sharing.tsx
 msgid "Public link address"
 msgstr "Public link address"
@@ -2454,6 +2461,10 @@ msgstr "Public link address"
 #: src/shell/document-actions.tsx
 msgid "Public link of {title}"
 msgstr "Public link of {title}"
+
+#: src/shell/document-actions.tsx
+msgid "Public link…"
+msgstr "Public link…"
 
 #: src/views/tags.tsx
 msgid "Purple"
@@ -2865,6 +2876,7 @@ msgstr "Set a temporary password"
 msgid "Set the temporary password"
 msgstr "Set the temporary password"
 
+#: src/shell/document-actions.tsx
 #: src/views/credentials.tsx
 msgid "Share"
 msgstr "Share"
@@ -2992,10 +3004,6 @@ msgstr "Status"
 #: src/views/home.tsx
 msgid "Still at it, {name}?"
 msgstr "Still at it, {name}?"
-
-#: src/shell/document-actions.tsx
-msgid "Stop following"
-msgstr "Stop following"
 
 #: src/views/admin-collections.tsx
 #: src/views/new-collection.tsx
@@ -3337,10 +3345,6 @@ msgstr "Unarchive"
 #: src/views/editor/float-bar.tsx
 msgid "Underline"
 msgstr "Underline"
-
-#: src/shell/document-actions.tsx
-msgid "Unpin"
-msgstr "Unpin"
 
 #: src/views/notifications.tsx
 msgid "Unread"

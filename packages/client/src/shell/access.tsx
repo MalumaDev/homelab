@@ -1,10 +1,10 @@
 // The access screens' containers: they search the directory, read what is there and save what the
 // member changes (frontend.md §2; FR-A-07, FR-A-08, FR-A-19).
-import type { Collection, DocumentView, RoleViews } from '@homelab/contract/content'
+import type { Collection, RoleViews } from '@homelab/contract/content'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { Lock, LogOut, UserPlus, Users } from 'lucide-react'
+import { LogOut, UserPlus, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from 'react-aria-components'
 import { api } from '../api/client.ts'
@@ -308,34 +308,5 @@ export const CollectionAccess = ({ collection }: { readonly collection: Collecti
         </div>
       </AccessDialog>
     </div>
-  )
-}
-
-// A document's permissions, offered only to who may edit it (FR-A-12, AC-A-13-1).
-export const DocumentAccess = ({ document }: { readonly document: DocumentView }) => {
-  const [open, setOpen] = useState(false)
-  const local = useLocal()
-  if (!document.editable || local) return null
-  return (
-    <>
-      <Button
-        onPress={() => {
-          setOpen(true)
-        }}
-        className={action}
-      >
-        <Lock size={16} aria-hidden />
-        <Trans>Permissions</Trans>
-      </Button>
-      <DocumentPermissionsDialog
-        documentId={document.id}
-        title={document.title}
-        canChange
-        isOpen={open}
-        onClose={() => {
-          setOpen(false)
-        }}
-      />
-    </>
   )
 }

@@ -27,10 +27,15 @@ export const GitBindingMark = ({
   target,
   name,
   mayBind,
+  connecting,
+  onConnectingDone,
 }: {
   readonly target: BindingTarget
   readonly name: string
   readonly mayBind: boolean
+  // Connecting asked from elsewhere, a document's actions' menu: no button of its own then.
+  readonly connecting?: boolean
+  readonly onConnectingDone?: () => void
 }) => {
   const { t } = useLingui()
   const queryClient = useQueryClient()
@@ -40,7 +45,13 @@ export const GitBindingMark = ({
     queryFn: async () => api.binding(target),
     retry: false,
   })
-  const [editing, setEditing] = useState(false)
+  const [editingHere, setEditingHere] = useState(false)
+  const outside = connecting !== undefined
+  const editing = editingHere || connecting === true
+  const setEditing = (open: boolean) => {
+    setEditingHere(open)
+    if (!open) onConnectingDone?.()
+  }
   const credentials = useQuery({
     queryKey: credentialsKey,
     queryFn: api.credentials,
@@ -144,7 +155,7 @@ export const GitBindingMark = ({
     return (
       <>
         {target.kind === 'collections' ? <GitMark /> : null}
-        {mayBind && binding.isError ? (
+        {mayBind && binding.isError && !outside ? (
           <Button
             className={secondary}
             onPress={() => {

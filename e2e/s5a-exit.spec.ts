@@ -152,7 +152,7 @@ it('AC-E-01-1 AC-E-02-1 AC-E-04-1 AC-E-05-1 AC-E-07-1 AC-E-09-1 AC-E-10-1 AC-E-1
     await expect(told).not.toContainText('Unread')
     await dora.keyboard.press('Escape')
     await expect(dora.getByText(/^Saved$/)).toBeVisible({ timeout: 15_000 })
-    await dora.getByRole('button', { name: /^Comments \d+$/ }).click()
+    await dora.getByRole('button', { name: /^Comments( \d+)?$/ }).click()
     const rail = dora.getByRole('complementary', { name: 'Comments' })
     const thread = rail.getByRole('article').filter({ hasText: 'Which version' })
     await thread.getByRole('textbox', { name: 'Reply to Ada Example' }).fill('The next minor one.')
@@ -218,7 +218,7 @@ it('AC-E-01-1 AC-E-02-1 AC-E-04-1 AC-E-05-1 AC-E-07-1 AC-E-09-1 AC-E-10-1 AC-E-1
 
   await it.step('the reader opens the writer’s card and follows the document', async () => {
     await opened(ada, address)
-    await ada.getByRole('button', { name: /^Comments \d+$/ }).click()
+    await ada.getByRole('button', { name: /^Comments( \d+)?$/ }).click()
     const rail = ada.getByRole('complementary', { name: 'Comments' })
     await rail.getByRole('button', { name: 'Dora Example' }).first().click()
     const card = ada.getByRole('dialog', { name: 'Details: Dora Example' })
@@ -230,10 +230,8 @@ it('AC-E-01-1 AC-E-02-1 AC-E-04-1 AC-E-05-1 AC-E-07-1 AC-E-09-1 AC-E-10-1 AC-E-1
     await expect(card).toBeHidden()
     // At 360 px the comments are a sheet over the page: closed first, as a member does.
     await rail.getByRole('button', { name: 'Close panel' }).click()
-    await ada.getByRole('button', { name: 'More actions' }).click()
-    await ada.getByRole('menuitem', { name: 'Follow changes' }).click()
-    await ada.getByRole('button', { name: 'More actions' }).click()
-    await expect(ada.getByRole('menuitem', { name: 'Stop following' })).toBeVisible()
-    await ada.keyboard.press('Escape')
+    const follow = ada.getByRole('button', { name: 'Follow changes' })
+    await follow.click()
+    await expect(follow).toHaveAttribute('aria-pressed', 'true')
   })
 })

@@ -1,21 +1,24 @@
-// A document's history opened from its page (FR-D-03 to FR-D-05): the versions read when it opens, the two
+// A document's history opened from its actions' menu (FR-D-03 to FR-D-05): the versions read when it opens, the two
 // compared read one at a time and their difference made here, a version restored by an editor outside the
 // trash. A container (frontend.md §2).
 import type { DocumentView } from '@homelab/contract/content'
 import { documentChanges } from '@homelab/editor-schema/diff'
-import { Trans } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { History } from 'lucide-react'
 import { useState } from 'react'
-import { Button } from 'react-aria-components'
 import { api } from '../api/client.ts'
-import { action } from '../ui/styles.ts'
 import { HistoryDialog } from '../views/history.tsx'
 import { statuses } from './tree-data.ts'
 
-export const DocumentHistory = ({ document }: { readonly document: DocumentView }) => {
+export const DocumentHistoryDialog = ({
+  document,
+  isOpen,
+  onClose,
+}: {
+  readonly document: DocumentView
+  readonly isOpen: boolean
+  readonly onClose: () => void
+}) => {
   const queryClient = useQueryClient()
-  const [isOpen, setOpen] = useState(false)
   // The two versions compared, once the member chooses; before, the one before the current and the current.
   const [pair, setPair] = useState<{ readonly from: number; readonly to: number }>()
   const [restored, setRestored] = useState<{ readonly from: number; readonly as: number }>()
@@ -49,46 +52,35 @@ export const DocumentHistory = ({ document }: { readonly document: DocumentView 
     },
   })
   return (
-    <>
-      <Button
-        onPress={() => {
-          setOpen(true)
-        }}
-        className={action}
-      >
-        <History size={16} aria-hidden />
-        <Trans>History</Trans>
-      </Button>
-      <HistoryDialog
-        title={document.title}
-        isOpen={isOpen}
-        onClose={() => {
-          setOpen(false)
-          setPair(undefined)
-          setRestored(undefined)
-          restore.reset()
-        }}
-        versions={versions}
-        from={from}
-        to={to}
-        onCompare={(chosenFrom, chosenTo) => {
-          setPair({ from: chosenFrom, to: chosenTo })
-          setRestored(undefined)
-          restore.reset()
-        }}
-        changes={
-          before.data === undefined || after.data === undefined
-            ? undefined
-            : documentChanges(before.data.content, after.data.content)
-        }
-        editable={document.editable && document.status !== statuses.trashed}
-        restoring={restore.isPending}
-        failed={restore.isError}
-        restored={restored}
-        onRestore={(number) => {
-          restore.mutate(number)
-        }}
-      />
-    </>
+    <HistoryDialog
+      title={document.title}
+      isOpen={isOpen}
+      onClose={() => {
+        onClose()
+        setPair(undefined)
+        setRestored(undefined)
+        restore.reset()
+      }}
+      versions={versions}
+      from={from}
+      to={to}
+      onCompare={(chosenFrom, chosenTo) => {
+        setPair({ from: chosenFrom, to: chosenTo })
+        setRestored(undefined)
+        restore.reset()
+      }}
+      changes={
+        before.data === undefined || after.data === undefined
+          ? undefined
+          : documentChanges(before.data.content, after.data.content)
+      }
+      editable={document.editable && document.status !== statuses.trashed}
+      restoring={restore.isPending}
+      failed={restore.isError}
+      restored={restored}
+      onRestore={(number) => {
+        restore.mutate(number)
+      }}
+    />
   )
 }

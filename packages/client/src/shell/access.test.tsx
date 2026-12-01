@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, test } from 'vitest'
 import { show } from '../test/render.tsx'
-import { DocumentAccess } from './access.tsx'
+import { DocumentActions } from './document-actions.tsx'
 
 const document = {
   id: 'd1',
@@ -16,7 +16,7 @@ describe('a document’s access control', () => {
   test('AC-A-13-1 a member who may only read is offered no permission control', async () => {
     const screen = await show(
       <QueryClientProvider client={new QueryClient()}>
-        <DocumentAccess
+        <DocumentActions
           document={{
             ...document,
             editable: false,
@@ -32,13 +32,14 @@ describe('a document’s access control', () => {
         />
       </QueryClientProvider>,
     )
-    expect(screen.getByRole('button', { name: 'Permissions' }).query()).toBeNull()
+    await expect.element(screen.getByRole('button', { name: 'More actions' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Share' }).query()).toBeNull()
   })
 
   test('a member who may edit is offered the document’s permissions', async () => {
     const screen = await show(
       <QueryClientProvider client={new QueryClient()}>
-        <DocumentAccess
+        <DocumentActions
           document={{
             ...document,
             editable: true,
@@ -54,6 +55,7 @@ describe('a document’s access control', () => {
         />
       </QueryClientProvider>,
     )
-    await expect.element(screen.getByRole('button', { name: 'Permissions' })).toBeVisible()
+    await screen.getByRole('button', { name: 'Share' }).click()
+    await expect.element(screen.getByRole('menuitem', { name: 'Permissions…' })).toBeVisible()
   })
 })

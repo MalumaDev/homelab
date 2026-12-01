@@ -5,7 +5,7 @@ import { expect } from '@playwright/test'
 import { created, newCollection, signedIn } from './home.ts'
 import { test } from './policy.ts'
 
-test('AC-E-12-1 a document pinned from its menu is on the home, and unpinned there', async ({
+test('AC-E-12-1 a document pinned from its page is on the home, and unpinned there', async ({
   page,
 }, testInfo) => {
   const name = `Pins ${testInfo.project.name} ${Date.now()}`
@@ -20,11 +20,9 @@ test('AC-E-12-1 a document pinned from its menu is on the home, and unpinned the
   await page.getByLabel('Title').fill(title)
   await page.getByRole('button', { name: 'Create document' }).click()
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
-  await page.getByRole('button', { name: 'More actions' }).click()
-  await page.getByRole('menuitem', { name: 'Pin', exact: true }).click()
-  await page.getByRole('button', { name: 'More actions' }).click()
-  await expect(page.getByRole('menuitem', { name: 'Unpin' })).toBeVisible()
-  await page.keyboard.press('Escape')
+  const pin = page.getByRole('button', { name: 'Pin', exact: true })
+  await pin.click()
+  await expect(pin).toHaveAttribute('aria-pressed', 'true')
 
   await page.goto('/')
   const pinned = page.getByRole('region', { name: 'Pinned' })

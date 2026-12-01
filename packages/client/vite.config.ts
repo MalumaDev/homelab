@@ -107,6 +107,10 @@ export default defineConfig({
     }),
   ],
   server: {
-    proxy: { '/api': 'http://localhost:8080', '/auth': 'http://localhost:8080' },
+    // Real-time editing's WebSocket (`/api/collab`) passed on too, or the editor never opens through Vite.
+    proxy: {
+      '/api': { target: 'http://localhost:8080', ws: true },
+      '/auth': 'http://localhost:8080',
+    },
   },
 })

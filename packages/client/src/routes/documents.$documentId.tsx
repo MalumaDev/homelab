@@ -6,23 +6,20 @@ import { Trans } from '@lingui/react/macro'
 import { useState } from 'react'
 import { ApiError } from '../api/api.ts'
 import { api } from '../api/client.ts'
-import { DocumentAccess } from '../shell/access.tsx'
 import {
   DocumentActions,
   DocumentLockNotice,
-  DocumentOutputs,
   DocumentStatusNotice,
   DocumentTagsBar,
 } from '../shell/document-actions.tsx'
 import { DocumentEditorContainer } from '../shell/document-editor.tsx'
 import { PersonCards } from '../shell/person-cards.tsx'
-import { DocumentHistory } from '../shell/document-history.tsx'
 import { GitBindingMark } from '../shell/git-binding-mark.tsx'
 import { useEmojiOn, useIconChoice } from '../shell/icon-choice.ts'
 import { around, listKeyOf } from '../shell/tree-data.ts'
 import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { AccessScreen } from '../views/access-screen.tsx'
-import { documentTarget } from '../views/binding-data.ts'
+import { bindingKeyOf, documentTarget } from '../views/binding-data.ts'
 import { DocumentPage } from '../views/documents.tsx'
 import { PreviousNext } from '../views/outline.tsx'
 import { TemplateNotice } from '../views/templates.tsx'
@@ -76,6 +73,25 @@ const DocumentRoute = () => {
   const ask = useMutation({
     mutationFn: async (note: string) => api.askAccess(documentId, note),
   })
+  // A database collection's subtree, bound to a repository from its document (FR-G-01): not a template, nor a
+  // document whose file is already in one; connected from the actions' menu by whoever may bind it.
+  const collectionOf = collections.data?.collections.find(
+    (each) => each.id === document.data?.collectionId,
+  )
+  const bindable =
+    collectionOf !== undefined &&
+    collectionOf.storage !== 'git' &&
+    document.data?.git === false &&
+    !document.data.template
+  const mayBind =
+    collectionOf?.kind === 'personal' ? collectionOf.role === 'owner' : me.data?.isAdmin === true
+  const binding = useQuery({
+    queryKey: bindingKeyOf(documentId),
+    queryFn: async () => api.binding(documentTarget(documentId)),
+    retry: false,
+    enabled: bindable,
+  })
+  const [connecting, setConnecting] = useState(false)
   if (document.isPending) return <Loading />
   if (document.isError)
     return document.error instanceof ApiError && document.error.status === 404 ? (
@@ -116,6 +132,18 @@ const DocumentRoute = () => {
       {removeTemplate.isError ? <ErrorNotice error={removeTemplate.error} /> : null}
       <DocumentPage
         document={document.data}
+        actions={
+          <DocumentActions
+            document={document.data}
+            {...(bindable && mayBind && binding.isError
+              ? {
+                  onConnect: () => {
+                    setConnecting(true)
+                  },
+                }
+              : {})}
+          />
+        }
         {...(collectionName === undefined ? {} : { collectionName })}
         {...(me.data === undefined || collections.isPending
           ? {}
@@ -164,29 +192,20 @@ const DocumentRoute = () => {
       ) : null}
       <div className="print:hidden">
         <DocumentTagsBar document={document.data} />
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <DocumentAccess document={document.data} />
-          {/* A database collection's subtree, bound to a repository from its document (FR-G-01): not a template,
-              nor a document whose file is already in one. */}
-          {collection === undefined ||
-          collection.storage === 'git' ||
-          document.data.git ||
-          document.data.template ? null : (
+        {/* A bound subtree's mark, and the form "Connect to git…" opens. */}
+        {bindable ? (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             <GitBindingMark
               target={documentTarget(documentId)}
               name={document.data.title}
-              mayBind={
-                collection.kind === 'personal'
-                  ? collection.role === 'owner'
-                  : me.data?.isAdmin === true
-              }
+              mayBind={mayBind}
+              connecting={connecting}
+              onConnectingDone={() => {
+                setConnecting(false)
+              }}
             />
-          )}
-          {/* A template is not archived, trashed or shared: it is deleted (FR-B-12). */}
-          {document.data.template ? null : <DocumentActions document={document.data} />}
-          <DocumentOutputs document={document.data} />
-          <DocumentHistory document={document.data} />
-        </div>
+          </div>
+        ) : null}
       </div>
       <PreviousNext {...around(siblings.data?.documents ?? [], documentId)} />
     </>

@@ -153,7 +153,12 @@ export const DocBar = ({ status, others, check, comments, outline, find, linked 
           className={`${quiet} aria-pressed:bg-selection aria-pressed:text-ink ${check === undefined && outline === undefined && find === undefined ? 'ms-auto' : ''}`}
         >
           <Link2 size={14} aria-hidden />
-          <Trans>Linked from</Trans> {linked.count}
+          {/* The count only once there is one: "Linked from 0" read as a counter, not a place to go. */}
+          {linked.count > 0 ? (
+            <Trans>Linked from {linked.count}</Trans>
+          ) : (
+            <Trans>Linked from</Trans>
+          )}
         </ToggleButton>
       )}
       {comments === undefined ? null : (
@@ -163,7 +168,7 @@ export const DocBar = ({ status, others, check, comments, outline, find, linked 
           className={`${quiet} aria-pressed:bg-selection aria-pressed:text-ink ${check === undefined && outline === undefined && find === undefined && linked === undefined ? 'ms-auto' : ''}`}
         >
           <MessageSquare size={14} aria-hidden />
-          <Trans>Comments</Trans> {comments.count}
+          {comments.count > 0 ? <Trans>Comments {comments.count}</Trans> : <Trans>Comments</Trans>}
         </ToggleButton>
       )}
     </div>
