@@ -17,11 +17,21 @@ export const openDatabase = <Schema = DB>(file: string): Kysely<Schema> => {
   // The query planner's statistics gathered where missing or stale, as SQLite advises at each open: without them
   // it reads a whole collection through its index rather than the documents asked for (S10 step 1).
   database.pragma('optimize = 0x10002')
-  // Titles compared as the palette compares them, in SQL (FR-F-08).
-  database.function('folded', { deterministic: true }, (text: unknown) =>
-    typeof text === 'string' ? folded(text) : text,
-  )
+  database.function('folded', { deterministic: true }, folding)
   return new Kysely<Schema>({ dialect: new SqliteDialect({ database }) })
+}
+
+// Titles compared as the palette compares them, in SQL (FR-F-08).
+const folding = (text: unknown): unknown => (typeof text === 'string' ? folded(text) : text)
+
+// The database opened for reading only, as a search worker does (decision-32): it writes nothing, not even the
+// statistics, and sees each write once committed (WAL).
+export const openReader = (file: string): Kysely<DB> => {
+  const database = new Database(file, { readonly: true, fileMustExist: true })
+  database.pragma('query_only = ON')
+  database.pragma('busy_timeout = 5000')
+  database.function('folded', { deterministic: true }, folding)
+  return new Kysely<DB>({ dialect: new SqliteDialect({ database }) })
 }
 
 // Kysely runs SQLite migrations outside a transaction (its adapter declares no transactional DDL),

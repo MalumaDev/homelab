@@ -4,7 +4,12 @@ packages:
 # Supply-chain settings (decision-9 point 4, decision-16).
 minimumReleaseAge: 10080 # 7 days, in minutes
 # Named exceptions for security fixes only (decision-9 point 4), each removed once 7 days old.
-minimumReleaseAgeExclude: []
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.2 # GHSA-ghv9-86vm-4v8m (critical); released 2026-11-29, through the MCP client and electron-builder (owner, 2026-12-01)
+# The fixed release of a vulnerable package the packages above depend on before they move to it themselves
+# (decision-9 point 4); each removed once they do.
+overrides:
+  cross-spawn@<7.1.0: 7.1.2 # GHSA-ghv9-86vm-4v8m
 strictDepBuilds: true
 blockExoticSubdeps: true
 # esbuild comes with Storybook; its install script is not run, as it works from its platform package

@@ -65,7 +65,7 @@ measure-at:
 	  "node packages/server/measure/seed.ts /data $(SCALE) $$(( $(SCALE) * (5 + ($(MEASURE_SECONDS) + 59) / 60) )) && chown -R node:node /data"
 	docker run --detach --name homelab-measure-server --cpus $(CPUS) --memory $(MEMORY) --volume homelab-measure:/data \
 	  --publish 127.0.0.1:8380:8080 --env NODE_ENV=production --env HOMELAB_PUBLIC_URL=http://127.0.0.1:8380 \
-	  --env HOMELAB_LOCAL_ACCOUNTS=true --env HOMELAB_ADMIN_GROUP=administrators --env HOMELAB_COLLAB_RATE=1000000 \
+	  --env HOMELAB_LOCAL_ACCOUNTS=true --env HOMELAB_ADMIN_GROUP=administrators --env HOMELAB_COLLAB_RATE=1000000 --env HOMELAB_SEARCH_WORKERS=$(CPUS) \
 	  homelab-measure >/dev/null
 	until curl --silent --fail http://127.0.0.1:8380/health/live >/dev/null; do sleep 1; done
 	pnpm exec node packages/server/measure/load.ts http://127.0.0.1:8380 $(SCALE) $(MEASURE_SECONDS); status=$$?; \

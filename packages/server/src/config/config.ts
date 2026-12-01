@@ -95,6 +95,8 @@ const schema = z
     ),
     // Imports per address and minute (NFR-012).
     HOMELAB_IMPORT_RATE: z.coerce.number().int().positive().default(10),
+    // The search workers (decision-32): one at least, more for a server given more cores.
+    HOMELAB_SEARCH_WORKERS: z.coerce.number().int().positive().default(1),
     // Sign-in through the provider when its issuer, client and secret are given (FR-A-02).
     HOMELAB_OIDC_ISSUER: unset(issuerUrl),
     HOMELAB_OIDC_CLIENT_ID: unset(required),
@@ -187,6 +189,7 @@ export const loadConfig = (env: Env, readFile: ReadFile) => {
     emergencyMinutes: settings.HOMELAB_EMERGENCY_MINUTES,
     importLimit: settings.HOMELAB_IMPORT_LIMIT,
     importRate: settings.HOMELAB_IMPORT_RATE,
+    searchWorkers: settings.HOMELAB_SEARCH_WORKERS,
     collabRate: settings.HOMELAB_COLLAB_RATE,
     versionMinutes: settings.HOMELAB_VERSION_MINUTES,
     attachmentLimit: settings.HOMELAB_ATTACHMENT_LIMIT,
