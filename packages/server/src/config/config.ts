@@ -1,4 +1,5 @@
 // Every setting comes from the environment and is checked at start (NFR-040, decision-8 point 3).
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
 
@@ -95,6 +96,11 @@ const schema = z
     ),
     // Imports per address and minute (NFR-012).
     HOMELAB_IMPORT_RATE: z.coerce.number().int().positive().default(10),
+    // Backups (NFR-031, decision-8 point 5): where they go (the data directory's `backups` unless set), every how
+    // many hours one is made (0: none, the operator backing up otherwise), and how many are kept.
+    HOMELAB_BACKUP_DIR: z.string().min(1).optional(),
+    HOMELAB_BACKUP_HOURS: z.coerce.number().int().min(0).default(24),
+    HOMELAB_BACKUP_KEEP: z.coerce.number().int().positive().default(7),
     // The search workers (decision-32): one at least, more for a server given more cores.
     HOMELAB_SEARCH_WORKERS: z.coerce.number().int().positive().default(1),
     // Sign-in through the provider when its issuer, client and secret are given (FR-A-02).
@@ -177,6 +183,9 @@ export const loadConfig = (env: Env, readFile: ReadFile) => {
   return {
     publicUrl: settings.HOMELAB_PUBLIC_URL,
     dataDir: settings.HOMELAB_DATA_DIR,
+    backupDir: settings.HOMELAB_BACKUP_DIR ?? join(settings.HOMELAB_DATA_DIR, 'backups'),
+    backupHours: settings.HOMELAB_BACKUP_HOURS,
+    backupKeep: settings.HOMELAB_BACKUP_KEEP,
     clientDir: settings.HOMELAB_CLIENT_DIR,
     agentsDir: settings.HOMELAB_AGENTS_DIR,
     host: settings.HOMELAB_HOST,

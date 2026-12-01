@@ -8,6 +8,9 @@ import type { DB } from './database-types.ts'
 
 export class DatabaseNewerError extends Error {}
 
+// Each database's own connection, for the online backup made on it (NFR-031, decision-8 point 5).
+const connections = new WeakMap<object, Database.Database>()
+
 export const openDatabase = <Schema = DB>(file: string): Kysely<Schema> => {
   const database = new Database(file)
   database.pragma('journal_mode = WAL')
@@ -18,7 +21,17 @@ export const openDatabase = <Schema = DB>(file: string): Kysely<Schema> => {
   // it reads a whole collection through its index rather than the documents asked for (S10 step 1).
   database.pragma('optimize = 0x10002')
   database.function('folded', { deterministic: true }, folding)
-  return new Kysely<Schema>({ dialect: new SqliteDialect({ database }) })
+  const db = new Kysely<Schema>({ dialect: new SqliteDialect({ database }) })
+  connections.set(db, database)
+  return db
+}
+
+// The database copied to `file` through SQLite's online backup on its own connection: in steps, the server
+// answering between them, and the server's own writes meanwhile carried into the copy rather than restarting it.
+export const backupInto = async (db: object, file: string): Promise<void> => {
+  const database = connections.get(db)
+  if (database === undefined) throw new Error('not a database this server opened')
+  await database.backup(file)
 }
 
 // Titles compared as the palette compares them, in SQL (FR-F-08).

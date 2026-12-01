@@ -329,3 +329,12 @@ Process lessons and loop changes (AGENTS.md §11). Newest last.
 - **Rule:** a change that makes the server import another workspace package copies that package into the
   Dockerfile's last stage in the same change, and starts the image once (`make e2e-image`) before the step closes;
   the release checklist starts the image (S10 step 8).
+
+## L-035 A stash of staged files left the commit without them (2026-12-01)
+
+- **What happened:** to time a test without the search workers, three staged files were put aside with
+  `git stash push <paths>` and taken back with `git stash pop`; the pop restored the files' changes in the working
+  tree but not in the index, so the next commit held the workers without the server's wiring. The gate had passed on
+  the working tree, which had it; only the checkout to merge showed the difference.
+- **Rule:** never stash to try something on a branch with staged work: copy the file aside and back instead. Before a
+  commit, `git status --short` shows no ` M` (changed, not staged) on a path meant to be in it.

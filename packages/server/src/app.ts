@@ -22,6 +22,7 @@ import { errorResponse } from '@homelab/contract/errors'
 import type { DB } from './storage/database-types.ts'
 import { registerSearch } from './search/search.ts'
 import { registerSearchIndex } from './search/search-index.ts'
+import { backupSchedule } from './storage/backup.ts'
 import { searchPool } from './search/search-pool.ts'
 import type { Config } from './config/config.ts'
 import { registerHealth } from './health/health.ts'
@@ -395,6 +396,34 @@ export const buildApp = async ({
   const git = gitStore({
     root: join(config.dataDir, 'repositories'),
     committer: config.gitCommitter,
+  })
+  // Backups on the schedule set (NFR-031): looked for each minute and at start, made when the newest is as old.
+  const backup = backupSchedule(
+    {
+      db,
+      git,
+      dataDir: config.dataDir,
+      backupDir: config.backupDir,
+      keep: config.backupKeep,
+      release,
+      now,
+    },
+    config.backupHours,
+  )
+  const backupDue = () => {
+    void backup().catch((error: unknown) => {
+      app.log.error({ err: error }, 'the backup was not made')
+    })
+  }
+  const backups = setInterval(backupDue, 60_000)
+  backups.unref()
+  app.addHook('onReady', (done) => {
+    backupDue()
+    done()
+  })
+  app.addHook('onClose', (_instance, done) => {
+    clearInterval(backups)
+    done()
   })
   const gitDocuments = registerTreeRecorder(
     app,

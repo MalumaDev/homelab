@@ -98,6 +98,7 @@ const useActionLabels = (): Readonly<Record<string, string>> => {
     'collection.export': t`Exported a collection`,
     'collection.import': t`Imported into a collection`,
     'collection.move': t`Moved a collection onto a server`,
+    'backup.make': t`Made a backup`,
     'collection.leave': t`Left a collection`,
     'invitation.create': t`Invited someone`,
     'invitation.accept': t`Accepted an invitation`,
@@ -373,7 +374,10 @@ export const AuditPage = ({
                       {new Date(entry.at).toLocaleString(locale)}
                     </td>
                     <td className={tableCell}>
-                      <span className="whitespace-nowrap">{entry.actor.name}</span>
+                      <span className="whitespace-nowrap">
+                        {/* A scheduled backup is the system's own (NFR-031). */}
+                        {entry.actor.id === 'system' ? t`The system` : entry.actor.name}
+                      </span>
                       {entry.agent === null ? null : (
                         <span className="flex items-center gap-1 text-[12px] text-muted">
                           <Bot size={12} aria-hidden />
@@ -398,6 +402,9 @@ export const AuditPage = ({
                             <Filter size={14} aria-hidden />
                           </Button>
                         </span>
+                      ) : entry.target.kind === 'backup' ? (
+                        // A backup is named by its directory, which stays where the operator keeps it.
+                        <span className="whitespace-nowrap">{entry.target.id}</span>
                       ) : (
                         <span className={entry.target.title === null ? mutedText : undefined}>
                           {entry.target.title ?? t`(gone)`}

@@ -40,6 +40,7 @@ const config = loadConfig(
     HOMELAB_SIGN_IN_LIMIT: '1000',
     HOMELAB_IMPORT_RATE: '1000',
     HOMELAB_COLLAB_RATE: '10000',
+    HOMELAB_BACKUP_HOURS: '0',
   },
   (path) => readFileSync(path, 'utf8'),
 )

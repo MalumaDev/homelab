@@ -86,7 +86,7 @@ FROM ${NODE_IMAGE}
 RUN apt-get update \
   && apt-get install --yes --no-install-recommends git openssh-client ca-certificates \
   && rm -rf /var/lib/apt/lists/* \
-  && mkdir /data && chown node:node /data
+  && mkdir /data /backups && chown node:node /data /backups
 WORKDIR /app
 COPY --from=release-files /src/package.json ./
 COPY --from=release-files /src/node_modules node_modules
@@ -97,11 +97,12 @@ COPY --from=build /src/packages/client/dist client
 COPY --from=build /src/packages/cli/dist/homelab.mjs agents/
 ENV NODE_ENV=production \
   HOMELAB_DATA_DIR=/data \
+  HOMELAB_BACKUP_DIR=/backups \
   HOMELAB_CLIENT_DIR=/app/client \
   HOMELAB_AGENTS_DIR=/app/agents \
   HOMELAB_PORT=8080
 USER node
-VOLUME /data
+VOLUME /data /backups
 EXPOSE 8080
 HEALTHCHECK CMD ["node", "-e", "fetch('http://127.0.0.1:8080/health/live').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 CMD ["node", "packages/server/src/main.ts"]
