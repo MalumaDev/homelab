@@ -2,6 +2,7 @@
   "name": "@homelab/desktop",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT OR Apache-2.0",
   "type": "module",
   "description": "homelab on your own computer, and your team's servers",
   "main": "dist/main.mjs",

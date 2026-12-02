@@ -49,6 +49,7 @@ Each one is a `decision-<n>`, checked at primary sources (L-002).
 | 30 | The command-line client for agents: one ES module bundled from the workspace, for Node 22 or later, served with its skill file by the system at `/agents/`, of the server's release, the token only from `HOMELAB_TOKEN` (FR-G-20); decision-7 checked again and standing (SDK 2.4.0) | S8 | decision-30, accepted 2026-11-26 |
 | 31 | The desktop app: Electron as the window, the unchanged server on the official Node 26 as a child process on `127.0.0.1` behind a secret per launch, one session partition per connection, electron-builder (NSIS, AppImage, unsigned) | S12 | decision-31, accepted 2026-11-27 |
 | 32 | Searches on worker threads, each with a read-only database connection: one by default, never fewer, more with `HOMELAB_SEARCH_WORKERS` for a server given more cores (NFR-004) | S10 | decision-32, accepted 2026-11-29 |
+| 33 | The licence: MIT or Apache-2.0, at the user's option; `LICENSE-MIT`, `LICENSE-APACHE`, every `package.json` | release | decision-33, accepted 2026-12-02 |
 | — | Stemmer package (`@orama/stemmers` or Snowball's own JavaScript); listed as 19, then 21, until 2026-10-08, when the export archive and the editor took those numbers; numbered when it is written | S6 | to write |
 
 ## Process
