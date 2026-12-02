@@ -123,7 +123,7 @@ it('a shared collection through its four roles, and a document a reader may not 
     await accessible(ada)
     await ada.getByRole('navigation', { name: 'Breadcrumbs' }).getByRole('link', { name }).click()
     await expect(ada.getByText('Your role: Reader')).toBeVisible()
-    await expect(ada.getByRole('heading', { name: 'New document' })).toHaveCount(0)
+    await expect(ada.getByRole('button', { name: 'Create document' })).toHaveCount(0)
     await ada.goto(secret)
     // Since S5b, the access screen: the same for a hidden document and a missing one (FR-A-14).
     await expect(

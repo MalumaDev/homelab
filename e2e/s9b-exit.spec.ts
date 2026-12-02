@@ -381,7 +381,7 @@ it('AC-B-17-1 AC-B-17-2 a personal collection given to another member, never to 
       await expect(
         nina.getByText(/Un amministratore ha archiviato questa collezione/),
       ).toBeVisible()
-      await expect(nina.getByRole('heading', { name: 'Nuovo documento' })).toHaveCount(0)
+      await expect(nina.getByRole('button', { name: 'Crea documento' })).toHaveCount(0)
       await accessible(nina)
       const stranger = await member()
       await stranger.goto(`/s/${made.token}`)
@@ -399,7 +399,7 @@ it('AC-B-17-1 AC-B-17-2 a personal collection given to another member, never to 
     await expect(row).not.toContainText('Archived')
     await nina.reload()
     await expect(nina.getByText(/Un amministratore ha archiviato/)).toHaveCount(0)
-    await expect(nina.getByRole('heading', { name: 'Nuovo documento' })).toBeVisible()
+    await expect(nina.getByRole('button', { name: 'Crea documento' })).toBeVisible()
     const stranger = await member()
     await stranger.goto(`/s/${made.token}`)
     await expect(stranger.getByRole('heading', { level: 1, name: 'Soup' })).toBeVisible()

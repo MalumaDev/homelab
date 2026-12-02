@@ -1,10 +1,10 @@
 ---
 id: TASK-134
 title: Interface changes chosen by the owner in Impeccable's live mode
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-01 16:20'
-updated_date: '2026-12-01 17:35'
+updated_date: '2026-12-01 18:57'
 labels: []
 dependencies: []
 ordinal: 307000

@@ -27,11 +27,14 @@ export const AccessDialog = ({
   isOpen,
   onClose,
   children,
+  narrow = false,
 }: {
   readonly heading: string
   readonly isOpen: boolean
   readonly onClose: () => void
   readonly children: ReactNode
+  // One or two fields: a dialog as wide as they need, not the access editor's width.
+  readonly narrow?: boolean
 }) => {
   const { t } = useLingui()
   return (
@@ -41,12 +44,17 @@ export const AccessDialog = ({
         if (!open) onClose()
       }}
       isDismissable
-      className="fixed inset-0 z-10 grid place-items-center bg-ink/30 p-4"
+      // Above the navigation drawer, which opens it at 360 px (z-20), as the other dialogs (the live session of
+      // 2026-12-01).
+      className="fixed inset-0 z-30 grid place-items-center bg-ink/30 p-4"
     >
-      <Modal className="max-h-[90vh] w-full max-w-xl overflow-auto rounded-panel border border-line bg-raised p-5 text-ink shadow-dialog">
+      <Modal
+        className={`max-h-[90vh] w-full ${narrow ? 'max-w-md' : 'max-w-xl'} overflow-auto rounded-panel border border-line bg-raised p-5 text-ink shadow-dialog`}
+      >
         <Dialog className="grid gap-4 outline-none">
-          <div className="flex items-start gap-2">
-            <Heading slot="title" className="flex-1 text-lg font-semibold">
+          {/* The title and the close button on one line, the button beside the title's text. */}
+          <div className="flex items-center gap-2">
+            <Heading slot="title" className="m-0 flex-1 text-lg font-semibold">
               {heading}
             </Heading>
             <Button

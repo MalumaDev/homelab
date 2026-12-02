@@ -9,9 +9,12 @@ import { control } from './styles.ts'
 export const TitleField = ({
   defaultValue = '',
   required = true,
+  placeholder,
 }: {
   readonly defaultValue?: string
   readonly required?: boolean
+  // In a row of the tree: the label kept for assistive technology, the field saying what it adds.
+  readonly placeholder?: string
 }) => {
   const { t } = useLingui()
   const [title, setTitle] = useState(defaultValue)
@@ -24,12 +27,12 @@ export const TitleField = ({
       onChange={setTitle}
       // Checked as the member types, so the field and the form agree at once.
       isInvalid={left < 0}
-      className="grid gap-1"
+      className="grid min-w-0 flex-1 basis-64 gap-1 sm:max-w-sm"
     >
-      <Label>
+      <Label className={placeholder === undefined ? undefined : 'sr-only'}>
         <Trans>Title</Trans>
       </Label>
-      <Input className={control} />
+      <Input className={control} {...(placeholder === undefined ? {} : { placeholder })} />
       {left >= 0 && left < 20 ? (
         <Text slot="description" className="text-[13px] text-muted">
           <Plural value={left} one="# character left" other="# characters left" />

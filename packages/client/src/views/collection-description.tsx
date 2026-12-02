@@ -4,6 +4,7 @@ import type { DocumentContent } from '@homelab/contract/document-content'
 import { emojiFile } from '@homelab/editor-schema/emoji'
 import type { Drawing } from '@homelab/editor-schema/render'
 import { Trans } from '@lingui/react/macro'
+import { Pencil } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { Button } from 'react-aria-components'
 import { Loading } from '../ui/feedback.tsx'
@@ -48,15 +49,17 @@ export const CollectionDescription = ({
     )
   if (content === null && onSave === undefined) return null
   return (
-    <div className="mb-4 grid gap-1">
+    <div className="grid gap-2">
       {content === null ? null : <DrawnDocument content={content} drawing={drawing} />}
       {onSave === undefined ? null : (
         <Button
           onPress={() => {
             setEditing(true)
           }}
-          className={`${quiet} justify-self-start`}
+          // Flush with the text above it, its pencil saying it writes (the live session of 2026-12-01).
+          className={`${quiet} -ms-2 inline-flex items-center gap-1.5 justify-self-start`}
         >
+          <Pencil size={14} aria-hidden />
           {content === null ? <Trans>Add a description</Trans> : <Trans>Edit description</Trans>}
         </Button>
       )}

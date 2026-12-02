@@ -33,8 +33,8 @@ export const Templates = ({ templates, onCreate, error }: TemplatesProps) => {
   const { t } = useLingui()
   const [title, setTitle] = useState('')
   return (
-    <section aria-labelledby="templates" className="mt-6 grid gap-2">
-      <h2 id="templates">
+    <section aria-labelledby="templates" className="mt-10 grid gap-2">
+      <h2 id="templates" className="mb-0">
         <Trans>Templates</Trans>
       </h2>
       {templates.length === 0 ? (

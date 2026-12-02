@@ -16,7 +16,7 @@ import {
   TextField,
 } from 'react-aria-components'
 import { ErrorNotice } from '../ui/feedback.tsx'
-import { control, primary } from '../ui/styles.ts'
+import { control, primary, secondary } from '../ui/styles.ts'
 import { AccessEditor, type Entry } from './access/access-editor.tsx'
 import { personKey, rights, subjectOf, type Person } from './access/people.ts'
 import {
@@ -50,6 +50,8 @@ interface NewCollectionProps {
   readonly local?: boolean
   // Whether the computer's git can be used for a git collection; usable when not said.
   readonly git?: GitState
+  // The dialog closed without making one.
+  readonly onCancel?: () => void
 }
 
 // One choice of a radio group, as the agreed prototype draws it.
@@ -74,6 +76,7 @@ export const NewCollection = ({
   error,
   local = false,
   git = usableGit,
+  onCancel,
 }: NewCollectionProps) => {
   const { t } = useLingui()
   // Alone, a collection is the person's own and needs no kind: made as the kind git collections are (FR-G-23).
@@ -147,7 +150,20 @@ export const NewCollection = ({
           </Choice>
           {storage === gitStorage && git !== usableGit ? (
             <p role="alert" className="m-0 text-[13px] text-danger">
-              {git === missingGit ? (
+              {/* On a server it is the server's git that is missing, not the member's computer's. */}
+              {!local ? (
+                git === missingGit ? (
+                  <Trans>
+                    A git collection needs git on the server, and the server has none. Ask whoever
+                    runs it to install git, then create the collection again.
+                  </Trans>
+                ) : (
+                  <Trans>
+                    The git on the server is too old: it has known flaws. Ask whoever runs it to
+                    update git, then create the collection again.
+                  </Trans>
+                )
+              ) : git === missingGit ? (
                 <Trans>
                   A git collection needs git, and this computer has none. Install it from{' '}
                   <a href={gitDownloads} target="_blank" rel="noreferrer" className="underline">
@@ -207,7 +223,8 @@ export const NewCollection = ({
         </fieldset>
       ) : null}
       {kind === defaultKind ? (
-        <p>
+        // What a personal collection is, said quietly under the choice, as a field's description.
+        <p className="-mt-2 mb-0 text-[13px] text-muted">
           <Trans>
             Only you can see a personal collection, and those you invite. It is private within the
             system, not from whoever runs the server.
@@ -215,7 +232,13 @@ export const NewCollection = ({
         </p>
       ) : null}
       {error === undefined ? null : <ErrorNotice error={error} />}
-      <div>
+      {/* The dialog's actions at its end, the one that makes it last (the live session of 2026-12-01). */}
+      <div className="flex justify-end gap-2">
+        {onCancel === undefined ? null : (
+          <Button onPress={onCancel} className={secondary}>
+            <Trans>Cancel</Trans>
+          </Button>
+        )}
         <Button type="submit" className={primary}>
           <Trans>Create collection</Trans>
         </Button>

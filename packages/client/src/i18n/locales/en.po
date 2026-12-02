@@ -232,6 +232,10 @@ msgid "A drawing (SVG) cannot be a cover; choose a photo or picture."
 msgstr "A drawing (SVG) cannot be a cover; choose a photo or picture."
 
 #: src/views/new-collection.tsx
+msgid "A git collection needs git on the server, and the server has none. Ask whoever runs it to install git, then create the collection again."
+msgstr "A git collection needs git on the server, and the server has none. Ask whoever runs it to install git, then create the collection again."
+
+#: src/views/new-collection.tsx
 msgid "A git collection needs git, and this computer has none. Install it from <0>git-scm.com</0>, then create the collection again."
 msgstr "A git collection needs git, and this computer has none. Install it from <0>git-scm.com</0>, then create the collection again."
 
@@ -314,6 +318,7 @@ msgstr "Access for {name}"
 msgid "Access for people added"
 msgstr "Access for people added"
 
+#: src/shell/account-menu.tsx
 #: src/views/admin-members.tsx
 msgid "Account"
 msgstr "Account"
@@ -390,6 +395,7 @@ msgid "Address"
 msgstr "Address"
 
 #: src/routes/admin.requests.tsx
+#: src/shell/account-menu.tsx
 #: src/views/audit.tsx
 msgid "Administration"
 msgstr "Administration"
@@ -665,6 +671,7 @@ msgstr "Can use"
 #: src/views/lock.tsx
 #: src/views/move-collection.tsx
 #: src/views/move-confirm.tsx
+#: src/views/new-collection.tsx
 #: src/views/sharing-requests.tsx
 #: src/views/sharing.tsx
 #: src/views/templates.tsx
@@ -1160,6 +1167,7 @@ msgid "Document: {0}"
 msgstr "Document: {0}"
 
 #: src/views/admin-collections.tsx
+#: src/views/documents.tsx
 #: src/views/palette.tsx
 msgid "Documents"
 msgstr "Documents"
@@ -1445,6 +1453,10 @@ msgstr "For"
 msgid "for {0}"
 msgstr "for {0}"
 
+#: src/shell/account-menu.tsx
+msgid "For everyone"
+msgstr "For everyone"
+
 #: src/views/editor/float-bar.tsx
 msgid "Formatting"
 msgstr "Formatting"
@@ -1583,6 +1595,10 @@ msgstr "History: {title}"
 #: src/shell/document-actions.tsx
 msgid "History…"
 msgstr "History…"
+
+#: src/shell/sidebar.tsx
+msgid "Home"
+msgstr "Home"
 
 #: src/views/admin-git.tsx
 msgid "Host"
@@ -2087,9 +2103,9 @@ msgstr "New account"
 msgid "New collection"
 msgstr "New collection"
 
-#: src/routes/collections.$collectionId.tsx
 #: src/shell/sidebar-tree.tsx
 #: src/views/admin-appearance.tsx
+#: src/views/documents.tsx
 msgid "New document"
 msgstr "New document"
 
@@ -2443,6 +2459,10 @@ msgstr "Pinned"
 #: src/views/connections.tsx
 msgid "Port"
 msgstr "Port"
+
+#: src/shell/account-menu.tsx
+msgid "Preferences"
+msgstr "Preferences"
 
 #: src/views/tags.tsx
 msgid "Press Enter to add it."
@@ -3145,6 +3165,10 @@ msgid "the folder it is in matches no document"
 msgstr "the folder it is in matches no document"
 
 #: src/views/new-collection.tsx
+msgid "The git on the server is too old: it has known flaws. Ask whoever runs it to update git, then create the collection again."
+msgstr "The git on the server is too old: it has known flaws. Ask whoever runs it to update git, then create the collection again."
+
+#: src/views/new-collection.tsx
 msgid "The git on this computer is too old: it has known flaws. Update it from <0>git-scm.com</0>, then create the collection again."
 msgstr "The git on this computer is too old: it has known flaws. Update it from <0>git-scm.com</0>, then create the collection again."
 
@@ -3556,6 +3580,10 @@ msgstr "You will no longer see it. Its owner can invite you again."
 #: src/views/admin-personal.tsx
 msgid "You will read it, and change nothing, for {minutes, plural, one {# minute} other {# minutes}}. Its owner is told, with the reason; every document you open is audited."
 msgstr "You will read it, and change nothing, for {minutes, plural, one {# minute} other {# minutes}}. Its owner is told, with the reason; every document you open is audited."
+
+#: src/shell/account-menu.tsx
+msgid "Your account"
+msgstr "Your account"
 
 #: src/shell/account-menu.tsx
 #: src/views/tokens.tsx

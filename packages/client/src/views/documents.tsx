@@ -9,7 +9,7 @@ import type {
 } from '@homelab/contract/content'
 import type { Icon } from '@homelab/contract/icons'
 import { Trans, useLingui } from '@lingui/react/macro'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Plus } from 'lucide-react'
 import {
   Button,
   Form,
@@ -23,7 +23,7 @@ import {
 } from 'react-aria-components'
 import type { ReactNode } from 'react'
 import { ErrorNotice } from '../ui/feedback.tsx'
-import { control, menuItem, primary, quiet } from '../ui/styles.ts'
+import { action, control, menuItem, quiet } from '../ui/styles.ts'
 import { attachmentAddress } from './address.ts'
 import { GitMark } from '../ui/git-mark.tsx'
 import { gitStorage, type Storage } from './kinds.ts'
@@ -48,7 +48,40 @@ interface DocumentsProps {
   readonly gitMark?: ReactNode
   // Given to whoever may rename it: its collection administrators, a personal one's owner (FR-A-07).
   readonly onRename?: () => void
+  // What may be done to the collection, beside its title: people, export and import (the owner's live session
+  // of 2026-12-01: the page read as a page, not a stack of buttons).
+  readonly actions?: ReactNode
+  // A document's children, read by the container, for the whole tree to show (the live session of 2026-12-01).
+  readonly branchOf?: (documentId: string) => ReactNode
+  // For whoever may write here: a new document, added at the end of the tree (FR-A-13).
+  readonly newDocument?: ReactNode
 }
+
+// One level of the collection's tree: a document with children holds the next level, under a rule.
+export const DocumentList = ({
+  documents,
+  branchOf,
+}: {
+  readonly documents: readonly DocumentSummary[]
+  readonly branchOf?: ((documentId: string) => ReactNode) | undefined
+}) => (
+  <ul className="m-0 grid gap-1 p-0">
+    {documents.map((document) => (
+      <li key={document.id} className="grid gap-1">
+        {/* 24 px a row: a link's target never closer to the next than WCAG 2.5.8 allows. */}
+        <div className="flex min-h-6 items-center gap-2">
+          <ItemIcon icon={document.icon} folder={document.hasChildren} />
+          <Link href={`/documents/${encodeURIComponent(document.id)}`}>
+            <EmojiText text={document.title} />
+          </Link>
+        </div>
+        {document.hasChildren && branchOf !== undefined ? (
+          <div className="ms-2 border-s border-line ps-4">{branchOf(document.id)}</div>
+        ) : null}
+      </li>
+    ))}
+  </ul>
+)
 
 // The icon beside a title: a button to change it when that is allowed.
 const TitleIcon = ({
@@ -78,9 +111,9 @@ const Role = ({ of: role }: { readonly of: Collection['role'] }) => {
   }
   const roleName = names[role]
   return (
-    <p className="text-[13px] text-muted">
+    <span>
       <Trans>Your role: {roleName}</Trans>
-    </p>
+    </span>
   )
 }
 
@@ -95,12 +128,16 @@ export const Documents = ({
   storage,
   gitMark,
   onRename,
+  actions,
+  branchOf,
+  newDocument,
 }: DocumentsProps) => (
-  <section>
-    {/* Beside the heading, not in it: the heading is the title alone. */}
-    <div className="mb-3 flex items-center gap-2">
+  <section aria-labelledby="collection-title">
+    {/* Beside the heading, not in it: the heading is the title alone; the actions to its right, as a
+        document's (task-134). */}
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
       <TitleIcon icon={icon} folder onIcon={onIcon} emoji={emoji} />
-      <h1 className="mb-0">
+      <h1 id="collection-title" className="mb-0 min-w-0">
         <EmojiText text={name} />
       </h1>
       {storage === gitStorage ? (gitMark ?? <GitMark />) : null}
@@ -109,26 +146,29 @@ export const Documents = ({
           <Trans>Rename</Trans>
         </Button>
       )}
+      {actions === undefined ? null : (
+        <div className="ms-auto flex flex-wrap items-start gap-2 print:hidden">{actions}</div>
+      )}
     </div>
-    {yourRole === undefined ? null : <Role of={yourRole} />}
-    {description}
+    {/* Who the member is here, quietly under the title, as a document's byline. */}
+    {yourRole === undefined ? null : (
+      <p className="mt-1 mb-0 text-[13px] text-muted">
+        <Role of={yourRole} />
+      </p>
+    )}
+    {/* The description is the page's text, read as a document is. */}
+    {description === undefined ? null : <div className="mt-6">{description}</div>}
+    <h2 className="mt-10 mb-2">
+      <Trans>Documents</Trans>
+    </h2>
     {documents.length === 0 ? (
-      <p>
+      <p className="text-muted">
         <Trans>This collection has no documents yet.</Trans>
       </p>
     ) : (
-      <ul>
-        {documents.map((document) => (
-          // 24 px a row: a link's target never closer to the next than WCAG 2.5.8 allows.
-          <li key={document.id} className="flex min-h-6 items-center gap-2">
-            <ItemIcon icon={document.icon} folder={document.hasChildren} />
-            <Link href={`/documents/${encodeURIComponent(document.id)}`}>
-              <EmojiText text={document.title} />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <DocumentList documents={documents} branchOf={branchOf} />
     )}
+    {newDocument === undefined ? null : <div className="mt-2">{newDocument}</div>}
   </section>
 )
 
@@ -154,12 +194,14 @@ export const NewDocument = ({ onCreate, error, templates = [] }: NewDocumentProp
           ...(typeof templateId === 'string' && templateId !== '' ? { templateId } : {}),
         })
       }}
-      // Spaced, the field bordered and the button filled, as the other forms (task-123's).
-      className="grid max-w-md gap-4"
+      // A row at the end of the tree, not a section of its own: its icon where a document's is, the field
+      // saying what it adds (the owner's live session of 2026-12-01).
+      className="flex flex-wrap items-center gap-2"
     >
+      <Plus size={16} aria-hidden className="shrink-0 text-muted" />
       {templates.length === 0 ? null : (
         <Select name="templateId" defaultValue="" className="grid gap-1">
-          <Label>
+          <Label className="sr-only">
             <Trans>Start from</Trans>
           </Label>
           <Button className={`${control} flex w-64 items-center justify-between gap-2 text-left`}>
@@ -186,9 +228,9 @@ export const NewDocument = ({ onCreate, error, templates = [] }: NewDocumentProp
         </Select>
       )}
       {/* With a template, a title left empty is the template's. */}
-      <TitleField required={templates.length === 0} />
+      <TitleField required={templates.length === 0} placeholder={t`New document`} />
       {error === undefined ? null : <ErrorNotice error={error} />}
-      <Button type="submit" className={`${primary} justify-self-start`}>
+      <Button type="submit" className={action}>
         <Trans>Create document</Trans>
       </Button>
     </Form>
