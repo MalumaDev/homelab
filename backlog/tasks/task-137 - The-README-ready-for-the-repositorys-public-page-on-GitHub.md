@@ -1,9 +1,10 @@
 ---
 id: TASK-137
 title: The README ready for the repository's public page on GitHub
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-01 21:38'
+updated_date: '2026-12-02 09:48'
 labels:
   - docs
 dependencies: []

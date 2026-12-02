@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { z } from 'zod'
@@ -70,7 +71,11 @@ describe('backups', () => {
     )
     // The backups are not backed up into themselves.
     expect(paths.some((path) => path.startsWith('files/backups'))).toBe(false)
+    // Verified from inside an empty repository: Debian's git 2.47, in the image, needs one to verify a bundle; 2.52 does not.
+    const verifier = await mkdtemp(join(tmpdir(), 'homelab-verify-'))
+    execFileSync('git', ['init', '--quiet', verifier])
     execFileSync('git', ['bundle', 'verify', join(into, 'repositories', 'collection-1.bundle')], {
+      cwd: verifier,
       stdio: 'ignore',
     })
     const copy = openDatabase(join(into, 'homelab.db'))

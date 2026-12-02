@@ -3,9 +3,10 @@ id: TASK-136
 title: >-
   Interface changes chosen by the owner in Impeccable's live mode, second
   session
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-01 20:40'
+updated_date: '2026-12-02 09:48'
 labels:
   - ui
 dependencies: []
