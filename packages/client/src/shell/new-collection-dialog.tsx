@@ -51,6 +51,8 @@ export const NewCollectionButton = ({ className }: { readonly className: string 
         onClose={() => {
           setOpen(false)
         }}
+        // Only an administrator chooses a kind, storage and access: anyone else gives a name alone.
+        narrow={me.data?.isAdmin !== true}
       >
         <NewCollection
           isAdmin={me.data?.isAdmin === true}
@@ -59,6 +61,9 @@ export const NewCollectionButton = ({ className }: { readonly className: string 
           {...(capabilities.data === undefined ? {} : { git: capabilities.data.git })}
           onCreate={(collection) => {
             create.mutate(collection)
+          }}
+          onCancel={() => {
+            setOpen(false)
           }}
           {...(create.isError && !gitRefused(create.error) ? { error: create.error } : {})}
         />

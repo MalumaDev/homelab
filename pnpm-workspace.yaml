@@ -10,6 +10,7 @@ minimumReleaseAgeExclude:
 # (decision-9 point 4); each removed once they do.
 overrides:
   cross-spawn@<7.1.0: 7.1.2 # GHSA-ghv9-86vm-4v8m
+  ws@<8.23.0: 8.23.0 # GHSA-37g9-w4hg-h9qr, through @fastify/websocket in the server (owner, 2026-12-02)
 strictDepBuilds: true
 blockExoticSubdeps: true
 # esbuild comes with Storybook; its install script is not run, as it works from its platform package
@@ -29,3 +30,23 @@ audit:
     # braces <=3.0.3, stack exhaustion on nested patterns, no fixed release; only through micromatch
     # in kysely-codegen and eslint-plugin-lingui, which read our own configuration.
     - GHSA-vfj7-8cjw-p6xm
+    # tar <8, 17 advisories, fixed only in tar 8 (released 2026-11-28); only through electron-builder and node-gyp,
+    # which build the desktop installers from the repository's own files. Until electron-builder moves to tar 8
+    # (owner, 2026-12-02; task-138).
+    - GHSA-25mm-r35j-6hgm
+    - GHSA-3wwj-8j6r-q339
+    - GHSA-4pf9-5fpx-xmr6
+    - GHSA-6wwr-g865-f46r
+    - GHSA-72fp-85cc-g945
+    - GHSA-7c32-79xj-j3jp
+    - GHSA-98v3-7xjr-fg83
+    - GHSA-ffhw-4r4q-5cwv
+    - GHSA-gvrf-jx37-rjv5
+    - GHSA-hqgx-p3r3-2cfg
+    - GHSA-jmj2-9c5q-vw73
+    - GHSA-mhqm-9wj8-w7r4
+    - GHSA-mpg7-vg3p-wc3m
+    - GHSA-ph3c-p786-j4rp
+    - GHSA-qv2w-fc3h-pm27
+    - GHSA-rgjp-p5j7-w36x
+    - GHSA-wpwg-r92p-fjjh

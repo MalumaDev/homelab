@@ -6,7 +6,7 @@ import { useLingui } from '@lingui/react/macro'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Outlet, createRootRoute, useRouter, useRouterState } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { I18nProvider, RouterProvider } from 'react-aria-components'
+import { I18nProvider, Link, RouterProvider } from 'react-aria-components'
 import { ApiError } from '../api/api.ts'
 import { api, useStaleRelease } from '../api/client.ts'
 import { activate, browserLanguage } from '../i18n/i18n.ts'
@@ -147,7 +147,15 @@ const Shell = ({ appearance }: { readonly appearance: Appearance | undefined }) 
             />
           ) : null}
           <span className="flex min-w-0 flex-1">
-            {appearance === undefined ? null : <Brand {...appearance} />}
+            {/* The name goes home, as a site's does (the owner's live session of 2026-12-01). */}
+            {appearance === undefined ? null : (
+              <Link
+                href="/"
+                className="min-w-0 rounded-control text-ink no-underline outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <Brand {...appearance} />
+              </Link>
+            )}
           </span>
           {me.data === undefined ? null : (
             <CommandPalette

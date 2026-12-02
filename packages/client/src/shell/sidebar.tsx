@@ -9,7 +9,7 @@ import { useState } from 'react'
 import { Link, type Key } from 'react-aria-components'
 import { useLocal } from './capabilities.ts'
 import { NewCollectionButton } from './new-collection-dialog.tsx'
-import { Archive, Trash2 } from 'lucide-react'
+import { Archive, House, Trash2 } from 'lucide-react'
 import { api } from '../api/client.ts'
 import { SidebarTree, type TreeAction, type TreeNode } from './sidebar-tree.tsx'
 import { MoveConfirm } from '../views/move-confirm.tsx'
@@ -259,6 +259,14 @@ export const Sidebar = ({ current }: { readonly current?: string }) => {
   const pending = asking === null ? undefined : asking.action === 'add' ? create : rename
   return (
     <>
+      {/* Home first, the way back from anywhere (the owner's live session of 2026-12-01). */}
+      <Link
+        href="/"
+        className="mt-1 flex w-full items-center gap-2 rounded-control px-2 min-h-(--side-row) text-[14px] text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
+      >
+        <House size={16} aria-hidden />
+        <Trans>Home</Trans>
+      </Link>
       <NewCollectionButton className="mt-1 flex w-full items-center gap-2 rounded-control px-2 min-h-(--side-row) text-[14px] text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent" />
       {/* Alone in the desktop app, nothing is shared with anyone: one list (FR-G-23). */}
       <h2 className="px-2 pt-3 pb-1 text-[12px] font-semibold tracking-wide text-muted uppercase">

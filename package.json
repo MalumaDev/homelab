@@ -1,6 +1,7 @@
 {
   "name": "homelab",
   "private": true,
+  "license": "MIT OR Apache-2.0",
   "type": "module",
   "packageManager": "pnpm@12.8.0",
   "engines": {
@@ -20,7 +21,7 @@
   },
   "scripts": {
     "check:node": "node tools/checks/node-version.ts",
-    "check:dev-only": "node tools/checks/dev-only.ts braces",
+    "check:dev-only": "node tools/checks/dev-only.ts braces tar",
     "typecheck": "tsc --noEmit -p . && pnpm -r --if-present run typecheck",
     "lint": "oxlint --type-aware --deny-warnings -f default --ignore-pattern \"tools/checks/fixtures/**\"",
     "format:check": "prettier --check .",

@@ -79,6 +79,47 @@ const Toggle = ({
   </SwitchField>
 )
 
+// A group's name in the menu, as the sidebar names its groups.
+// Inset, it lines up with the links' text; a group after another stands apart from it.
+const MenuSection = ({
+  children,
+  inset = false,
+}: {
+  readonly children: ReactNode
+  readonly inset?: boolean
+}) => (
+  <span
+    className={`${inset ? 'px-2' : ''} mt-2 text-[12px] font-semibold tracking-wide text-muted uppercase first:mt-0`}
+  >
+    {children}
+  </span>
+)
+
+// A page the menu leads to; chosen, the menu closes: open, it would cover the page.
+const MenuLink = ({
+  href,
+  icon,
+  onPress,
+  children,
+}: {
+  readonly href: string
+  // The link's icon, drawn at 16 px in the muted ink.
+  readonly icon: ReactNode
+  readonly onPress: () => void
+  readonly children: ReactNode
+}) => (
+  <Link
+    onPress={onPress}
+    href={href}
+    className="flex min-h-8 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
+  >
+    <span aria-hidden className="grid shrink-0 text-muted [&>svg]:size-4">
+      {icon}
+    </span>
+    {children}
+  </Link>
+)
+
 const initials = (name: string): string =>
   name
     .split(/\s+/)
@@ -122,218 +163,180 @@ export const AccountMenu = ({
       </Button>
       <Popover
         placement="bottom end"
-        className="w-[min(20rem,calc(100vw-32px))] rounded-panel border border-line bg-raised text-ink shadow-raise"
+        // Two columns where there is room, the member's preferences beside where to go; never taller than the
+        // window, scrolling within (the owner's live session of 2026-12-01: the menu ran off the screen).
+        className={`${me.isAdmin ? 'w-[min(40rem,calc(100vw-32px))]' : 'w-[min(36rem,calc(100vw-32px))]'} max-h-[calc(100dvh-72px)] overflow-y-auto rounded-panel border border-line bg-raised text-ink shadow-raise`}
       >
         <Dialog className="outline-none">
           {({ close }) => (
             <>
-              <div className="grid border-b border-line p-3">
-                <Heading slot="title" className="text-[15px] font-semibold">
+              <div className="flex flex-wrap items-baseline gap-x-2 border-b border-line px-4 py-3">
+                <Heading slot="title" className="m-0 text-[15px] font-semibold">
                   {me.name}
                 </Heading>
                 {me.email === null ? null : (
                   <span className="text-[13px] text-muted">{me.email}</span>
                 )}
               </div>
-              <div className="grid gap-3.5 p-3">
-                <label className="grid gap-1 text-[13px] font-semibold">
-                  <Trans>Language</Trans>
-                  <select
-                    value={me.language}
-                    onChange={(event) => {
-                      onLanguage(event.currentTarget.value === 'it' ? 'it' : 'en')
+              <div className="grid gap-x-6 gap-y-4 p-4 sm:grid-cols-2">
+                <div className="grid content-start gap-3.5">
+                  <MenuSection>
+                    <Trans>Preferences</Trans>
+                  </MenuSection>
+                  <label className="grid gap-1 text-[13px] font-semibold">
+                    <Trans>Language</Trans>
+                    <select
+                      value={me.language}
+                      onChange={(event) => {
+                        onLanguage(event.currentTarget.value === 'it' ? 'it' : 'en')
+                      }}
+                      className="min-h-8 w-full rounded-control border border-control bg-raised px-2 text-sm font-normal text-ink"
+                    >
+                      <option value="en">{t`English`}</option>
+                      <option value="it">{t`Italian`}</option>
+                    </select>
+                  </label>
+                  <div className="grid gap-1">
+                    <span id={themeLabelId} className="text-[13px] font-semibold">
+                      <Trans>Theme</Trans>
+                    </span>
+                    <ToggleButtonGroup
+                      aria-labelledby={themeLabelId}
+                      selectionMode="single"
+                      disallowEmptySelection
+                      selectedKeys={[me.theme]}
+                      onSelectionChange={(keys) => {
+                        const [chosen] = [...keys]
+                        const theme = themes.safeParse(chosen).data
+                        if (theme !== undefined) onTheme(theme)
+                      }}
+                      className={segments}
+                    >
+                      {themes.options.map((key) => (
+                        <ToggleButton key={key} id={key} className={segment}>
+                          {themeLabel[key]}
+                        </ToggleButton>
+                      ))}
+                    </ToggleButtonGroup>
+                  </div>
+                  <div className="grid gap-1">
+                    <span id={densityLabelId} className="text-[13px] font-semibold">
+                      <Trans>Layout</Trans>
+                    </span>
+                    <ToggleButtonGroup
+                      aria-labelledby={densityLabelId}
+                      selectionMode="single"
+                      disallowEmptySelection
+                      selectedKeys={[me.density]}
+                      onSelectionChange={(keys) => {
+                        const [chosen] = [...keys]
+                        const density = densities.safeParse(chosen).data
+                        if (density !== undefined) onDensity(density)
+                      }}
+                      className={segments}
+                    >
+                      {densities.options.map((key) => (
+                        <ToggleButton key={key} id={key} className={segment}>
+                          {densityLabel[key]}
+                        </ToggleButton>
+                      ))}
+                    </ToggleButtonGroup>
+                  </div>
+                  <Toggle
+                    isSelected={me.titles === 'wrap'}
+                    onChange={(wrap) => {
+                      onTitles(wrap ? titleChoices.enum.wrap : titleChoices.enum.cut)
                     }}
-                    className="min-h-8 w-full rounded-control border border-control bg-raised px-2 text-sm font-normal text-ink"
                   >
-                    <option value="en">{t`English`}</option>
-                    <option value="it">{t`Italian`}</option>
-                  </select>
-                </label>
-                <div className="grid gap-1">
-                  <span id={themeLabelId} className="text-[13px] font-semibold">
-                    <Trans>Theme</Trans>
-                  </span>
-                  <ToggleButtonGroup
-                    aria-labelledby={themeLabelId}
-                    selectionMode="single"
-                    disallowEmptySelection
-                    selectedKeys={[me.theme]}
-                    onSelectionChange={(keys) => {
-                      const [chosen] = [...keys]
-                      const theme = themes.safeParse(chosen).data
-                      if (theme !== undefined) onTheme(theme)
-                    }}
-                    className={segments}
-                  >
-                    {themes.options.map((key) => (
-                      <ToggleButton key={key} id={key} className={segment}>
-                        {themeLabel[key]}
-                      </ToggleButton>
-                    ))}
-                  </ToggleButtonGroup>
-                </div>
-                <div className="grid gap-1">
-                  <span id={densityLabelId} className="text-[13px] font-semibold">
-                    <Trans>Layout</Trans>
-                  </span>
-                  <ToggleButtonGroup
-                    aria-labelledby={densityLabelId}
-                    selectionMode="single"
-                    disallowEmptySelection
-                    selectedKeys={[me.density]}
-                    onSelectionChange={(keys) => {
-                      const [chosen] = [...keys]
-                      const density = densities.safeParse(chosen).data
-                      if (density !== undefined) onDensity(density)
-                    }}
-                    className={segments}
-                  >
-                    {densities.options.map((key) => (
-                      <ToggleButton key={key} id={key} className={segment}>
-                        {densityLabel[key]}
-                      </ToggleButton>
-                    ))}
-                  </ToggleButtonGroup>
-                </div>
-                <Toggle
-                  isSelected={me.titles === 'wrap'}
-                  onChange={(wrap) => {
-                    onTitles(wrap ? titleChoices.enum.wrap : titleChoices.enum.cut)
-                  }}
-                >
-                  <Trans>Wrap long titles in the tree</Trans>
-                </Toggle>
-                {me.isAdmin && onEmoji !== undefined ? (
-                  <Toggle isSelected={emoji} onChange={onEmoji}>
-                    <Trans>Emoji icons for everyone</Trans>
+                    <Trans>Wrap long titles in the tree</Trans>
                   </Toggle>
-                ) : null}
-                {me.isAdmin && onSharingApproval !== undefined && !local ? (
-                  <Toggle isSelected={sharingApproval} onChange={onSharingApproval}>
-                    <Trans>Approve before a personal collection is made shared</Trans>
-                  </Toggle>
-                ) : null}
+                  {/* What an administrator sets for everyone, apart from the member's own. */}
+                  {me.isAdmin && (onEmoji !== undefined || onSharingApproval !== undefined) ? (
+                    <MenuSection>
+                      <Trans>For everyone</Trans>
+                    </MenuSection>
+                  ) : null}
+                  {me.isAdmin && onEmoji !== undefined ? (
+                    <Toggle isSelected={emoji} onChange={onEmoji}>
+                      <Trans>Emoji icons for everyone</Trans>
+                    </Toggle>
+                  ) : null}
+                  {me.isAdmin && onSharingApproval !== undefined && !local ? (
+                    <Toggle isSelected={sharingApproval} onChange={onSharingApproval}>
+                      <Trans>Approve before a personal collection is made shared</Trans>
+                    </Toggle>
+                  ) : null}
+                </div>
+                <nav aria-label={t`Account`} className="grid content-start gap-0.5">
+                  <MenuSection inset>
+                    <Trans>Your account</Trans>
+                  </MenuSection>
+                  {local ? null : (
+                    <MenuLink href="/links" icon={<Globe />} onPress={close}>
+                      <Trans>Your public links</Trans>
+                    </MenuLink>
+                  )}
+                  <MenuLink href="/credentials" icon={<KeyRound />} onPress={close}>
+                    <Trans>Your git credentials</Trans>
+                  </MenuLink>
+                  <MenuLink href="/tokens" icon={<Bot />} onPress={close}>
+                    <Trans>Your agent tokens</Trans>
+                  </MenuLink>
+                  {me.hasPassword ? (
+                    <MenuLink href="/password" icon={<LockKeyhole />} onPress={close}>
+                      <Trans>Change your password</Trans>
+                    </MenuLink>
+                  ) : null}
+                  {me.isAdmin ? (
+                    <MenuSection inset>
+                      <Trans>Administration</Trans>
+                    </MenuSection>
+                  ) : null}
+                  {me.isAdmin && !local ? (
+                    <MenuLink href="/admin/members" icon={<Users />} onPress={close}>
+                      <Trans>Members and groups</Trans>
+                    </MenuLink>
+                  ) : null}
+                  {me.isAdmin ? (
+                    <MenuLink href="/admin/collections" icon={<FolderOpen />} onPress={close}>
+                      <Trans>Collections</Trans>
+                    </MenuLink>
+                  ) : null}
+                  {me.isAdmin && !local ? (
+                    <MenuLink href="/admin/personal" icon={<Lock />} onPress={close}>
+                      <Trans>Personal collections</Trans>
+                    </MenuLink>
+                  ) : null}
+                  {me.isAdmin ? (
+                    <MenuLink href="/admin/appearance" icon={<Palette />} onPress={close}>
+                      <Trans>Appearance</Trans>
+                    </MenuLink>
+                  ) : null}
+                  {me.isAdmin ? (
+                    <MenuLink href="/admin/git" icon={<GitBranch />} onPress={close}>
+                      <Trans>Git bindings and SSH hosts</Trans>
+                    </MenuLink>
+                  ) : null}
+                  {me.isAdmin ? (
+                    <MenuLink href="/admin/audit" icon={<ScrollText />} onPress={close}>
+                      <Trans>Audit</Trans>
+                    </MenuLink>
+                  ) : null}
+                  {me.isAdmin && !local ? (
+                    <MenuLink href="/admin/requests" icon={<Inbox />} onPress={close}>
+                      <Trans>Requests</Trans>
+                    </MenuLink>
+                  ) : null}
+                </nav>
               </div>
-              <div className="grid gap-2 border-t border-line px-3 py-2">
-                {local ? null : (
-                  <Link
-                    // Chosen, the menu closes: open, it would cover the page it leads to.
-                    onPress={close}
-                    href="/links"
-                    className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    <Globe size={16} aria-hidden />
-                    <Trans>Your public links</Trans>
-                  </Link>
-                )}
-                <Link
-                  onPress={close}
-                  href="/credentials"
-                  className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
-                >
-                  <KeyRound size={16} aria-hidden />
-                  <Trans>Your git credentials</Trans>
-                </Link>
-                <Link
-                  onPress={close}
-                  href="/tokens"
-                  className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
-                >
-                  <Bot size={16} aria-hidden />
-                  <Trans>Your agent tokens</Trans>
-                </Link>
-                {me.hasPassword ? (
-                  <Link
-                    onPress={close}
-                    href="/password"
-                    className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    <LockKeyhole size={16} aria-hidden />
-                    <Trans>Change your password</Trans>
-                  </Link>
-                ) : null}
-                {me.isAdmin && !local ? (
-                  <Link
-                    onPress={close}
-                    href="/admin/members"
-                    className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    <Users size={16} aria-hidden />
-                    <Trans>Members and groups</Trans>
-                  </Link>
-                ) : null}
-                {me.isAdmin ? (
-                  <Link
-                    onPress={close}
-                    href="/admin/collections"
-                    className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    <FolderOpen size={16} aria-hidden />
-                    <Trans>Collections</Trans>
-                  </Link>
-                ) : null}
-                {me.isAdmin && !local ? (
-                  <Link
-                    onPress={close}
-                    href="/admin/personal"
-                    className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    <Lock size={16} aria-hidden />
-                    <Trans>Personal collections</Trans>
-                  </Link>
-                ) : null}
-                {me.isAdmin ? (
-                  <Link
-                    onPress={close}
-                    href="/admin/appearance"
-                    className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    <Palette size={16} aria-hidden />
-                    <Trans>Appearance</Trans>
-                  </Link>
-                ) : null}
-                {me.isAdmin ? (
-                  <Link
-                    onPress={close}
-                    href="/admin/git"
-                    className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    <GitBranch size={16} aria-hidden />
-                    <Trans>Git bindings and SSH hosts</Trans>
-                  </Link>
-                ) : null}
-                {me.isAdmin ? (
-                  <Link
-                    onPress={close}
-                    href="/admin/audit"
-                    className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    <ScrollText size={16} aria-hidden />
-                    <Trans>Audit</Trans>
-                  </Link>
-                ) : null}
-                {me.isAdmin && !local ? (
-                  <Link
-                    onPress={close}
-                    href="/admin/requests"
-                    className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    <Inbox size={16} aria-hidden />
-                    <Trans>Requests</Trans>
-                  </Link>
-                ) : null}
-                <Link
-                  onPress={close}
-                  href="/about"
-                  className="flex min-h-9 items-center gap-2 rounded-control px-2 text-sm text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
-                >
-                  <Info size={16} aria-hidden />
+              <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-2">
+                <MenuLink href="/about" icon={<Info />} onPress={close}>
                   <Trans>About</Trans>
-                </Link>
+                </MenuLink>
                 {local ? null : (
                   <Button
                     onPress={onSignOut}
-                    className="min-h-9 w-full rounded-control border border-control bg-transparent text-sm font-medium text-ink hover:bg-sunken"
+                    className="min-h-8 rounded-control border border-control bg-transparent px-3 text-sm font-medium text-ink outline-none hover:bg-sunken focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <Trans>Sign out</Trans>
                   </Button>

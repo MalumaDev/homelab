@@ -113,7 +113,7 @@ export const ArchiveActions = ({
   const [tooLarge, setTooLarge] = useState<number>()
   const [size, setSize] = useState(0)
   return (
-    <section className="mt-4 grid gap-2">
+    <section className="grid gap-2">
       <div className="flex flex-wrap items-center gap-2">
         {/* A plain link: the browser downloads the archive as it is written (decision-19 point 5). */}
         <a href={exportAddress} download className={action}>

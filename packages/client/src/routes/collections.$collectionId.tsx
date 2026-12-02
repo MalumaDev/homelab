@@ -5,7 +5,7 @@ import type {
   CollectionDescription as CollectionDescriptionValue,
   NewDocument as NewDocumentChoice,
 } from '@homelab/contract/content'
-import { Trans, useLingui } from '@lingui/react/macro'
+import { useLingui } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -17,11 +17,24 @@ import { ErrorNotice, Loading } from '../ui/feedback.tsx'
 import { ArchiveActions } from '../views/archive.tsx'
 import { ArchivedCollectionNotice } from '../views/lifecycle.tsx'
 import { collectionTarget } from '../views/binding-data.ts'
-import { Documents, NewDocument } from '../views/documents.tsx'
+import { DocumentList, Documents, NewDocument } from '../views/documents.tsx'
+import { listKeyOf } from '../shell/tree-data.ts'
 import { GitBindingMark } from '../shell/git-binding-mark.tsx'
 import { Templates } from '../views/templates.tsx'
 import { TitleDialog } from '../shell/title-dialog.tsx'
 import { CollectionDescription } from '../views/collection-description.tsx'
+
+// A document's children, read as the sidebar reads them (same cache), each holding its own: the whole tree.
+const Branch = ({ id }: { readonly id: string }) => {
+  const children = useQuery({
+    queryKey: listKeyOf(id, false),
+    queryFn: async () => api.children(id),
+  })
+  if (children.data === undefined) return null
+  return <DocumentList documents={children.data.documents} branchOf={branchOf} />
+}
+// ponytail: every level read at once, one request a document with children; lazy levels if trees grow large.
+const branchOf = (id: string) => <Branch id={id} />
 
 const CollectionPage = () => {
   const { t } = useLingui()
@@ -127,6 +140,41 @@ const CollectionPage = () => {
               }
             : {})}
           documents={documents.data.documents}
+          branchOf={branchOf}
+          {...(collection === undefined || collection.role === 'reader'
+            ? {}
+            : {
+                // Only who may write here is offered to (FR-A-13).
+                newDocument: (
+                  <NewDocument
+                    onCreate={(chosen) => {
+                      create.mutate(chosen)
+                    }}
+                    templates={templates.data?.templates ?? []}
+                    {...(create.isError ? { error: create.error } : {})}
+                  />
+                ),
+              })}
+          {...(collection === undefined
+            ? {}
+            : {
+                actions: (
+                  <>
+                    <CollectionAccess collection={collection} />
+                    <ArchiveActions
+                      exportAddress={api.exportAddress(collectionId)}
+                      canImport={collection.role !== 'reader'}
+                      importLimit={settings.data?.importLimit ?? Number.POSITIVE_INFINITY}
+                      importing={importing.isPending}
+                      onImport={(archive) => {
+                        importing.mutate(archive)
+                      }}
+                      {...(importing.data === undefined ? {} : { result: importing.data })}
+                      {...(importing.isError ? { error: importing.error } : {})}
+                    />
+                  </>
+                ),
+              })}
           {...(description.data === undefined
             ? {}
             : {
@@ -159,39 +207,6 @@ const CollectionPage = () => {
         }}
         {...(rename.isError ? { error: rename.error } : {})}
       />
-      {collection === undefined ? null : (
-        <ArchiveActions
-          exportAddress={api.exportAddress(collectionId)}
-          canImport={collection.role !== 'reader'}
-          importLimit={settings.data?.importLimit ?? Number.POSITIVE_INFINITY}
-          importing={importing.isPending}
-          onImport={(archive) => {
-            importing.mutate(archive)
-          }}
-          {...(importing.data === undefined ? {} : { result: importing.data })}
-          {...(importing.isError ? { error: importing.error } : {})}
-        />
-      )}
-      {collection === undefined ? null : <CollectionAccess collection={collection} />}
-      {/* Its owner alone asks to make a personal collection shared (FR-B-21). */}
-      {collection?.kind === 'personal' && collection.role === 'owner' ? (
-        <CollectionSharing collectionId={collectionId} />
-      ) : null}
-      {/* Only who may write here is offered to (FR-A-13). */}
-      {collection === undefined || collection.role === 'reader' ? null : (
-        <>
-          <h2>
-            <Trans>New document</Trans>
-          </h2>
-          <NewDocument
-            onCreate={(chosen) => {
-              create.mutate(chosen)
-            }}
-            templates={templates.data?.templates ?? []}
-            {...(create.isError ? { error: create.error } : {})}
-          />
-        </>
-      )}
       {templates.data === undefined || collection === undefined ? null : (
         <Templates
           templates={templates.data.templates}
@@ -205,6 +220,12 @@ const CollectionPage = () => {
           {...(newTemplate.isError ? { error: newTemplate.error } : {})}
         />
       )}
+      {/* Its owner alone asks to make a personal collection shared (FR-B-21): last, a choice made once. */}
+      {collection?.kind === 'personal' && collection.role === 'owner' ? (
+        <div className="mt-10">
+          <CollectionSharing collectionId={collectionId} />
+        </div>
+      ) : null}
     </>
   )
 }
